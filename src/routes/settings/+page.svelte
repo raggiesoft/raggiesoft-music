@@ -104,6 +104,16 @@
 				// Ignore storage errors
 			}
 			document.documentElement.classList.toggle('rs-snow-paused', !enableSnow);
+			document.documentElement.classList.toggle('rs-snow-force-play', enableSnow);
+			const layer = document.getElementById('rs-snowfall-layer');
+			if (layer) {
+				layer.hidden = !enableSnow;
+				if (!enableSnow) layer.style.setProperty('display', 'none', 'important');
+				else layer.style.removeProperty('display');
+			}
+			if (api && typeof api.sync === 'function') {
+				api.sync();
+			}
 		}
 		syncHolidaySnowState();
 		notifyChange(

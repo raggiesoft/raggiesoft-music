@@ -38,8 +38,8 @@
 
 // Versioned cache bucket names. Bumping `v8` -> `v9` in a future release triggers
 // automatic cleanup of old cached assets inside the `activate` listener below.
-const CACHE_NAME = 'err-pwa-v8';
-const STATIC_CACHE = 'err-static-v8';
+const CACHE_NAME = 'err-pwa-v9';
+const STATIC_CACHE = 'err-static-v9';
 
 // Core "App Shell" URLs saved immediately when the Service Worker installs.
 // Exclude /manifest.json from precache and bypass in fetch so ManifestUpdateManager
