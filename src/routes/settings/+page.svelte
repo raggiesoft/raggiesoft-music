@@ -32,6 +32,7 @@
 	 *    restore dismissed banners, or reset everything to factory defaults.
 	 * ============================================================================
 	 */
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { themeManager, THEME_PALETTES } from '#lib/theme.svelte.js';
 	import {
@@ -70,6 +71,55 @@
 
 	// Reactive `$state` holding a temporary toast confirmation string (or `null` when hidden).
 	let statusMessage = $state(/** @type {string | null} */ (null));
+	// Seasonal Holiday Snowfall state (synced with `window.RaggieSoftHoliday` for standalone PWA users).
+	let holidaySeasonActive = $state(false);
+	let holidaySnowPaused = $state(false);
+
+	function syncHolidaySnowState() {
+		if (typeof window === 'undefined') return;
+		const api = /** @type {any} */ (window).RaggieSoftHoliday;
+		holidaySeasonActive = Boolean(
+			(api && typeof api.isActive === 'function' && api.isActive()) ||
+				document.documentElement.classList.contains('rs-holiday-season')
+		);
+		holidaySnowPaused =
+			api && typeof api.isSnowPaused === 'function'
+				? Boolean(api.isSnowPaused())
+				: localStorage.getItem('rs_holiday_snow_pref') === 'paused';
+	}
+
+	/**
+	 * Toggles the winter holiday snowfall effect on or off inside The Listening Room PWA.
+	 * @param {boolean} enableSnow
+	 */
+	function setHolidaySnowEnabled(enableSnow) {
+		if (typeof window === 'undefined') return;
+		const api = /** @type {any} */ (window).RaggieSoftHoliday;
+		if (api && typeof api.setSnowPaused === 'function') {
+			api.setSnowPaused(!enableSnow);
+		} else {
+			try {
+				localStorage.setItem('rs_holiday_snow_pref', enableSnow ? 'playing' : 'paused');
+			} catch {
+				// Ignore storage errors
+			}
+			document.documentElement.classList.toggle('rs-snow-paused', !enableSnow);
+		}
+		syncHolidaySnowState();
+		notifyChange(
+			enableSnow ? 'Gentle holiday snowfall turned on.' : 'Holiday snowfall paused.'
+		);
+	}
+
+	onMount(() => {
+		syncHolidaySnowState();
+		window.addEventListener('raggiesoft:snowchange', syncHolidaySnowState);
+		window.addEventListener('raggiesoft:holidaychange', syncHolidaySnowState);
+		return () => {
+			window.removeEventListener('raggiesoft:snowchange', syncHolidaySnowState);
+			window.removeEventListener('raggiesoft:holidaychange', syncHolidaySnowState);
+		};
+	});
 
 	/**
 	 * Displays a brief confirmation banner when a setting is updated or reset,
@@ -454,6 +504,44 @@
 				Device Appearance: {themeManager.osPrefersDark ? 'Dark' : 'Light'}
 			</span>
 		</div>
+
+		{#if holidaySeasonActive}
+			<!-- Seasonal Holiday Snowfall Control (Essential for Standalone PWAs where top network ribbons are hidden) -->
+			<div
+				class="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-950/80 px-5 py-4"
+			>
+				<div>
+					<div class="text-xs font-bold tracking-wider text-amber-300 uppercase">
+						❄️ Seasonal Holiday Snowfall
+					</div>
+					<p class="mt-0.5 text-xs text-slate-300">
+						Turn gentle winter snowfall on or off while listening in the app or browser.
+					</p>
+				</div>
+				<div class="flex items-center gap-2">
+					<button
+						type="button"
+						onclick={() => setHolidaySnowEnabled(true)}
+						aria-pressed={!holidaySnowPaused}
+						class="rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors {!holidaySnowPaused
+							? 'border-blue-500 bg-blue-600 text-white'
+							: 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'}"
+					>
+						❄️ Play Snow
+					</button>
+					<button
+						type="button"
+						onclick={() => setHolidaySnowEnabled(false)}
+						aria-pressed={holidaySnowPaused}
+						class="rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors {holidaySnowPaused
+							? 'border-blue-500 bg-blue-600 text-white'
+							: 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'}"
+					>
+						⏸ Pause Snow
+					</button>
+				</div>
+			</div>
+		{/if}
 	</section>
 
 	<!-- =================================================================== -->
