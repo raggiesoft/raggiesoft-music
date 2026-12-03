@@ -389,9 +389,9 @@
 		</div>
 	</nav>
 
-	<!-- Primary Global Header (Respects iOS Dynamic Island & Safe-Area Insets via .er-global-header) -->
+	<!-- Primary Global Header (Slim ~48px desktop bar; respects iOS Dynamic Island & Safe-Area Insets via .er-global-header) -->
 	<header
-		class="er-global-header sticky top-0 z-30 border-b border-slate-800 bg-slate-900/85 px-3 py-2.5 backdrop-blur-md sm:px-4 sm:py-3"
+		class="er-global-header sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 px-3 py-1.5 backdrop-blur-md sm:px-4 sm:py-1.5"
 	>
 		<div class="mx-auto flex max-w-7xl items-center justify-between gap-2">
 			<!-- Brand Logo & Home Link (Serves as the primary Home link across all viewports) -->
@@ -400,16 +400,16 @@
 				onclick={() => (mobileMenuOpen = false)}
 				title="Return to The Listening Room Home (music.raggiesoft.com)"
 				aria-label="The Listening Room by Engine Room Records — Home"
-				class="group flex min-w-0 items-center gap-2.5 rounded-lg p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:gap-3"
+				class="group flex min-w-0 items-center gap-2 rounded-lg p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:gap-2.5"
 			>
 				<div
-					class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-700/80 bg-slate-900/90 shadow-md transition-transform group-hover:scale-105 sm:h-11 sm:w-11"
+					class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-700/80 bg-slate-900/90 shadow-sm transition-transform group-hover:scale-105 sm:h-9 sm:w-9"
 				>
 					<img
 						src="/icons/icon-192.png?v=3"
 						alt="The Listening Room App Icon"
-						width="44"
-						height="44"
+						width="36"
+						height="36"
 						decoding="async"
 						class="h-full w-full object-cover"
 					/>
@@ -553,7 +553,7 @@
 				<button
 					type="button"
 					onclick={() => (showGlobalSearch = true)}
-					class="flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:px-3 sm:text-sm"
+					class="flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:px-3"
 					aria-label="Open Search and Filter Menu"
 					title="Search & Filter Catalog"
 				>
