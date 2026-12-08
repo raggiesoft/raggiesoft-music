@@ -617,8 +617,8 @@ export function buildAlbumSeoMeta(album) {
 
 /**
  * Builds canonical SEO metadata (`title`, `ogTitle`, `description`, `canonicalUrl`,
- * `releaseDate`, `durationSeconds`, `isIndexableRecording`) for a Canonical Track
- * route (`/[artist]/[album]/[track]`).
+ * `stageUrl`, `socialPreview`, `releaseDate`, `durationSeconds`, `isIndexableRecording`)
+ * for a Canonical Track route (`/[artist]/[album]/[track]`).
  *
  * @param {import('#lib/data/musicData.js').Track} track
  * @param {import('#lib/data/musicData.js').Album} album
@@ -626,6 +626,9 @@ export function buildAlbumSeoMeta(album) {
 export function buildTrackSeoMeta(track, album) {
 	const trackSlug = track.slug || track.fileName || track.id;
 	const canonicalUrl = `${SITE_ORIGIN}/${album.artistSlug}/${album.slug}/${trackSlug}`;
+	const stageUrl = `${canonicalUrl}?stage=1`;
+	const socialPreview =
+		track.socialPreview || album.socialPreview || `${SITE_ORIGIN}/og-image.jpg`;
 	const displayTitle = getTrackDisplayTitle(track);
 	const collisionKey = `${album.artistSlug}:::${displayTitle.toLowerCase()}`;
 	const collision = trackTitleCollisionMap.get(collisionKey);
@@ -636,6 +639,7 @@ export function buildTrackSeoMeta(track, album) {
 	const qualifiedTitle = needsAlbumQualifier ? `${displayTitle} (${album.title})` : displayTitle;
 	const isIndexableRecording = Boolean(track.isPlayable || track.isrc);
 	const durationSeconds = parseDurationToSeconds(track.duration);
+	const sceneCount = Array.isArray(track.stageMedia) ? track.stageMedia.length : 0;
 
 	const title = isIndexableRecording
 		? `${qualifiedTitle} by ${album.artist}: Free Sample, Lyrics & Stream`
@@ -645,10 +649,15 @@ export function buildTrackSeoMeta(track, album) {
 	const posLabel =
 		(track.disc || 1) > 1 ? `Disc ${track.disc}, Track ${track.track}` : `Track ${track.track}`;
 	const description = isIndexableRecording
-		? truncateMeta(
-				`Play a free sample of ${displayTitle} (${posLabel} on ${album.title}) by ${album.artist}, read lyrics & ${album.year} lore, and stream in lossless HD.`,
-				155
-			)
+		? track.hasCustomStageProduction && sceneCount > 1
+			? truncateMeta(
+					`Watch the ${sceneCount}-scene Story Cinema slideshow & play a free sample of ${displayTitle} by ${album.artist}, sing along with lyrics, and stream HD.`,
+					155
+				)
+			: truncateMeta(
+					`Play a free sample of ${displayTitle} (${posLabel} on ${album.title}) by ${album.artist}, read lyrics & ${album.year} lore, and stream in lossless HD.`,
+					155
+				)
 		: truncateMeta(
 				`Explore ${displayTitle} (${posLabel} on ${album.title}) by ${album.artist}: ${album.year} story setlist notes and official Engine Room Records links.`,
 				155
@@ -657,6 +666,8 @@ export function buildTrackSeoMeta(track, album) {
 
 	return {
 		canonicalUrl,
+		stageUrl,
+		socialPreview,
 		displayTitle,
 		title,
 		ogTitle,

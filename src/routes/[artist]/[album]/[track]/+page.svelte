@@ -30,8 +30,11 @@
 	 * ============================================================================
 	 */
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { player } from '#lib/player.svelte.js';
+	import { dspManager } from '#lib/dspPreference.svelte.js';
 	import { playlistManager } from '#lib/playlists.svelte.js';
+	import { parseStageDeepLink, shareManager } from '#lib/share.svelte.js';
 	import {
 		buildSongFamilyComparisonQueue,
 		formatAlbumQueue,
@@ -154,6 +157,64 @@
 		if (stageMediaCues.length > 0) {
 			player.precacheStageMedia(stageMediaCues);
 		}
+	});
+
+	// =========================================================================
+	// DIRECT STAGE VIEW DEEP-LINK HANDLER (`?stage=1`, `&scene=N`, `&t=SEC`, `#stage`)
+	// =========================================================================
+	// Allows sharing a song URL like:
+	//   `https://music.raggiesoft.com/crimson-node/2002-crimson-node/the-illusion-safe-mode?stage=1`
+	// so recipients open straight into the Full-Screen Story Cinema slideshow & Sing-Along Stage!
+	// Audio playback strictly honors `dspManager.autoplayDeepLinks` (default `false` per WCAG 2.1 AA
+	// SC 1.4.2 Audio Control), presenting a 1-click "Play Story Cinema" button on the Stage screen.
+	let lastHandledStageDeepLinkKey = '';
+	$effect(() => {
+		if (typeof window === 'undefined' || !page.url || !track) return;
+		const stageReq = parseStageDeepLink(page.url);
+		if (!stageReq.openStage) return;
+
+		const deepKey = `${album.id}::${track.id}::${page.url.search}::${page.url.hash}`;
+		if (deepKey === lastHandledStageDeepLinkKey) return;
+		lastHandledStageDeepLinkKey = deepKey;
+
+		// Optional starting timestamp from `?t=` / `?start=` or 1-based `?scene=N`
+		let targetSeekSec = stageReq.timestampSeconds;
+		if (
+			targetSeekSec === null &&
+			stageReq.sceneNumber !== null &&
+			stageMediaCues.length >= stageReq.sceneNumber
+		) {
+			targetSeekSec = Number(stageMediaCues[stageReq.sceneNumber - 1]?.start ?? 0);
+		}
+
+		if (stageReq.visualMode) {
+			try {
+				localStorage.setItem('rs_music_stage_visual_mode', stageReq.visualMode);
+			} catch {
+				// Ignore storage errors
+			}
+		}
+
+		const shouldAutoStart = Boolean(dspManager.autoplayDeepLinks);
+		if (track.isPlayable && track.audioUrl) {
+			if (!isActiveInPlayer) {
+				const queue = formatAlbumQueue(album);
+				const idx = queue.findIndex(
+					(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
+				);
+				if (idx !== -1) {
+					player.loadQueue(queue, idx, shouldAutoStart);
+				}
+			} else if (shouldAutoStart && !player.isPlaying) {
+				player.play();
+			}
+
+			if (typeof targetSeekSec === 'number' && targetSeekSec > 0) {
+				setTimeout(() => player.seek(targetSeekSec), 90);
+			}
+		}
+
+		player.toggleStage(true);
 	});
 
 	// =========================================================================
@@ -311,7 +372,7 @@
 	<meta property="og:url" content={seo.canonicalUrl} />
 	<meta property="og:title" content={seo.ogTitle} />
 	<meta property="og:description" content={seo.description} />
-	<meta property="og:image" content={album.socialPreview} />
+	<meta property="og:image" content={seo.socialPreview} />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta property="og:image:alt" content="{seo.displayTitle} from {album.title} by {album.artist}" />
@@ -337,7 +398,7 @@
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={seo.ogTitle} />
 	<meta name="twitter:description" content={seo.description} />
-	<meta name="twitter:image" content={album.socialPreview} />
+	<meta name="twitter:image" content={seo.socialPreview} />
 	<meta
 		name="twitter:image:alt"
 		content="{seo.displayTitle} from {album.title} by {album.artist}"
@@ -667,6 +728,24 @@
 							>
 								+ Add to Playlist
 							</button>
+
+							<!-- 1-Click Direct Stage View Link Copy -->
+							<button
+								type="button"
+								onclick={() =>
+									shareManager.copyTrackStageUrl(track, album, `song-hero-stage:${track.id}`)}
+								class="rounded-xl border px-4 py-3 text-sm font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
+								`song-hero-stage:${track.id}`
+									? 'border-emerald-500 bg-emerald-600 text-white'
+									: 'border-rose-500/50 bg-rose-950/50 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+								title="Copy a direct link that opens {seo.displayTitle} straight into full-screen Stage View"
+							>
+								{shareManager.quickCopiedKey === `song-hero-stage:${track.id}`
+									? '✓ Stage Link Copied!'
+									: stageMediaCues.length > 0
+										? 'Copy Story Cinema Link'
+										: 'Copy Stage Link'}
+							</button>
 						{:else}
 							<span
 								class="rounded-xl border border-amber-800/60 bg-amber-950/40 px-4 py-3 text-sm font-semibold text-amber-300"
@@ -674,6 +753,26 @@
 								Audio Master Currently in Studio Production
 							</span>
 						{/if}
+
+						<!-- Direct 1-Click Share Dialog Button (no scrolling required!) -->
+						<button
+							type="button"
+							onclick={() =>
+								shareManager.openForTrack(track, album, {
+									preferStage: stageMediaCues.length > 0
+								})}
+							class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+						>
+							<svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+								/>
+							</svg>
+							<span>Share Song</span>
+						</button>
 
 						<!-- eslint-disable svelte/no-navigation-without-resolve -->
 						<a
@@ -785,13 +884,31 @@
 					</p>
 				</div>
 				{#if track.isPlayable}
-					<button
-						type="button"
-						onclick={() => openSingAlongStage()}
-						class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-rose-600/30 transition-all hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-					>
-						<span>▶ Launch Full-Screen Story Cinema</span>
-					</button>
+					<div class="flex flex-wrap items-center gap-2.5">
+						<button
+							type="button"
+							onclick={() => openSingAlongStage()}
+							class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-rose-600/30 transition-all hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+						>
+							<span>▶ Launch Full-Screen Story Cinema</span>
+						</button>
+						<button
+							type="button"
+							onclick={() =>
+								shareManager.copyTrackStageUrl(track, album, `cinema-gallery-stage:${track.id}`)}
+							class="inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:text-sm {shareManager.quickCopiedKey ===
+							`cinema-gallery-stage:${track.id}`
+								? 'border-emerald-500 bg-emerald-600 text-white'
+								: 'border-rose-500/50 bg-slate-950/80 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+							title="Copy a direct link that opens {seo.displayTitle} straight into this Story Cinema slideshow"
+						>
+							<span>
+								{shareManager.quickCopiedKey === `cinema-gallery-stage:${track.id}`
+									? '✓ Stage Link Copied!'
+									: 'Share Stage Link'}
+							</span>
+						</button>
+					</div>
 				{/if}
 			</div>
 
@@ -1332,8 +1449,12 @@
 			subtitle="{album.artist} — {album.title}"
 			description={seo.description}
 			url={seo.canonicalUrl}
-			socialPreview={album.socialPreview}
-			sharePrompt="Share this song's lyrics, lore, and preview link with friends."
+			stageUrl={track.isPlayable ? seo.stageUrl : ''}
+			socialPreview={seo.socialPreview}
+			hasStoryCinema={stageMediaCues.length > 0}
+			sceneCount={stageMediaCues.length}
+			defaultUseStage={stageMediaCues.length > 0}
+			sharePrompt="Share this song's page or send a Direct Stage View link that opens straight into the full-screen Story Cinema slideshow & sing-along lyrics."
 		/>
 	</div>
 </article>

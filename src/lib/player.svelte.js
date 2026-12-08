@@ -181,6 +181,7 @@ export class AudioPlayer {
 	// Active track entity
 	currentTrack = $state({
 		id: '',
+		slug: '',
 		fileName: '',
 		title: '',
 		version: '',
@@ -218,6 +219,7 @@ export class AudioPlayer {
 		isRockOpera: false,
 		rockOperaSetId: '',
 		publisherBadge: '',
+		hasCustomStageProduction: false,
 		stageMedia: /** @type {Array<any>} */ ([])
 	});
 
@@ -913,6 +915,7 @@ export class AudioPlayer {
 			this.currentTrack.id = track.id || this.currentTrack.id;
 			this.currentTrack.fileName = track.fileName || this.currentTrack.fileName || '';
 			this.currentTrack.title = track.title || this.currentTrack.title;
+			this.currentTrack.slug = track.slug || this.currentTrack.slug || '';
 			this.currentTrack.version = track.version ?? this.currentTrack.version ?? '';
 			this.currentTrack.artist = track.artist || this.currentTrack.artist;
 			this.currentTrack.artistSlug = track.artistSlug || this.currentTrack.artistSlug;
@@ -944,6 +947,7 @@ export class AudioPlayer {
 			this.currentTrack.dspExempt = Boolean(track.dspExempt);
 			this.currentTrack.dspNotice = track.dspNotice || '';
 			this.currentTrack.publisherBadge = track.publisherBadge || '';
+			this.currentTrack.hasCustomStageProduction = Boolean(track.hasCustomStageProduction);
 			if (Array.isArray(track.stageMedia) && track.stageMedia.length > 0) {
 				this.currentTrack.stageMedia = track.stageMedia;
 				this.precacheStageMedia(track.stageMedia);
@@ -975,6 +979,7 @@ export class AudioPlayer {
 
 		this.currentTrack = {
 			id: track.id || '',
+			slug: track.slug || '',
 			fileName: track.fileName || '',
 			title: track.title || 'Unknown Title',
 			version: track.version || '',
@@ -1012,6 +1017,7 @@ export class AudioPlayer {
 			isRockOpera: Boolean(track.isRockOpera),
 			rockOperaSetId: track.rockOperaSetId || '',
 			publisherBadge: track.publisherBadge || '',
+			hasCustomStageProduction: Boolean(track.hasCustomStageProduction),
 			stageMedia: Array.isArray(track.stageMedia) ? track.stageMedia : []
 		};
 

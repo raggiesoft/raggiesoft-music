@@ -2,39 +2,32 @@
 	/**
 	 * @license MIT
 	 * ============================================================================
-	 * src/lib/components/ShareSection.svelte — Social Share & OpenGraph Card Preview
+	 * src/lib/components/ShareSection.svelte — Social Share & Direct Stage Link Card
 	 * ============================================================================
 	 * Plain-English Overview (100-Level JavaScript & Browser Web APIs Guide):
 	 *   What does this component do?
-	 *     Renders a live preview of how the current Artist, Album, Track, or
+	 *     Renders a live preview of how the current Artist, Album, Song, or
 	 *     Playlist link will look when pasted into Discord, iMessage, Bluesky, or
-	 *     Facebook (`1200x630` OpenGraph card), paired with four sharing options:
-	 *       1. Facebook Share Intent URL (`encodeURIComponent(url)` safely escapes
-	 *          special URL characters like `:`, `/`, and `?` inside query strings).
-	 *       2. Bluesky Compose Intent URL (pre-fills a post with title + URL).
-	 *       3. Async Clipboard API (`navigator.clipboard.writeText(url)`), which
-	 *          copies the URL to the OS clipboard and shows `"✓ Copied!"` for 2.5s.
-	 *       4. Web Share API (`navigator.share(shareData)`), which opens the native
-	 *          iOS / Android / macOS system share sheet (AirDrop, Messages, Mail)
-	 *          and gracefully falls back to copying the link on desktop browsers
-	 *          that don't support `navigator.share`!
-	 *
-	 * Modeled directly after `raggiesoft-book-library/sophia/landing.php` and
-	 * `oliver.php` so listeners have an identical, reliable sharing experience
-	 * across both the Book Library and the Audio Platform.
-	 *
-	 * Features:
-	 * 1. OpenGraph Social Card Preview: Displays the 1200x630 `socialPreview`
-	 *    image alongside the canonical share URL and metadata summary.
-	 * 2. Direct Social Intents:
-	 *    - Facebook Share (`https://www.facebook.com/sharer/sharer.php?u=...`)
-	 *    - Bluesky Compose (`https://bsky.app/intent/compose?text=...`)
-	 * 3. One-Tap Copy Link: Copies the canonical URL via `navigator.clipboard.writeText`
-	 *    with visual button state confirmation ("Copied!").
-	 * 4. Native OS Share Sheet: Invokes `navigator.share` when supported on
-	 *    iOS, Android, and macOS Safari/Chrome.
+	 *     Facebook (`1200x630` OpenGraph card), paired with:
+	 *       1. Song Link Destination Switcher (when `stageUrl` is present):
+	 *          Lets listeners choose in 1 click between sharing the **Song Page**
+	 *          (`/[artist]/[album]/[track]`) OR a **Direct Stage View Link**
+	 *          (`/[artist]/[album]/[track]?stage=1`) that opens straight into the
+	 *          Full-Screen Story Cinema slideshow (and future music videos!) &
+	 *          synchronized sing-along lyrics—plus an optional toggle to start at
+	 *          the currently viewed scene or timestamp!
+	 *       2. Facebook Share & Bluesky Compose Intent URLs (`encodeURIComponent`
+	 *          safely escapes `:`, `/`, `?`, and `&` inside query parameters).
+	 *       3. Async Clipboard API (`shareManager.copyUrl(...)`), which copies the
+	 *          selected public `https://music.raggiesoft.com` link to the OS
+	 *          clipboard and displays `"✓ Copied!"` confirmation.
+	 *       4. Web Share API (`navigator.share(shareData)`), opening the native
+	 *          iOS / Android / macOS system share sheet and gracefully falling
+	 *          back to copying the link on desktop browsers or Windows WebView2!
 	 * ============================================================================
 	 */
+	import { untrack } from 'svelte';
+	import { buildStageShareUrl, shareManager, toPublicMusicUrl } from '#lib/share.svelte.js';
 
 	// Destructure component inputs via Svelte 5 `$props()` with sensible defaults
 	let {
@@ -42,52 +35,151 @@
 		subtitle = 'Official Audio Platform',
 		description = '',
 		url = 'https://music.raggiesoft.com/',
+		stageUrl = '',
 		socialPreview = 'https://music.raggiesoft.com/og-image.jpg',
-		sharePrompt = 'Share this release with friends and fellow listeners.'
+		sharePrompt = 'Share this release with friends and fellow listeners.',
+		hasStoryCinema = false,
+		sceneCount = 0,
+		activeSceneNumber = null,
+		activeTimestampSeconds = null,
+		defaultUseStage = false
 	} = $props();
 
-	// Reactive boolean (`$state`) that flips Copy buttons green ("✓ Copied!") for 2.5 seconds
+	// Reactive toggle choosing between the standard Song Page URL (`false`) vs. Direct Stage View (`true`).
+	// `untrack(...)` reads the initial prop value cleanly on mount, and `$effect` re-syncs when switching songs!
+	let useStageLink = $state(untrack(() => Boolean(defaultUseStage && stageUrl)));
+	let includeCurrentMoment = $state(false);
 	let copied = $state(false);
+	let copiedStageDirect = $state(false);
 	/** @type {any} */
 	let copyTimer = null;
+	/** @type {any} */
+	let stageCopyTimer = null;
 
-	// `$derived(...)` automatically recomputes these social share URLs whenever `url`, `title`, or `subtitle` changes!
+	// Reset link-mode selection whenever the target `url` or `defaultUseStage` changes
+	$effect(() => {
+		const hasStage = Boolean(stageUrl);
+		const preferStage = Boolean(defaultUseStage && hasStage);
+		useStageLink = preferStage;
+		includeCurrentMoment = false;
+	});
+
+	// Determine whether the caller passed a meaningful scene (> 1) or timestamp (>= 3s)
+	let canPinCurrentMoment = $derived(
+		Boolean(
+			stageUrl &&
+				((typeof activeSceneNumber === 'number' && activeSceneNumber > 1) ||
+					(typeof activeTimestampSeconds === 'number' && activeTimestampSeconds >= 3))
+		)
+	);
+
+	// Compute the active public `https://music.raggiesoft.com` URL reflecting the user's mode toggle!
+	let resolvedStandardUrl = $derived(toPublicMusicUrl(url));
+	let resolvedStageUrl = $derived.by(() => {
+		if (!stageUrl) return '';
+		if (includeCurrentMoment && canPinCurrentMoment) {
+			return buildStageShareUrl(resolvedStandardUrl, {
+				sceneNumber: activeSceneNumber,
+				timestampSeconds: activeTimestampSeconds
+			});
+		}
+		return buildStageShareUrl(resolvedStandardUrl);
+	});
+
+	let activeShareUrl = $derived(
+		useStageLink && resolvedStageUrl ? resolvedStageUrl : resolvedStandardUrl
+	);
+
+	// `$derived(...)` automatically recomputes social share URLs whenever `activeShareUrl` changes!
 	let facebookShareUrl = $derived(
-		`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
+		`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(activeShareUrl)}`
 	);
 
-	let blueskyShareUrl = $derived(
-		`https://bsky.app/intent/compose?text=${encodeURIComponent(`Listening to "${title}" (${subtitle}) on Engine Room Records! 🎶 ${url}`)}`
-	);
+	let blueskyShareUrl = $derived.by(() => {
+		const verb =
+			useStageLink && hasStoryCinema
+				? `Watching the Story Cinema slideshow for "${title}" (${subtitle}) on The Listening Room!`
+				: useStageLink
+					? `Singing along to "${title}" (${subtitle}) in Stage View on The Listening Room!`
+					: `Listening to "${title}" (${subtitle}) on The Listening Room!`;
+		return `https://bsky.app/intent/compose?text=${encodeURIComponent(`${verb} ${activeShareUrl}`)}`;
+	});
 
 	/**
-	 * Copies the canonical link to the user's clipboard using the async Browser Clipboard API
-	 * and resets the `"Copied!"` badge back to normal after 2,500 milliseconds.
+	 * Copies the currently selected link (`activeShareUrl`) to the clipboard
+	 * and shows `"✓ Copied!"` visual feedback for 2.5 seconds.
 	 */
 	async function copyShareLink() {
-		if (typeof navigator !== 'undefined' && navigator.clipboard) {
-			try {
-				await navigator.clipboard.writeText(url);
-				copied = true;
-				if (copyTimer) clearTimeout(copyTimer);
-				copyTimer = setTimeout(() => {
-					copied = false;
-				}, 2500);
-			} catch (err) {
-				console.warn('Clipboard copy failed:', err);
-			}
+		const ok = await shareManager.copyUrl(
+			activeShareUrl,
+			'',
+			useStageLink
+				? hasStoryCinema
+					? 'Story Cinema Stage link copied to clipboard!'
+					: 'Direct Stage View link copied to clipboard!'
+				: 'Link copied to clipboard!'
+		);
+		if (ok) {
+			copied = true;
+			if (copyTimer) clearTimeout(copyTimer);
+			copyTimer = setTimeout(() => {
+				copied = false;
+			}, 2500);
+		}
+	}
+
+	/**
+	 * One-click shortcut button that switches straight to Stage View mode and copies
+	 * `resolvedStageUrl` immediately, even if the listener had "Song Page" selected!
+	 */
+	async function copyDirectStageLinkNow() {
+		if (!resolvedStageUrl) return;
+		useStageLink = true;
+		const ok = await shareManager.copyUrl(
+			resolvedStageUrl,
+			'',
+			hasStoryCinema
+				? 'Story Cinema Stage link copied to clipboard!'
+				: 'Direct Stage View link copied to clipboard!'
+		);
+		if (ok) {
+			copiedStageDirect = true;
+			if (stageCopyTimer) clearTimeout(stageCopyTimer);
+			stageCopyTimer = setTimeout(() => {
+				copiedStageDirect = false;
+			}, 2500);
+		}
+	}
+
+	/**
+	 * Opens external social share intent links cleanly in the system browser when
+	 * running inside the Windows `ListeningRoom.exe` desktop app (`WebView2`).
+	 *
+	 * @param {MouseEvent} event
+	 * @param {string} targetHref
+	 */
+	function handleExternalShareClick(event, targetHref) {
+		if (typeof window === 'undefined') return;
+		const wv = /** @type {any} */ (window).chrome?.webview;
+		if (wv && typeof wv.postMessage === 'function') {
+			event.preventDefault();
+			wv.postMessage({ type: 'OPEN_EXTERNAL_URL', url: targetHref });
 		}
 	}
 
 	/**
 	 * Invokes the native OS share sheet (`navigator.share`) if supported by the browser/device,
-	 * falling back cleanly to `copyShareLink()` on desktop browsers without native share sheets.
+	 * falling back cleanly to `copyShareLink()` on desktop browsers or Windows WebView2.
 	 */
 	async function triggerNativeShare() {
 		const shareData = {
-			title: `${title} | ${subtitle}`,
-			text: description || `Listen to ${title} on Engine Room Records`,
-			url
+			title: useStageLink ? `${title} (Stage View) | ${subtitle}` : `${title} | ${subtitle}`,
+			text:
+				description ||
+				(useStageLink
+					? `Watch & sing along to ${title} in Stage View on The Listening Room`
+					: `Listen to ${title} on The Listening Room`),
+			url: activeShareUrl
 		};
 
 		if (
@@ -108,13 +200,13 @@
 	}
 </script>
 
-<!-- Two-column responsive card (`lg:grid-cols-12`: 7 columns for share buttons, 5 columns for visual card preview) -->
+<!-- Two-column responsive card (`lg:grid-cols-12`: 7 columns for share controls, 5 columns for visual card preview) -->
 <section
 	class="overflow-hidden rounded-3xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-xl backdrop-blur-md sm:p-8"
-	aria-label="Share this page"
+	aria-label="Share {title}"
 >
 	<div class="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
-		<!-- Left Column: Share Controls & Direct Links (7 cols on lg) -->
+		<!-- Left Column: Share Controls, Stage Link Switcher & Direct Links (7 cols on lg) -->
 		<div class="space-y-4 lg:col-span-7">
 			<div
 				class="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-blue-400 uppercase"
@@ -135,33 +227,134 @@
 			</h2>
 
 			<p class="text-xs leading-relaxed text-slate-300 sm:text-sm">
-				{sharePrompt} Every page on Engine Room Records includes a custom OpenGraph social preview card
-				so your link looks great on Facebook, Bluesky, Discord, and iMessage.
+				{sharePrompt} Every link includes a widescreen social preview card for Facebook, Bluesky, Discord,
+				Slack, and iMessage.
 			</p>
+
+			<!-- Song Link Destination Switcher: Standard Song Page vs. Direct Full-Screen Stage View (`?stage=1`) -->
+			{#if resolvedStageUrl}
+				<div class="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-950/75 p-3">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<span class="text-[11px] font-bold tracking-wider text-slate-300 uppercase">
+							Where should this song link open?
+						</span>
+						{#if hasStoryCinema && sceneCount > 0}
+							<span
+								class="rounded-full border border-rose-500/45 bg-rose-950/70 px-2.5 py-0.5 text-[10px] font-bold text-rose-200"
+							>
+								Story Cinema &bull; {sceneCount} Synchronized Scenes
+							</span>
+						{/if}
+					</div>
+
+					<div
+						class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+						role="radiogroup"
+						aria-label="Choose song link destination"
+					>
+						<button
+							type="button"
+							role="radio"
+							aria-checked={!useStageLink}
+							onclick={() => (useStageLink = false)}
+							class="flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {!useStageLink
+								? 'border-blue-500/70 bg-blue-950/50 text-white shadow-sm'
+								: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
+						>
+							<span class="text-xs font-extrabold">Song Page</span>
+							<span class="mt-0.5 text-[11px] text-slate-400">
+								Lyrics, story notes, credits &amp; streaming apps
+							</span>
+						</button>
+
+						<button
+							type="button"
+							role="radio"
+							aria-checked={useStageLink}
+							onclick={() => (useStageLink = true)}
+							class="flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {useStageLink
+								? 'border-rose-500/75 bg-rose-950/50 text-white shadow-sm'
+								: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
+						>
+							<span class="text-xs font-extrabold">
+								{hasStoryCinema ? 'Direct Stage View (Story Cinema)' : 'Direct Stage View'}
+							</span>
+							<span class="mt-0.5 text-[11px] text-slate-400">
+								{hasStoryCinema
+									? 'Opens straight into the full-screen slideshow & lyrics'
+									: 'Opens straight into full-screen sing-along lyrics'}
+							</span>
+						</button>
+					</div>
+
+					{#if useStageLink && canPinCurrentMoment}
+						<label
+							class="flex cursor-pointer items-center gap-2 pt-1 text-xs font-medium text-slate-300 select-none hover:text-white"
+						>
+							<input
+								type="checkbox"
+								bind:checked={includeCurrentMoment}
+								class="h-4 w-4 rounded border-slate-700 bg-slate-900 text-rose-600 focus:ring-rose-500"
+							/>
+							<span>
+								{#if typeof activeSceneNumber === 'number' && activeSceneNumber > 1}
+									Start directly at Scene {activeSceneNumber}
+								{:else if typeof activeTimestampSeconds === 'number' && activeTimestampSeconds >= 3}
+									Start at current moment ({Math.floor(activeTimestampSeconds / 60)}:{String(
+										Math.floor(activeTimestampSeconds % 60)
+									).padStart(2, '0')})
+								{/if}
+							</span>
+						</label>
+					{/if}
+				</div>
+			{/if}
 
 			<!-- Direct URL Display Box (`select-all` highlights the full URL when clicked) -->
 			<div class="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/90 p-2.5">
 				<span class="truncate px-2 font-mono text-xs text-slate-300 select-all">
-					{url}
+					{activeShareUrl}
 				</span>
 				<button
 					type="button"
 					onclick={copyShareLink}
 					class="ml-auto shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {copied
 						? 'bg-emerald-600 text-white'
-						: 'bg-blue-600 text-white hover:bg-blue-500'}"
+						: useStageLink
+							? 'bg-rose-600 text-white hover:bg-rose-500'
+							: 'bg-blue-600 text-white hover:bg-blue-500'}"
 				>
-					{copied ? '✓ Copied!' : 'Copy URL'}
+					{copied ? '✓ Copied!' : useStageLink ? 'Copy Stage URL' : 'Copy URL'}
 				</button>
 			</div>
 
-			<!-- Action Buttons (Facebook, Bluesky, Copy Link, Native Share) -->
-			<div class="flex flex-wrap items-center gap-3 pt-2">
-				<!-- Facebook Share Intent (`rel="noopener noreferrer"` protects window security on `target="_blank"`) -->
+			<!-- Action Buttons (Copy Stage Link, Facebook, Bluesky, Copy Link, Native Share) -->
+			<div class="flex flex-wrap items-center gap-2.5 pt-1">
+				{#if resolvedStageUrl}
+					<button
+						type="button"
+						onclick={copyDirectStageLinkNow}
+						class="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:text-sm {copiedStageDirect
+							? 'border-emerald-500 bg-emerald-600 text-white'
+							: 'border-rose-500/60 bg-rose-950/60 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+					>
+						<span>
+							{copiedStageDirect
+								? '✓ Stage Link Copied!'
+								: hasStoryCinema
+									? 'Copy Story Cinema Stage Link'
+									: 'Copy Stage View Link'}
+						</span>
+					</button>
+				{/if}
+
+				<!-- Facebook Share Intent -->
+				<!-- eslint-disable svelte/no-navigation-without-resolve -->
 				<a
 					href={facebookShareUrl}
 					target="_blank"
 					rel="noopener noreferrer"
+					onclick={(e) => handleExternalShareClick(e, facebookShareUrl)}
 					class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-2.5 text-xs font-bold text-slate-200 shadow-sm transition-all hover:border-blue-500/60 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm"
 					aria-label="Share on Facebook (opens in new tab)"
 				>
@@ -178,6 +371,7 @@
 					href={blueskyShareUrl}
 					target="_blank"
 					rel="noopener noreferrer"
+					onclick={(e) => handleExternalShareClick(e, blueskyShareUrl)}
 					class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-2.5 text-xs font-bold text-slate-200 shadow-sm transition-all hover:border-sky-500/60 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:text-sm"
 					aria-label="Share on Bluesky (opens in new tab)"
 				>
@@ -188,6 +382,7 @@
 					</svg>
 					Bluesky
 				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 				<!-- Copy Link Button -->
 				<button
@@ -241,14 +436,16 @@
 						loading="lazy"
 					/>
 					<span
-						class="absolute top-2.5 right-2.5 rounded bg-black/75 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-slate-200 uppercase backdrop-blur-md"
+						class="absolute top-2.5 right-2.5 rounded px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase backdrop-blur-md {useStageLink
+							? 'bg-rose-600/90 text-white'
+							: 'bg-black/75 text-slate-200'}"
 					>
-						Social Preview
+						{useStageLink ? 'Opens in Stage View' : 'Social Preview'}
 					</span>
 				</div>
 				<div class="border-t border-slate-800/80 p-3.5">
 					<p class="font-mono text-[10px] tracking-wider text-slate-400 uppercase">
-						music.raggiesoft.com
+						music.raggiesoft.com{useStageLink ? ' • Direct Stage View' : ''}
 					</p>
 					<h3 class="mt-0.5 truncate text-sm font-bold text-white">
 						{title} — {subtitle}

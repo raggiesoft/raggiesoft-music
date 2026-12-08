@@ -1267,13 +1267,26 @@ function buildCatalog() {
 
 				// Resolve Story Cinema `stageMedia` cues: prioritize explicit beat-synced `t.stageMedia`
 				// in `tracks.json`, falling back to auto-harvested Ocean View Archives chapter scenes!
-				const rawStageMedia =
-					Array.isArray(t.stageMedia) && t.stageMedia.length > 0
-						? t.stageMedia
-						: novelTrackSceneMap.get(`${artistSlug}/${albumSlug}/${fileName}`) ||
-							novelTrackSceneMap.get(`${artistSlug}/${albumSlug}`) ||
-							[];
+				const hasExplicitStageMedia = Array.isArray(t.stageMedia) && t.stageMedia.length > 0;
+				const directTrackSceneKey = `${artistSlug}/${albumSlug}/${fileName}`;
+				const hasDirectTrackNovelScenes = novelTrackSceneMap.has(directTrackSceneKey);
+				const rawStageMedia = hasExplicitStageMedia
+					? t.stageMedia
+					: novelTrackSceneMap.get(directTrackSceneKey) ||
+						novelTrackSceneMap.get(`${artistSlug}/${albumSlug}`) ||
+						[];
 				const stageMedia = normalizeStageMediaCues(rawStageMedia, duration);
+
+				// Track-specific 16:9 OpenGraph social card (`socialPreview`):
+				// When a song has its own bespoke Story Cinema slideshow (`hasExplicitStageMedia` or a
+				// direct chapter scene match, such as "The Illusion: Syntax Error"), use its lead 16:9
+				// frame so shared song & Stage View links unfurl with the song's own visual production!
+				const trackSocialPreview = String(
+					t.socialPreview ||
+						((hasExplicitStageMedia || hasDirectTrackNovelScenes) && stageMedia[0]
+							? stageMedia[0].poster || stageMedia[0].src
+							: '')
+				).trim();
 
 				return {
 					id: `${artistSlug}-${albumSlug}-${discNum}-${trackNum}`,
@@ -1299,6 +1312,8 @@ function buildCatalog() {
 					audioUrl,
 					vttUrl,
 					vttVerified,
+					...(trackSocialPreview ? { socialPreview: trackSocialPreview } : {}),
+					...(hasExplicitStageMedia ? { hasCustomStageProduction: true } : {}),
 					...(stageMedia.length > 0 ? { stageMedia } : {}),
 					isPlayable: hasPhysicalMp3,
 					lastmod: trackLastmod

@@ -44,6 +44,7 @@
 		formatReleaseDate
 	} from '#lib/data/musicData.js';
 	import { getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
+	import { shareManager } from '#lib/share.svelte.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 	import SearchFilterModal from '#lib/components/SearchFilterModal.svelte';
 	import ShareModal from '#lib/components/ShareModal.svelte';
@@ -450,7 +451,38 @@
 										>
 											Sing Along
 										</button>
+										<button
+											type="button"
+											onclick={() =>
+												shareManager.copyTrackStageUrl(
+													item.track,
+													item.album,
+													`home-search-stage:${item.track.id}`
+												)}
+											class="rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors {shareManager.quickCopiedKey ===
+											`home-search-stage:${item.track.id}`
+												? 'border-emerald-500 bg-emerald-600 text-white'
+												: 'border-rose-500/45 bg-rose-950/45 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+											title="Copy direct Stage View link for {item.track.title}"
+										>
+											{shareManager.quickCopiedKey === `home-search-stage:${item.track.id}`
+												? '✓ Stage Link'
+												: 'Stage Link'}
+										</button>
 									{/if}
+									<button
+										type="button"
+										onclick={() =>
+											shareManager.openForTrack(item.track, item.album, {
+												preferStage:
+													Array.isArray(item.track.stageMedia) &&
+													item.track.stageMedia.length > 0
+											})}
+										class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:text-white"
+										title="Share {item.track.title}"
+									>
+										Share
+									</button>
 									<a
 										href={resolve('/[artist]/[album]/[track]', {
 											artist: item.album.artistSlug,
@@ -759,6 +791,43 @@
 							>
 								<span>Song &amp; Storyboard &rarr;</span>
 							</a>
+
+							<button
+								type="button"
+								onclick={() =>
+									shareManager.copyTrackStageUrl(
+										showcaseTrack,
+										showcaseAlbum,
+										'home-showcase-stage'
+									)}
+								class="inline-flex items-center gap-1.5 rounded-xl border px-4 py-3 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:text-sm {shareManager.quickCopiedKey ===
+								'home-showcase-stage'
+									? 'border-emerald-500 bg-emerald-600 text-white'
+									: 'border-rose-500/50 bg-rose-950/60 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+								title="Copy a direct link that opens {showcaseTrack.title} straight into the Story Cinema Stage"
+							>
+								<span>
+									{shareManager.quickCopiedKey === 'home-showcase-stage'
+										? '✓ Stage Link Copied!'
+										: 'Copy Stage Link'}
+								</span>
+							</button>
+
+							<button
+								type="button"
+								onclick={() =>
+									shareManager.openForTrack(showcaseTrack, showcaseAlbum, {
+										preferStage: true,
+										activeSceneNumber:
+											showcaseScenes.length > 0
+												? Math.min(showcasePreviewIdx + 1, showcaseScenes.length)
+												: null
+									})}
+								class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-blue-400 hover:bg-slate-800 hover:text-white sm:text-sm"
+								title="Share {showcaseTrack.title} on Bluesky, Facebook, or clipboard"
+							>
+								<span>Share</span>
+							</button>
 						</div>
 
 						<div class="flex flex-wrap items-center gap-2.5">

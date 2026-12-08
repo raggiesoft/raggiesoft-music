@@ -2,34 +2,25 @@
 	/**
 	 * @license MIT
 	 * ============================================================================
-	 * src/lib/components/ShareModal.svelte — Pop-Up Social Share Dialog Wrapper
+	 * src/lib/components/ShareModal.svelte — Pop-Up Social Share & Stage Link Dialog
 	 * ============================================================================
 	 * Plain-English Overview (100-Level JavaScript & Svelte 5 Guide):
 	 *   What does this component do, and how does it relate to `ShareSection.svelte`?
-	 *     On full Artist and Album pages, `ShareSection.svelte` is rendered inline
-	 *     near the bottom of the page. However, on grid cards (like `/discography`),
-	 *     we also want a quick "Share" button that pops open that exact same UI
-	 *     inside a centered modal overlay!
+	 *     On full Artist, Album, and Song pages, `ShareSection.svelte` is rendered
+	 *     inline near the bottom of the page. However, anywhere inside the app—from
+	 *     the top toolbar, the bottom Now-Playing bar, the Full-Screen Listening
+	 *     Stage, album tracklist rows, or grid cards—we also want a quick "Share"
+	 *     button that pops open that exact same UI inside a centered modal overlay!
 	 *
-	 *     Rather than duplicating 200 lines of Facebook / Bluesky / Clipboard code,
-	 *     `ShareModal.svelte` demonstrates **Component Composition**: it provides
-	 *     the accessible modal backdrop, close button, and `Escape` key handler,
-	 *     and renders `<ShareSection {title} {subtitle} ... />` right inside!
-	 *
-	 *   Svelte 5 `$props()` Concept:
-	 *     In Svelte 5, child components receive inputs ("props") from their parent
-	 *     by destructuring `$props()` with default fallback values (`isOpen = false`,
-	 *     `onClose = () => {}`, etc.). Notice `{title}` in `<ShareSection {title} />`—
-	 *     that is Svelte's shorthand for `title={title}`!
-	 *
-	 * Replicates the RaggieSoft Book Library share experience (OpenGraph preview
-	 * card, Facebook Share, Bluesky Compose, Copy Link, and Native Share) inside
-	 * an accessible modal dialog.
+	 *     `ShareModal.svelte` provides the accessible modal backdrop (`z-[60]` so
+	 *     it layers cleanly even above the `z-50` Full-Screen Listening Stage!),
+	 *     close button, and `Escape` key handler, forwarding all song & Stage View
+	 *     deep-link options directly into `<ShareSection />`.
 	 * ============================================================================
 	 */
 	import ShareSection from './ShareSection.svelte';
 
-	// Receive modal state (`isOpen`, `onClose` callback) and OpenGraph card metadata from parent
+	// Receive modal state (`isOpen`, `onClose` callback) and OpenGraph + Stage View metadata from parent
 	let {
 		isOpen = false,
 		onClose = () => {},
@@ -37,27 +28,38 @@
 		subtitle = '',
 		description = '',
 		url = '',
-		socialPreview = ''
+		stageUrl = '',
+		socialPreview = '',
+		sharePrompt = 'Share this release with friends and fellow listeners.',
+		hasStoryCinema = false,
+		sceneCount = 0,
+		activeSceneNumber = null,
+		activeTimestampSeconds = null,
+		defaultUseStage = false
 	} = $props();
 
 	/**
-	 * Closes modal on Escape key press (`WCAG 2.1 AA` keyboard dismissal requirement).
+	 * Closes modal on Escape key press (`WCAG 2.1 AA` keyboard dismissal requirement),
+	 * stopping propagation so pressing `Escape` inside the Share dialog while the
+	 * Listening Stage is open behind it closes ONLY the Share dialog!
+	 *
 	 * @param {KeyboardEvent} e
 	 */
 	function handleKeydown(e) {
 		if (isOpen && e.key === 'Escape') {
+			e.stopPropagation();
 			onClose();
 		}
 	}
 </script>
 
-<!-- Listen globally for `Escape` key presses while this component is mounted -->
-<svelte:window onkeydown={handleKeydown} />
+<!-- Listen in capture phase so Escape dismisses ShareModal before any underlying Stage modal -->
+<svelte:window onkeydowncapture={handleKeydown} />
 
 <!-- Only render the modal overlay DOM when `isOpen` is `true` -->
 {#if isOpen}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+		class="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
 		role="dialog"
 		aria-modal="true"
 		aria-label="Share {title}"
@@ -89,8 +91,21 @@
 				</svg>
 			</button>
 
-			<!-- Forward all metadata props to `ShareSection` using Svelte's `{propName}` attribute shorthand -->
-			<ShareSection {title} {subtitle} {description} {url} {socialPreview} />
+			<!-- Forward all metadata & Direct Stage View props to `ShareSection` -->
+			<ShareSection
+				{title}
+				{subtitle}
+				{description}
+				{url}
+				{stageUrl}
+				{socialPreview}
+				{sharePrompt}
+				{hasStoryCinema}
+				{sceneCount}
+				{activeSceneNumber}
+				{activeTimestampSeconds}
+				{defaultUseStage}
+			/>
 		</div>
 	</div>
 {/if}

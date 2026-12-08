@@ -49,6 +49,7 @@
 		hasFourthwallStore
 	} from '#lib/data/musicData.js';
 	import { buildAlbumJsonLdScript, buildAlbumSeoMeta } from '#lib/seo.js';
+	import { parseStageDeepLink, shareManager } from '#lib/share.svelte.js';
 	import ShareSection from '#lib/components/ShareSection.svelte';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 
@@ -153,9 +154,6 @@
 	let deepLinkedTrackId = $state(/** @type {string | null} */ (null));
 	let lastHandledDeepLinkKey = '';
 
-	// Track ID whose direct deep-link was recently copied to clipboard
-	let copiedTrackId = $state(/** @type {string | null} */ (null));
-
 	let deepLinkedTrack = $derived(
 		deepLinkedTrackId ? album.tracks.find((t) => t.id === deepLinkedTrackId) || null : null
 	);
@@ -243,12 +241,19 @@
 			page.url.searchParams.get('play') ||
 			page.url.searchParams.get('song') ||
 			'';
-		const rawHash = page.url.hash && page.url.hash !== '#share-album-section' ? page.url.hash : '';
+		const rawHash =
+			page.url.hash &&
+			page.url.hash !== '#share-album-section' &&
+			page.url.hash !== '#stage' &&
+			page.url.hash !== '#cinema'
+				? page.url.hash
+				: '';
 		const targetQuery = trackParam || rawHash;
 
 		if (!targetQuery) return;
 
-		const deepLinkKey = `${album.id}::${targetQuery}`;
+		const stageReq = parseStageDeepLink(page.url);
+		const deepLinkKey = `${album.id}::${targetQuery}::${stageReq.openStage ? 'stage' : 'page'}`;
 		if (deepLinkKey === lastHandledDeepLinkKey) return;
 
 		const matchedTrack = findTrackByDeepLink(targetQuery, album.tracks);
@@ -258,7 +263,29 @@
 		deepLinkedTrackId = matchedTrack.id;
 		expandedTrackId = matchedTrack.id;
 
-		if (dspManager.autoplayDeepLinks && matchedTrack.isPlayable) {
+		if (stageReq.openStage && matchedTrack.isPlayable) {
+			const shouldAutoStart = Boolean(dspManager.autoplayDeepLinks);
+			const queue = formatAlbumQueue(album);
+			const trackIndex = queue.findIndex(
+				(t) => t.id === matchedTrack.id || (t.isrc && t.isrc === matchedTrack.isrc)
+			);
+			if (trackIndex !== -1) {
+				player.loadQueue(queue, trackIndex, shouldAutoStart);
+				const scenes = Array.isArray(matchedTrack.stageMedia) ? matchedTrack.stageMedia : [];
+				let seekSec = stageReq.timestampSeconds;
+				if (
+					seekSec === null &&
+					stageReq.sceneNumber !== null &&
+					scenes.length >= stageReq.sceneNumber
+				) {
+					seekSec = Number(scenes[stageReq.sceneNumber - 1]?.start ?? 0);
+				}
+				if (typeof seekSec === 'number' && seekSec > 0) {
+					setTimeout(() => player.seek(seekSec), 90);
+				}
+			}
+			player.toggleStage(true);
+		} else if (dspManager.autoplayDeepLinks && matchedTrack.isPlayable) {
 			playTrack(matchedTrack);
 		}
 
@@ -270,23 +297,6 @@
 			}
 		});
 	});
-
-	/**
-	 * Copies the canonical standalone song URL for a specific track on this album.
-	 * @param {any} track
-	 */
-	async function copyTrackDeepLink(track) {
-		const shareUrl = `https://music.raggiesoft.com/${album.artistSlug}/${album.slug}/${track.slug}`;
-		try {
-			await navigator.clipboard.writeText(shareUrl);
-			copiedTrackId = track.id;
-			setTimeout(() => {
-				if (copiedTrackId === track.id) copiedTrackId = null;
-			}, 2500);
-		} catch {
-			// Fallback if clipboard permission is unavailable
-		}
-	}
 
 	/**
 	 * Toggles lore and lyrics details for the specified track.
@@ -860,12 +870,13 @@
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						{/if}
 
-						<!-- Share Album Button -->
-						<a
-							href="#share-album-section"
-							class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+						<!-- Share Album Button (Opens Share Dialog directly with zero scrolling!) -->
+						<button
+							type="button"
+							onclick={() => shareManager.openForAlbum(album)}
+							class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 						>
-							<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+							<svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 								<path
 									stroke-linecap="round"
 									stroke-linejoin="round"
@@ -873,8 +884,8 @@
 									d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
 								/>
 							</svg>
-							Share Album
-						</a>
+							<span>Share Album</span>
+						</button>
 
 						<!-- Deep-Dive Story & Novel Lore Links -->
 						{#if album.loreLinks && album.loreLinks.length > 0}
@@ -1472,13 +1483,37 @@
 											Song Page &rarr;
 										</a>
 
+										{#if track.isPlayable}
+											<button
+												type="button"
+												onclick={() =>
+													shareManager.copyTrackStageUrl(
+														track,
+														album,
+														`album-track-stage:${track.id}`
+													)}
+												class="rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
+												`album-track-stage:${track.id}`
+													? 'border-emerald-500 bg-emerald-600 text-white'
+													: 'border-rose-500/45 bg-rose-950/45 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+												title="Copy a direct link that opens {track.title} straight into full-screen Stage View"
+											>
+												{shareManager.quickCopiedKey === `album-track-stage:${track.id}`
+													? '✓ Stage Link'
+													: 'Stage Link'}
+											</button>
+										{/if}
+
 										<button
 											type="button"
-											onclick={() => copyTrackDeepLink(track)}
+											onclick={() =>
+												shareManager.openForTrack(track, album, {
+													preferStage: Array.isArray(track.stageMedia) && track.stageMedia.length > 0
+												})}
 											class="rounded-lg border border-slate-700/60 bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-blue-500/50 hover:bg-slate-700 hover:text-blue-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-											title="Copy direct link to {track.title}"
+											title="Share {track.title} (Song Page or Direct Stage View link)"
 										>
-											{copiedTrackId === track.id ? '✓ Link Copied' : '🔗 Link'}
+											Share
 										</button>
 
 										{#if track.isPlayable && track.audioUrl}

@@ -65,6 +65,7 @@
 	import { offlineAudioManager } from '#lib/offlineAudio.svelte.js';
 	import { listenerVault } from '#lib/listenerVault.svelte.js';
 	import { player } from '#lib/player.svelte.js';
+	import { shareManager } from '#lib/share.svelte.js';
 
 	// Persistent UI components rendered once at the bottom of the root layout.
 	import Player from '#lib/components/Player.svelte';
@@ -73,6 +74,7 @@
 	import ListeningStageModal from '#lib/components/ListeningStageModal.svelte';
 	import LinerBookletModal from '#lib/components/LinerBookletModal.svelte';
 	import OfflineAndVaultModal from '#lib/components/OfflineAndVaultModal.svelte';
+	import ShareModal from '#lib/components/ShareModal.svelte';
 
 	// SVELTE 5 RUNE — `$props()`:
 	// Every layout receives a special `children` snippet prop representing the
@@ -236,6 +238,9 @@
 					player.vaultModalInitialTab = 'backup';
 					player.isVaultModalOpen = true;
 					break;
+				case 'music-share':
+					shareManager.openForCurrentContext(page, player);
+					break;
 				case 'music-addons':
 					player.vaultModalInitialTab = 'addons';
 					player.isVaultModalOpen = true;
@@ -329,11 +334,14 @@
 					break;
 				case 'NAVIGATE_MUSIC':
 					if (typeof msg.path === 'string' && msg.path.startsWith('/')) {
-						const querySuffix = msg.trackSlug
-							? `?track=${encodeURIComponent(msg.trackSlug)}`
-							: '';
+						const qp = new SvelteURLSearchParams();
+						if (msg.trackSlug) qp.set('track', String(msg.trackSlug));
+						if (msg.openStage) qp.set('stage', '1');
+						const querySuffix = qp.toString() ? `?${qp.toString()}` : '';
 						goto(resolve(/** @type {any} */ (`${msg.path}${querySuffix}`))).then(() => {
-							if (msg.startPlayback && !msg.trackSlug) {
+							if (msg.openStage) {
+								setTimeout(() => player.toggleStage(true), 180);
+							} else if (msg.startPlayback && !msg.trackSlug) {
 								setTimeout(triggerPrimaryPagePlay, 250);
 							}
 						});
@@ -612,6 +620,7 @@
 					{ "id": "music-favorites", "menu": "Music",     "label": "Favorite Songs & Albums...",    "shortLabel": "Favorites",   "icon": "bookmark",         "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": true,  "classicShowLabel": false, "compactStrip": false },
 					{ "id": "music-addons",    "menu": "Music",     "label": "Album Add-Ons...",              "shortLabel": "Add-Ons",     "icon": "folder-add",       "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": false, "compactStrip": false },
 					{ "id": "music-backup",    "menu": "Music",     "label": "Backup & Restore Collection...", "shortLabel": "Backup",     "icon": "save-disk",        "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": false, "compactStrip": false },
+					{ "id": "music-share",     "menu": "Music",     "label": "Share Page or Song Link...",    "shortLabel": "Share",       "icon": "globe",            "ribbonTab": "Music",      "ribbonGroup": "Share",          "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true, "dividerBefore": true },
 					{ "id": "view-stage",      "menu": "View",      "label": "Listening Stage (Full Screen)", "shortLabel": "Stage",       "icon": "focus-maximize",   "ribbonTab": "Appearance", "ribbonGroup": "Display",        "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true, "dividerBefore": true },
 					{ "id": "nav-settings",    "menu": "View",      "label": "Color Theme & Preferences",     "shortLabel": "Appearance",  "icon": "moon-theme",       "href": "/settings",         "ribbonTab": "Appearance", "ribbonGroup": "Display",        "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true },
 					{ "id": "play-toggle",     "menu": "Playback",  "label": "Play or Pause",                 "shortLabel": "Play/Pause",  "icon": "play-build",       "shortcut": "Space",         "ribbonTab": "Now Playing","ribbonGroup": "Controls",       "classicToolbar": false, "compactStrip": false },
@@ -792,6 +801,31 @@
 					</a>
 				</nav>
 
+				<!-- Direct Share Button on Mobile Header -->
+				<button
+					type="button"
+					onclick={() => shareManager.openForCurrentContext(page, player)}
+					class="flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+					aria-label="Share current page or song link"
+					title="Share Link or Direct Stage View"
+				>
+					<svg
+						class="h-4 w-4 text-blue-400"
+						fill="none"
+						viewBox="0 0 24 24"
+						stroke="currentColor"
+						aria-hidden="true"
+					>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+						/>
+					</svg>
+					<span class="hidden sm:inline">Share</span>
+				</button>
+
 				<!-- Global Search & Filter Menu Button -->
 				<button
 					type="button"
@@ -955,6 +989,16 @@
 					class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2.5 text-left text-slate-200"
 				>
 					💾 Backup &amp; Favorites
+				</button>
+				<button
+					type="button"
+					onclick={() => {
+						mobileMenuOpen = false;
+						shareManager.openForCurrentContext(page, player);
+					}}
+					class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-blue-500/40 bg-blue-950/35 px-3 py-2.5 text-center text-blue-200"
+				>
+					🔗 Share Current Page or Stage View Link
 				</button>
 			</nav>
 		</div>
@@ -1184,6 +1228,35 @@
 
 <!-- Saved Offline Music, Favorites, Portable Backup & Indie Album Add-Ons Modal -->
 <OfflineAndVaultModal />
+
+<!-- Global Social Share & Direct Stage View Link Modal -->
+<ShareModal
+	isOpen={shareManager.isOpen}
+	onClose={() => shareManager.closeModal()}
+	title={shareManager.modalData.title}
+	subtitle={shareManager.modalData.subtitle}
+	description={shareManager.modalData.description}
+	url={shareManager.modalData.url}
+	stageUrl={shareManager.modalData.stageUrl}
+	socialPreview={shareManager.modalData.socialPreview}
+	sharePrompt={shareManager.modalData.sharePrompt}
+	hasStoryCinema={shareManager.modalData.hasStoryCinema}
+	sceneCount={shareManager.modalData.sceneCount}
+	activeSceneNumber={shareManager.modalData.activeSceneNumber}
+	activeTimestampSeconds={shareManager.modalData.activeTimestampSeconds}
+	defaultUseStage={shareManager.modalData.defaultUseStage}
+/>
+
+<!-- Polite Clipboard / Share Confirmation Toast -->
+{#if shareManager.toastMessage}
+	<div
+		class="pointer-events-none fixed bottom-24 left-1/2 z-[70] -translate-x-1/2 rounded-full border border-emerald-400/50 bg-slate-900/95 px-4 py-2 text-xs font-bold text-emerald-200 shadow-2xl backdrop-blur-md"
+		role="status"
+		aria-live="polite"
+	>
+		✓ {shareManager.toastMessage}
+	</div>
+{/if}
 
 <!-- Persistent Global Audio Player -->
 <Player />

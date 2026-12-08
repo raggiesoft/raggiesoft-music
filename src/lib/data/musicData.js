@@ -67,6 +67,8 @@ import rawCatalog from './musicCatalog.json';
  * @property {string} audioUrl
  * @property {string} [vttUrl]
  * @property {boolean} [vttVerified]
+ * @property {string} [socialPreview]
+ * @property {boolean} [hasCustomStageProduction]
  * @property {boolean} [isPlayable]
  * @property {string} [lastmod]
  * @property {Array<{ start: number, end?: number | null, kind: string, src: string, poster?: string, alt: string, kicker: string, caption: string, bookUrl?: string, bookSlug?: string }>} [stageMedia]
@@ -480,7 +482,7 @@ export function formatAlbumQueue(album) {
 			artistLoreUrl: album.artistLoreUrl || '',
 			loreUrl: album.loreUrl || '',
 			artwork: album.artwork,
-			socialPreview: album.socialPreview,
+			socialPreview: t.socialPreview || album.socialPreview,
 			year: album.year,
 			temporalCoverage: album.temporalCoverage,
 			spotifyId: album.spotifyId || '',
@@ -958,7 +960,7 @@ export function formatSingleTrackForPlayer(track, album) {
 		artistLoreUrl: album.artistLoreUrl || '',
 		loreUrl: album.loreUrl || '',
 		artwork: album.artwork,
-		socialPreview: album.socialPreview,
+		socialPreview: track.socialPreview || album.socialPreview,
 		year: album.year,
 		temporalCoverage: album.temporalCoverage,
 		spotifyId: album.spotifyId || '',

@@ -34,6 +34,7 @@
 	import { player, SOUND_PRESETS } from '#lib/player.svelte.js';
 	import { listenerVault, getCompanionNovelInfo } from '#lib/listenerVault.svelte.js';
 	import { formatStardustMarkdown } from '#lib/data/musicData.js';
+	import { shareManager } from '#lib/share.svelte.js';
 
 	// Active right-hand pane mode inside the stage (`'lyrics'` or `'story'`)
 	let stagePane = $state(/** @type {'lyrics' | 'story'} */ ('lyrics'));
@@ -285,7 +286,7 @@
 			phase += 0.045;
 
 			for (let i = 0; i < barCount; i++) {
-				let ratio = 0.16;
+				let ratio;
 				if (prefersReducedMotion || !player.isPlaying) {
 					// Calm static studio horizon arch when paused or Reduce Motion is enabled
 					const centerDist = Math.abs(i - (barCount - 1) / 2) / (barCount / 2);
@@ -477,6 +478,39 @@
 					</button>
 				</div>
 
+				<!-- Direct Stage Link Quick Copy + Full Share Options -->
+				{#if player.currentTrack.id && player.currentTrack.artistSlug && player.currentTrack.albumSlug}
+					<button
+						type="button"
+						onclick={() =>
+							shareManager.copyTrackStageUrl(player.currentTrack, undefined, 'stage-ribbon-copy')}
+						class="rounded-lg border px-3 py-1.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
+						'stage-ribbon-copy'
+							? 'border-emerald-400 bg-emerald-600 text-white'
+							: 'border-rose-500/60 bg-rose-950/70 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+						title="Copy a direct link that opens this exact song straight into Stage View"
+					>
+						{shareManager.quickCopiedKey === 'stage-ribbon-copy'
+							? '✓ Stage Link Copied'
+							: 'Copy Stage Link'}
+					</button>
+
+					<button
+						type="button"
+						onclick={() =>
+							shareManager.openForTrack(player.currentTrack, undefined, {
+								preferStage: true,
+								activeSceneNumber: hasStoryCinema && activeSlideIdx >= 0 ? activeSlideIdx + 1 : null,
+								activeTimestampSeconds:
+									player.currentTime >= 3 ? Math.floor(player.currentTime) : null
+							})}
+						class="rounded-lg border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+						title="Share this song or Story Cinema Stage View on Bluesky, Facebook, or clipboard"
+					>
+						Share
+					</button>
+				{/if}
+
 				<button
 					type="button"
 					onclick={() => player.toggleStage(false)}
@@ -550,7 +584,28 @@
 								class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent"
 							></div>
 
-							<div class="absolute top-3 left-3 flex items-center gap-2">
+							<!-- One-Click Play Overlay when arriving from a shared `?stage=1` link (`autoplay = false` until user clicks!) -->
+							{#if !player.isPlaying && player.currentTrack.audioUrl}
+								<div class="absolute inset-0 z-[3] flex items-center justify-center bg-slate-950/25">
+									<button
+										type="button"
+										onclick={() => player.play()}
+										class="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-rose-600/95 px-6 py-3 text-sm font-extrabold text-white shadow-2xl shadow-rose-950/70 backdrop-blur-md transition-transform hover:scale-105 hover:bg-rose-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-300 sm:text-base"
+										aria-label="Play {player.currentTrack.title} in Story Cinema Stage"
+									>
+										<svg class="h-5 w-5 translate-x-0.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+											<path d="M8 5v14l11-7z" />
+										</svg>
+										<span>
+											{player.currentTime > 1
+												? 'Resume Story Cinema'
+												: `Play Story Cinema (${stageMediaCues.length} ${stageMediaCues.length === 1 ? 'Scene' : 'Scenes'})`}
+										</span>
+									</button>
+								</div>
+							{/if}
+
+							<div class="absolute top-3 left-3 z-[4] flex items-center gap-2">
 								<span
 									class="rounded-full border border-white/15 bg-slate-950/80 px-2.5 py-1 font-mono text-[11px] font-bold text-white backdrop-blur-md"
 								>
@@ -568,7 +623,7 @@
 							</div>
 
 							{#if stageMediaCues.length > 1}
-								<div class="absolute right-3 bottom-3 flex items-center gap-1.5">
+								<div class="absolute right-3 bottom-3 z-[4] flex items-center gap-1.5">
 									<button
 										type="button"
 										onclick={() => stepCinemaSlide(-1)}

@@ -45,6 +45,7 @@
 	import { resolve } from '$app/paths';
 	import { player } from '#lib/player.svelte.js';
 	import { listenerVault } from '#lib/listenerVault.svelte.js';
+	import { shareManager } from '#lib/share.svelte.js';
 	import {
 		buildSongFamilyComparisonQueue,
 		formatReleaseDate,
@@ -1213,7 +1214,7 @@
 							</div>
 
 							{#if player.currentTrack.albumSlug && player.currentTrack.artistSlug}
-								<div class="flex items-center justify-between border-t border-slate-800/80 pt-3">
+								<div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
 									<a
 										href={resolve('/[artist]/[album]', {
 											artist: player.currentTrack.artistSlug,
@@ -1232,6 +1233,19 @@
 											/>
 										</svg>
 									</a>
+
+									<button
+										type="button"
+										onclick={() =>
+											shareManager.openForTrack(player.currentTrack, undefined, {
+												preferStage:
+													Array.isArray(player.currentTrack.stageMedia) &&
+													player.currentTrack.stageMedia.length > 0
+											})}
+										class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-700 hover:text-white"
+									>
+										<span>Share Song / Stage Link</span>
+									</button>
 								</div>
 							{/if}
 						</div>
@@ -1717,6 +1731,33 @@
 			>
 				{player.cues.length > 0 ? 'Sing Along' : 'Stage'}
 			</button>
+
+			<!-- Direct Share Button for Active Song (Song Page or Direct Stage View Link) -->
+			{#if player.currentTrack.id && player.currentTrack.artistSlug && player.currentTrack.albumSlug}
+				<button
+					type="button"
+					onclick={() =>
+						shareManager.openForTrack(player.currentTrack, undefined, {
+							preferStage:
+								Array.isArray(player.currentTrack.stageMedia) &&
+								player.currentTrack.stageMedia.length > 0,
+							activeTimestampSeconds:
+								player.currentTime >= 3 ? Math.floor(player.currentTime) : null
+						})}
+					aria-label="Share current song or direct Stage View link"
+					title="Share Song or Direct Stage View Link"
+					class="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+				>
+					<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+						/>
+					</svg>
+				</button>
+			{/if}
 
 			<!-- Lore / Lyrics Drawer Toggle Button -->
 			<button
