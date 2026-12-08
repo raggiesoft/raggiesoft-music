@@ -37,6 +37,8 @@
 	import { player } from '#lib/player.svelte.js';
 	import { dspManager } from '#lib/dspPreference.svelte.js';
 	import { playlistManager } from '#lib/playlists.svelte.js';
+	import { offlineAudioManager } from '#lib/offlineAudio.svelte.js';
+	import { listenerVault, getCompanionNovelInfo } from '#lib/listenerVault.svelte.js';
 	import {
 		buildSongFamilyComparisonQueue,
 		formatAlbumQueue,
@@ -127,6 +129,22 @@
 
 	let albumTotalSeconds = $derived(discs.reduce((acc, d) => acc + (d.totalSeconds || 0), 0));
 	let albumTotalDurationFormatted = $derived(formatCdMinutesSeconds(albumTotalSeconds));
+	let isAlbumSavedOffline = $derived(
+		offlineAudioManager.isAlbumSaved(album.artistSlug, album.slug)
+	);
+	let isSavingAlbumNow = $derived(
+		offlineAudioManager.activeKey === offlineAudioManager.albumKey(album.artistSlug, album.slug)
+	);
+	let isAlbumFavorite = $derived(listenerVault.isAlbumFavorite(album.artistSlug, album.slug));
+	let isHqAlbumInstalled = $derived(
+		listenerVault.isHighQualityInstalled(album.artistSlug, album.slug)
+	);
+	let companionNovel = $derived(getCompanionNovelInfo(album));
+
+	async function handleSaveAlbumOffline() {
+		const queue = formatAlbumQueue(album);
+		await offlineAudioManager.saveAlbumOffline(album, queue);
+	}
 
 	// Active track expanded for lore/lyrics accordion view
 	let expandedTrackId = $state(/** @type {string | null} */ (null));
@@ -508,6 +526,13 @@
 								Rock Opera ⚡
 							</span>
 						{/if}
+						{#if isHqAlbumInstalled}
+							<span
+								class="rounded-md border border-amber-400/50 bg-amber-950/85 px-2.5 py-0.5 text-xs font-bold tracking-wider text-amber-200 uppercase shadow-sm"
+							>
+								★ High-Quality Studio Audio
+							</span>
+						{/if}
 						{#if album.albumType === 'live'}
 							<span
 								class="rounded-md border border-rose-600/50 bg-rose-950/80 px-2.5 py-0.5 text-xs font-bold tracking-wider text-rose-300 uppercase shadow-sm"
@@ -756,6 +781,56 @@
 									/>
 								</svg>
 								<span>Free 128kbps MP3 (.zip)</span>
+							</a>
+							<!-- eslint-enable svelte/no-navigation-without-resolve -->
+						{/if}
+
+						<!-- Save Album Offline, Digital Liner Booklet & Favorite Buttons -->
+						{#if album.status !== 'coming-soon'}
+							<button
+								type="button"
+								disabled={isSavingAlbumNow}
+								onclick={handleSaveAlbumOffline}
+								class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50"
+							>
+								{#if isSavingAlbumNow}
+									<span>{offlineAudioManager.progressLabel || 'Saving Offline…'}</span>
+								{:else if isAlbumSavedOffline}
+									<span>Saved Offline ✓</span>
+								{:else}
+									<span>Save Offline</span>
+								{/if}
+							</button>
+						{/if}
+
+						<button
+							type="button"
+							onclick={() => player.openBooklet(album)}
+							class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+						>
+							<span>Album Booklet</span>
+						</button>
+
+						<button
+							type="button"
+							onclick={() => listenerVault.toggleFavoriteAlbum(album.artistSlug, album.slug)}
+							aria-pressed={isAlbumFavorite}
+							class="flex items-center gap-1.5 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {isAlbumFavorite
+								? 'border-rose-400/60 bg-rose-950/50 text-rose-200 hover:bg-rose-900/50'
+								: 'border-slate-700/80 bg-slate-800/90 text-slate-200 hover:border-slate-600 hover:bg-slate-700 hover:text-white'}"
+						>
+							<span>{isAlbumFavorite ? '♥ Favorite' : '♡ Favorite'}</span>
+						</button>
+
+						{#if companionNovel && (!album.loreLinks || album.loreLinks.length === 0)}
+							<!-- eslint-disable svelte/no-navigation-without-resolve -->
+							<a
+								href={companionNovel.webUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-950/40 px-4 py-3 text-sm font-semibold text-blue-200 transition-colors hover:border-blue-400 hover:bg-blue-900/50 hover:text-white"
+							>
+								<span>Companion Novel: {companionNovel.bookTitle} &rarr;</span>
 							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						{/if}

@@ -44,6 +44,7 @@
 	 */
 	import { resolve } from '$app/paths';
 	import { player } from '#lib/player.svelte.js';
+	import { listenerVault } from '#lib/listenerVault.svelte.js';
 	import {
 		buildSongFamilyComparisonQueue,
 		formatReleaseDate,
@@ -157,10 +158,10 @@
 		}
 	});
 
-	// EFFECT 4: Synchronize `<audio>` volume (`0.0` to `1.0`) and boolean `.muted` property
+	// EFFECT 4: Synchronize `<audio>` volume (`0.0` to `1.0`, modulated by optional playlist crossfade) and boolean `.muted`
 	$effect(() => {
 		if (!audioElement) return;
-		audioElement.volume = player.volume;
+		audioElement.volume = player.effectiveElementVolume;
 		audioElement.muted = player.isMuted;
 	});
 
@@ -280,11 +281,12 @@
 <audio
 	bind:this={audioElement}
 	src={player.currentTrack.audioUrl || undefined}
+	crossorigin={player.useCorsAnonymous ? 'anonymous' : undefined}
 	loop={player.repeatMode === 'one'}
 	preload={player.isPlaying ? 'auto' : 'none'}
 	ontimeupdate={() => {
 		if (!isScrubbing && audioElement) {
-			player.currentTime = audioElement.currentTime;
+			player.handleTimeTick(audioElement.currentTime);
 		}
 	}}
 	onloadedmetadata={() => {
@@ -297,6 +299,11 @@
 	oncanplay={() => (player.isLoading = false)}
 	onended={() => player.onTrackEnded()}
 	onerror={() => {
+		if (player.useCorsAnonymous && !player.corsSafeMode && player.currentTrack.audioUrl) {
+			// Automatic fallback for third-party Indie Add-On streams without CORS headers
+			player.corsSafeMode = true;
+			return;
+		}
 		player.error = 'Unable to stream audio track.';
 		player.isLoading = false;
 	}}
@@ -1497,6 +1504,15 @@
 					<p class="truncate text-[11px] text-slate-400 sm:text-xs">
 						{player.currentTrack.artist || 'Select a track to preview (128kbps)'}
 					</p>
+					{#if !player.currentTrack.id && player.hasSavedSession}
+						<button
+							type="button"
+							onclick={() => player.resumeLastSession(true)}
+							class="ml-1 shrink-0 rounded-full border border-blue-400/50 bg-blue-600/20 px-2.5 py-0.5 text-[10px] font-bold text-blue-200 transition hover:bg-blue-600 hover:text-white"
+						>
+							Continue Listening &rarr;
+						</button>
+					{/if}
 				</div>
 			</div>
 		</div>
@@ -1647,6 +1663,46 @@
 					/>
 				</div>
 			{/if}
+
+			<!-- Quick Favorite Toggle, Sound Preset Pill & Full-Screen Listening Stage Button -->
+			{#if player.currentTrack.id}
+				<button
+					type="button"
+					onclick={() => listenerVault.toggleFavoriteTrack(player.currentTrack.id)}
+					aria-pressed={listenerVault.isTrackFavorite(player.currentTrack.id)}
+					aria-label={listenerVault.isTrackFavorite(player.currentTrack.id)
+						? 'Remove song from Favorites'
+						: 'Save song to Favorites'}
+					title={listenerVault.isTrackFavorite(player.currentTrack.id)
+						? 'Saved in Favorites'
+						: 'Save to Favorites'}
+					class="hidden rounded-lg p-1.5 text-sm transition sm:inline-flex {listenerVault.isTrackFavorite(
+						player.currentTrack.id
+					)
+						? 'text-rose-400 hover:bg-slate-800'
+						: 'text-slate-400 hover:bg-slate-800 hover:text-white'}"
+				>
+					{listenerVault.isTrackFavorite(player.currentTrack.id) ? '♥' : '♡'}
+				</button>
+			{/if}
+
+			<button
+				type="button"
+				onclick={() => player.cycleSoundPreset()}
+				class="hidden rounded-lg border border-slate-700/80 bg-slate-800/80 px-2 py-1 text-[11px] font-bold text-slate-200 transition hover:border-blue-400 hover:text-white xl:inline-flex"
+				title="Switch Sound Preset ({player.activeSoundPresetMeta.label})"
+			>
+				{player.activeSoundPresetMeta.shortLabel}
+			</button>
+
+			<button
+				type="button"
+				onclick={() => player.toggleStage(true)}
+				class="hidden rounded-lg border border-blue-500/40 bg-blue-950/50 px-2.5 py-1 text-[11px] font-bold text-blue-200 transition hover:bg-blue-600 hover:text-white sm:inline-flex"
+				title="Open Full-Screen Listening Stage with large lyrics and ambient visualizer"
+			>
+				Stage
+			</button>
 
 			<!-- Lore / Lyrics Drawer Toggle Button -->
 			<button

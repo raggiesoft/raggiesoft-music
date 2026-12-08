@@ -1,51 +1,113 @@
 /**
  * @license MIT
  * ============================================================================
- * src/lib/player.svelte.js — Global Reactive Audio Player & WebVTT State Engine
+ * src/lib/player.svelte.js — Global Reactive Audio Player, WebVTT Lyric Engine,
+ * Gapless Prebuffer, Sound Presets & Companion Sync Controller
  * ============================================================================
- * Plain-English Overview (100-Level JavaScript & Svelte 5 Runes Guide):
+ * Plain-English Overview (100-Level JavaScript, Svelte 5 Runes & Web Audio Guide):
  *   How does music keep playing seamlessly even when you click from an Album
- *   page to `/playlists` or `/discography`?
+ *   page to `/playlists`, `/radio`, or `/discography`?
  *     In SvelteKit, `Player.svelte` sits in the persistent root `+layout.svelte`,
  *     and all of its brainpower lives right here in `player.svelte.js`!
  *     Because this file ends in `.svelte.js`, its `AudioPlayer` class uses
  *     Svelte 5 Runes (`$state` and `$derived`) to store one global source of
  *     truth (`export const player = new AudioPlayer()`):
  *       - `$state(...)` variables hold live changing data: `isPlaying`,
- *         `currentTime`, `duration`, `volume`, `queue`, `currentTrack`, and
- *         parsed `cues` (karaoke lyric lines).
+ *         `currentTime`, `duration`, `volume`, `queue`, `currentTrack`,
+ *         `soundPreset`, `crossfadeSeconds`, `isStageOpen`, and parsed `cues`.
  *       - `$derived(...)` properties act like live spreadsheet formulas:
  *         `activeCue` automatically finds whichever lyric line matches
  *         `currentTime` ~4 times per second, and `progressPercent` computes
  *         the scrubber bar width (`0` to `100%`) automatically!
  *
- *   Special Engine Room Feature — ISRC Continuous Playback:
- *     Every commercial recording has a unique 12-character ISRC ("International
- *     Standard Recording Code", like a fingerprint for a specific audio master).
- *     If a song from a 1987 studio album is currently playing at `1:42` and you
- *     click that exact same recording on a compilation album, `loadTrack()`
- *     compares their ISRCs—updating the album cover and liner notes on screen
- *     WITHOUT restarting the audio stream from `0:00`!
- *
- * Key Responsibilities:
- * 1. Global Playback State: Tracks playing/paused status, current time, duration,
- *    volume, mute state, and buffering indicators.
- * 2. Rock Opera & Continuous Playback Queue: Supports seamless queue playback so
- *    multi-part rock operas (e.g., The Paper Wall's 'Static & Silence' or The Stardust
- *    Engine's multi-disc live albums) automatically flow from one track to the next.
- * 3. Media Session API Synchronization: Synchronizes metadata (track, artist, album,
- *    high-resolution artwork) and hardware/system media key events (lockscreen, keyboard).
- * 4. Synchronized WebVTT Lyrics: Automatically manages active lyrics/cues derived from
- *    the active track's playback timestamp.
- * 5. Accessibility (WCAG 2.1 AA): Provides semantic values, formatted time strings, and
- *    state flags for screen-reader live regions.
+ *   Key Engine Room Capabilities Built Into `AudioPlayer`:
+ *     1. ISRC Continuous Playback:
+ *        If a song from a studio album is playing at `1:42` and you click that
+ *        exact same recording on a compilation album, `loadTrack()` matches
+ *        their 12-character ISRC codes—updating album artwork and liner notes
+ *        WITHOUT restarting the audio stream from `0:00`!
+ *     2. True Gapless Next-Track Pre-Buffering & Rock-Opera-Safe Crossfade:
+ *        During the final 25 seconds of a song, `_prebufferNextTrack()` quietly
+ *        warms up the next song in a background `Audio` buffer so multi-part
+ *        Rock Operas (*Static & Silence*, *Hard Reset Live*, *Ad Astra*) step
+ *        into the next track with near-zero dead air. If optional playlist
+ *        crossfade (`2s`–`6s`) is turned on, `isContiguousAlbumOrOperaPair()`
+ *        automatically bypasses crossfade inside sequential album / Rock Opera
+ *        blocks so narrative transitions stay razor-sharp!
+ *     3. Consumer-Friendly Web Audio Sound Presets & Stage Visualizer:
+ *        Uses a lazy Web Audio API chain (`BiquadFilterNode` Low/Mid/High bands
+ *        + soft `DynamicsCompressorNode` + `AnalyserNode`) to offer four warm,
+ *        jargon-free sound shapes (*Studio Original*, *Warm Vinyl*, *Clear
+ *        Vocals*, *Late-Night Soft*) and feed frequency bars into the
+ *        Full-Screen **Listening Stage**!
  * ============================================================================
  */
 
 import { dspManager } from './dspPreference.svelte.js';
+import { listenerVault } from './listenerVault.svelte.js';
+
+const AUDIO_PREFS_STORAGE_KEY = 'engine_room_audio_prefs_v1';
+
+/**
+ * Everyday, zero-jargon consumer sound presets shared 1:1:1 across
+ * the PWA, macOS (`ListeningRoom`), and Windows (`ListeningRoom.exe`).
+ */
+export const SOUND_PRESETS = [
+	{
+		id: 'studio',
+		label: 'Studio Original',
+		shortLabel: 'Original',
+		description: 'Balanced, untouched album master exactly as mixed.',
+		lowGainDb: 0,
+		midGainDb: 0,
+		highGainDb: 0,
+		compress: false
+	},
+	{
+		id: 'vinyl',
+		label: 'Warm Vinyl',
+		shortLabel: 'Warm Vinyl',
+		description: 'Rich low-end warmth with gently rounded treble.',
+		lowGainDb: 3.5,
+		midGainDb: 0.5,
+		highGainDb: -2.2,
+		compress: false
+	},
+	{
+		id: 'vocals',
+		label: 'Clear Vocals',
+		shortLabel: 'Clear Vocals',
+		description: 'Brings lead singing and story lyrics forward cleanly.',
+		lowGainDb: -1.5,
+		midGainDb: 3.8,
+		highGainDb: 1.2,
+		compress: false
+	},
+	{
+		id: 'night',
+		label: 'Late-Night Soft',
+		shortLabel: 'Late-Night',
+		description: 'Smooths sudden loud drum and guitar peaks for quiet rooms.',
+		lowGainDb: -2.0,
+		midGainDb: 1.8,
+		highGainDb: -1.5,
+		compress: true
+	}
+];
+
+/**
+ * Optional playlist transition crossfade choices (automatically bypassed inside
+ * sequential album runs and Rock Opera blocks!).
+ */
+export const CROSSFADE_OPTIONS = [
+	{ seconds: 0, label: 'Off (Pure Gapless)' },
+	{ seconds: 2, label: 'Gentle (2 Seconds)' },
+	{ seconds: 4, label: 'Smooth (4 Seconds)' },
+	{ seconds: 6, label: 'Radio Blend (6 Seconds)' }
+];
 
 export class AudioPlayer {
-	// Primary playback state — Svelte 5 `$state()` makes every field reactive across all `.svelte` components!
+	// Primary reactive playback state
 	isPlaying = $state(false);
 	currentTime = $state(0);
 	duration = $state(0);
@@ -54,37 +116,55 @@ export class AudioPlayer {
 	isLoading = $state(false);
 	error = $state(/** @type {string | null} */ (null));
 
-	// Drawer / Modal overlay state for expanded lyrics & canonical lore view (`Player.svelte` bottom sheet)
+	// Bottom-sheet drawer state (`Player.svelte`)
 	isExpanded = $state(false);
 	drawerTab = $state(
 		/** @type {'lyrics-lore' | 'versions' | 'queue' | 'credits'} */ ('lyrics-lore')
 	);
 
-	// Playback speed (`0.5` to `2.0`) and optional auto-pause sleep timer
+	// Global lockstep workspace modals & immersive views
+	isStageOpen = $state(false);
+	isOfflineModalOpen = $state(false);
+	isVaultModalOpen = $state(false);
+	vaultModalInitialTab = $state(/** @type {'backup' | 'addons' | 'favorites'} */ ('backup'));
+	bookletAlbum = $state(/** @type {any | null} */ (null));
+
+	// Playback speed (`0.5` to `2.0`), sound shaping preset, crossfade, & sleep timer
 	playbackRate = $state(1);
+	soundPreset = $state(/** @type {'studio' | 'vinyl' | 'vocals' | 'night'} */ ('studio'));
+	crossfadeSeconds = $state(0);
+	corsSafeMode = $state(false);
+
 	sleepTimerMinutes = $state(/** @type {number | null} */ (null));
 	sleepTimerEnd = $state(/** @type {number | null} */ (null));
-	// Non-reactive internal timer ID returned by `setTimeout(...)` so we can cancel it via `clearTimeout(...)`
 	_sleepTimeout = /** @type {any} */ (null);
 
-	// Direct reference to the mounted HTML5 `<audio>` DOM element in `Player.svelte` & reactive play trigger counter.
-	// Why do we call `this._audioElement.play()` synchronously inside click handlers AND increment `_playTrigger`?
-	// Mobile browsers (especially iOS Safari) block `audio.play()` unless it is called directly inside a user tap gesture!
+	// Direct DOM `<audio>` element reference & synchronous gesture play counter
 	_audioElement = /** @type {HTMLAudioElement | null} */ (null);
 	_playTrigger = $state(0);
+
+	// Off-DOM next-track prebuffer + active crossfade envelope multiplier (`0.0`..`1.0`)
+	_preloadAudio = /** @type {HTMLAudioElement | null} */ (null);
+	_prebufferedUrl = '';
+	_fadeGainMultiplier = $state(1);
+	_fadeInterval = /** @type {any} */ (null);
+	_lastSessionSaveMs = 0;
+	_lastBroadcastKey = '';
+
+	// Optional Web Audio API EQ, soft compressor, & frequency analyser nodes
+	_audioCtx = /** @type {AudioContext | null} */ (null);
+	_sourceNode = /** @type {MediaElementAudioSourceNode | null} */ (null);
+	_boundElement = /** @type {HTMLAudioElement | null} */ (null);
+	_lowFilter = /** @type {BiquadFilterNode | null} */ (null);
+	_midFilter = /** @type {BiquadFilterNode | null} */ (null);
+	_highFilter = /** @type {BiquadFilterNode | null} */ (null);
+	_compressor = /** @type {DynamicsCompressorNode | null} */ (null);
+	_masterGain = /** @type {GainNode | null} */ (null);
+	_analyser = /** @type {AnalyserNode | null} */ (null);
 
 	// Queue playback modes: Shuffle toggle and 3-way Repeat cycle (`'none'` -> `'all'` -> `'one'`)
 	isShuffle = $state(false);
 	repeatMode = $state(/** @type {'none' | 'all' | 'one'} */ ('none'));
-
-	/**
-	 * Registers the underlying HTMLAudioElement from Player.svelte so seek/repeat/play
-	 * commands act directly and synchronously on the DOM audio engine.
-	 * @param {HTMLAudioElement | null} el
-	 */
-	setAudioElement(el) {
-		this._audioElement = el;
-	}
 
 	// Local session persistence flag
 	hasSavedSession = $state(false);
@@ -95,12 +175,13 @@ export class AudioPlayer {
 	);
 	_isrcNoticeTimeout = /** @type {any} */ (null);
 
-	// Gentle Option-B DSP / Fourthwall Nudge Banner (shown when a track finishes if DSP/Store links exist)
+	// Gentle Option-B DSP / Storefront Nudge Banner
 	showDspNudgeBanner = $state(false);
 
 	// Active track entity
 	currentTrack = $state({
 		id: '',
+		fileName: '',
 		title: '',
 		version: '',
 		artist: '',
@@ -132,40 +213,291 @@ export class AudioPlayer {
 		storeStandardUrl: '',
 		storeAudiophileUrl: '',
 		dspExempt: false,
-		dspNotice: ''
+		dspNotice: '',
+		radioBlockTitle: '',
+		isRockOpera: false,
+		rockOperaSetId: '',
+		publisherBadge: ''
 	});
 
-	// Active playback queue for seamless album / rock opera sequencing
+	// Active playback queue & current track index
 	queue = $state(/** @type {Array<any>} */ ([]));
 	currentIndex = $state(-1);
 
-	// Synchronized WebVTT cues: [{ start: number, end: number, text: string }]
+	// Synchronized WebVTT cues: `[{ start: number, end: number, text: string }]`
 	cues = $state(/** @type {Array<{ start: number, end: number, text: string }>} */ ([]));
 
-	// Derived state calculations (`$derived` automatically recomputes whenever `currentIndex`, `queue`,
-	// `cues`, `currentTime`, or `duration` changes—no manual event listeners needed!)
+	// Reactive derived values
 	hasPrevious = $derived(this.currentIndex > 0);
 	hasNext = $derived(this.currentIndex >= 0 && this.currentIndex < this.queue.length - 1);
 
-	// Active synchronized lyric cue corresponding to the current audio playback head:
-	// `.find(...)` returns the first `{ start, end, text }` cue where `start <= currentTime <= end`.
 	activeCue = $derived(
 		this.cues.find((c) => this.currentTime >= c.start && this.currentTime <= c.end) || null
 	);
 
-	// Formatted human-readable timestamp strings (mm:ss), e.g., `125` seconds -> `"2:05"`
+	activeCueIndex = $derived(
+		this.activeCue ? this.cues.indexOf(this.activeCue) : -1
+	);
+
 	formattedCurrentTime = $derived(this.formatTime(this.currentTime));
 	formattedDuration = $derived(this.formatTime(this.duration));
 
-	// Percentage head for progress sliders and scrubbers (`0` to `100`), guarded against divide-by-zero (`duration > 0`)
 	progressPercent = $derived(
 		this.duration > 0 ? Math.min(100, (this.currentTime / this.duration) * 100) : 0
 	);
 
+	effectiveElementVolume = $derived(
+		Math.max(0, Math.min(1, this.volume * this._fadeGainMultiplier))
+	);
+
+	activeSoundPresetMeta = $derived(
+		SOUND_PRESETS.find((p) => p.id === this.soundPreset) || SOUND_PRESETS[0]
+	);
+
 	/**
-	 * Formats a numeric second value into an accessible mm:ss string.
-	 * Uses integer division (`Math.floor(totalSeconds / 60)`) for minutes and the
-	 * remainder/modulo operator (`totalSeconds % 60`) for leftover seconds, padding `< 10` with `'0'`.
+	 * Determines whether `<audio>` can safely attach `crossorigin="anonymous"`
+	 * for Web Audio EQ & Stage visualization (`assets.raggiesoft.com` and same-origin
+	 * paths support CORS; `corsSafeMode` automatically drops `crossorigin` if any
+	 * custom imported third-party URL lacks CORS headers!).
+	 */
+	useCorsAnonymous = $derived.by(() => {
+		if (this.corsSafeMode) return false;
+		const u = this.currentTrack.audioUrl || '';
+		if (!u) return true;
+		if (u.startsWith('/') || u.startsWith('blob:')) return true;
+		return u.includes('raggiesoft.com') || u.includes('raggiesoft.app');
+	});
+
+	/**
+	 * Hydrates saved audio shaping preferences & last-played session on client mount.
+	 */
+	initPreferences() {
+		if (typeof window === 'undefined') return;
+		try {
+			const raw = localStorage.getItem(AUDIO_PREFS_STORAGE_KEY);
+			if (raw) {
+				const parsed = JSON.parse(raw);
+				if (SOUND_PRESETS.some((p) => p.id === parsed?.soundPreset)) {
+					this.soundPreset = parsed.soundPreset;
+				}
+				if (typeof parsed?.crossfadeSeconds === 'number') {
+					this.crossfadeSeconds = Math.max(0, Math.min(6, parsed.crossfadeSeconds));
+				}
+				if (typeof parsed?.volume === 'number') {
+					this.volume = Math.max(0, Math.min(1, parsed.volume));
+				}
+			}
+		} catch {
+			// Ignore storage restrictions
+		}
+		this.checkSavedSession();
+	}
+
+	persistAudioPrefs() {
+		if (typeof window === 'undefined') return;
+		try {
+			localStorage.setItem(
+				AUDIO_PREFS_STORAGE_KEY,
+				JSON.stringify({
+					soundPreset: this.soundPreset,
+					crossfadeSeconds: this.crossfadeSeconds,
+					volume: this.volume
+				})
+			);
+		} catch {
+			// Ignore
+		}
+	}
+
+	/**
+	 * Registers the underlying `HTMLAudioElement` from `Player.svelte`.
+	 * @param {HTMLAudioElement | null} el
+	 */
+	setAudioElement(el) {
+		this._audioElement = el;
+		if (el && this.soundPreset !== 'studio' && this.useCorsAnonymous) {
+			this.ensureWebAudioGraph();
+		}
+	}
+
+	/**
+	 * Lazily wires the HTML5 `<audio>` element into a 3-band Web Audio API
+	 * filter + soft night-compressor + frequency analyser graph.
+	 *
+	 * Plain-English Signal Flow:
+	 *   `<audio>` -> Low Shelf (110 Hz) -> Vocal Presence Peak (1.8 kHz)
+	 *             -> High Shelf (7.5 kHz) -> Optional Soft Compressor / Bypass
+	 *             -> Frequency Analyser -> Speakers (`audioCtx.destination`)
+	 */
+	ensureWebAudioGraph() {
+		if (
+			typeof window === 'undefined' ||
+			!this._audioElement ||
+			!this.useCorsAnonymous
+		) {
+			return false;
+		}
+		if (this._sourceNode && this._boundElement === this._audioElement) {
+			this.applySoundPresetNodes();
+			if (this._audioCtx && this._audioCtx.state === 'suspended') {
+				this._audioCtx.resume().catch(() => {});
+			}
+			return true;
+		}
+
+		const AudioCtx =
+			window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
+		if (!AudioCtx) return false;
+
+		try {
+			if (!this._audioCtx) {
+				this._audioCtx = new AudioCtx();
+			}
+			this._sourceNode = this._audioCtx.createMediaElementSource(this._audioElement);
+			this._boundElement = this._audioElement;
+
+			this._lowFilter = this._audioCtx.createBiquadFilter();
+			this._lowFilter.type = 'lowshelf';
+			this._lowFilter.frequency.value = 110;
+
+			this._midFilter = this._audioCtx.createBiquadFilter();
+			this._midFilter.type = 'peaking';
+			this._midFilter.frequency.value = 1800;
+			this._midFilter.Q.value = 0.95;
+
+			this._highFilter = this._audioCtx.createBiquadFilter();
+			this._highFilter.type = 'highshelf';
+			this._highFilter.frequency.value = 7500;
+
+			this._compressor = this._audioCtx.createDynamicsCompressor();
+			this._compressor.threshold.value = -24;
+			this._compressor.knee.value = 24;
+			this._compressor.ratio.value = 3.5;
+			this._compressor.attack.value = 0.015;
+			this._compressor.release.value = 0.25;
+
+			this._masterGain = this._audioCtx.createGain();
+			this._masterGain.gain.value = 1.0;
+
+			this._analyser = this._audioCtx.createAnalyser();
+			this._analyser.fftSize = 64;
+			this._analyser.smoothingTimeConstant = 0.82;
+
+			this._sourceNode.connect(this._lowFilter);
+			this._lowFilter.connect(this._midFilter);
+			this._midFilter.connect(this._highFilter);
+			this.applySoundPresetNodes();
+
+			if (this._audioCtx.state === 'suspended') {
+				this._audioCtx.resume().catch(() => {});
+			}
+			return true;
+		} catch (err) {
+			console.warn('Web Audio preset chain skipped (using direct output):', err);
+			return false;
+		}
+	}
+
+	/**
+	 * Updates Biquad filter decibel gains and soft-compressor routing to match `this.soundPreset`.
+	 */
+	applySoundPresetNodes() {
+		if (
+			!this._audioCtx ||
+			!this._lowFilter ||
+			!this._midFilter ||
+			!this._highFilter ||
+			!this._compressor ||
+			!this._masterGain ||
+			!this._analyser
+		) {
+			return;
+		}
+
+		const preset =
+			SOUND_PRESETS.find((p) => p.id === this.soundPreset) || SOUND_PRESETS[0];
+		const now = this._audioCtx.currentTime;
+
+		this._lowFilter.gain.setTargetAtTime(preset.lowGainDb, now, 0.04);
+		this._midFilter.gain.setTargetAtTime(preset.midGainDb, now, 0.04);
+		this._highFilter.gain.setTargetAtTime(preset.highGainDb, now, 0.04);
+
+		try {
+			this._highFilter.disconnect();
+			this._compressor.disconnect();
+			this._masterGain.disconnect();
+			this._analyser.disconnect();
+		} catch {
+			// Safe re-wire
+		}
+
+		if (preset.compress) {
+			this._masterGain.gain.setTargetAtTime(1.12, now, 0.04);
+			this._highFilter.connect(this._compressor);
+			this._compressor.connect(this._masterGain);
+		} else {
+			this._masterGain.gain.setTargetAtTime(1.0, now, 0.04);
+			this._highFilter.connect(this._masterGain);
+		}
+
+		this._masterGain.connect(this._analyser);
+		this._analyser.connect(this._audioCtx.destination);
+	}
+
+	/**
+	 * Selects one of the 4 consumer sound presets (`studio` | `vinyl` | `vocals` | `night`).
+	 * @param {string} presetId
+	 */
+	setSoundPreset(presetId) {
+		const valid = SOUND_PRESETS.find((p) => p.id === presetId);
+		if (!valid) return;
+		this.soundPreset = /** @type {any} */ (valid.id);
+		this.persistAudioPrefs();
+		if (this.soundPreset !== 'studio' || this._sourceNode) {
+			if (this.ensureWebAudioGraph()) {
+				this.applySoundPresetNodes();
+			}
+		}
+	}
+
+	/**
+	 * Cycles to the next sound preset from toolbar / stage pill buttons.
+	 */
+	cycleSoundPreset() {
+		const idx = SOUND_PRESETS.findIndex((p) => p.id === this.soundPreset);
+		const next = SOUND_PRESETS[(idx + 1) % SOUND_PRESETS.length];
+		this.setSoundPreset(next.id);
+	}
+
+	/**
+	 * Sets playlist crossfade duration (`0`, `2`, `4`, or `6` seconds).
+	 * Automatically bypassed inside sequential album runs and Rock Operas!
+	 * @param {number} seconds
+	 */
+	setCrossfadeSeconds(seconds) {
+		const clamped = [0, 2, 4, 6].includes(Number(seconds)) ? Number(seconds) : 0;
+		this.crossfadeSeconds = clamped;
+		this.persistAudioPrefs();
+	}
+
+	/**
+	 * Fills `targetBins` (`Uint8Array`) with live `0..255` frequency magnitudes for
+	 * the Listening Stage ambient visualizer (returns `false` if Web Audio isn't active).
+	 * @param {Uint8Array} targetBins
+	 * @returns {boolean}
+	 */
+	sampleVisualizerBins(targetBins) {
+		if (!this._analyser || !this.isPlaying) return false;
+		try {
+			this._analyser.getByteFrequencyData(/** @type {any} */ (targetBins));
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	/**
+	 * Formats a numeric second value into an accessible `mm:ss` string.
 	 * @param {number} totalSeconds
 	 * @returns {string}
 	 */
@@ -178,15 +510,17 @@ export class AudioPlayer {
 
 	/**
 	 * Initiates playback of the currently loaded track.
-	 * Note: `HTMLMediaElement.play()` returns a JavaScript `Promise`! If a browser's
-	 * autoplay policy blocks playback before the user has interacted with the page,
-	 * the Promise rejects—catching it resets `this.isPlaying = false` so the UI button
-	 * never gets stuck showing "Pause" while audio is silent.
 	 */
 	play() {
 		if (this.currentTrack.audioUrl) {
 			this.isPlaying = true;
 			this._playTrigger += 1;
+			if (this._audioCtx && this._audioCtx.state === 'suspended') {
+				this._audioCtx.resume().catch(() => {});
+			}
+			if (this.soundPreset !== 'studio' && this.useCorsAnonymous) {
+				this.ensureWebAudioGraph();
+			}
 			if (this._audioElement) {
 				if (this._audioElement.ended) {
 					this._audioElement.currentTime = 0;
@@ -200,17 +534,20 @@ export class AudioPlayer {
 					});
 				}
 			}
+			this.broadcastCompanionState();
 		}
 	}
 
 	/**
-	 * Pauses playback.
+	 * Pauses playback and saves exact resume position.
 	 */
 	pause() {
 		this.isPlaying = false;
 		if (this._audioElement && !this._audioElement.paused) {
 			this._audioElement.pause();
 		}
+		this.saveSession();
+		this.broadcastCompanionState();
 	}
 
 	/**
@@ -231,12 +568,15 @@ export class AudioPlayer {
 	seek(time) {
 		const maxDur =
 			this.duration ||
-			(this._audioElement && !isNaN(this._audioElement.duration) ? this._audioElement.duration : 0);
+			(this._audioElement && !isNaN(this._audioElement.duration)
+				? this._audioElement.duration
+				: 0);
 		const targetTime = maxDur > 0 ? Math.max(0, Math.min(maxDur, time)) : Math.max(0, time);
 		this.currentTime = targetTime;
 		if (this._audioElement) {
 			this._audioElement.currentTime = targetTime;
 		}
+		this.saveSession();
 	}
 
 	/**
@@ -248,14 +588,15 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Sets the audio volume level.
-	 * @param {number} level - Value between 0.0 and 1.0
+	 * Sets the audio volume level (`0.0` to `1.0`).
+	 * @param {number} level
 	 */
 	setVolume(level) {
 		this.volume = Math.max(0, Math.min(1, level));
 		if (this.volume > 0 && this.isMuted) {
 			this.isMuted = false;
 		}
+		this.persistAudioPrefs();
 	}
 
 	/**
@@ -266,10 +607,191 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Toggles the expanded now-playing drawer (lore & lyrics).
+	 * Toggles the expanded now-playing drawer (lore, lyrics, versions & queue).
 	 */
 	toggleExpanded() {
 		this.isExpanded = !this.isExpanded;
+	}
+
+	/**
+	 * Opens or closes the Full-Screen **Listening Stage** (`F11` / Stage pill).
+	 * @param {boolean} [forceState]
+	 */
+	toggleStage(forceState) {
+		this.isStageOpen = typeof forceState === 'boolean' ? forceState : !this.isStageOpen;
+		if (this.isStageOpen && this.isPlaying && this.useCorsAnonymous) {
+			this.ensureWebAudioGraph();
+		}
+	}
+
+	/**
+	 * Opens the Digital Liner-Notes Booklet modal for a given album (or current track's album).
+	 * @param {any} albumData
+	 */
+	openBooklet(albumData) {
+		this.bookletAlbum = albumData || null;
+	}
+
+	/**
+	 * Called ~4x/sec from `Player.svelte`'s `ontimeupdate` handler:
+	 *   1. Pre-buffers the upcoming song in the final 25 seconds for gapless transitions.
+	 *   2. Applies smooth end-of-song fade-out ONLY when playlist crossfade is enabled
+	 *      AND the upcoming song is NOT part of a sequential album or Rock Opera block!
+	 *   3. Throttles `localStorage` session checkpoints every 5 seconds and broadcasts
+	 *      synchronized lyric changes to RaggieSoft Book Reader!
+	 *
+	 * @param {number} newTime
+	 */
+	handleTimeTick(newTime) {
+		this.currentTime = newTime;
+
+		const remaining = this.duration > 0 ? this.duration - newTime : Infinity;
+		const upcoming = this.peekUpcomingTrack();
+
+		// 1. Pre-buffer upcoming audio stream in background so transition is instant
+		if (upcoming?.audioUrl && remaining <= 25 && remaining > 0) {
+			this.prebufferAudioUrl(upcoming.audioUrl);
+		}
+
+		// 2. Optional Playlist Crossfade ramp (strictly bypassed inside Rock Operas & contiguous album tracks!)
+		if (
+			this.crossfadeSeconds > 0 &&
+			upcoming &&
+			!this.isContiguousAlbumOrOperaPair(this.currentTrack, upcoming) &&
+			this.duration > this.crossfadeSeconds * 2 &&
+			remaining <= this.crossfadeSeconds &&
+			remaining > 0.15
+		) {
+			this._fadeGainMultiplier = Math.max(0.08, remaining / this.crossfadeSeconds);
+		} else if (!this._fadeInterval && this._fadeGainMultiplier !== 1) {
+			this._fadeGainMultiplier = 1;
+		}
+
+		// 3. Throttled Continue-Listening checkpoint (every 5 seconds)
+		const nowMs = Date.now();
+		if (nowMs - this._lastSessionSaveMs >= 5000) {
+			this._lastSessionSaveMs = nowMs;
+			this.saveSession();
+		}
+
+		// 4. Broadcast live Now-Playing + active lyric line to Book Reader whenever cue changes
+		this.broadcastCompanionState();
+	}
+
+	/**
+	 * Returns `true` when `curr` and `next` belong to a contiguous album sequence
+	 * or Rock Opera block where crossfading must be bypassed in favor of pure gapless flow.
+	 * @param {any} curr
+	 * @param {any} next
+	 */
+	isContiguousAlbumOrOperaPair(curr, next) {
+		if (!curr || !next) return false;
+		if (curr.isRockOpera || next.isRockOpera) return true;
+		if (curr.rockOperaSetId && curr.rockOperaSetId === next.rockOperaSetId) return true;
+		if (curr.radioBlockTitle && curr.radioBlockTitle === next.radioBlockTitle) return true;
+		if (
+			curr.albumSlug &&
+			curr.albumSlug === next.albumSlug &&
+			Number(curr.disc || 1) === Number(next.disc || 1) &&
+			Number(next.track) === Number(curr.track) + 1 &&
+			!this.isShuffle
+		) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Peeks at the next sequential track in `queue` without mutating playback state.
+	 */
+	peekUpcomingTrack() {
+		if (this.repeatMode === 'one' || this.isShuffle) return null;
+		if (this.hasNext) {
+			return this.queue[this.currentIndex + 1] || null;
+		}
+		if (this.repeatMode === 'all' && this.queue.length > 0) {
+			return this.queue[0] || null;
+		}
+		return null;
+	}
+
+	/**
+	 * Warms the browser's HTTP / Service Worker cache for `nextUrl` in an off-DOM
+	 * `Audio` element (strictly client-side so SSR HTML keeps `<audio preload="none">`).
+	 * @param {string} nextUrl
+	 */
+	prebufferAudioUrl(nextUrl) {
+		if (typeof window === 'undefined' || !nextUrl || this._prebufferedUrl === nextUrl) {
+			return;
+		}
+		this._prebufferedUrl = nextUrl;
+		try {
+			if (!this._preloadAudio) {
+				this._preloadAudio = new Audio();
+				this._preloadAudio.preload = 'auto';
+				this._preloadAudio.volume = 0;
+			}
+			this._preloadAudio.src = nextUrl;
+			this._preloadAudio.load();
+		} catch {
+			// Non-fatal
+		}
+	}
+
+	/**
+	 * Gently ramps `_fadeGainMultiplier` back to `1.0` at the start of a crossfaded playlist track.
+	 * @param {any} prevTrack
+	 * @param {any} nextTrack
+	 */
+	startCrossfadeInIfNeeded(prevTrack, nextTrack) {
+		if (this._fadeInterval) {
+			clearInterval(this._fadeInterval);
+			this._fadeInterval = null;
+		}
+		if (
+			this.crossfadeSeconds <= 0 ||
+			!prevTrack?.id ||
+			this.isContiguousAlbumOrOperaPair(prevTrack, nextTrack)
+		) {
+			this._fadeGainMultiplier = 1;
+			return;
+		}
+
+		this._fadeGainMultiplier = 0.15;
+		const steps = Math.max(8, this.crossfadeSeconds * 10);
+		const stepMs = (this.crossfadeSeconds * 1000) / steps;
+		let count = 0;
+		this._fadeInterval = setInterval(() => {
+			count += 1;
+			this._fadeGainMultiplier = Math.min(1, 0.15 + (0.85 * count) / steps);
+			if (count >= steps) {
+				this._fadeGainMultiplier = 1;
+				clearInterval(this._fadeInterval);
+				this._fadeInterval = null;
+			}
+		}, stepMs);
+	}
+
+	/**
+	 * Sends deduplicated Now-Playing + lyric cue updates to Book Reader (`BroadcastChannel` + `WebView2`).
+	 */
+	broadcastCompanionState() {
+		if (!this.currentTrack?.title) return;
+		const lyricText = this.activeCue?.text ? this.activeCue.text.replace(/\s+/g, ' ').trim() : '';
+		const key = `${this.currentTrack.id}|${this.isPlaying}|${lyricText}`;
+		if (key === this._lastBroadcastKey) return;
+		this._lastBroadcastKey = key;
+
+		listenerVault.broadcastNowPlayingTelemetry({
+			title: this.currentTrack.title,
+			artist: this.currentTrack.artist,
+			album: this.currentTrack.album,
+			artistSlug: this.currentTrack.artistSlug,
+			albumSlug: this.currentTrack.albumSlug,
+			lyric: lyricText,
+			positionLabel: `${this.formattedCurrentTime} / ${this.formattedDuration}`,
+			isPlaying: this.isPlaying
+		});
 	}
 
 	/**
@@ -292,9 +814,6 @@ export class AudioPlayer {
 		}, 4500);
 	}
 
-	/**
-	 * Manually dismisses the gentle ISRC notice banner.
-	 */
 	dismissIsrcNotice() {
 		this.isrcNotice = null;
 		if (this._isrcNoticeTimeout) {
@@ -304,40 +823,34 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Loads an individual track and begins playback.
-	 *
-	 * ARCHITECTURAL RULE (ISRC as Absolute Source of Truth):
-	 * If the requested track has the identical ISRC code as the track currently loaded
-	 * or playing (and `forceRestart` is false), the player preserves continuous playback
-	 * without resetting to 0:00, without interrupting the audio stream, and gently informs the listener.
-	 *
+	 * Loads an individual track and optionally begins playback (preserving ISRC continuity!).
 	 * @param {any} track
 	 * @param {boolean} [autoPlay=true]
 	 * @param {boolean} [forceRestart=false]
 	 */
 	loadTrack(track, autoPlay = true, forceRestart = false) {
+		const previousSnapshot = this.currentTrack?.id ? { ...this.currentTrack } : null;
 		const currentIsrc = (this.currentTrack.isrc || '').trim().toUpperCase();
 		const targetIsrc = (track.isrc || '').trim().toUpperCase();
 		const isSameAudioUrl = Boolean(
 			this.currentTrack.audioUrl && track.audioUrl && this.currentTrack.audioUrl === track.audioUrl
 		);
 
-		// Check if target track has the identical ISRC and an existing audio stream is active/loaded
 		const isSameSongByIsrc = Boolean(
 			!forceRestart &&
-			currentIsrc &&
-			targetIsrc &&
-			currentIsrc === targetIsrc &&
-			(this.currentTrack.audioUrl || this.currentTime > 0) &&
-			!(this._audioElement && this._audioElement.ended)
+				currentIsrc &&
+				targetIsrc &&
+				currentIsrc === targetIsrc &&
+				(this.currentTrack.audioUrl || this.currentTime > 0) &&
+				!(this._audioElement && this._audioElement.ended)
 		);
 
 		if (isSameSongByIsrc) {
 			const previousAlbum = this.currentTrack.album;
 			const isDifferentAlbum = track.album && track.album !== previousAlbum;
 
-			// Seamlessly update metadata to match new album context without resetting playhead
 			this.currentTrack.id = track.id || this.currentTrack.id;
+			this.currentTrack.fileName = track.fileName || this.currentTrack.fileName || '';
 			this.currentTrack.title = track.title || this.currentTrack.title;
 			this.currentTrack.version = track.version ?? this.currentTrack.version ?? '';
 			this.currentTrack.artist = track.artist || this.currentTrack.artist;
@@ -369,39 +882,35 @@ export class AudioPlayer {
 			this.currentTrack.storeAudiophileUrl = track.storeAudiophileUrl || '';
 			this.currentTrack.dspExempt = Boolean(track.dspExempt);
 			this.currentTrack.dspNotice = track.dspNotice || '';
+			this.currentTrack.publisherBadge = track.publisherBadge || '';
 
 			if (!this.hasActiveExternalSupportLinks(this.currentTrack)) {
 				this.showDspNudgeBanner = false;
 			}
-
-			// If current track lacked audioUrl, fall back to target's url
 			if (!this.currentTrack.audioUrl && track.audioUrl) {
 				this.currentTrack.audioUrl = track.audioUrl;
 			}
-
-			// Update VTT lyrics if different
 			if (track.vttUrl && track.vttUrl !== this.currentTrack.vttUrl) {
 				this.currentTrack.vttUrl = track.vttUrl;
 				this.fetchVttCues(track.vttUrl);
 			}
-
-			// Ensure playing if autoPlay requested
 			if (autoPlay) {
 				this.play();
 			}
-
-			// Gently notify the listener that playback continues across releases
 			if (isDifferentAlbum) {
 				this.notifySameSong(track);
 			}
-
 			this.saveSession();
+			this.broadcastCompanionState();
 			return;
 		}
 
-		// Standard Track Loading (starts from 0:00)
+		// Reset CORS fallback flag on fresh track load
+		this.corsSafeMode = false;
+
 		this.currentTrack = {
 			id: track.id || '',
+			fileName: track.fileName || '',
 			title: track.title || 'Unknown Title',
 			version: track.version || '',
 			artist: track.artist || 'Unknown Artist',
@@ -433,7 +942,11 @@ export class AudioPlayer {
 			storeStandardUrl: track.storeStandardUrl || '',
 			storeAudiophileUrl: track.storeAudiophileUrl || '',
 			dspExempt: Boolean(track.dspExempt),
-			dspNotice: track.dspNotice || ''
+			dspNotice: track.dspNotice || '',
+			radioBlockTitle: track.radioBlockTitle || '',
+			isRockOpera: Boolean(track.isRockOpera),
+			rockOperaSetId: track.rockOperaSetId || '',
+			publisherBadge: track.publisherBadge || ''
 		};
 
 		if (!this.hasActiveExternalSupportLinks(this.currentTrack)) {
@@ -456,6 +969,7 @@ export class AudioPlayer {
 		}
 
 		if (autoPlay) {
+			this.startCrossfadeInIfNeeded(previousSnapshot, this.currentTrack);
 			this.isPlaying = true;
 			this._playTrigger += 1;
 			if (this._audioElement && isSameAudioUrl) {
@@ -467,14 +981,16 @@ export class AudioPlayer {
 					});
 				}
 			}
+		} else {
+			this._fadeGainMultiplier = 1;
 		}
 
 		this.saveSession();
+		this.broadcastCompanionState();
 	}
 
 	/**
-	 * Checks whether a track's parent album has active DSP streaming links
-	 * (and is not DSP-exempt) or direct Fourthwall digital archive links.
+	 * Checks whether a track's parent album has active DSP streaming links or store links.
 	 * @param {any} track
 	 * @returns {boolean}
 	 */
@@ -484,35 +1000,30 @@ export class AudioPlayer {
 			!track.dspExempt &&
 			Boolean(
 				(track.spotifyId && track.spotifyId.trim()) ||
-				(track.appleId && track.appleId.trim()) ||
-				(track.amazonId && track.amazonId.trim()) ||
-				(track.youtubeId && track.youtubeId.trim())
+					(track.appleId && track.appleId.trim()) ||
+					(track.amazonId && track.amazonId.trim()) ||
+					(track.youtubeId && track.youtubeId.trim())
 			);
 		const hasStore = Boolean(
 			(track.storeStandardUrl && track.storeStandardUrl.trim()) ||
-			(track.storeAudiophileUrl && track.storeAudiophileUrl.trim())
+				(track.storeAudiophileUrl && track.storeAudiophileUrl.trim())
 		);
 		return hasDsp || hasStore;
 	}
 
-	/**
-	 * Dismisses the gentle DSP / Fourthwall support nudge banner and records
-	 * the user's preference so we respect their decision after 3 dismissals.
-	 * @param {boolean} [permanent=false]
-	 */
 	dismissDspNudge(permanent = false) {
 		this.showDspNudgeBanner = false;
 		dspManager.dismissPlayerNudge(permanent);
 	}
 
 	/**
-	 * Loads a sequence of tracks into the queue and starts at the specified index.
+	 * Loads a sequence of tracks into `queue` and starts at `startIndex`.
 	 * @param {Array<any>} trackList
 	 * @param {number} [startIndex=0]
 	 * @param {boolean} [autoPlay=true]
 	 */
 	loadQueue(trackList, startIndex = 0, autoPlay = true) {
-		this.queue = trackList;
+		this.queue = [...trackList];
 		this.currentIndex = startIndex;
 		if (trackList[startIndex]) {
 			this.loadTrack(trackList[startIndex], autoPlay);
@@ -520,7 +1031,82 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Advances playback to the next track in the queue, with shuffle support.
+	 * Inserts `track` immediately after the currently playing track ("Play Next").
+	 * @param {any} track
+	 */
+	playNextInQueue(track) {
+		if (!track) return;
+		if (this.queue.length === 0 || this.currentIndex < 0) {
+			this.loadQueue([track], 0, false);
+			return;
+		}
+		const insertAt = this.currentIndex + 1;
+		this.queue = [
+			...this.queue.slice(0, insertAt),
+			track,
+			...this.queue.slice(insertAt)
+		];
+	}
+
+	/**
+	 * Appends `track` to the end of the active playback queue.
+	 * @param {any} track
+	 */
+	appendToQueue(track) {
+		if (!track) return;
+		if (this.queue.length === 0 || this.currentIndex < 0) {
+			this.loadQueue([track], 0, false);
+			return;
+		}
+		this.queue = [...this.queue, track];
+	}
+
+	/**
+	 * Removes a track at `index` from the active queue while keeping `currentIndex` aligned.
+	 * @param {number} index
+	 */
+	removeFromQueue(index) {
+		if (index < 0 || index >= this.queue.length || index === this.currentIndex) return;
+		const nextQueue = this.queue.filter((_, idx) => idx !== index);
+		if (index < this.currentIndex) {
+			this.currentIndex -= 1;
+		}
+		this.queue = nextQueue;
+		this.saveSession();
+	}
+
+	/**
+	 * Moves a queued song up or down inside the Queue Drawer.
+	 * @param {number} fromIndex
+	 * @param {number} toIndex
+	 */
+	moveQueueItem(fromIndex, toIndex) {
+		if (
+			fromIndex < 0 ||
+			toIndex < 0 ||
+			fromIndex >= this.queue.length ||
+			toIndex >= this.queue.length ||
+			fromIndex === toIndex
+		) {
+			return;
+		}
+		const copy = [...this.queue];
+		const [moved] = copy.splice(fromIndex, 1);
+		copy.splice(toIndex, 0, moved);
+
+		if (this.currentIndex === fromIndex) {
+			this.currentIndex = toIndex;
+		} else if (fromIndex < this.currentIndex && toIndex >= this.currentIndex) {
+			this.currentIndex -= 1;
+		} else if (fromIndex > this.currentIndex && toIndex <= this.currentIndex) {
+			this.currentIndex += 1;
+		}
+		this.queue = copy;
+		this.saveSession();
+	}
+
+	/**
+	 * Advances playback to the next track in the queue.
 	 */
 	next() {
 		if (this.isShuffle && this.queue.length > 1) {
@@ -563,14 +1149,10 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Called automatically when the HTML audio element triggers 'ended'.
-	 * Option B Discovery Hub Behavior:
-	 * 1. Keeps the 128kbps web preview playing continuously to the next track in
-	 *    the queue so listeners without a commercial DSP are never cut off.
-	 * 2. If the album has active DSP or Fourthwall store links (and the user hasn't
-	 *    dismissed the nudge 3 times), gently displays the non-intrusive support banner.
+	 * Called automatically when the HTML5 `<audio>` element finishes a song.
 	 */
 	onTrackEnded() {
+		this._fadeGainMultiplier = 1;
 		if (this.hasActiveExternalSupportLinks(this.currentTrack) && dspManager.canShowPlayerNudge) {
 			this.showDspNudgeBanner = true;
 		}
@@ -589,21 +1171,34 @@ export class AudioPlayer {
 		} else {
 			this.isPlaying = false;
 			this.seek(0);
+			this.broadcastCompanionState();
 		}
 	}
 
 	/**
-	 * Toggles queue shuffle mode.
+	 * Politely releases active audio playback when an Album Micro-Installer updates files on Windows.
+	 * @param {string} [artistSlug]
+	 * @param {string} [albumSlug]
 	 */
+	releaseAudioLock(artistSlug = '', albumSlug = '') {
+		if (
+			artistSlug &&
+			albumSlug &&
+			(this.currentTrack.artistSlug !== artistSlug || this.currentTrack.albumSlug !== albumSlug)
+		) {
+			return;
+		}
+		this.pause();
+		if (this._audioElement) {
+			this._audioElement.removeAttribute('src');
+			this._audioElement.load();
+		}
+	}
+
 	toggleShuffle() {
 		this.isShuffle = !this.isShuffle;
 	}
 
-	/**
-	 * Cycles queue repeat mode: none -> all -> one -> none.
-	 * If a track had just finished playing (or was stuck paused at 0:00 while isPlaying was true)
-	 * and the listener turns on Repeat, immediately resume playback so they aren't left in silence.
-	 */
 	toggleRepeat() {
 		if (this.repeatMode === 'none') this.repeatMode = 'all';
 		else if (this.repeatMode === 'all') this.repeatMode = 'one';
@@ -621,7 +1216,7 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Adjusts playback speed (0.75x to 2.0x).
+	 * Adjusts playback speed (`0.5x` to `2.0x`).
 	 * @param {number} rate
 	 */
 	setPlaybackRate(rate) {
@@ -629,7 +1224,7 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Sets an in-app sleep timer in minutes.
+	 * Sets an in-app sleep timer in minutes (`null` to turn off).
 	 * @param {number | null} minutes
 	 */
 	setSleepTimer(minutes) {
@@ -655,15 +1250,22 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Saves active playback session to browser localStorage for "Jump Back In".
+	 * Cycles cozy Sleep Timer presets (`Off -> 15m -> 30m -> 45m -> 60m -> Off`).
 	 */
+	cycleSleepTimer() {
+		const steps = [null, 15, 30, 45, 60];
+		const idx = steps.indexOf(this.sleepTimerMinutes);
+		const nextVal = steps[(idx + 1) % steps.length];
+		this.setSleepTimer(nextVal);
+	}
+
 	saveSession() {
 		if (typeof window === 'undefined' || !this.currentTrack.id) return;
 		try {
 			const session = {
 				track: this.currentTrack,
 				time: this.currentTime,
-				queue: this.queue,
+				queue: this.queue.slice(0, 120),
 				currentIndex: this.currentIndex,
 				volume: this.volume,
 				updatedAt: Date.now()
@@ -675,10 +1277,6 @@ export class AudioPlayer {
 		}
 	}
 
-	/**
-	 * Retrieves the saved session from localStorage.
-	 * @returns {any}
-	 */
 	getSavedSession() {
 		if (typeof window === 'undefined') return null;
 		try {
@@ -690,26 +1288,24 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Resumes playback from the saved session ("Jump Back In").
+	 * Resumes playback from the saved session ("Continue Listening").
+	 * @param {boolean} [autoStart=true]
 	 * @returns {boolean}
 	 */
-	resumeLastSession() {
+	resumeLastSession(autoStart = true) {
 		const session = this.getSavedSession();
 		if (!session || !session.track || !session.track.audioUrl) return false;
 		if (Array.isArray(session.queue) && session.queue.length > 0) {
 			this.queue = session.queue;
 			this.currentIndex = session.currentIndex >= 0 ? session.currentIndex : 0;
 		}
-		this.loadTrack(session.track, true);
+		this.loadTrack(session.track, autoStart);
 		if (session.time > 0) {
-			this.seek(session.time);
+			setTimeout(() => this.seek(session.time), 80);
 		}
 		return true;
 	}
 
-	/**
-	 * Checks on initial boot if a resumeable session exists.
-	 */
 	checkSavedSession() {
 		const session = this.getSavedSession();
 		this.hasSavedSession = Boolean(session && session.track && session.track.audioUrl);
@@ -717,9 +1313,7 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Fetches and parses WebVTT (`.vtt`) lyrics over HTTP for karaoke/subtitle synchronization.
-	 * Uses `async` / `await` with the browser's built-in `fetch()` API so downloading lyrics
-	 * happens asynchronously in the background without freezing audio playback.
+	 * Fetches and parses synchronized lyric cues from a `.vtt` URL.
 	 * @param {string} url
 	 */
 	async fetchVttCues(url) {
@@ -729,27 +1323,12 @@ export class AudioPlayer {
 			const text = await res.text();
 			this.cues = this.parseVtt(text);
 		} catch (e) {
-			console.warn('Could not load WebVTT lyrics:', e);
+			console.warn('Could not load synchronized lyrics:', e);
 		}
 	}
 
 	/**
-	 * Simple parser for W3C WebVTT ("Web Video Text Tracks") timestamped lyric files.
-	 *
-	 * How a `.vtt` file is formatted:
-	 *   WEBVTT
-	 *   NOTE SYNC_TYPE: HUMAN_VERIFIED
-	 *
-	 *   00:14.250 --> 00:18.900
-	 *   Standing beneath the Keystone Bridge in the rain
-	 *
-	 * How `parseVtt` works step-by-step:
-	 *   1. Splits the file into individual lines (`/\r?\n/` handles both Unix `\n` and Windows `\r\n`).
-	 *   2. Scans each line with `timeRegex` to match `MM:SS.mmm --> MM:SS.mmm` (with optional `HH:` hours).
-	 *   3. Converts hours, minutes, seconds, and milliseconds into floating-point seconds
-	 *      (e.g., `01:05.500` becomes `65.5` seconds) so comparing against `audioElement.currentTime` is instant!
-	 *   4. Collects all non-empty lyric text lines immediately below the timestamp arrow until the next blank line.
-	 *
+	 * Parses synchronized lyric timing cues into `[{ start, end, text }]`.
 	 * @param {string} vttText
 	 * @returns {Array<{ start: number, end: number, text: string }>}
 	 */
@@ -787,5 +1366,4 @@ export class AudioPlayer {
 	}
 }
 
-// Export singleton instance for app-wide reactive state sharing
 export const player = new AudioPlayer();

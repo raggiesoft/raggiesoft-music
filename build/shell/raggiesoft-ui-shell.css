@@ -1,0 +1,887 @@
+/**
+ * @license MIT
+ * ============================================================================
+ * READ-ALONG TEACHING OVERVIEW: raggiesoft-ui-shell.css
+ * Hosted at: https://assets.raggiesoft.com/common/css/raggiesoft-ui-shell.css
+ * Showcase:  https://raggiesoft.dev/ui-shell
+ * ============================================================================
+ * WHAT THIS FILE IS:
+ *   The universal stylesheet for the RaggieSoft Switchable UI Shell (`<rs-ui-shell>`)
+ *   across all interactive RaggieSoft web applications (`books.raggiesoft.com`,
+ *   `music.raggiesoft.com`, `backstage.raggiesoft.com`, `launcher.raggiesoft.com`,
+ *   `storetrainer.raggiesoft.com`, and `raggiesoft.dev/ui-shell`) AND hybrid
+ *   Windows `WebView2` desktop applications (`BookReader.exe`, `ListeningRoom.exe`,
+ *   `Backstage.exe`, `RaggieSoftLauncher.exe`).
+ *
+ * WHAT INPUTS FEED INTO THIS STYLESHEET:
+ *   1. OS & Document Color Schemes:
+ *      - `@media (prefers-color-scheme: light | dark)` for automatic OS light/dark
+ *        mode adaptation.
+ *      - `[data-theme="light" | "dark" | "sepia" | "warm-night"]` or
+ *        `[data-rs-shell-theme="light" | "dark"]` attributes set by host apps
+ *        (such as RaggieSoft Book Reader's 6 adaptive reading palettes!).
+ *      - `@media (forced-colors: active)` for Windows Contrast Themes (`Aquatic`,
+ *        `Desert`, `Dusk`, `Night Sky`), mapping borders and focus rings to native
+ *        CSS System Colors (`Canvas`, `CanvasText`, `Highlight`, `ButtonText`).
+ *   2. Shell Mode Attributes on `.rs-ui-shell`:
+ *      - `data-rs-mode="workstation_classic"` (Menu Bar + Vector Icon Toolbar)
+ *      - `data-rs-mode="fluent_compact"`      (Unified Bar + Quick Search + Strip)
+ *      - `data-rs-mode="tabbed_ribbon"`       (Category Tabs + 42px/76px Ribbon)
+ *      - `data-rs-focus="true"`               (Distraction-Free / Reading Focus)
+ *
+ * WHAT VISIBLE UI OUTPUT IT PRODUCES:
+ *   - WCAG 2.2 Level AA compliant (`>= 4.5:1` text contrast, `>= 3:1` icon/control
+ *     contrast, unmistakable `2px` focus-visible rings) switchable command bars,
+ *     split-buttons, dropdown menus, `<dialog>` Quick Jump & Layout Chooser modals,
+ *     and a strict single-row (`< 60px`) mobile collapse on `< 768px` screens!
+ * ============================================================================
+ */
+
+/* ----------------------------------------------------------------------------
+ * 1. CUSTOM ELEMENT HOST & DEFAULT DARK-MODE DESIGN TOKENS (`--rs-shell-*`)
+ * ----------------------------------------------------------------------------
+ * Teaching note: Custom Elements (`<rs-ui-shell>`) default to `display: inline`
+ * in browsers unless we explicitly set `display: block`. CSS Custom Properties
+ * (`--rs-shell-*`) let us switch every surface color between Dark, Light, Sepia,
+ * and Warm Night by updating a handful of variables in one place!
+ */
+rs-ui-shell,
+.rs-ui-shell {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.35;
+  position: relative;
+  z-index: 45;
+
+  /* Default Midnight Navy & Slate Dark Palette (>= 7.5:1 primary text contrast) */
+  --rs-shell-menubar-bg: #0b132b;
+  --rs-shell-toolbar-bg: #111b36;
+  --rs-shell-tabbar-bg: #0d162e;
+  --rs-shell-surface-elevated: #162344;
+  --rs-shell-pill-hover: #1e2f59;
+  --rs-shell-pill-active: #273e73;
+  --rs-shell-search-bg: #152242;
+  --rs-shell-border: #2a3d69;
+  --rs-shell-text: #f8fafc;
+  --rs-shell-text-muted: #c2d1ea;
+  --rs-shell-accent: #38bdf8;
+  --rs-shell-primary-bg: #0060f0;
+  --rs-shell-primary-hover: #1d74f5;
+  --rs-shell-primary-fg: #ffffff;
+  --rs-shell-focus-ring: #fbbf24;
+  --rs-shell-shadow: 0 12px 32px rgba(2, 6, 23, 0.52);
+}
+
+/* Automatic OS Light Mode when no explicit dark override is set on `html`/`body`/host */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not([data-theme="night"]):not([data-theme="warm-night"]) rs-ui-shell:not([data-rs-shell-theme="dark"]),
+  :root:not([data-theme="dark"]):not([data-theme="night"]):not([data-theme="warm-night"]) .rs-ui-shell:not([data-rs-shell-theme="dark"]) {
+    --rs-shell-menubar-bg: #eef3fb;
+    --rs-shell-toolbar-bg: #f7f9fe;
+    --rs-shell-tabbar-bg: #eaf0fa;
+    --rs-shell-surface-elevated: #ffffff;
+    --rs-shell-pill-hover: #dbe7fa;
+    --rs-shell-pill-active: #c4d8f7;
+    --rs-shell-search-bg: #ffffff;
+    --rs-shell-border: #cbd5e1;
+    --rs-shell-text: #0f172a;
+    --rs-shell-text-muted: #334155;
+    --rs-shell-accent: #0052cc;
+    --rs-shell-primary-bg: #0052cc;
+    --rs-shell-primary-hover: #003fa3;
+    --rs-shell-primary-fg: #ffffff;
+    --rs-shell-focus-ring: #0052cc;
+    --rs-shell-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  }
+}
+
+/* Explicit Daylight / Light Mode Override (Book Reader & Interactive Playground) */
+body.theme-light rs-ui-shell,
+[data-theme="light"] rs-ui-shell,
+[data-theme="daylight"] rs-ui-shell,
+rs-ui-shell[data-rs-shell-theme="light"],
+.rs-ui-shell[data-rs-shell-theme="light"] {
+  --rs-shell-menubar-bg: #eef3fb;
+  --rs-shell-toolbar-bg: #f7f9fe;
+  --rs-shell-tabbar-bg: #eaf0fa;
+  --rs-shell-surface-elevated: #ffffff;
+  --rs-shell-pill-hover: #dbe7fa;
+  --rs-shell-pill-active: #c4d8f7;
+  --rs-shell-search-bg: #ffffff;
+  --rs-shell-border: #cbd5e1;
+  --rs-shell-text: #0f172a;
+  --rs-shell-text-muted: #334155;
+  --rs-shell-accent: #0052cc;
+  --rs-shell-primary-bg: #0052cc;
+  --rs-shell-primary-hover: #003fa3;
+  --rs-shell-primary-fg: #ffffff;
+  --rs-shell-focus-ring: #0052cc;
+  --rs-shell-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+
+/* Explicit Sepia Reading Palette Support (`books.raggiesoft.com` & `BookReader.exe`) */
+body.theme-sepia rs-ui-shell,
+[data-theme="sepia"] rs-ui-shell,
+rs-ui-shell[data-rs-shell-theme="sepia"] {
+  --rs-shell-menubar-bg: #efe5d0;
+  --rs-shell-toolbar-bg: #f6efe0;
+  --rs-shell-tabbar-bg: #ebe0c8;
+  --rs-shell-surface-elevated: #fbf6eb;
+  --rs-shell-pill-hover: #e3d4b4;
+  --rs-shell-pill-active: #d6c299;
+  --rs-shell-search-bg: #fdfaf3;
+  --rs-shell-border: #cbb994;
+  --rs-shell-text: #2c2013;
+  --rs-shell-text-muted: #523e27;
+  --rs-shell-accent: #854d0e;
+  --rs-shell-primary-bg: #78350f;
+  --rs-shell-primary-hover: #92400e;
+  --rs-shell-primary-fg: #ffffff;
+  --rs-shell-focus-ring: #78350f;
+}
+
+/* Explicit Dark Override (e.g. toggling Dark inside the Showcase while OS is Light) */
+body.theme-dark rs-ui-shell,
+body.theme-dark-sepia rs-ui-shell,
+[data-theme="dark"] rs-ui-shell,
+[data-theme="night"] rs-ui-shell,
+[data-theme="warm-night"] rs-ui-shell,
+rs-ui-shell[data-rs-shell-theme="dark"],
+.rs-ui-shell[data-rs-shell-theme="dark"] {
+  --rs-shell-menubar-bg: #0b132b;
+  --rs-shell-toolbar-bg: #111b36;
+  --rs-shell-tabbar-bg: #0d162e;
+  --rs-shell-surface-elevated: #162344;
+  --rs-shell-pill-hover: #1e2f59;
+  --rs-shell-pill-active: #273e73;
+  --rs-shell-search-bg: #152242;
+  --rs-shell-border: #2a3d69;
+  --rs-shell-text: #f8fafc;
+  --rs-shell-text-muted: #c2d1ea;
+  --rs-shell-accent: #38bdf8;
+  --rs-shell-primary-bg: #0060f0;
+  --rs-shell-primary-hover: #1d74f5;
+  --rs-shell-primary-fg: #ffffff;
+  --rs-shell-focus-ring: #fbbf24;
+  --rs-shell-shadow: 0 12px 32px rgba(2, 6, 23, 0.52);
+}
+
+/* ----------------------------------------------------------------------------
+ * 2. OUTER SHELL FRAME, BOX-SIZING & ACCESSIBLE FOCUS RINGS
+ * ---------------------------------------------------------------------------- */
+.rs-shell-root {
+  background: var(--rs-shell-toolbar-bg);
+  color: var(--rs-shell-text);
+  border-bottom: 1px solid var(--rs-shell-border);
+  user-select: none;
+}
+
+.rs-shell-root *,
+.rs-shell-dialog * {
+  box-sizing: border-box;
+}
+
+.rs-shell-root button:focus-visible,
+.rs-shell-root a:focus-visible,
+.rs-shell-root [tabindex]:focus-visible,
+.rs-shell-dialog button:focus-visible,
+.rs-shell-dialog input:focus-visible,
+.rs-shell-dialog label:focus-within {
+  outline: 2px solid var(--rs-shell-focus-ring);
+  outline-offset: 1px;
+}
+
+/* ----------------------------------------------------------------------------
+ * 3. ROW 1: ACCESSIBLE MENU BAR & UNIFIED FLUENT COMPACT HEADER
+ * ---------------------------------------------------------------------------- */
+.rs-shell-menubar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+  padding: 2px 10px;
+  background: var(--rs-shell-menubar-bg);
+  border-bottom: 1px solid var(--rs-shell-border);
+}
+
+.rs-shell-root[data-rs-mode="fluent_compact"] .rs-shell-menubar-row {
+  min-height: 36px;
+}
+
+.rs-shell-menubar-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rs-shell-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--rs-shell-text);
+  text-decoration: none;
+  padding: 3px 8px 3px 4px;
+  margin-right: 4px;
+  border-right: 1px solid var(--rs-shell-border);
+  white-space: nowrap;
+}
+
+.rs-shell-menubar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rs-shell-menu-wrap {
+  position: relative;
+}
+
+.rs-shell-menu-trigger {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: var(--rs-shell-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 4px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rs-shell-menu-trigger:hover,
+.rs-shell-menu-trigger[aria-expanded="true"] {
+  background: var(--rs-shell-pill-hover);
+}
+
+/* Dropdown Popup Menu (`role="menu"`) */
+.rs-shell-menu-popup {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  min-width: 248px;
+  max-width: 340px;
+  background: var(--rs-shell-surface-elevated);
+  color: var(--rs-shell-text);
+  border: 1px solid var(--rs-shell-border);
+  border-radius: 8px;
+  padding: 5px;
+  box-shadow: var(--rs-shell-shadow);
+  z-index: 120;
+}
+
+.rs-shell-menu-popup[hidden] {
+  display: none !important;
+}
+
+.rs-shell-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--rs-shell-border);
+}
+
+.rs-shell-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  color: var(--rs-shell-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  padding: 6px 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rs-shell-menu-item:hover:not(:disabled) {
+  background: var(--rs-shell-pill-hover);
+}
+
+.rs-shell-menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rs-shell-menu-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rs-shell-menu-shortcut {
+  font-size: 0.74rem;
+  color: var(--rs-shell-text-muted);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  white-space: nowrap;
+}
+
+/* Centered Quick Search Pill (`FluentCompact` Mode) */
+.rs-shell-search-pill {
+  flex: 0 1 360px;
+  min-width: 170px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--rs-shell-border);
+  background: var(--rs-shell-search-bg);
+  color: var(--rs-shell-text-muted);
+  font: inherit;
+  font-size: 0.79rem;
+  cursor: pointer;
+}
+
+.rs-shell-search-pill:hover {
+  background: var(--rs-shell-pill-hover);
+  color: var(--rs-shell-text);
+}
+
+.rs-shell-kbd {
+  font-size: 0.7rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--rs-shell-border);
+  color: var(--rs-shell-text-muted);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+/* Right-Aligned Layout / UI Switcher Pill */
+.rs-shell-menubar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rs-shell-ui-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 25px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid var(--rs-shell-border);
+  background: var(--rs-shell-search-bg);
+  color: var(--rs-shell-accent);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rs-shell-ui-pill:hover {
+  background: var(--rs-shell-pill-hover);
+}
+
+/* ----------------------------------------------------------------------------
+ * 4. ROW 2: CLASSIC VECTOR ICON TOOLBAR & FLUENT COMPACT COMMAND STRIP
+ * ---------------------------------------------------------------------------- */
+.rs-shell-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 4px 10px;
+  background: var(--rs-shell-toolbar-bg);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.rs-shell-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.rs-shell-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--rs-shell-border);
+  flex-shrink: 0;
+}
+
+/* Toolbar & Ribbon Action Buttons */
+.rs-shell-btn-group {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.rs-shell-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  min-width: 30px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--rs-shell-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.rs-shell-btn:hover:not(:disabled) {
+  background: var(--rs-shell-pill-hover);
+}
+
+.rs-shell-btn:active:not(:disabled),
+.rs-shell-btn[aria-pressed="true"] {
+  background: var(--rs-shell-pill-active);
+  border-color: var(--rs-shell-border);
+}
+
+.rs-shell-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rs-shell-btn--primary {
+  background: var(--rs-shell-primary-bg);
+  color: var(--rs-shell-primary-fg);
+  font-weight: 600;
+  padding: 0 11px;
+}
+
+.rs-shell-btn--primary:hover:not(:disabled) {
+  background: var(--rs-shell-primary-hover);
+}
+
+.rs-shell-btn--has-split {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.rs-shell-split-arrow {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  min-height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+  background: transparent;
+  color: var(--rs-shell-text);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.rs-shell-split-arrow:hover {
+  background: var(--rs-shell-pill-hover);
+}
+
+.rs-shell-split-arrow--primary {
+  background: var(--rs-shell-primary-bg);
+  color: var(--rs-shell-primary-fg);
+}
+
+.rs-shell-split-arrow--primary:hover {
+  background: var(--rs-shell-primary-hover);
+}
+
+/* ----------------------------------------------------------------------------
+ * 5. MODE 3: TABBED RIBBON (`42px` COMPACT VS `76px` EXPANDED GROUPS)
+ * ---------------------------------------------------------------------------- */
+.rs-shell-ribbon-tabbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 2px 10px 0;
+  background: var(--rs-shell-tabbar-bg);
+  border-bottom: 1px solid var(--rs-shell-border);
+}
+
+.rs-shell-tablist {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.rs-shell-tab {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-radius: 6px 6px 0 0;
+  color: var(--rs-shell-text-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 5px 12px 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rs-shell-tab:hover {
+  color: var(--rs-shell-text);
+  background: var(--rs-shell-pill-hover);
+}
+
+.rs-shell-tab[aria-selected="true"] {
+  color: var(--rs-shell-text);
+  background: var(--rs-shell-toolbar-bg);
+  border-color: var(--rs-shell-border);
+  border-bottom-color: var(--rs-shell-primary-bg);
+}
+
+.rs-shell-ribbon-panel {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 5px 10px;
+  min-height: 42px;
+  background: var(--rs-shell-toolbar-bg);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.rs-shell-ribbon-panel--expanded {
+  min-height: 76px;
+  padding: 6px 10px 4px;
+}
+
+.rs-shell-ribbon-cluster {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 10px;
+  border-right: 1px solid var(--rs-shell-border);
+  flex-shrink: 0;
+}
+
+.rs-shell-ribbon-cluster:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.rs-shell-ribbon-cluster-items {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rs-shell-ribbon-cluster-caption {
+  font-size: 0.68rem;
+  text-align: center;
+  color: var(--rs-shell-text-muted);
+  margin-top: 3px;
+  letter-spacing: 0.01em;
+}
+
+.rs-shell-btn--ribbon-large {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 50px;
+  min-width: 58px;
+  padding: 5px 10px;
+  font-size: 0.74rem;
+}
+
+/* ----------------------------------------------------------------------------
+ * 6. DISTRACTION-FREE / READING FOCUS MODE (`F11` / `data-rs-focus="true"`)
+ * ---------------------------------------------------------------------------- */
+.rs-shell-focus-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 30px;
+  padding: 2px 12px;
+  background: var(--rs-shell-menubar-bg);
+}
+
+.rs-shell-focus-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rs-shell-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------------------
+ * 7. STRICT SINGLE-ROW MOBILE HEADER COLLAPSE (`< 768px` — ZERO MULTI-ROW WRAP!)
+ * ----------------------------------------------------------------------------
+ * Teaching note: On phones (`< 768px`), multi-row desktop toolbars or ribbons
+ * would push novel chapters or music tracks halfway down the screen. Instead,
+ * `<rs-ui-shell>` collapses into a crisp single-row `< 52px` bar with `>= 44x44px`
+ * touch targets and an accessible slide-down drawer!
+ */
+.rs-shell-mobile-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  max-height: 56px;
+  padding: 4px 10px;
+  background: var(--rs-shell-menubar-bg);
+}
+
+.rs-shell-mobile-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rs-shell-mobile-iconbtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--rs-shell-text);
+  cursor: pointer;
+}
+
+.rs-shell-mobile-iconbtn:hover {
+  background: var(--rs-shell-pill-hover);
+}
+
+.rs-shell-mobile-drawer {
+  display: none;
+  background: var(--rs-shell-surface-elevated);
+  border-top: 1px solid var(--rs-shell-border);
+  padding: 10px 12px 14px;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+.rs-shell-mobile-drawer[data-open="true"] {
+  display: block;
+}
+
+.rs-shell-mobile-section-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rs-shell-text-muted);
+  margin: 10px 4px 5px;
+}
+
+.rs-shell-mobile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 767.98px) {
+  .rs-shell-desktop-chrome {
+    display: none !important;
+  }
+  .rs-shell-mobile-bar {
+    display: flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .rs-shell-mobile-bar,
+  .rs-shell-mobile-drawer {
+    display: none !important;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * 8. ACCESSIBLE `<dialog>` MODALS (QUICK JUMP & LAYOUT STYLE CHOOSER)
+ * ---------------------------------------------------------------------------- */
+.rs-shell-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 1px solid var(--rs-shell-border);
+  border-radius: 12px;
+  background: var(--rs-shell-surface-elevated);
+  color: var(--rs-shell-text);
+  box-shadow: var(--rs-shell-shadow);
+}
+
+.rs-shell-dialog::backdrop {
+  background: rgba(2, 6, 23, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.rs-shell-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--rs-shell-border);
+}
+
+.rs-shell-dialog-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.rs-shell-dialog-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+
+.rs-shell-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--rs-shell-border);
+  background: var(--rs-shell-menubar-bg);
+  border-radius: 0 0 12px 12px;
+}
+
+.rs-shell-search-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--rs-shell-border);
+  background: var(--rs-shell-search-bg);
+  color: var(--rs-shell-text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.rs-shell-jump-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.rs-shell-jump-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--rs-shell-text);
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rs-shell-jump-item:hover,
+.rs-shell-jump-item[data-active="true"] {
+  background: var(--rs-shell-pill-hover);
+}
+
+/* Chooser Radio Cards */
+.rs-shell-mode-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.rs-shell-mode-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--rs-shell-border);
+  background: var(--rs-shell-search-bg);
+  cursor: pointer;
+}
+
+.rs-shell-mode-card:hover {
+  background: var(--rs-shell-pill-hover);
+}
+
+.rs-shell-mode-card[data-selected="true"] {
+  border-color: var(--rs-shell-primary-bg);
+  box-shadow: inset 0 0 0 1px var(--rs-shell-primary-bg);
+}
+
+.rs-shell-mode-card-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: block;
+}
+
+.rs-shell-mode-card-desc {
+  font-size: 0.8rem;
+  color: var(--rs-shell-text-muted);
+  display: block;
+  margin-top: 2px;
+}
+
+.rs-shell-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+/* Windows Contrast Themes (`forced-colors: active`) Guarantee */
+@media (forced-colors: active) {
+  .rs-shell-root,
+  .rs-shell-menubar-row,
+  .rs-shell-toolbar-row,
+  .rs-shell-ribbon-tabbar,
+  .rs-shell-ribbon-panel,
+  .rs-shell-dialog,
+  .rs-shell-menu-popup {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .rs-shell-btn--primary,
+  .rs-shell-tab[aria-selected="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

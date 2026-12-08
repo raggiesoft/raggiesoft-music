@@ -74,6 +74,28 @@
 		}
 	}
 
+	/**
+	 * Hands off to RaggieSoft Book Reader or RaggieSoft Backstage natively via
+	 * Windows `ListeningRoom.exe` Named Pipes when running inside WebView2, or
+	 * lets standard browser / standalone PWA link navigation proceed cleanly.
+	 *
+	 * @param {MouseEvent} event
+	 * @param {'books' | 'backstage'} property
+	 * @param {string} [subPath]
+	 */
+	function handleCompanionPropertyClick(event, property, subPath = '') {
+		if (typeof window === 'undefined') return;
+		const wv = /** @type {any} */ (window).chrome?.webview;
+		if (wv && typeof wv.postMessage === 'function') {
+			event.preventDefault();
+			if (property === 'books') {
+				wv.postMessage({ type: 'OPEN_IN_BOOK_READER', bookSlug: subPath, partPath: '' });
+			} else {
+				wv.postMessage({ type: 'OPEN_IN_BACKSTAGE', slug: subPath });
+			}
+		}
+	}
+
 	// Dynamic time-of-day greeting computed via `$derived.by()` from the 24-hour clock (`0`..`23`)
 	let timeGreeting = $derived.by(() => {
 		const hour = new Date().getHours();
@@ -470,6 +492,126 @@
 			</div>
 		</div>
 	{/if}
+
+	<!-- 0B. SWITCH TO COMPANION RAGGIESOFT EXPERIENCES (Book Reader & Backstage) -->
+	<section aria-labelledby="lr-companion-properties-heading">
+		<div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+			<h2
+				id="lr-companion-properties-heading"
+				class="text-base font-extrabold tracking-tight text-white sm:text-lg"
+			>
+				Switch to Companion RaggieSoft Experiences
+			</h2>
+			<span class="text-xs text-slate-400">
+				Read the novels &amp; behind-the-scenes bonus stories connected to these albums
+			</span>
+		</div>
+
+		<div class="grid gap-4 md:grid-cols-2">
+			<!-- Companion 1: RaggieSoft Book Reader -->
+			<article
+				class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800/90 bg-slate-900/75 p-4 shadow-lg transition-colors hover:border-teal-500/45 sm:p-5"
+			>
+				<div class="flex items-start gap-3.5">
+					<img
+						src="https://assets.raggiesoft.com/raggiesoft-books/images/pwa-icons/icon-192.png?v=20261207"
+						alt="RaggieSoft Book Reader App Icon"
+						width="60"
+						height="60"
+						loading="lazy"
+						class="h-14 w-14 shrink-0 rounded-2xl object-cover shadow-md sm:h-15 sm:w-15"
+					/>
+					<div class="min-w-0">
+						<span class="block text-[11px] font-extrabold tracking-wider text-teal-400 uppercase">
+							Ocean View Archives &bull; Novels &amp; Story Crossroads
+						</span>
+						<h3 class="mt-0.5 text-base font-extrabold text-white sm:text-lg">
+							RaggieSoft Book Reader
+						</h3>
+						<p class="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
+							Read the serialized contemporary novels, interactive Story Crossroads books, and
+							sci-fi adventures that inspired every band in the catalog.
+						</p>
+					</div>
+				</div>
+				<div class="flex flex-wrap items-center gap-2">
+					<a
+						href="https://books.raggiesoft.com"
+						onclick={(e) => handleCompanionPropertyClick(e, 'books', '')}
+						class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-teal-500"
+					>
+						Open Book Reader &rarr;
+					</a>
+					<a
+						href="https://books.raggiesoft.com/stardust-engine"
+						onclick={(e) => handleCompanionPropertyClick(e, 'books', 'stardust-engine')}
+						class="inline-flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-teal-400/60 hover:text-white"
+					>
+						The Stardust Engine
+					</a>
+					<a
+						href="https://books.raggiesoft.com/library"
+						onclick={(e) => handleCompanionPropertyClick(e, 'books', '')}
+						class="inline-flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-teal-400/60 hover:text-white"
+					>
+						Full Library
+					</a>
+				</div>
+			</article>
+
+			<!-- Companion 2: RaggieSoft Backstage -->
+			<article
+				class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800/90 bg-slate-900/75 p-4 shadow-lg transition-colors hover:border-rose-500/45 sm:p-5"
+			>
+				<div class="flex items-start gap-3.5">
+					<img
+						src="https://assets.raggiesoft.com/raggiesoft-backstage/images/pwa-icons/icon-192.png?v=20261207"
+						alt="RaggieSoft Backstage App Icon"
+						width="60"
+						height="60"
+						loading="lazy"
+						class="h-14 w-14 shrink-0 rounded-2xl object-cover shadow-md sm:h-15 sm:w-15"
+					/>
+					<div class="min-w-0">
+						<span class="block text-[11px] font-extrabold tracking-wider text-rose-400 uppercase">
+							RaggieSoft Media &bull; Behind the Scenes
+						</span>
+						<h3 class="mt-0.5 text-base font-extrabold text-white sm:text-lg">
+							RaggieSoft Backstage
+						</h3>
+						<p class="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
+							Step down the hall into illustrated bonus scenes, band origin stories, character
+							correspondence dossiers, and Story Arc playlists.
+						</p>
+					</div>
+				</div>
+				<div class="flex flex-wrap items-center gap-2">
+					<a
+						href="https://backstage.raggiesoft.com"
+						onclick={(e) => handleCompanionPropertyClick(e, 'backstage', '')}
+						class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-rose-500"
+					>
+						Open Backstage &rarr;
+					</a>
+					<a
+						href="https://backstage.raggiesoft.com/music/stardust-engine-origins"
+						onclick={(e) =>
+							handleCompanionPropertyClick(e, 'backstage', 'music/stardust-engine-origins')}
+						class="inline-flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-rose-400/60 hover:text-white"
+					>
+						1986 Band Origins
+					</a>
+					<a
+						href="https://backstage.raggiesoft.com/arcs"
+						onclick={(e) => handleCompanionPropertyClick(e, 'backstage', 'arcs')}
+						class="inline-flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-rose-400/60 hover:text-white"
+					>
+						Story Arcs
+					</a>
+				</div>
+			</article>
+		</div>
+	</section>
 
 	<!-- 1. JUMP BACK IN SHELF (Session Persistence) -->
 	{#if savedSession && savedSession.track && savedSession.track.audioUrl}

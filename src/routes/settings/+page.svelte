@@ -35,6 +35,9 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { themeManager, THEME_PALETTES } from '#lib/theme.svelte.js';
+	import { player, SOUND_PRESETS, CROSSFADE_OPTIONS } from '#lib/player.svelte.js';
+	import { offlineAudioManager, formatBytesFriendly } from '#lib/offlineAudio.svelte.js';
+	import { listenerVault } from '#lib/listenerVault.svelte.js';
 	import {
 		dspManager,
 		DSP_PLATFORMS,
@@ -207,6 +210,8 @@
 		if (typeof window !== 'undefined') {
 			try {
 				localStorage.removeItem('raggiesoft_music_session_v1');
+				localStorage.removeItem('raggiesoft-music-last-session');
+				player.hasSavedSession = false;
 				notifyChange('Saved playback session cleared.');
 			} catch {
 				// Ignore storage errors
@@ -641,18 +646,117 @@
 	</section>
 
 	<!-- =================================================================== -->
-	<!-- 4. PLAYBACK & LOCAL STORAGE CONTROLS                                -->
+	<!-- 4. SOUND PRESETS, GAPLESS ROCK-OPERA FLOW & PORTABLE BACKUP         -->
 	<!-- =================================================================== -->
 	<section class="rounded-3xl border border-slate-800/80 bg-slate-900/60 p-6 shadow-xl sm:p-8">
 		<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-			4. Playback &amp; Storage Controls
+			4. Sound Presets &amp; Song Transitions
 		</h2>
 		<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-			Manage your locally saved listening session and interface notices. All preferences are saved
-			privately on your device.
+			Shape the studio tone for headphones, speakers, or quiet evening rooms. Multi-song Rock Operas
+			and sequential album tracks always flow with pure gapless transitions.
 		</p>
 
-		<div class="mt-6 flex flex-wrap items-center gap-3">
+		<div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+			{#each SOUND_PRESETS as preset (preset.id)}
+				{@const isChosen = player.soundPreset === preset.id}
+				<button
+					type="button"
+					onclick={() => {
+						player.setSoundPreset(preset.id);
+						notifyChange(`Sound preset set to "${preset.label}".`);
+					}}
+					aria-pressed={isChosen}
+					class="rounded-2xl border p-4 text-left transition {isChosen
+						? 'border-blue-500 bg-blue-950/35 ring-1 ring-blue-500'
+						: 'border-slate-800 bg-slate-950/70 hover:border-slate-700'}"
+				>
+					<div class="flex items-center justify-between gap-2">
+						<span class="text-sm font-extrabold text-white">{preset.label}</span>
+						{#if isChosen}
+							<span
+								class="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-bold text-white uppercase"
+							>
+								Active
+							</span>
+						{/if}
+					</div>
+					<p class="mt-1.5 text-xs leading-relaxed text-slate-400">{preset.description}</p>
+				</button>
+			{/each}
+		</div>
+
+		<div class="mt-6">
+			<span class="block text-xs font-bold tracking-wider text-blue-300 uppercase">
+				Playlist Song Transitions (Rock Operas Always Stay Pure Gapless)
+			</span>
+			<div class="mt-2.5 flex flex-wrap gap-2.5">
+				{#each CROSSFADE_OPTIONS as opt (opt.seconds)}
+					{@const activeFade = player.crossfadeSeconds === opt.seconds}
+					<button
+						type="button"
+						onclick={() => {
+							player.setCrossfadeSeconds(opt.seconds);
+							notifyChange(`Playlist transition set to "${opt.label}".`);
+						}}
+						aria-pressed={activeFade}
+						class="rounded-xl border px-3.5 py-2 text-xs font-bold transition {activeFade
+							? 'border-blue-500 bg-blue-600 text-white'
+							: 'border-slate-700 bg-slate-800 text-slate-300 hover:text-white'}"
+					>
+						{opt.label}
+					</button>
+				{/each}
+			</div>
+		</div>
+	</section>
+
+	<!-- =================================================================== -->
+	<!-- 5. OFFLINE MUSIC, PORTABLE BACKUP & LOCAL STORAGE CONTROLS          -->
+	<!-- =================================================================== -->
+	<section class="rounded-3xl border border-slate-800/80 bg-slate-900/60 p-6 shadow-xl sm:p-8">
+		<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+			5. Offline Library, Portable Backup &amp; Storage Controls
+		</h2>
+		<p class="mt-1 text-xs text-slate-400 sm:text-sm">
+			Manage albums saved for offline listening ({offlineAudioManager.items.length} saved &bull;
+			{formatBytesFriendly(offlineAudioManager.savedMusicBytes)}), export or restore a personal backup
+			file across Web, Mac, and Windows, or manage independent Album Add-Ons.
+		</p>
+
+		<div class="mt-5 flex flex-wrap items-center gap-3">
+			<button
+				type="button"
+				onclick={() => (player.isOfflineModalOpen = true)}
+				class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-blue-500 sm:text-sm"
+			>
+				Manage Saved Offline Music ({offlineAudioManager.items.length})
+			</button>
+
+			<button
+				type="button"
+				onclick={() => {
+					listenerVault.downloadBackupFile(player);
+					notifyChange('Downloaded your Listening Room backup file.');
+				}}
+				class="rounded-xl border border-blue-500/50 bg-blue-950/40 px-4 py-2.5 text-xs font-bold text-blue-200 hover:bg-blue-900/50 hover:text-white sm:text-sm"
+			>
+				Download Backup File
+			</button>
+
+			<button
+				type="button"
+				onclick={() => {
+					player.vaultModalInitialTab = 'backup';
+					player.isVaultModalOpen = true;
+				}}
+				class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-700 hover:text-white sm:text-sm"
+			>
+				Restore Backup or Manage Add-Ons…
+			</button>
+		</div>
+
+		<div class="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-800/80 pt-5">
 			<button
 				type="button"
 				onclick={clearPlaybackHistory}

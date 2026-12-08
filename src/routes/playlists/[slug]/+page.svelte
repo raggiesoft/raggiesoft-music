@@ -27,6 +27,7 @@
 	import { resolve } from '$app/paths';
 	import { player } from '#lib/player.svelte.js';
 	import { playlistManager } from '#lib/playlists.svelte.js';
+	import { offlineAudioManager } from '#lib/offlineAudio.svelte.js';
 	import { formatStardustMarkdown } from '#lib/data/musicData.js';
 	import { buildPlaylistJsonLdScript, truncateMeta } from '#lib/seo.js';
 	import ShareModal from '#lib/components/ShareModal.svelte';
@@ -82,6 +83,23 @@
 	let playlistJsonLdScript = $derived(buildPlaylistJsonLdScript(playlist));
 	let seoOgTitle = $derived(truncateMeta(playlist.ogTitle || playlist.title, 60));
 	let seoDescription = $derived(truncateMeta(playlist.ogDescription || playlist.description, 155));
+	let isPlaylistSaved = $derived(offlineAudioManager.isPlaylistSaved(playlist.slug));
+	let isSavingPlaylistNow = $derived(
+		offlineAudioManager.activeKey === offlineAudioManager.playlistKey(playlist.slug)
+	);
+
+	async function handleSavePlaylistOffline() {
+		await offlineAudioManager.savePlaylistOffline(
+			{
+				slug: playlist.slug,
+				title: playlist.title,
+				subtitle: playlist.curator,
+				routePath: `/playlists/${playlist.slug}`,
+				artwork: playlist.artwork
+			},
+			playlist.tracks || []
+		);
+	}
 </script>
 
 <!-- Inject playlist-specific `<title>`, `og:type="music.playlist"`, social preview art, and JSON-LD -->
@@ -176,6 +194,21 @@
 							<path d="M8 5v14l11-7z" />
 						</svg>
 						Play Complete Story Arc
+					</button>
+
+					<button
+						type="button"
+						disabled={isSavingPlaylistNow}
+						onclick={handleSavePlaylistOffline}
+						class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-bold text-slate-200 transition-colors hover:border-blue-500/50 hover:text-white disabled:opacity-50"
+					>
+						{#if isSavingPlaylistNow}
+							<span>{offlineAudioManager.progressLabel || 'Saving Offline…'}</span>
+						{:else if isPlaylistSaved}
+							<span>Saved Offline ✓</span>
+						{:else}
+							<span>Save Playlist Offline</span>
+						{/if}
 					</button>
 
 					<button

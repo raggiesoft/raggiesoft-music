@@ -1,109 +1,180 @@
 /**
  * @license MIT
  * ============================================================================
- * static/sw.js — Progressive Web App (PWA) Service Worker
+ * static/sw.js — Progressive Web App (PWA) & Offline Audio Service Worker
  * ============================================================================
- * Plain-English Overview (100-Level JavaScript Guide):
- *   What is a Service Worker?
- *     Normally, JavaScript stops running the moment you close a browser tab,
- *     and if your Wi-Fi drops, clicking a link shows the browser's dinosaur /
- *     "No Internet" error screen. A Service Worker (`sw.js`) is a special
- *     background script installed by the browser for `music.raggiesoft.com`.
- *     It sits like a smart local proxy between the web app and the internet,
- *     saving ("caching") copies of HTML, CSS, JavaScript, and icons inside the
- *     browser's Cache Storage API (`caches`) so the app loads fast and can
- *     still open its shell offline!
+ * Plain-English Overview (100-Level JavaScript & Browser Caching Guide):
+ *   What is a Service Worker, and what does this file do?
+ *     Normally, a web page stops working the moment your Wi-Fi or cellular
+ *     connection drops. A Service Worker (`sw.js`) is a background proxy
+ *     script registered by the browser for `https://music.raggiesoft.com`.
+ *     Every time the app requests an HTML page, stylesheet, icon, lyric file,
+ *     or `.mp3` song, the browser fires our `fetch` listener below so we can
+ *     serve saved files directly from device storage when offline!
  *
- *   Note on `self`:
- *     Because a Service Worker runs on a background thread without a webpage
- *     DOM, there is no `window` or `document` object here. Instead, `self`
- *     refers to the global `ServiceWorkerGlobalScope`.
- *
- *   Architecture & Five Caching Strategies Used Here:
- *     1. App Shell Pre-caching (`install` event): Downloads the home page shell
- *        and core app icons into `CACHE_NAME` right when the worker installs.
- *     2. Cache Rotation (`activate` event): Deletes outdated cache buckets
- *        (like `v5` when upgrading to `v6`) so old code never lingers.
- *     3. Audio Streaming & Crawler Bypass (`fetch` event): Lets `.mp3` / `.wav`
- *        streams and `Range` header requests go straight to the CDN (`206 Partial
- *        Content`) so scrubbing forward/backward in a long rock opera is instant.
- *     4. Network-First for HTML Navigation: Always tries the live internet first
- *        so listeners see newly released albums, falling back to cache if offline.
- *     5. Cache-First for Immutable Bundles (`/_app/**`, `/icons/**`): SvelteKit
- *        puts content hashes in filenames (`/_app/immutable/...`), meaning once
- *        downloaded they never change—so serving them straight from `STATIC_CACHE`
- *        gives near-zero-millisecond loads!
+ *   How Offline Albums & Scrubbing (`206 Partial Content`) Work Together:
+ *     HTML5 `<audio>` players don't just ask for an entire `.mp3` file cleanly
+ *     from byte 0—when you drag the playback slider to minute 04:30 of a
+ *     rock opera, the browser sends an HTTP `Range: bytes=4320000-` header
+ *     expecting a `206 Partial Content` slice of bytes.
+ *       1. When a listener taps "Save Offline" on an album or playlist,
+ *          `src/lib/offlineAudio.svelte.js` downloads the full `.mp3`, album
+ *          cover, and `.vtt` lyrics into `OFFLINE_AUDIO_CACHE` (`err-offline-audio-v1`).
+ *       2. Unlike `CACHE_NAME` (which rotates on code updates), `OFFLINE_AUDIO_CACHE`
+ *          is permanently preserved across app updates so saved music is never lost!
+ *       3. In our `fetch` listener below, we check `OFFLINE_AUDIO_CACHE` FIRST.
+ *          If the song was saved offline AND the browser requested a `Range`,
+ *          `buildRangeResponse()` slices the cached `ArrayBuffer` in memory and
+ *          returns a genuine `206 Partial Content` response—giving instant
+ *          airplane-mode scrubbing! If the song was NOT saved offline, we let
+ *          the request stream directly from the live CDN as usual.
  * ============================================================================
  */
 
-// Versioned cache bucket names. Bumping `v8` -> `v9` in a future release triggers
-// automatic cleanup of old cached assets inside the `activate` listener below.
-const CACHE_NAME = 'err-pwa-v9';
-const STATIC_CACHE = 'err-static-v9';
+// Versioned app-shell & static bundle caches (rotated automatically on app updates).
+const CACHE_NAME = 'err-pwa-v10';
+const STATIC_CACHE = 'err-static-v10';
 
-// Core "App Shell" URLs saved immediately when the Service Worker installs.
-// Exclude /manifest.json from precache and bypass in fetch so ManifestUpdateManager
-// always reads live `launch_handler` and `handle_links` updates directly.
+// Persistent user-saved offline music, cover artwork, and synchronized lyric cache.
+// CRITICAL: Kept in `PROTECTED_CACHES` so app updates never delete saved albums!
+const OFFLINE_AUDIO_CACHE = 'err-offline-audio-v1';
+const PROTECTED_CACHES = new Set([CACHE_NAME, STATIC_CACHE, OFFLINE_AUDIO_CACHE]);
+
+// Core App Shell assets pre-cached on initial Service Worker installation,
+// including our local copy of the RaggieSoft Switchable UI Shell (`<rs-ui-shell>`).
 const PRECACHE_ASSETS = [
 	'/',
 	'/favicon.ico?v=3',
 	'/favicon.svg?v=3',
 	'/icons/icon-192.png?v=3',
 	'/icons/icon-512.png?v=3',
-	'/icons/apple-touch-icon.png'
+	'/icons/apple-touch-icon.png',
+	'/shell/raggiesoft-ui-shell.css',
+	'/shell/raggiesoft-ui-shell.js'
 ];
+
+/**
+ * Slices a full cached `Response` (e.g., a saved `.mp3` file) into an RFC 9110
+ * HTTP `206 Partial Content` byte-range response so HTML5 `<audio>` scrubbing
+ * works seamlessly while completely offline!
+ *
+ * Plain-English Math Walkthrough:
+ *   An HTTP header like `Range: bytes=1000-1999` asks for bytes 1000 through
+ *   1999 (inclusive), which is `1999 - 1000 + 1 = 1000` bytes total.
+ *   JavaScript's `ArrayBuffer.prototype.slice(start, endExclusive)` takes an
+ *   exclusive end index, so we pass `slice(start, end + 1)`.
+ *
+ * @param {Request} request - Incoming browser fetch request containing `Range`.
+ * @param {Response} cachedResponse - Full `200 OK` response stored in Cache API.
+ * @returns {Promise<Response>}
+ */
+async function buildRangeResponse(request, cachedResponse) {
+	const rangeHeader = request.headers.get('range');
+	if (!rangeHeader || !rangeHeader.trim().toLowerCase().startsWith('bytes=')) {
+		return cachedResponse;
+	}
+
+	const fullBuffer = await cachedResponse.arrayBuffer();
+	const totalBytes = fullBuffer.byteLength;
+	if (totalBytes === 0) {
+		return cachedResponse;
+	}
+
+	// Parse `bytes=START-END`, `bytes=START-`, or suffix `bytes=-SUFFIX`
+	const spec = rangeHeader.trim().slice(6).split(',')[0].trim();
+	const dashIndex = spec.indexOf('-');
+	if (dashIndex === -1) {
+		return cachedResponse;
+	}
+
+	const startPart = spec.slice(0, dashIndex).trim();
+	const endPart = spec.slice(dashIndex + 1).trim();
+
+	let start = 0;
+	let end = totalBytes - 1;
+
+	if (startPart === '' && endPart !== '') {
+		// Suffix range (`bytes=-500` -> last 500 bytes of the file)
+		const suffixLength = Number.parseInt(endPart, 10);
+		if (Number.isFinite(suffixLength) && suffixLength > 0) {
+			start = Math.max(0, totalBytes - suffixLength);
+		}
+	} else {
+		const parsedStart = Number.parseInt(startPart, 10);
+		const parsedEnd = endPart !== '' ? Number.parseInt(endPart, 10) : totalBytes - 1;
+		if (Number.isFinite(parsedStart) && parsedStart >= 0) {
+			start = parsedStart;
+		}
+		if (Number.isFinite(parsedEnd) && parsedEnd >= start) {
+			end = Math.min(totalBytes - 1, parsedEnd);
+		}
+	}
+
+	// If the requested start byte lies past the end of the file, return `416 Range Not Satisfiable`.
+	if (start >= totalBytes || start > end) {
+		return new Response(null, {
+			status: 416,
+			statusText: 'Range Not Satisfiable',
+			headers: {
+				'Content-Range': `bytes */${totalBytes}`
+			}
+		});
+	}
+
+	const slicedChunk = fullBuffer.slice(start, end + 1);
+	const contentType = cachedResponse.headers.get('Content-Type') || 'audio/mpeg';
+
+	return new Response(slicedChunk, {
+		status: 206,
+		statusText: 'Partial Content',
+		headers: {
+			'Content-Type': contentType,
+			'Content-Length': String(slicedChunk.byteLength),
+			'Content-Range': `bytes ${start}-${end}/${totalBytes}`,
+			'Accept-Ranges': 'bytes',
+			'Cache-Control': 'public, max-age=31536000'
+		}
+	});
+}
 
 // ============================================================================
 // LIFECYCLE EVENT 1: `install`
-// Fires once when the browser downloads a brand-new or updated `sw.js` file.
+// Pre-caches core app-shell icons, root HTML, and UI shell scripts.
 // ============================================================================
 self.addEventListener('install', (event) => {
-	// `event.waitUntil(...)` tells the browser not to consider installation
-	// finished until the Promise inside (opening the cache & downloading all
-	// `PRECACHE_ASSETS`) resolves.
 	event.waitUntil(
 		caches.open(CACHE_NAME).then((cache) => {
 			return cache.addAll(PRECACHE_ASSETS);
 		})
 	);
-	// Activate this new Service Worker immediately instead of waiting for all
-	// open Listening Room tabs to be closed first.
 	self.skipWaiting();
 });
 
 // ============================================================================
 // LIFECYCLE EVENT 2: `activate`
-// Fires right after `install` finishes and this Service Worker takes control.
+// Rotates outdated app-shell caches while preserving `OFFLINE_AUDIO_CACHE`!
 // ============================================================================
 self.addEventListener('activate', (event) => {
-	// List every cache bucket stored for `music.raggiesoft.com` and delete any
-	// bucket whose name doesn't match our current `CACHE_NAME` or `STATIC_CACHE`.
 	event.waitUntil(
 		caches.keys().then((keys) => {
 			return Promise.all(
-				keys
-					.filter((key) => key !== CACHE_NAME && key !== STATIC_CACHE)
-					.map((key) => caches.delete(key))
+				keys.filter((key) => !PROTECTED_CACHES.has(key)).map((key) => caches.delete(key))
 			);
 		})
 	);
-	// Immediately take control of any open Listening Room tabs in the browser.
 	self.clients.claim();
 });
 
 // ============================================================================
 // LIFECYCLE EVENT 3: `fetch`
-// Fires every single time the webpage requests a file, page, image, or stream.
-// Calling `event.respondWith(...)` lets us supply a custom or cached Response;
-// returning early (`return;`) tells the browser to handle the request normally.
+// Routes saved offline music (with `206` byte-range support), app navigations,
+// immutable SvelteKit bundles, and live CDN fallbacks.
 // ============================================================================
 self.addEventListener('fetch', (event) => {
 	const request = event.request;
-	// Parse the request URL string into a structured `URL` object (`.pathname`, `.origin`, etc.)
 	const url = new URL(request.url);
 
-	// Bypass non-GET requests (such as POST calls to `/__studio_api/*` in dev),
-	// live PWA manifest checks, and SEO/crawler verification files (`robots.txt`, `sitemap.xml`).
+	// Bypass non-GET calls, manifest updates, and crawler verification files.
 	if (
 		request.method !== 'GET' ||
 		url.pathname === '/manifest.json' ||
@@ -115,22 +186,39 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// Audio stream bypass: HTML5 `<audio>` elements use HTTP `Range: bytes=...` headers
-	// and `206 Partial Content` responses so users can jump straight to minute 10:00 of a song
-	// without downloading the whole file first. Standard Cache API does not support partial
-	// 206 responses cleanly, so we let the browser stream audio directly from our CDN.
-	if (
+	const isAudioOrRangeRequest =
 		url.pathname.endsWith('.mp3') ||
 		url.pathname.endsWith('.wav') ||
 		url.pathname.endsWith('.ogg') ||
 		url.pathname.endsWith('.flac') ||
-		request.headers.has('range')
-	) {
+		request.headers.has('range');
+
+	// 0A. Saved Offline Audio Responder:
+	//     If this audio stream was explicitly saved by the listener into `OFFLINE_AUDIO_CACHE`,
+	//     serve it immediately from local device storage (synthesizing `206 Partial Content`
+	//     whenever `Range` is requested!). Otherwise fall straight through to live CDN streaming.
+	if (isAudioOrRangeRequest) {
+		event.respondWith(
+			(async () => {
+				try {
+					const offlineCache = await caches.open(OFFLINE_AUDIO_CACHE);
+					const cleanLookupUrl = `${url.origin}${url.pathname}`;
+					const cachedAudio =
+						(await offlineCache.match(cleanLookupUrl)) ||
+						(await offlineCache.match(request, { ignoreSearch: true }));
+					if (cachedAudio) {
+						return await buildRangeResponse(request, cachedAudio);
+					}
+				} catch {
+					// If Cache Storage inspection fails, fall back cleanly to live network streaming
+				}
+				return fetch(request);
+			})()
+		);
 		return;
 	}
 
-	// 0. Offline/PWA safeguard: Normalize legacy `/artists/<slug>` deep links to root `/<slug>` routes
-	// (`request.mode === 'navigate'` means the user clicked a link or typed a URL for a full page load)
+	// 0B. Normalize legacy `/artists/<slug>` navigations to root `/<slug>` routes.
 	if (request.mode === 'navigate' && /^\/artists\//i.test(url.pathname)) {
 		const targetUrl = new URL(url.href);
 		targetUrl.pathname = url.pathname.replace(/^\/artists\//i, '/');
@@ -138,11 +226,7 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// 1. Navigation requests (HTML pages): "Network-First, Cache-Fallback" strategy.
-	//    Try fetching the freshest HTML from the server first. If it succeeds (`response.ok`),
-	//    clone the response stream (because an HTTP Response body can only be read once!) and
-	//    store a copy in `CACHE_NAME`. If the user is offline (`.catch()`), serve the cached
-	//    page—or fall back to the cached home shell `'/'`.
+	// 1. HTML Page Navigations: Network-First with offline Cache fallback.
 	if (request.mode === 'navigate') {
 		event.respondWith(
 			fetch(request)
@@ -162,14 +246,18 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// 2. Static Assets (`/_app/**`, `/icons/**`): "Cache-First, Network-Fallback" strategy.
-	//    Also defensively rewrites any nested `/.../_app/` path back to root `/_app/`.
-	//    If `caches.match(...)` finds the JS/CSS/icon in `STATIC_CACHE`, return it immediately
-	//    without touching the network; otherwise fetch it once and save a clone for next time.
-	if (url.pathname.includes('/_app/') || url.pathname.startsWith('/icons/')) {
+	// 2. Immutable App Bundles (`/_app/**`, `/icons/**`, `/shell/**`): Cache-First.
+	if (
+		url.pathname.includes('/_app/') ||
+		url.pathname.startsWith('/icons/') ||
+		url.pathname.startsWith('/shell/')
+	) {
 		const normalizedRequest =
 			url.pathname.includes('/_app/') && !url.pathname.startsWith('/_app/')
-				? new Request(new URL(url.pathname.slice(url.pathname.indexOf('/_app/')), url.origin), request)
+				? new Request(
+						new URL(url.pathname.slice(url.pathname.indexOf('/_app/')), url.origin),
+						request
+					)
 				: request;
 		event.respondWith(
 			caches.match(normalizedRequest).then((cached) => {
@@ -186,9 +274,15 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// 3. Default strategy for all other GET requests (such as external artwork or `.vtt` files):
-	//    Fetch from the network, falling back to any cached match if offline.
+	// 3. Cover artwork, synchronized lyric cues, and JSON metadata:
+	//    Check `OFFLINE_AUDIO_CACHE` first if offline, otherwise Network-First with cache fallback.
 	event.respondWith(
-		fetch(request).catch(() => caches.match(request))
+		fetch(request).catch(async () => {
+			const offlineCache = await caches.open(OFFLINE_AUDIO_CACHE);
+			const savedOffline = await offlineCache.match(request, { ignoreSearch: true });
+			if (savedOffline) return savedOffline;
+			const fallback = await caches.match(request, { ignoreSearch: true });
+			return fallback || Response.error();
+		})
 	);
 });

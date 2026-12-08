@@ -49,21 +49,30 @@
 	// Reactive URL query-string builder (`?artist=...&album=...&track=...`).
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 
-	// SvelteKit routing helpers: `resolve()` builds safe internal URLs, and `page`
+	// SvelteKit routing helpers: `resolve()` builds safe internal URLs, `goto()`
+	// performs client-side SPA transitions without reloading audio, and `page`
 	// is a reactive state object holding the current URL, route `params`, and `data`.
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 
 	// Shared Svelte 5 reactive state managers (`.svelte.js` modules) for themes,
-	// preferred streaming apps (Spotify/Apple/Amazon/YouTube), and user playlists.
+	// preferred streaming apps (Spotify/Apple/Amazon/YouTube), user playlists,
+	// offline album caching, favorites/backup, and global audio playback.
 	import { themeManager } from '#lib/theme.svelte.js';
 	import { dspManager } from '#lib/dspPreference.svelte.js';
 	import { playlistManager } from '#lib/playlists.svelte.js';
+	import { offlineAudioManager } from '#lib/offlineAudio.svelte.js';
+	import { listenerVault } from '#lib/listenerVault.svelte.js';
+	import { player } from '#lib/player.svelte.js';
 
 	// Persistent UI components rendered once at the bottom of the root layout.
 	import Player from '#lib/components/Player.svelte';
 	import SearchFilterModal from '#lib/components/SearchFilterModal.svelte';
 	import AddToPlaylistModal from '#lib/components/AddToPlaylistModal.svelte';
+	import ListeningStageModal from '#lib/components/ListeningStageModal.svelte';
+	import LinerBookletModal from '#lib/components/LinerBookletModal.svelte';
+	import OfflineAndVaultModal from '#lib/components/OfflineAndVaultModal.svelte';
 
 	// SVELTE 5 RUNE — `$props()`:
 	// Every layout receives a special `children` snippet prop representing the
@@ -124,6 +133,41 @@
 		activeTrack?.fileName || page.params?.track || queryTrackSlug || ''
 	);
 
+	// Keep Windows `ListeningRoom.exe` DWM titlebar Dark/Light mode and taskbar window
+	// title synchronized with our live Svelte 5 theme & Now-Playing song!
+	$effect(() => {
+		if (typeof window === 'undefined') return;
+		const wv = /** @type {any} */ (window).chrome?.webview;
+		if (!wv || typeof wv.postMessage !== 'function') return;
+		const resolvedDark = Boolean(themeManager.isDark);
+		try {
+			wv.postMessage({
+				type: 'THEME_CHANGED',
+				scheme: resolvedDark ? 'dark' : 'light'
+			});
+		} catch {
+			// Safe no-op outside WebView2
+		}
+	});
+
+	$effect(() => {
+		if (typeof window === 'undefined') return;
+		const wv = /** @type {any} */ (window).chrome?.webview;
+		if (!wv || typeof wv.postMessage !== 'function') return;
+		const songTitle = player.currentTrack?.title || '';
+		const songArtist = player.currentTrack?.artist || '';
+		const subTitle =
+			songTitle && songArtist ? `${songTitle} — ${songArtist}` : songTitle;
+		try {
+			wv.postMessage({
+				type: 'UPDATE_WINDOW_TITLE',
+				title: subTitle
+			});
+		} catch {
+			// Safe no-op outside WebView2
+		}
+	});
+
 	// SVELTE 5 RUNE — `$derived.by(() => { ... })`:
 	// Whereas `$derived(expr)` is for single-line expressions, `$derived.by(fn)` lets
 	// you write a multi-line function with `if` statements and local variables!
@@ -160,6 +204,155 @@
 		themeManager.init();
 		dspManager.init();
 		playlistManager.init();
+		offlineAudioManager.init();
+		listenerVault.init();
+		player.initPreferences();
+
+		// 1B. Bind `<rs-ui-shell>` command & Focus Mode events so the portfolio-wide
+		//     Switchable UI Shell drives client-side SvelteKit routes & player actions
+		//     without interrupting continuous audio playback!
+		const shellEl = document.getElementById('rs-music-ui-shell');
+		const handleShellCommand = (/** @type {Event} */ evt) => {
+			const detail = /** @type {CustomEvent} */ (evt).detail || {};
+			const cmdId = detail.id || '';
+			const cmd = detail.command || {};
+
+			// Handle client-side internal route links smoothly via SvelteKit `goto()`
+			if (cmd.href && !cmd.external && String(cmd.href).startsWith('/')) {
+				evt.preventDefault();
+				goto(resolve(/** @type {any} */ (cmd.href)));
+				return;
+			}
+
+			switch (cmdId) {
+				case 'music-offline':
+					player.isOfflineModalOpen = true;
+					break;
+				case 'music-favorites':
+					player.vaultModalInitialTab = 'favorites';
+					player.isVaultModalOpen = true;
+					break;
+				case 'music-backup':
+					player.vaultModalInitialTab = 'backup';
+					player.isVaultModalOpen = true;
+					break;
+				case 'music-addons':
+					player.vaultModalInitialTab = 'addons';
+					player.isVaultModalOpen = true;
+					break;
+				case 'view-stage':
+					player.toggleStage(true);
+					break;
+				case 'play-toggle':
+					if (player.currentTrack.audioUrl) {
+						player.togglePlay();
+					} else {
+						player.resumeLastSession(true);
+					}
+					break;
+				case 'play-prev':
+					player.prev();
+					break;
+				case 'play-next':
+					player.next();
+					break;
+				case 'play-lyrics':
+					player.drawerTab = 'lyrics-lore';
+					player.isExpanded = true;
+					break;
+				case 'play-sound':
+					player.cycleSoundPreset();
+					break;
+				case 'play-sleep':
+					player.cycleSleepTimer();
+					break;
+				case 'help-search':
+					showGlobalSearch = true;
+					break;
+			}
+		};
+
+		const handleShellModeChange = (/** @type {Event} */ evt) => {
+			const detail = /** @type {CustomEvent} */ (evt).detail || {};
+			if (typeof detail.focusMode === 'boolean' && detail.focusMode) {
+				player.toggleStage(true);
+			}
+		};
+
+		if (shellEl) {
+			shellEl.addEventListener('rs-shell-command', handleShellCommand);
+			shellEl.addEventListener('rs-shell-mode-change', handleShellModeChange);
+		}
+
+		// 1C. Windows `ListeningRoom.exe` Native C++20 `WebView2` Bridge Listener:
+		//     Handles Named Pipe IPC commands (`OPEN_ALBUM`, `PLAY_TRACK`, `TOGGLE_PLAY_PAUSE`,
+		//     `NEXT_TRACK`, `PREV_TRACK`, `RELEASE_AUDIO_LOCK`) sent from Book Reader, Launcher,
+		//     taskbar media buttons, hardware media keys, or Album Add-On installers!
+		const triggerPrimaryPagePlay = () => {
+			const playBtn = /** @type {HTMLButtonElement | null} */ (
+				document.querySelector('button[data-album-play-all], main button[aria-label*="Play"]')
+			);
+			if (playBtn) {
+				playBtn.click();
+			} else if (player.currentTrack.audioUrl && !player.isPlaying) {
+				player.togglePlay();
+			}
+		};
+
+		const handleDesktopBridgeMessage = (/** @type {any} */ event) => {
+			const msg = event?.data;
+			if (!msg || typeof msg !== 'object') return;
+			switch (msg.type) {
+				case 'TOGGLE_PLAY_PAUSE':
+					if (player.currentTrack.audioUrl) player.togglePlay();
+					else player.resumeLastSession(true);
+					break;
+				case 'NEXT_TRACK':
+					player.next();
+					break;
+				case 'PREV_TRACK':
+					player.prev();
+					break;
+				case 'OPEN_LISTENING_STAGE':
+					player.toggleStage(true);
+					break;
+				case 'FULLSCREEN_CHANGED':
+					if (typeof msg.isFullScreen === 'boolean' && msg.isFullScreen && player.currentTrack.audioUrl) {
+						player.isStageOpen = true;
+					}
+					break;
+				case 'TRIGGER_CURRENT_PAGE_PLAY':
+					triggerPrimaryPagePlay();
+					break;
+				case 'RELEASE_AUDIO_LOCK':
+					player.releaseAudioLock(msg.artistSlug || '', msg.albumSlug || '');
+					break;
+				case 'NAVIGATE_MUSIC':
+					if (typeof msg.path === 'string' && msg.path.startsWith('/')) {
+						const querySuffix = msg.trackSlug
+							? `?track=${encodeURIComponent(msg.trackSlug)}`
+							: '';
+						goto(resolve(/** @type {any} */ (`${msg.path}${querySuffix}`))).then(() => {
+							if (msg.startPlayback && !msg.trackSlug) {
+								setTimeout(triggerPrimaryPagePlay, 250);
+							}
+						});
+					}
+					break;
+			}
+		};
+		window.addEventListener('message', handleDesktopBridgeMessage);
+		const desktopWebView = /** @type {any} */ (window).chrome?.webview;
+		if (desktopWebView && typeof desktopWebView.addEventListener === 'function') {
+			desktopWebView.addEventListener('message', handleDesktopBridgeMessage);
+		}
+		if (desktopWebView && typeof desktopWebView.postMessage === 'function') {
+			try {
+				desktopWebView.postMessage({ type: 'WEB_READY' });
+			} catch {
+				// Ignore
+			}
+		}
 
 		// 2. Bind the cross-site RaggieSoft Network dropdown & mobile menu script if loaded.
 		if (
@@ -268,6 +461,14 @@
 		// Cleanup function returned from `onMount`: Svelte calls this automatically
 		// if the component is ever unmounted, preventing duplicate event listeners.
 		return () => {
+			if (shellEl) {
+				shellEl.removeEventListener('rs-shell-command', handleShellCommand);
+				shellEl.removeEventListener('rs-shell-mode-change', handleShellModeChange);
+			}
+			window.removeEventListener('message', handleDesktopBridgeMessage);
+			if (desktopWebView && typeof desktopWebView.removeEventListener === 'function') {
+				desktopWebView.removeEventListener('message', handleDesktopBridgeMessage);
+			}
 			document.removeEventListener('click', handleSiblingPwaClick, true);
 			window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
 		};
@@ -389,9 +590,51 @@
 		</div>
 	</nav>
 
-	<!-- Primary Global Header (Slim ~48px desktop bar; respects iOS Dynamic Island & Safe-Area Insets via .er-global-header) -->
+	<!-- Desktop & Tablet Switchable UI Shell (`>= 768px`: Classic Toolbar, Compact Bar, Category Tabs, & Listening Focus) -->
+	<div id="rs-music-desktop-shell-wrap" class="hidden md:block">
+		<rs-ui-shell
+			id="rs-music-ui-shell"
+			app-slug="listening-room"
+			app-name="The Listening Room"
+			family="consumer"
+			brand-href="/"
+			brand-icon="audio-waveform"
+			allow-focus="true"
+		>
+			<script type="application/json" data-rs-shell-config>
+			{
+				"commands": [
+					{ "id": "nav-home",        "menu": "Music",     "label": "Home",                          "shortLabel": "Home",        "icon": "home",             "href": "/",                 "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true },
+					{ "id": "nav-discography", "menu": "Music",     "label": "Browse Albums",                 "shortLabel": "Albums",      "icon": "cd-disc",          "href": "/discography",      "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "primary": true },
+					{ "id": "nav-playlists",   "menu": "Music",     "label": "Story & Custom Playlists",      "shortLabel": "Playlists",   "icon": "signpost",         "href": "/playlists",        "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true },
+					{ "id": "nav-radio",       "menu": "Music",     "label": "The Listening Room Radio",      "shortLabel": "Radio",       "icon": "audio-waveform",   "href": "/radio",            "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true },
+					{ "id": "music-offline",   "menu": "Music",     "label": "Saved Offline Music...",        "shortLabel": "Offline",     "icon": "download-offline", "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": false, "dividerBefore": true },
+					{ "id": "music-favorites", "menu": "Music",     "label": "Favorite Songs & Albums...",    "shortLabel": "Favorites",   "icon": "bookmark",         "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": true,  "classicShowLabel": false, "compactStrip": false },
+					{ "id": "music-addons",    "menu": "Music",     "label": "Album Add-Ons...",              "shortLabel": "Add-Ons",     "icon": "folder-add",       "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": false, "compactStrip": false },
+					{ "id": "music-backup",    "menu": "Music",     "label": "Backup & Restore Collection...", "shortLabel": "Backup",     "icon": "save-disk",        "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": false, "compactStrip": false },
+					{ "id": "view-stage",      "menu": "View",      "label": "Listening Stage (Full Screen)", "shortLabel": "Stage",       "icon": "focus-maximize",   "ribbonTab": "Appearance", "ribbonGroup": "Display",        "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true, "dividerBefore": true },
+					{ "id": "nav-settings",    "menu": "View",      "label": "Color Theme & Preferences",     "shortLabel": "Appearance",  "icon": "moon-theme",       "href": "/settings",         "ribbonTab": "Appearance", "ribbonGroup": "Display",        "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true },
+					{ "id": "play-toggle",     "menu": "Playback",  "label": "Play or Pause",                 "shortLabel": "Play/Pause",  "icon": "play-build",       "shortcut": "Space",         "ribbonTab": "Now Playing","ribbonGroup": "Controls",       "classicToolbar": false, "compactStrip": false },
+					{ "id": "play-prev",       "menu": "Playback",  "label": "Previous Song",                 "shortLabel": "Previous",    "icon": "undo",             "ribbonTab": "Now Playing","ribbonGroup": "Controls",       "classicToolbar": false, "compactStrip": false },
+					{ "id": "play-next",       "menu": "Playback",  "label": "Next Song",                     "shortLabel": "Next",        "icon": "redo",             "ribbonTab": "Now Playing","ribbonGroup": "Controls",       "classicToolbar": false, "compactStrip": false },
+					{ "id": "play-lyrics",     "menu": "Playback",  "label": "Sing-Along Lyrics & Queue",     "shortLabel": "Lyrics",      "icon": "book-open",        "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": true,  "classicShowLabel": false, "compactStrip": false },
+					{ "id": "play-sound",      "menu": "Playback",  "label": "Switch Sound Preset",           "shortLabel": "Sound",       "icon": "audio-waveform",   "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": false, "compactStrip": false },
+					{ "id": "play-sleep",      "menu": "Playback",  "label": "Cycle Sleep Timer",             "shortLabel": "Sleep Timer", "icon": "moon-theme",       "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": false, "compactStrip": false },
+					{ "id": "comp-books",      "menu": "Companion", "label": "Open RaggieSoft Book Reader",   "shortLabel": "Books",       "icon": "book-open",        "href": "https://books.raggiesoft.com",     "external": true, "ribbonTab": "Companion", "ribbonGroup": "Story World", "classicToolbar": false, "compactStrip": false },
+					{ "id": "comp-backstage",  "menu": "Companion", "label": "Open RaggieSoft Backstage",     "shortLabel": "Backstage",   "icon": "wizard-compass",   "href": "https://backstage.raggiesoft.com", "external": true, "ribbonTab": "Companion", "ribbonGroup": "Story World", "classicToolbar": false, "compactStrip": false },
+					{ "id": "nav-bts",         "menu": "Companion", "label": "Behind the Music & Process",    "shortLabel": "Behind Music","icon": "gear",             "href": "/behind-the-scenes","ribbonTab": "Companion",  "ribbonGroup": "Story World",    "classicToolbar": false, "compactStrip": false },
+					{ "id": "help-search",     "menu": "Help",      "label": "Search Songs & Albums...",      "shortLabel": "Search",      "icon": "search",           "ribbonTab": "Help",       "ribbonGroup": "Find & Legal",   "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true },
+					{ "id": "nav-privacy",     "menu": "Help",      "label": "Privacy & Offline Storage",     "shortLabel": "Privacy",     "icon": "check-shield",     "href": "/privacy",          "ribbonTab": "Help",       "ribbonGroup": "Find & Legal",   "classicToolbar": false, "compactStrip": false },
+					{ "id": "nav-terms",       "menu": "Help",      "label": "About & Work of Fiction Notice","shortLabel": "About",       "icon": "help",             "href": "/terms",            "ribbonTab": "Help",       "ribbonGroup": "Find & Legal",   "classicToolbar": true,  "classicShowLabel": false, "compactStrip": false }
+				]
+			}
+			</script>
+		</rs-ui-shell>
+	</div>
+
+	<!-- Primary Global Mobile Header (Compact `< 768px` single-row mobile header; desktop uses `<rs-ui-shell>` above) -->
 	<header
-		class="er-global-header sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 px-3 py-1.5 backdrop-blur-md sm:px-4 sm:py-1.5"
+		class="er-global-header sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 px-3 py-1.5 backdrop-blur-md sm:px-4 sm:py-1.5 md:hidden"
 	>
 		<div class="mx-auto flex max-w-7xl items-center justify-between gap-2">
 			<!-- Brand Logo & Home Link (Serves as the primary Home link across all viewports) -->
@@ -692,6 +935,27 @@
 				>
 					⚙️ Themes &amp; Settings
 				</a>
+				<button
+					type="button"
+					onclick={() => {
+						mobileMenuOpen = false;
+						player.isOfflineModalOpen = true;
+					}}
+					class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2.5 text-left text-slate-200"
+				>
+					📥 Saved Offline
+				</button>
+				<button
+					type="button"
+					onclick={() => {
+						mobileMenuOpen = false;
+						player.vaultModalInitialTab = 'backup';
+						player.isVaultModalOpen = true;
+					}}
+					class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2.5 text-left text-slate-200"
+				>
+					💾 Backup &amp; Favorites
+				</button>
 			</nav>
 		</div>
 	</header>
@@ -911,6 +1175,15 @@
 
 <!-- Global Add-to-Playlist Modal -->
 <AddToPlaylistModal />
+
+<!-- Full-Screen Immersive Listening Stage -->
+<ListeningStageModal />
+
+<!-- Digital Album Liner-Notes Booklet -->
+<LinerBookletModal />
+
+<!-- Saved Offline Music, Favorites, Portable Backup & Indie Album Add-Ons Modal -->
+<OfflineAndVaultModal />
 
 <!-- Persistent Global Audio Player -->
 <Player />

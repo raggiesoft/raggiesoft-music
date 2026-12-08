@@ -5,7 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "node scripts/build-catalog.js && vite dev",
-		"build": "node scripts/build-catalog.js && vite build && node scripts/validate-seo.js",
+		"build": "node ../../../../raggiesoft-deployment-tools/verify-ui-shell-compliance.mjs --target . && node scripts/build-catalog.js && vite build && node scripts/validate-seo.js",
 		"build:catalog": "node scripts/build-catalog.js",
 		"test:seo": "node scripts/validate-seo.js",
 		"preview": "vite preview",
