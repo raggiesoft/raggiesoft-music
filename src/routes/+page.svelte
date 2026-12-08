@@ -59,9 +59,9 @@
 	let shareModalData = $state(/** @type {any} */ (null));
 	let homeSongQuery = $state('');
 
-	// Default the Home Story Cinema preview to the iconic Northwood High hallway rejection scene
-	// (`2:17` — Sarah and Shiloh standing shoulder-to-shoulder beside Matt's wheelchair!).
-	let showcasePreviewIdx = $state(8);
+	// Default the Home Story Cinema preview to the full-band Albemarle Kids House garage chorus
+	// (`3:52` — Courtney Evans belting into the studio mic alongside Matt, Shiloh, Jessica, and Rachel!).
+	let showcasePreviewIdx = $state(16);
 
 	// Resolve the Story Cinema Showcase album & track ("The Illusion: Syntax Error" by Crimson Node)
 	let showcaseAlbum = $derived(
@@ -729,9 +729,10 @@
 
 						<p class="text-sm leading-relaxed text-slate-300">
 							Experience a full widescreen Story Cinema slideshow synchronized beat-for-beat with
-							sing-along lyrics and a live song spectrum meter—following Matt Miller from Courtney's
-							morning hallway illusion and the printed chat logs to the moment newly appointed legal
-							guardians Sarah and Shiloh stand shoulder-to-shoulder and reject her forever.
+							sing-along lyrics and a live song spectrum meter—pitched and sung on lead vocals by Courtney Evans
+							herself inside the Albemarle County Kids House garage, capturing a raw snapshot of high
+							school from the morning hallway bubble and printed chat logs to Sarah and Shiloh's
+							unbreakable guardian firewall and the redemption that brought Courtney home into the band.
 						</p>
 					</div>
 
