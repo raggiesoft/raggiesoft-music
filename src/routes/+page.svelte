@@ -59,9 +59,9 @@
 	let shareModalData = $state(/** @type {any} */ (null));
 	let homeSongQuery = $state('');
 
-	// Default the Home Story Cinema preview to Scene 5 (`index 4` at `2:17` —
-	// Sarah and Shiloh standing shoulder-to-shoulder rejecting Courtney in the hallway!).
-	let showcasePreviewIdx = $state(4);
+	// Default the Home Story Cinema preview to the iconic Northwood High hallway rejection scene
+	// (`2:17` — Sarah and Shiloh standing shoulder-to-shoulder beside Matt's wheelchair!).
+	let showcasePreviewIdx = $state(8);
 
 	// Resolve the Story Cinema Showcase album & track ("The Illusion: Syntax Error" by Crimson Node)
 	let showcaseAlbum = $derived(
@@ -632,10 +632,10 @@
 						</div>
 					</div>
 
-					<!-- Interactive 7-Scene Filmstrip Preview -->
+					<!-- Interactive 15-Scene Filmstrip Preview (horizontally scrollable so 15 thumbnails stay crisp!) -->
 					{#if showcaseScenes.length > 1}
 						<div
-							class="grid grid-cols-7 gap-1.5 sm:gap-2"
+							class="flex scrollbar-thin items-center gap-2 overflow-x-auto pb-1"
 							role="tablist"
 							aria-label="Preview Story Cinema scenes for {showcaseTrack.title}"
 						>
@@ -645,11 +645,12 @@
 									role="tab"
 									aria-selected={showcasePreviewIdx === idx}
 									onclick={() => (showcasePreviewIdx = idx)}
-									class="group relative aspect-video overflow-hidden rounded-lg border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {showcasePreviewIdx ===
+									class="group relative aspect-video w-24 shrink-0 overflow-hidden rounded-lg border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:w-28 {showcasePreviewIdx ===
 									idx
 										? 'border-rose-400 ring-2 ring-rose-500/40'
 										: 'border-slate-800 opacity-70 hover:border-slate-600 hover:opacity-100'}"
-									title="Preview Scene {idx + 1} ({player.formatTime(scene.start)})"
+									title="Preview Scene {idx + 1} ({player.formatTime(scene.start)}) — {scene.kicker ||
+										scene.alt}"
 								>
 									<img
 										src={scene.poster || scene.src}

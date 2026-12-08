@@ -37,16 +37,48 @@
 
 	// Active right-hand pane mode inside the stage (`'lyrics'` or `'story'`)
 	let stagePane = $state(/** @type {'lyrics' | 'story'} */ ('lyrics'));
-	// Left-hand visual mode (`'cinema'` when `stageMedia` exists, toggleable to `'cover'`)
-	let visualMode = $state(/** @type {'cinema' | 'cover'} */ ('cinema'));
+	// Stage visual layout mode:
+	// - `'theater'`: Cinema Focus (16:9 image/video front & center, compact side lyrics rail — music-video ready!)
+	// - `'cinema'`: Split Stage (50/50 balanced 16:9 Story Cinema + large sing-along lyrics)
+	// - `'cover'`: Classic 1:1 Album Cover + large sing-along lyrics
+	let visualMode = $state(/** @type {'theater' | 'cinema' | 'cover'} */ ('theater'));
 	// Optional manual scene override (`null` = auto-follow song playback timestamps!)
 	let manualSlideOverrideIdx = $state(/** @type {number | null} */ (null));
 	let lastTrackIdForSlides = '';
 
 	let stageLyricsEl = $state(/** @type {HTMLElement | null} */ (null));
+	let sceneTimelineStripEl = $state(/** @type {HTMLElement | null} */ (null));
 	let visualizerCanvas = $state(/** @type {HTMLCanvasElement | null} */ (null));
 	let prefersReducedMotion = $state(false);
 	let lastScrolledCueIdx = -1;
+
+	/**
+	 * Updates and persists the listener's preferred Stage visual layout mode.
+	 * @param {'theater' | 'cinema' | 'cover'} mode
+	 */
+	function setStageVisualMode(mode) {
+		visualMode = mode;
+		if (typeof window !== 'undefined') {
+			try {
+				localStorage.setItem('rs_music_stage_visual_mode', mode);
+			} catch {
+				// Ignore storage quota errors
+			}
+		}
+	}
+
+	// Restore saved Stage layout preference once in browser
+	$effect(() => {
+		if (typeof window === 'undefined') return;
+		try {
+			const saved = localStorage.getItem('rs_music_stage_visual_mode');
+			if (saved === 'theater' || saved === 'cinema' || saved === 'cover') {
+				visualMode = saved;
+			}
+		} catch {
+			// Default remains 'theater' (Cinema Focus)
+		}
+	});
 
 	// Reset manual slide override whenever the active song changes
 	$effect(() => {
@@ -54,7 +86,21 @@
 		if (tid !== lastTrackIdForSlides) {
 			lastTrackIdForSlides = tid;
 			manualSlideOverrideIdx = null;
-			visualMode = 'cinema';
+			if (
+				visualMode === 'cover' &&
+				Array.isArray(player.currentTrack?.stageMedia) &&
+				player.currentTrack.stageMedia.length > 0
+			) {
+				try {
+					const saved =
+						typeof window !== 'undefined'
+							? localStorage.getItem('rs_music_stage_visual_mode')
+							: null;
+					if (saved !== 'cover') visualMode = 'theater';
+				} catch {
+					visualMode = 'theater';
+				}
+			}
 		}
 	});
 
@@ -98,6 +144,29 @@
 			? stageMediaCues[activeSlideIdx]
 			: null
 	);
+
+	let isShowingCinemaFrame = $derived(
+		hasStoryCinema && (visualMode === 'theater' || visualMode === 'cinema')
+	);
+	let isCinemaFocusMode = $derived(hasStoryCinema && visualMode === 'theater');
+
+	// Keep the active timestamp pill centered in the horizontal scene strip during 15+ scene showcases
+	$effect(() => {
+		const idx = activeSlideIdx;
+		if (idx < 0 || !sceneTimelineStripEl) return;
+		const pill = /** @type {HTMLElement | null} */ (
+			sceneTimelineStripEl.querySelector(`[data-stage-scene-pill="${idx}"]`)
+		);
+		if (!pill) return;
+		const targetLeft = Math.max(
+			0,
+			pill.offsetLeft - sceneTimelineStripEl.clientWidth / 2 + pill.clientWidth / 2
+		);
+		sceneTimelineStripEl.scrollTo({
+			left: targetLeft,
+			behavior: prefersReducedMotion ? 'auto' : 'smooth'
+		});
+	});
 
 	/**
 	 * Steps manually forward/backward across the song's Story Cinema slides.
@@ -289,7 +358,11 @@
 					aria-hidden="true"
 				></span>
 				<span class="text-xs font-bold tracking-wider text-blue-300 uppercase">
-					{hasStoryCinema && visualMode === 'cinema' ? 'Story Cinema Stage' : 'Listening Stage'}
+					{isCinemaFocusMode
+						? 'Cinema Focus Stage'
+						: isShowingCinemaFrame
+							? 'Story Cinema Stage'
+							: 'Listening Stage'}
 				</span>
 				{#if hasStoryCinema}
 					<span
@@ -316,23 +389,46 @@
 
 			<div class="flex flex-wrap items-center gap-2">
 				{#if hasStoryCinema}
-					<div class="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5">
+					<div
+						class="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5"
+						role="tablist"
+						aria-label="Stage visual layout"
+					>
 						<button
 							type="button"
-							onclick={() => (visualMode = 'cinema')}
+							role="tab"
+							aria-selected={visualMode === 'theater'}
+							onclick={() => setStageVisualMode('theater')}
 							class="rounded-md px-2.5 py-1 text-xs font-semibold transition {visualMode ===
-							'cinema'
-								? 'bg-rose-600 text-white'
+							'theater'
+								? 'bg-rose-600 text-white shadow-sm'
 								: 'text-slate-300 hover:text-white'}"
+							title="Front-and-center widescreen Story Cinema & future Music Video view with side lyrics"
 						>
-							Story Cinema
+							Cinema Focus
 						</button>
 						<button
 							type="button"
-							onclick={() => (visualMode = 'cover')}
-							class="rounded-md px-2.5 py-1 text-xs font-semibold transition {visualMode === 'cover'
-								? 'bg-blue-600 text-white'
+							role="tab"
+							aria-selected={visualMode === 'cinema'}
+							onclick={() => setStageVisualMode('cinema')}
+							class="rounded-md px-2.5 py-1 text-xs font-semibold transition {visualMode ===
+							'cinema'
+								? 'bg-rose-600 text-white shadow-sm'
 								: 'text-slate-300 hover:text-white'}"
+							title="Balanced 50/50 split between Story Cinema and large Sing-Along Lyrics"
+						>
+							Split Stage
+						</button>
+						<button
+							type="button"
+							role="tab"
+							aria-selected={visualMode === 'cover'}
+							onclick={() => setStageVisualMode('cover')}
+							class="rounded-md px-2.5 py-1 text-xs font-semibold transition {visualMode === 'cover'
+								? 'bg-blue-600 text-white shadow-sm'
+								: 'text-slate-300 hover:text-white'}"
+							title="Classic square album cover with large Sing-Along Lyrics"
 						>
 							Album Cover
 						</button>
@@ -392,22 +488,27 @@
 			</div>
 		</div>
 
-		<!-- Main Split Theater Canvas -->
+		<!-- Main Split / Cinema-Focus Theater Canvas -->
 		<div
-			class="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 overflow-y-auto px-4 py-5 lg:grid-cols-12 lg:overflow-hidden lg:px-8"
+			class="mx-auto grid w-full flex-1 grid-cols-1 gap-5 overflow-y-auto px-4 py-4 lg:grid-cols-12 lg:overflow-hidden lg:px-7 {isCinemaFocusMode
+				? 'max-w-[94rem]'
+				: 'max-w-7xl'}"
 		>
-			<!-- Left Column: 16:9 Story Cinema Slideshow (or 1:1 Album Sleeve), Visualizer & Transport -->
+			<!-- Primary Visual Column: Front-and-Center 16:9 Theater (col-span-8), 50/50 Split (col-span-6), or Sleeve (col-span-5) -->
 			<div
-				class="flex flex-col items-center justify-center gap-3.5 {hasStoryCinema &&
-				visualMode === 'cinema'
-					? 'lg:col-span-6'
-					: 'lg:col-span-5'}"
+				class="flex flex-col items-center justify-center {isCinemaFocusMode
+					? 'gap-2.5 lg:col-span-8'
+					: isShowingCinemaFrame
+						? 'gap-3.5 lg:col-span-6'
+						: 'gap-3.5 lg:col-span-5'}"
 			>
-				{#if hasStoryCinema && visualMode === 'cinema' && activeSlide}
-					<!-- WIDESCREEN 16:9 STORY CINEMA STAGE (Images Today + Synced Video Tomorrow!) -->
-					<div class="w-full space-y-2.5">
+				{#if isShowingCinemaFrame && activeSlide}
+					<!-- WIDESCREEN 16:9 STORY CINEMA & MUSIC VIDEO STAGE (Images Today + Synced Video Tomorrow!) -->
+					<div class="flex w-full flex-col items-center space-y-2">
 						<div
-							class="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/90 bg-slate-950 shadow-2xl"
+							class="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/90 bg-slate-950 shadow-2xl {isCinemaFocusMode
+								? 'max-h-[54vh] max-w-5xl'
+								: ''}"
 						>
 							{#each stageMediaCues as slide, sIdx (sIdx)}
 								{@const isSlideVisible = sIdx === activeSlideIdx}
@@ -490,25 +591,27 @@
 							{/if}
 						</div>
 
-						<!-- Interactive Scene Timeline Dots (click any scene dot to jump the song to that story moment!) -->
+						<!-- Interactive Scene Timeline Strip (horizontally scrollable so 15+ scenes fit on one sleek row!) -->
 						{#if stageMediaCues.length > 1}
 							<div
-								class="flex flex-wrap items-center justify-center gap-1.5"
+								bind:this={sceneTimelineStripEl}
+								class="flex w-full max-w-5xl scrollbar-thin items-center gap-1.5 overflow-x-auto pb-0.5"
 								role="group"
 								aria-label="Jump to story scene in song"
 							>
 								{#each stageMediaCues as cueItem, sIdx (sIdx)}
 									<button
 										type="button"
+										data-stage-scene-pill={sIdx}
 										onclick={() => jumpSongToSlide(sIdx)}
-										class="rounded-full px-2 py-0.5 font-mono text-[10px] font-bold transition {sIdx ===
+										class="shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold transition {sIdx ===
 										activeSlideIdx
 											? 'bg-rose-600 text-white shadow-sm'
 											: 'border border-slate-800 bg-slate-900/90 text-slate-400 hover:border-slate-600 hover:text-white'}"
-										title="Jump song to {player.formatTime(cueItem.start || 0)} — {cueItem.kicker ||
+										title="Scene {sIdx + 1} ({player.formatTime(cueItem.start || 0)}) — {cueItem.kicker ||
 											cueItem.alt}"
 									>
-										{player.formatTime(cueItem.start || 0)}
+										{sIdx + 1} &bull; {player.formatTime(cueItem.start || 0)}
 									</button>
 								{/each}
 							</div>
@@ -516,7 +619,7 @@
 
 						<!-- Story Beat Metadata Caption Card -->
 						<div
-							class="rounded-xl border border-slate-800/90 bg-slate-900/85 px-3.5 py-2.5 text-left shadow-md"
+							class="w-full max-w-5xl rounded-xl border border-slate-800/90 bg-slate-900/85 px-3.5 py-2 text-left shadow-md"
 						>
 							<div class="flex flex-wrap items-center justify-between gap-2">
 								{#if activeSlide.kicker}
@@ -543,7 +646,11 @@
 								{/if}
 							</div>
 							{#if activeSlide.caption}
-								<p class="mt-1 text-xs leading-relaxed text-slate-200 sm:text-[13px]">
+								<p
+									class="mt-0.5 text-xs leading-relaxed text-slate-200 {isCinemaFocusMode
+										? 'line-clamp-2'
+										: 'sm:text-[13px]'}"
+								>
 									{activeSlide.caption}
 								</p>
 							{/if}
@@ -574,61 +681,71 @@
 					</div>
 				{/if}
 
-				<!-- Song Title + Band & Album Identity -->
-				<div class="flex w-full max-w-lg items-center justify-center gap-3 text-center">
-					{#if hasStoryCinema && visualMode === 'cinema' && player.currentTrack.artwork}
-						<img
-							src={player.currentTrack.artwork}
-							alt=""
-							aria-hidden="true"
-							width="40"
-							height="40"
-							class="hidden h-10 w-10 shrink-0 rounded-lg border border-slate-700 object-cover sm:block"
-						/>
-					{/if}
-					<div class="min-w-0">
-						<h2
-							id="listening-stage-heading"
-							class="truncate text-lg font-extrabold tracking-tight text-white sm:text-xl"
-						>
-							{player.currentTrack.title || 'Choose a Song to Begin'}
-						</h2>
-						<p class="mt-0.5 truncate text-xs font-medium text-blue-300 sm:text-sm">
-							{player.currentTrack.artist || 'Engine Room Records'}
-							{#if player.currentTrack.album}
-								<span class="text-slate-400"> • </span>
-								{#if player.currentTrack.artistSlug && player.currentTrack.albumSlug}
-									<a
-										href={resolve('/[artist]/[album]', {
-											artist: player.currentTrack.artistSlug,
-											album: player.currentTrack.albumSlug
-										})}
-										onclick={() => player.toggleStage(false)}
-										class="underline decoration-blue-400/50 underline-offset-2 hover:text-white"
-									>
-										{player.currentTrack.album}
-									</a>
-								{:else}
-									<span>{player.currentTrack.album}</span>
+				<!-- Song Title + Band Identity + Real 24-Band Song Audio Spectrum Meter -->
+				<div
+					class="flex w-full items-center gap-4 {isCinemaFocusMode
+						? 'max-w-5xl flex-wrap justify-between'
+						: 'max-w-lg flex-col justify-center text-center'}"
+				>
+					<div
+						class="flex min-w-0 items-center gap-3 {isCinemaFocusMode
+							? 'text-left'
+							: 'justify-center text-center'}"
+					>
+						{#if isShowingCinemaFrame && player.currentTrack.artwork}
+							<img
+								src={player.currentTrack.artwork}
+								alt=""
+								aria-hidden="true"
+								width="40"
+								height="40"
+								class="hidden h-10 w-10 shrink-0 rounded-lg border border-slate-700 object-cover sm:block"
+							/>
+						{/if}
+						<div class="min-w-0">
+							<h2
+								id="listening-stage-heading"
+								class="truncate text-base font-extrabold tracking-tight text-white sm:text-xl"
+							>
+								{player.currentTrack.title || 'Choose a Song to Begin'}
+							</h2>
+							<p class="mt-0.5 truncate text-xs font-medium text-blue-300 sm:text-sm">
+								{player.currentTrack.artist || 'Engine Room Records'}
+								{#if player.currentTrack.album}
+									<span class="text-slate-400"> • </span>
+									{#if player.currentTrack.artistSlug && player.currentTrack.albumSlug}
+										<a
+											href={resolve('/[artist]/[album]', {
+												artist: player.currentTrack.artistSlug,
+												album: player.currentTrack.albumSlug
+											})}
+											onclick={() => player.toggleStage(false)}
+											class="underline decoration-blue-400/50 underline-offset-2 hover:text-white"
+										>
+											{player.currentTrack.album}
+										</a>
+									{:else}
+										<span>{player.currentTrack.album}</span>
+									{/if}
 								{/if}
-							{/if}
-						</p>
+							</p>
+						</div>
+					</div>
+
+					<!-- Real 24-Band Song Audio Spectrum Visualizer Canvas -->
+					<div class="w-full {isCinemaFocusMode ? 'max-w-[240px]' : 'max-w-xs'}">
+						<canvas
+							bind:this={visualizerCanvas}
+							width="280"
+							height="38"
+							class="mx-auto block h-8 w-full"
+							aria-hidden="true"
+						></canvas>
 					</div>
 				</div>
 
-				<!-- Real 24-Band Song Audio Spectrum Visualizer Canvas -->
-				<div class="w-full max-w-xs">
-					<canvas
-						bind:this={visualizerCanvas}
-						width="280"
-						height="38"
-						class="mx-auto block h-9 w-full"
-						aria-hidden="true"
-					></canvas>
-				</div>
-
 				<!-- Scrubber & Full Transport Controls (Shuffle • Prev • Play/Pause • Next • Repeat • Favorite) -->
-				<div class="w-full max-w-lg space-y-1.5">
+				<div class="w-full space-y-1 {isCinemaFocusMode ? 'max-w-5xl' : 'max-w-lg'}">
 					<input
 						type="range"
 						min="0"
@@ -726,17 +843,20 @@
 				</div>
 			</div>
 
-			<!-- Right Column: Centered Karaoke Lyrics OR Story & Companion Novel Card -->
+			<!-- Right Column: Side Lyric Rail in Cinema Focus (col-span-4), Balanced Split (col-span-6), or Classic (col-span-7) -->
 			<div
-				class="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/65 {hasStoryCinema &&
-				visualMode === 'cinema'
-					? 'lg:col-span-6'
-					: 'lg:col-span-7'}"
+				class="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/65 {isCinemaFocusMode
+					? 'lg:col-span-4'
+					: isShowingCinemaFrame
+						? 'lg:col-span-6'
+						: 'lg:col-span-7'}"
 			>
 				{#if stagePane === 'lyrics'}
 					<div
 						bind:this={stageLyricsEl}
-						class="flex-1 space-y-3 overflow-y-auto px-5 py-8 sm:px-8"
+						class="flex-1 overflow-y-auto {isCinemaFocusMode
+							? 'space-y-2 px-3.5 py-5 sm:px-5'
+							: 'space-y-3 px-5 py-8 sm:px-8'}"
 						aria-label="Synchronized Sing-Along Lyrics"
 					>
 						{#if player.cues.length > 0}
@@ -749,9 +869,13 @@
 										player.seek(cue.start);
 										if (!player.isPlaying) player.play();
 									}}
-									class="block w-full rounded-xl px-4 py-2.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCurrent
-										? 'bg-blue-600/20 text-xl font-extrabold text-white shadow-sm sm:text-2xl'
-										: 'text-base font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 sm:text-lg'}"
+									class="block w-full rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
+										? isCurrent
+											? 'bg-rose-600/20 px-3 py-2 text-base leading-snug font-extrabold text-white shadow-sm sm:text-lg'
+											: 'px-3 py-1.5 text-sm leading-snug font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
+										: isCurrent
+											? 'bg-blue-600/20 px-4 py-2.5 text-xl font-extrabold text-white shadow-sm sm:text-2xl'
+											: 'px-4 py-2.5 text-base font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 sm:text-lg'}"
 								>
 									{cue.text}
 								</button>

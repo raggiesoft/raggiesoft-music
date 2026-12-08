@@ -868,7 +868,7 @@ export class AudioPlayer {
 			if (cue?.poster) urls.push(cue.poster);
 			for (const url of urls) {
 				if (!url || this._stageImageCache.has(url)) continue;
-				if (this._stageImageCache.size >= 32) {
+				if (this._stageImageCache.size >= 64) {
 					const oldestKey = this._stageImageCache.keys().next().value;
 					if (oldestKey) this._stageImageCache.delete(oldestKey);
 				}
