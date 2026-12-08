@@ -87,6 +87,14 @@
 			: null
 	);
 
+	// Precache and decode all 7 Story Cinema plates for the Syntax Error showcase as soon as
+	// the Home screen mounts so clicking scenes or launching Story Cinema has zero loading stall!
+	$effect(() => {
+		if (showcaseScenes.length > 0) {
+			player.precacheStageMedia(showcaseScenes);
+		}
+	});
+
 	/**
 	 * Instant Home-screen song & lyric finder: lets listeners type any song title,
 	 * band name, or lyric phrase (like "Syntax Error") right in the top bar and open
@@ -539,24 +547,42 @@
 					<div
 						class="group relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-2xl"
 					>
-						<img
-							src={activePreviewScene?.src || showcaseAlbum.socialPreview || showcaseAlbum.artwork}
-							alt={activePreviewScene?.alt ||
-								`Story Cinema scene from ${showcaseTrack.title} by ${showcaseAlbum.artist}`}
-							width="1280"
-							height="720"
-							fetchpriority="high"
-							decoding="async"
-							class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-						/>
+						{#if showcaseScenes.length > 0}
+							{#each showcaseScenes as scene, idx (idx)}
+								{@const isActiveScene = idx === Math.min(Math.max(0, showcasePreviewIdx), showcaseScenes.length - 1)}
+								<img
+									src={scene.poster || scene.src}
+									alt={isActiveScene ? scene.alt : ''}
+									aria-hidden={!isActiveScene}
+									width="1280"
+									height="720"
+									loading="eager"
+									fetchpriority={isActiveScene ? 'high' : 'auto'}
+									decoding="async"
+									class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none {isActiveScene
+										? 'z-[2] opacity-100 group-hover:scale-[1.02]'
+										: 'pointer-events-none z-[1] opacity-0'}"
+								/>
+							{/each}
+						{:else}
+							<img
+								src={showcaseAlbum.socialPreview || showcaseAlbum.artwork}
+								alt="Story Cinema scene from {showcaseTrack.title} by {showcaseAlbum.artist}"
+								width="1280"
+								height="720"
+								fetchpriority="high"
+								decoding="async"
+								class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+							/>
+						{/if}
 						<div
-							class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent"
+							class="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent"
 						></div>
 
 						<!-- Top-Left Scene Badge -->
 						{#if activePreviewScene}
 							<div
-								class="absolute top-3 left-3 flex flex-wrap items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-rose-200 backdrop-blur-md"
+								class="absolute top-3 left-3 z-[4] flex flex-wrap items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-rose-200 backdrop-blur-md"
 							>
 								<span>
 									Scene {Math.min(showcasePreviewIdx + 1, showcaseScenes.length)} of
@@ -570,7 +596,7 @@
 						{/if}
 
 						<!-- Bottom Caption Overlay + 1-Click Play Overlay -->
-						<div class="absolute right-3 bottom-3 left-3 flex items-end justify-between gap-3">
+						<div class="absolute right-3 bottom-3 left-3 z-[4] flex items-end justify-between gap-3">
 							<div class="min-w-0">
 								{#if activePreviewScene?.kicker}
 									<p class="truncate text-[11px] font-bold tracking-wider text-rose-300 uppercase">
@@ -631,7 +657,7 @@
 										aria-hidden="true"
 										width="160"
 										height="90"
-										loading="lazy"
+										loading="eager"
 										decoding="async"
 										class="h-full w-full object-cover"
 									/>

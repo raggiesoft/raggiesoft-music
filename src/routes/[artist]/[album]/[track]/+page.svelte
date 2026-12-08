@@ -149,6 +149,13 @@
 
 	let stageMediaCues = $derived(Array.isArray(track?.stageMedia) ? track.stageMedia : []);
 
+	// Warm all Story Cinema plates into memory as soon as a Song Page with `stageMedia` opens
+	$effect(() => {
+		if (stageMediaCues.length > 0) {
+			player.precacheStageMedia(stageMediaCues);
+		}
+	});
+
 	// =========================================================================
 	// INLINE TIME-SYNCED SING-ALONG LYRICS ON THE DEDICATED SONG PAGE
 	// =========================================================================

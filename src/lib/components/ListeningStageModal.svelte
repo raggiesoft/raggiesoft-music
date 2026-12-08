@@ -62,6 +62,13 @@
 		Array.isArray(player.currentTrack?.stageMedia) ? player.currentTrack.stageMedia : []
 	);
 
+	// Eagerly warm and decode every Story Cinema plate as soon as a song loads or Stage opens
+	$effect(() => {
+		if (stageMediaCues.length > 0) {
+			player.precacheStageMedia(stageMediaCues);
+		}
+	});
+
 	let hasStoryCinema = $derived(stageMediaCues.length > 0);
 
 	// Compute whichever Story Cinema cue matches `player.currentTime`
@@ -402,29 +409,40 @@
 						<div
 							class="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/90 bg-slate-950 shadow-2xl"
 						>
-							{#key activeSlide.src}
-								{#if activeSlide.kind === 'video'}
-									<video
-										src={activeSlide.src}
-										poster={activeSlide.poster || player.currentTrack.artwork || undefined}
-										autoplay={player.isPlaying && !prefersReducedMotion}
-										muted
-										loop
-										playsinline
-										class="h-full w-full object-cover"
-									></video>
+							{#each stageMediaCues as slide, sIdx (sIdx)}
+								{@const isSlideVisible = sIdx === activeSlideIdx}
+								{#if slide.kind === 'video'}
+									{#if isSlideVisible}
+										<video
+											src={slide.src}
+											poster={slide.poster || player.currentTrack.artwork || undefined}
+											autoplay={player.isPlaying && !prefersReducedMotion}
+											muted
+											loop
+											playsinline
+											class="absolute inset-0 z-[2] h-full w-full object-cover"
+										></video>
+									{/if}
 								{:else}
 									<img
-										src={activeSlide.src}
-										alt={activeSlide.alt}
+										src={slide.src}
+										alt={isSlideVisible ? slide.alt : ''}
+										aria-hidden={!isSlideVisible}
 										width="1280"
 										height="720"
-										class="h-full w-full object-cover {prefersReducedMotion || !player.isPlaying
-											? ''
-											: 'er-stage-kenburns'}"
+										loading="eager"
+										decoding="async"
+										fetchpriority={sIdx === 0 || isSlideVisible ? 'high' : 'auto'}
+										class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none {isSlideVisible
+											? 'z-[2] opacity-100'
+											: 'pointer-events-none z-[1] opacity-0'} {isSlideVisible &&
+										!prefersReducedMotion &&
+										player.isPlaying
+											? 'er-stage-kenburns'
+											: ''}"
 									/>
 								{/if}
-							{/key}
+							{/each}
 
 							<!-- Subtle bottom vignette + corner album badge & scene counter -->
 							<div
