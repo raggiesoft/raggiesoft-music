@@ -119,6 +119,138 @@
 	}
 
 	/**
+	 * Starts playback of `track` (if not already playing) and opens the Full-Screen
+	 * Listening Stage so large synchronized sing-along lyrics fill the screen in 1 click!
+	 */
+	function openSingAlongStage() {
+		if (!track.isPlayable || !track.audioUrl) return;
+		if (!isActiveInPlayer) {
+			const queue = formatAlbumQueue(album);
+			const idx = queue.findIndex(
+				(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
+			);
+			if (idx !== -1) {
+				player.loadQueue(queue, idx, true);
+			}
+		} else if (!player.isPlaying) {
+			player.play();
+		}
+		player.toggleStage(true);
+	}
+
+	// =========================================================================
+	// INLINE TIME-SYNCED SING-ALONG LYRICS ON THE DEDICATED SONG PAGE
+	// =========================================================================
+	// Fetches `track.vttUrl` on client mount / route change so visitors arriving
+	// directly on `/[artist]/[album]/[track]` (including from Book Reader's
+	// "Song in Listening Room" link!) immediately get interactive, clickable
+	// Sing-Along lyrics right on the page without hunting through menus!
+	let pageCues = $state(/** @type {Array<{ start: number, end: number, text: string }>} */ ([]));
+	let lyricsViewMode = $state(/** @type {'synced' | 'sheet'} */ ('synced'));
+	let lyricsScrollContainer = $state(/** @type {HTMLElement | null} */ (null));
+
+	$effect(() => {
+		const url = track?.vttUrl || '';
+		if (typeof window === 'undefined' || !url) {
+			pageCues = [];
+			return;
+		}
+		let cancelled = false;
+		fetch(url)
+			.then((res) => (res.ok ? res.text() : ''))
+			.then((txt) => {
+				if (!cancelled) {
+					pageCues = txt ? player.parseVtt(txt) : [];
+					if (pageCues.length > 0) {
+						lyricsViewMode = 'synced';
+					}
+				}
+			})
+			.catch(() => {
+				if (!cancelled) pageCues = [];
+			});
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	/**
+	 * Active cue index (`0..N-1`) on this Song Page when `isActiveInPlayer` is true,
+	 * holding the completed cue across brief `< 2.25s` vocal breaths so sing-along
+	 * focus never flickers between consecutive lines.
+	 */
+	let pageActiveCueIdx = $derived.by(() => {
+		if (!isActiveInPlayer || pageCues.length === 0) return -1;
+		const t = player.currentTime || 0;
+		for (let i = pageCues.length - 1; i >= 0; i--) {
+			if (t >= pageCues[i].start && t <= pageCues[i].end) {
+				return i;
+			}
+		}
+		const upcoming = pageCues.findIndex((c) => c.start > t);
+		if (upcoming > 0 && t - pageCues[upcoming - 1].end < 2.25) {
+			return upcoming - 1;
+		}
+		return -1;
+	});
+
+	let pageUpcomingCueIdx = $derived.by(() => {
+		if (pageCues.length === 0) return -1;
+		if (!isActiveInPlayer) return 0;
+		if (pageActiveCueIdx >= 0) {
+			return pageActiveCueIdx + 1 < pageCues.length ? pageActiveCueIdx + 1 : -1;
+		}
+		return pageCues.findIndex((c) => c.start > (player.currentTime || 0));
+	});
+
+	// Gently scroll only the inner `lyricsScrollContainer` (never the outer browser page!)
+	// to keep the active lyric line centered as the song plays.
+	$effect(() => {
+		const idx = pageActiveCueIdx;
+		if (idx < 0 || lyricsViewMode !== 'synced' || !lyricsScrollContainer) return;
+		const activeBtn = /** @type {HTMLElement | null} */ (
+			lyricsScrollContainer.querySelector(`[data-page-cue-idx="${idx}"]`)
+		);
+		if (!activeBtn) return;
+		const targetTop = Math.max(
+			0,
+			activeBtn.offsetTop -
+				lyricsScrollContainer.clientHeight / 2 +
+				activeBtn.clientHeight / 2
+		);
+		const reducedMotion =
+			typeof window !== 'undefined' &&
+			window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		lyricsScrollContainer.scrollTo({
+			top: targetTop,
+			behavior: reducedMotion ? 'auto' : 'smooth'
+		});
+	});
+
+	/**
+	 * Starts playing `track` (if not already loaded/playing) and jumps straight to `cueStartSec`.
+	 * @param {number} cueStartSec
+	 */
+	function seekOrPlayFromCue(cueStartSec) {
+		if (!track.isPlayable || !track.audioUrl) return;
+		if (!isActiveInPlayer) {
+			const queue = formatAlbumQueue(album);
+			const idx = queue.findIndex(
+				(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
+			);
+			if (idx !== -1) {
+				player.loadQueue(queue, idx, true);
+				setTimeout(() => player.seek(cueStartSec), 80);
+			}
+			return;
+		}
+		player.seek(cueStartSec);
+		if (!player.isPlaying) {
+			player.play();
+		}
+	}
+
+	/**
 	 * Queues all playable recordings in this song's family for chronological comparison.
 	 */
 	function compareAllVersions() {
@@ -475,6 +607,17 @@
 								{/if}
 							</button>
 
+							{#if track.vttUrl}
+								<button
+									type="button"
+									onclick={openSingAlongStage}
+									class="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition-all hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+									title="Play {seo.displayTitle} and open full-screen Sing-Along Stage"
+								>
+									<span>Sing-Along Stage</span>
+								</button>
+							{/if}
+
 							<!-- eslint-disable svelte/no-navigation-without-resolve -->
 							<a
 								href={track.audioUrl}
@@ -697,7 +840,7 @@
 		<section class="lg:col-span-7">
 			<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-xl sm:p-8">
 				<div
-					class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4"
+					class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4"
 				>
 					<div>
 						<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
@@ -707,12 +850,56 @@
 							Written by Michael P. Ragsdale &bull; Licensed under CC BY-SA 4.0
 						</p>
 					</div>
-					{#if track.vttUrl}
-						<span
-							class="rounded-full border border-emerald-500/40 bg-emerald-950/60 px-3 py-1 text-xs font-semibold text-emerald-300"
+					{#if pageCues.length > 0}
+						<div class="flex flex-wrap items-center gap-2">
+							<div
+								class="inline-flex rounded-xl border border-slate-700/90 bg-slate-950/90 p-1"
+								role="tablist"
+								aria-label="Lyrics display mode"
+							>
+								<button
+									type="button"
+									role="tab"
+									aria-selected={lyricsViewMode === 'synced'}
+									onclick={() => (lyricsViewMode = 'synced')}
+									class="rounded-lg px-3 py-1 text-xs font-bold transition-colors {lyricsViewMode ===
+									'synced'
+										? 'bg-emerald-600 text-white shadow-sm'
+										: 'text-slate-300 hover:text-white'}"
+								>
+									Synced Sing-Along
+								</button>
+								<button
+									type="button"
+									role="tab"
+									aria-selected={lyricsViewMode === 'sheet'}
+									onclick={() => (lyricsViewMode = 'sheet')}
+									class="rounded-lg px-3 py-1 text-xs font-bold transition-colors {lyricsViewMode ===
+									'sheet'
+										? 'bg-blue-600 text-white shadow-sm'
+										: 'text-slate-300 hover:text-white'}"
+								>
+									Full Lyric Sheet
+								</button>
+							</div>
+							{#if track.isPlayable}
+								<button
+									type="button"
+									onclick={openSingAlongStage}
+									class="rounded-xl border border-emerald-500/50 bg-emerald-950/50 px-3 py-1.5 text-xs font-bold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-600 hover:text-white"
+								>
+									Full-Screen Stage
+								</button>
+							{/if}
+						</div>
+					{:else if track.vttUrl}
+						<button
+							type="button"
+							onclick={openSingAlongStage}
+							class="rounded-full border border-emerald-500/40 bg-emerald-950/60 px-3 py-1 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-900/70 hover:text-white"
 						>
-							Time-Synced Lyrics Available in Player
-						</span>
+							Open Time-Synced Sing-Along
+						</button>
 					{/if}
 				</div>
 
@@ -738,6 +925,87 @@
 								<span>▶ Play Free Sample &amp; Read Official Studio Lyrics</span>
 								<span aria-hidden="true">&rarr;</span>
 							</a>
+						</div>
+					</div>
+				{:else if pageCues.length > 0 && lyricsViewMode === 'synced'}
+					<!-- 3-Line Sing-Along Focus Teleprompter + Interactive Click-to-Seek Lyric Timeline -->
+					{@const prevCue =
+						pageActiveCueIdx > 0
+							? pageCues[pageActiveCueIdx - 1]
+							: pageUpcomingCueIdx > 0
+								? pageCues[pageUpcomingCueIdx - 1]
+								: null}
+					{@const currCue = pageActiveCueIdx >= 0 ? pageCues[pageActiveCueIdx] : null}
+					{@const nextCue =
+						pageUpcomingCueIdx >= 0 && pageUpcomingCueIdx < pageCues.length
+							? pageCues[pageUpcomingCueIdx]
+							: null}
+					<div class="mt-5 space-y-4">
+						<div
+							class="rounded-xl border border-emerald-500/35 bg-slate-950/90 p-3.5 shadow-inner"
+							role="region"
+							aria-label="Three-line Sing-Along focus teleprompter"
+						>
+							<div class="mb-1 flex items-center justify-between text-[11px] text-slate-400">
+								<span class="font-bold tracking-wider text-emerald-400 uppercase">
+									3-Line Sing-Along Focus
+								</span>
+								<span>Click any line to sing along from that moment</span>
+							</div>
+							<div class="space-y-1">
+								<div class="truncate text-xs text-slate-400/75">
+									{prevCue ? prevCue.text.replace(/\s+/g, ' ') : '—'}
+								</div>
+								<div
+									class="truncate text-sm font-extrabold sm:text-base {currCue
+										? 'text-white'
+										: 'text-emerald-200/80 italic'}"
+									aria-live="polite"
+								>
+									{#if currCue}
+										&#9834; {currCue.text.replace(/\s+/g, ' ')}
+									{:else if isActiveInPlayer && player.isPlaying}
+										&#9834; Instrumental…
+									{:else}
+										&#9834; Press Play or click any line below to start singing along
+									{/if}
+								</div>
+								<div class="truncate text-xs text-emerald-200/80 italic">
+									{nextCue ? `Next: ${nextCue.text.replace(/\s+/g, ' ')}` : '—'}
+								</div>
+							</div>
+						</div>
+
+						<div
+							bind:this={lyricsScrollContainer}
+							class="relative max-h-[32rem] space-y-1.5 overflow-y-auto rounded-xl border border-slate-800/90 bg-slate-950/60 p-3 sm:p-4"
+						>
+							{#each pageCues as cue, cIdx (cIdx)}
+								{@const isCueActive = cIdx === pageActiveCueIdx}
+								{@const isCuePrev =
+									pageActiveCueIdx >= 0 && cIdx === pageActiveCueIdx - 1}
+								{@const isCueNext = cIdx === pageUpcomingCueIdx}
+								<button
+									type="button"
+									data-page-cue-idx={cIdx}
+									aria-current={isCueActive ? 'true' : undefined}
+									onclick={() => seekOrPlayFromCue(cue.start)}
+									class="flex w-full items-baseline gap-3 rounded-lg px-3 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 {isCueActive
+										? 'border border-emerald-500/50 bg-emerald-950/60 font-extrabold text-white shadow-sm'
+										: isCueNext
+											? 'bg-slate-900/90 font-semibold text-emerald-100/90 hover:bg-slate-800'
+											: isCuePrev
+												? 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+												: 'text-slate-300 hover:bg-slate-900 hover:text-white'}"
+								>
+									<span class="shrink-0 font-mono text-[11px] text-slate-400">
+										{player.formatTime(cue.start)}
+									</span>
+									<span class="text-sm leading-relaxed whitespace-pre-line sm:text-base">
+										{cue.text}
+									</span>
+								</button>
+							{/each}
 						</div>
 					</div>
 				{:else if track.lyrics}

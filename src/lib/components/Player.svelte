@@ -1514,6 +1514,16 @@
 						</button>
 					{/if}
 				</div>
+				{#if player.activeCue?.text}
+					<button
+						type="button"
+						onclick={() => player.toggleStage(true)}
+						class="mt-0.5 hidden max-w-full truncate text-left text-[11px] font-medium text-emerald-300 italic transition-colors hover:text-emerald-200 hover:underline md:block"
+						title="Open Full-Screen Sing-Along Stage"
+					>
+						&#9834; {player.activeCue.text.replace(/\s+/g, ' ').trim()}
+					</button>
+				{/if}
 			</div>
 		</div>
 
@@ -1698,10 +1708,14 @@
 			<button
 				type="button"
 				onclick={() => player.toggleStage(true)}
-				class="hidden rounded-lg border border-blue-500/40 bg-blue-950/50 px-2.5 py-1 text-[11px] font-bold text-blue-200 transition hover:bg-blue-600 hover:text-white sm:inline-flex"
-				title="Open Full-Screen Listening Stage with large lyrics and ambient visualizer"
+				disabled={!player.currentTrack.id}
+				class="inline-flex rounded-lg border px-2.5 py-1 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 {player.cues
+					.length > 0
+					? 'border-emerald-500/50 bg-emerald-950/60 text-emerald-200 hover:bg-emerald-600 hover:text-white'
+					: 'border-blue-500/40 bg-blue-950/50 text-blue-200 hover:bg-blue-600 hover:text-white'}"
+				title="Open Full-Screen Sing-Along Stage with large synchronized lyrics and ambient visualizer"
 			>
-				Stage
+				{player.cues.length > 0 ? 'Sing Along' : 'Stage'}
 			</button>
 
 			<!-- Lore / Lyrics Drawer Toggle Button -->

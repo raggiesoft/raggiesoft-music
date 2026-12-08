@@ -39,7 +39,14 @@
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { allAlbums, allArtists, catalogStats, formatReleaseDate } from '#lib/data/musicData.js';
+	import { player } from '#lib/player.svelte.js';
+	import {
+		allAlbums,
+		allArtists,
+		catalogStats,
+		formatAlbumQueue,
+		formatReleaseDate
+	} from '#lib/data/musicData.js';
 
 	// Receive modal visibility props + two-way `$bindable` filter states from parent
 	let {
@@ -62,6 +69,53 @@
 		}
 		return counts;
 	});
+
+	// Direct song matches (`quickSongMatches`) prioritized by title match + synced lyrics availability,
+	// letting listeners launch Full-Screen Sing-Along or open the Song Page in a single click!
+	let quickSongMatches = $derived.by(() => {
+		const q = searchQuery.trim().toLowerCase();
+		if (!q) return [];
+		/** @type {Array<{ album: any, track: any, score: number }>} */
+		const hits = [];
+		for (const album of allAlbums) {
+			for (const t of album.tracks || []) {
+				const titleHit = t.title.toLowerCase().includes(q);
+				const lyricHit = Boolean(t.lyrics && t.lyrics.toLowerCase().includes(q));
+				const loreHit = Boolean(t.loreNote && t.loreNote.toLowerCase().includes(q));
+				const isrcHit = Boolean(t.isrc && t.isrc.toLowerCase().includes(q));
+				if (titleHit || lyricHit || loreHit || isrcHit) {
+					let score = 0;
+					if (titleHit) score += 10;
+					if (isrcHit) score += 8;
+					if (t.vttUrl) score += 3;
+					if (t.isPlayable) score += 2;
+					if (lyricHit) score += 1;
+					hits.push({ album, track: t, score });
+				}
+			}
+		}
+		return hits.sort((a, b) => b.score - a.score).slice(0, 6);
+	});
+
+	/**
+	 * Queues `album` at `track`, begins playback, opens Full-Screen Sing-Along Stage,
+	 * and dismisses the search modal in a single user gesture.
+	 *
+	 * @param {any} album
+	 * @param {any} track
+	 */
+	function playSongSingAlong(album, track) {
+		if (!track?.isPlayable) return;
+		const queue = formatAlbumQueue(album);
+		const idx = queue.findIndex(
+			(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
+		);
+		if (idx !== -1) {
+			player.loadQueue(queue, idx, true);
+			player.toggleStage(true);
+			onClose();
+		}
+	}
 
 	// Live full-text search preview across album titles, artists, dates, song titles, lore notes, lyrics, and ISRCs!
 	// `.slice(0, 6)` caps the instant preview at 6 cards so the modal stays compact on mobile screens.
@@ -221,6 +275,78 @@
 							</button>
 						{/if}
 					</div>
+
+					<!-- Instant Direct Song & Sing-Along Matches (1-click Sing Along or Song Page!) -->
+					{#if quickSongMatches.length > 0}
+						<div class="mt-3 rounded-xl border border-emerald-900/50 bg-slate-950/85 p-3">
+							<div class="mb-2 text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
+								Direct Song &amp; Sing-Along Matches ({quickSongMatches.length})
+							</div>
+							<div class="grid grid-cols-1 gap-2">
+								{#each quickSongMatches as item (item.album.id + '::' + item.track.id)}
+									<div
+										class="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-slate-800/90 bg-slate-900/90 p-2"
+									>
+										<div class="flex min-w-0 flex-1 items-center gap-3">
+											<img
+												src={item.album.artwork}
+												alt=""
+												aria-hidden="true"
+												width="38"
+												height="38"
+												loading="lazy"
+												decoding="async"
+												class="h-9 w-9 shrink-0 rounded-md object-cover"
+											/>
+											<div class="min-w-0">
+												<a
+													href={resolve('/[artist]/[album]/[track]', {
+														artist: item.album.artistSlug,
+														album: item.album.slug,
+														track: item.track.slug
+													})}
+													onclick={() => onClose()}
+													class="block truncate text-xs font-bold text-white hover:text-blue-300 hover:underline"
+												>
+													{item.track.title}{item.track.version ? ` (${item.track.version})` : ''}
+												</a>
+												<div class="truncate text-[11px] text-slate-400">
+													{item.album.artist} &bull; {item.album.title}
+													{#if item.track.vttUrl}
+														<span class="ml-1 font-semibold text-emerald-400">
+															&bull; Synced Lyrics
+														</span>
+													{/if}
+												</div>
+											</div>
+										</div>
+										<div class="flex shrink-0 items-center gap-1.5">
+											{#if item.track.isPlayable}
+												<button
+													type="button"
+													onclick={() => playSongSingAlong(item.album, item.track)}
+													class="rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-emerald-500"
+												>
+													Sing Along
+												</button>
+											{/if}
+											<a
+												href={resolve('/[artist]/[album]/[track]', {
+													artist: item.album.artistSlug,
+													album: item.album.slug,
+													track: item.track.slug
+												})}
+												onclick={() => onClose()}
+												class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-blue-400 hover:text-white"
+											>
+												Song Page &rarr;
+											</a>
+										</div>
+									</div>
+								{/each}
+							</div>
+						</div>
+					{/if}
 
 					<!-- Instant Quick Matches Preview (up to 6 direct album links matching `searchQuery`) -->
 					{#if quickMatches.length > 0}

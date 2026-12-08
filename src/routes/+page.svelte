@@ -58,6 +58,55 @@
 	let showTransparencyNotice = $state(false);
 	let showSearchModal = $state(false);
 	let shareModalData = $state(/** @type {any} */ (null));
+	let homeSongQuery = $state('');
+
+	/**
+	 * Instant Home-screen song & lyric finder: lets listeners type any song title,
+	 * band name, or lyric phrase (like "Syntax Error") right on Home and open
+	 * full-screen synced Sing-Along lyrics or the Song Page in a single click!
+	 */
+	let homeQuickSongMatches = $derived.by(() => {
+		const q = homeSongQuery.trim().toLowerCase();
+		if (!q) return [];
+		/** @type {Array<{ album: any, track: any, score: number }>} */
+		const matches = [];
+		for (const alb of currentCatalog) {
+			for (const tr of alb.tracks || []) {
+				const titleHit = (tr.title || '').toLowerCase().includes(q);
+				const artistHit = (alb.artist || '').toLowerCase().includes(q);
+				const albumHit = (alb.title || '').toLowerCase().includes(q);
+				const lyricHit = Boolean(tr.lyrics && tr.lyrics.toLowerCase().includes(q));
+				if (titleHit || artistHit || albumHit || lyricHit) {
+					let score = 0;
+					if (titleHit) score += 10;
+					if (tr.vttUrl) score += 3;
+					if (tr.isPlayable) score += 2;
+					if (lyricHit) score += 1;
+					matches.push({ album: alb, track: tr, score });
+				}
+			}
+		}
+		return matches.sort((a, b) => b.score - a.score).slice(0, 6);
+	});
+
+	/**
+	 * Queues `album` starting at `track`, starts playback, and opens the
+	 * Full-Screen Listening Stage so synced sing-along lyrics appear in 1 click!
+	 *
+	 * @param {any} album
+	 * @param {any} track
+	 */
+	function launchSingAlongFromHome(album, track) {
+		if (!track?.isPlayable) return;
+		const queue = formatAlbumQueue(album);
+		const idx = queue.findIndex(
+			(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
+		);
+		if (idx !== -1) {
+			player.loadQueue(queue, idx, true);
+			player.toggleStage(true);
+		}
+	}
 
 	/**
 	 * Dismisses the Transparency & Dual Timeline notice and persists `'true'` in
@@ -248,6 +297,15 @@
 	}
 
 	/**
+	 * Resumes the saved session and opens Full-Screen Sing-Along Stage immediately.
+	 */
+	function handleResumeSingAlong() {
+		player.resumeLastSession();
+		player.toggleStage(true);
+		savedSession = player.getSavedSession();
+	}
+
+	/**
 	 * Opens the book-reader-style Share Modal for an album.
 	 * @param {import('#lib/data/musicData.js').Album} album
 	 */
@@ -367,6 +425,132 @@
 </section>
 
 <div class="space-y-10">
+	<!-- QUICK SONG & SING-ALONG FINDER (1-Click Path from Home to Synced Lyrics!) -->
+	<section
+		aria-label="Quick Song and Sing-Along Finder"
+		class="rounded-2xl border border-slate-800/90 bg-slate-900/80 p-4 shadow-xl sm:p-5"
+	>
+		<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+			<label
+				for="home-quick-song-input"
+				class="text-xs font-extrabold tracking-wider text-blue-300 uppercase sm:text-sm"
+			>
+				Jump Straight to Any Song or Sing-Along Lyrics
+			</label>
+			<span class="text-[11px] text-slate-400">
+				Type a song title, lyric line, or band to sing along in one click
+			</span>
+		</div>
+		<div class="relative mt-2.5">
+			<div
+				class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"
+			>
+				<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+					/>
+				</svg>
+			</div>
+			<input
+				id="home-quick-song-input"
+				type="search"
+				bind:value={homeSongQuery}
+				placeholder="Find a song or lyric (try &quot;Syntax Error&quot;, &quot;Ad Astra&quot;, or &quot;Static&quot;)..."
+				class="w-full rounded-xl border border-slate-700/90 bg-slate-950/90 py-2.5 pr-16 pl-10 text-sm text-white placeholder-slate-400 shadow-inner transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+			/>
+			{#if homeSongQuery}
+				<button
+					type="button"
+					onclick={() => (homeSongQuery = '')}
+					class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-semibold text-slate-400 hover:text-white"
+				>
+					Clear
+				</button>
+			{/if}
+		</div>
+
+		{#if homeSongQuery.trim()}
+			{#if homeQuickSongMatches.length > 0}
+				<div class="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+					{#each homeQuickSongMatches as item (item.album.id + '::' + item.track.id)}
+						<div
+							class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/85 p-2.5 transition-colors hover:border-blue-500/40"
+						>
+							<div class="flex min-w-0 flex-1 items-center gap-3">
+								<img
+									src={item.album.artwork}
+									alt=""
+									aria-hidden="true"
+									width="44"
+									height="44"
+									loading="lazy"
+									decoding="async"
+									class="h-11 w-11 shrink-0 rounded-lg object-cover"
+								/>
+								<div class="min-w-0">
+									<a
+										href={resolve('/[artist]/[album]/[track]', {
+											artist: item.album.artistSlug,
+											album: item.album.slug,
+											track: item.track.slug
+										})}
+										class="block truncate text-xs font-bold text-white hover:text-blue-300 hover:underline sm:text-sm"
+									>
+										{item.track.title}{item.track.version ? ` (${item.track.version})` : ''}
+									</a>
+									<div class="truncate text-[11px] text-slate-400">
+										{item.album.artist} &bull; {item.album.title}
+										{#if item.track.vttUrl}
+											<span class="ml-1 font-semibold text-emerald-400">&bull; Synced Lyrics</span>
+										{/if}
+									</div>
+								</div>
+							</div>
+
+							<div class="flex shrink-0 items-center gap-1.5">
+								{#if item.track.isPlayable}
+									<button
+										type="button"
+										onclick={() => launchSingAlongFromHome(item.album, item.track)}
+										class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+										title="Play {item.track.title} and open full-screen synced Sing-Along lyrics"
+									>
+										Sing Along
+									</button>
+								{/if}
+								<a
+									href={resolve('/[artist]/[album]/[track]', {
+										artist: item.album.artistSlug,
+										album: item.album.slug,
+										track: item.track.slug
+									})}
+									class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:text-white"
+								>
+									Song Page &rarr;
+								</a>
+							</div>
+						</div>
+					{/each}
+				</div>
+			{:else}
+				<p class="mt-3 text-xs text-slate-400">
+					No songs matched &ldquo;{homeSongQuery.trim()}&rdquo;. Try opening the
+					<button
+						type="button"
+						onclick={() => (showSearchModal = true)}
+						class="font-semibold text-blue-400 underline hover:text-white"
+					>
+						Search &amp; Filter Menu
+					</button>
+					to browse all bands and eras.
+				</p>
+			{/if}
+		{/if}
+	</section>
+
 	<!-- 0. TRANSPARENCY & DUAL TIMELINE NOTICE (Front & Center, Dismissible) -->
 	{#if showTransparencyNotice}
 		<section
@@ -681,7 +865,7 @@
 					</div>
 				</div>
 
-				<div class="flex items-center gap-3">
+				<div class="flex flex-wrap items-center gap-2.5">
 					<button
 						type="button"
 						onclick={handleResumeSession}
@@ -692,6 +876,15 @@
 						</svg>
 						Resume Playback
 					</button>
+					{#if savedSession.track.vttUrl}
+						<button
+							type="button"
+							onclick={handleResumeSingAlong}
+							class="flex items-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-950/60 px-4 py-2.5 text-xs font-bold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-900/70 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:text-sm"
+						>
+							Sing Along
+						</button>
+					{/if}
 				</div>
 			</div>
 		</section>

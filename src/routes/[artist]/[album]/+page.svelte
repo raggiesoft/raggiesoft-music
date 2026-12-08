@@ -326,6 +326,31 @@
 	}
 
 	/**
+	 * Starts playing `track` (if not already playing) and opens the Full-Screen
+	 * Listening Stage so synced sing-along lyrics appear in 1 click from the album page!
+	 *
+	 * @param {any} track
+	 */
+	function singAlongTrack(track) {
+		if (!track.isPlayable) return;
+		if (isCurrentTrack(track)) {
+			if (!player.isPlaying) {
+				player.play();
+			}
+			player.toggleStage(true);
+			return;
+		}
+		const queue = formatAlbumQueue(album);
+		const trackIndex = queue.findIndex(
+			(t) => t.id === track.id || (t.isrc && t.isrc === track.isrc)
+		);
+		if (trackIndex !== -1) {
+			player.loadQueue(queue, trackIndex, true);
+			player.toggleStage(true);
+		}
+	}
+
+	/**
 	 * Checks if the given track is currently playing or loaded in the active player.
 	 * @param {any} track
 	 * @returns {boolean}
@@ -1379,8 +1404,26 @@
 													</a>
 													<!-- eslint-enable svelte/no-navigation-without-resolve -->
 												{/if}
-												{#if track.vttVerified}
+												{#if track.vttVerified && track.isPlayable}
+													<button
+														type="button"
+														onclick={() => singAlongTrack(track)}
+														class="font-semibold text-emerald-400 underline decoration-emerald-500/50 underline-offset-2 transition-colors hover:text-emerald-200"
+														title="Play {track.title} and open full-screen synced Sing-Along lyrics"
+													>
+														• ✓ Verified Synced Lyrics (Sing Along)
+													</button>
+												{:else if track.vttVerified}
 													<span class="text-emerald-400/90">• ✓ Verified Synced Lyrics</span>
+												{:else if track.vttUrl && track.isPlayable}
+													<button
+														type="button"
+														onclick={() => singAlongTrack(track)}
+														class="font-semibold text-blue-400 underline decoration-blue-500/50 underline-offset-2 transition-colors hover:text-blue-200"
+														title="Play {track.title} and open full-screen synced Sing-Along lyrics"
+													>
+														• Synced Lyrics (Sing Along)
+													</button>
 												{:else if track.vttUrl}
 													<span class="text-blue-400/80">• Synced Lyrics</span>
 												{/if}
@@ -1404,6 +1447,17 @@
 												⬇ MP3
 											</a>
 											<!-- eslint-enable svelte/no-navigation-without-resolve -->
+										{/if}
+
+										{#if track.isPlayable && track.vttUrl}
+											<button
+												type="button"
+												onclick={() => singAlongTrack(track)}
+												class="rounded-lg border border-emerald-500/50 bg-emerald-950/50 px-2.5 py-1 text-xs font-bold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+												title="Play {track.title} with full-screen synced Sing-Along lyrics"
+											>
+												Sing Along
+											</button>
 										{/if}
 
 										<a
