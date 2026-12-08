@@ -191,6 +191,9 @@
 		property="og:image"
 		content="https://assets.raggiesoft.com/engine-room-records/playlists/john-and-erin/social-preview.jpg"
 	/>
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="Story Playlists &amp; Queue Builder — The Listening Room" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="Story Playlists &amp; Queue Builder | The Listening Room" />
 	<meta name="twitter:description" content={playlistsDescription} />
@@ -198,6 +201,7 @@
 		name="twitter:image"
 		content="https://assets.raggiesoft.com/engine-room-records/playlists/john-and-erin/social-preview.jpg"
 	/>
+	<meta name="twitter:image:alt" content="Story Playlists &amp; Queue Builder — The Listening Room" />
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html playlistsBreadcrumbJsonLd}
 </svelte:head>

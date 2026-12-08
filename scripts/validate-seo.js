@@ -312,6 +312,7 @@ function main() {
 		let ogDescription = '';
 		let ogUrl = '';
 		let ogImage = '';
+		let ogLogo = '';
 		let twitterCard = '';
 		let hasMobileWebAppCapable = false;
 
@@ -332,6 +333,7 @@ function main() {
 			if (prop === 'og:description') ogDescription = content;
 			if (prop === 'og:url') ogUrl = content;
 			if (prop === 'og:image') ogImage = content;
+			if (prop === 'og:logo') ogLogo = content;
 			if (name === 'twitter:card') twitterCard = content;
 
 			if (prop === 'music:release_date') {
@@ -434,7 +436,11 @@ function main() {
 					if (gNode && gNode['@type'] === 'MusicRecording' && gNode.recordingOf) {
 						hasTopTrackRecordingOf = true;
 					}
-					if (gNode && gNode['@type'] === 'BreadcrumbList' && Array.isArray(gNode.itemListElement)) {
+					if (
+						gNode &&
+						gNode['@type'] === 'BreadcrumbList' &&
+						Array.isArray(gNode.itemListElement)
+					) {
 						breadcrumbItemCount = gNode.itemListElement.length;
 					}
 				}
@@ -541,9 +547,9 @@ function main() {
 		}
 
 		// OpenGraph & Twitter card completeness
-		if (!ogTitle || !ogDescription || !ogUrl || !ogImage || !twitterCard) {
+		if (!ogTitle || !ogDescription || !ogUrl || !ogImage || !ogLogo || !twitterCard) {
 			errors.push(
-				`[${routePath}] Incomplete OpenGraph/Twitter tags (ogTitle=${Boolean(ogTitle)}, ogDescription=${Boolean(ogDescription)}, ogUrl=${Boolean(ogUrl)}, ogImage=${Boolean(ogImage)}, twitterCard=${Boolean(twitterCard)})`
+				`[${routePath}] Incomplete OpenGraph/Twitter tags (ogTitle=${Boolean(ogTitle)}, ogDescription=${Boolean(ogDescription)}, ogUrl=${Boolean(ogUrl)}, ogImage=${Boolean(ogImage)}, ogLogo=${Boolean(ogLogo)}, twitterCard=${Boolean(twitterCard)})`
 			);
 		} else if (ogUrl !== expectedCanonical) {
 			errors.push(

@@ -115,10 +115,12 @@
 	<meta property="og:image" content={playlist.socialPreview || playlist.artwork} />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="{playlist.title} — Curated Story Playlist on The Listening Room" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={seoOgTitle} />
 	<meta name="twitter:description" content={seoDescription} />
 	<meta name="twitter:image" content={playlist.socialPreview || playlist.artwork} />
+	<meta name="twitter:image:alt" content="{playlist.title} — Curated Story Playlist on The Listening Room" />
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html playlistJsonLdScript}
 </svelte:head>

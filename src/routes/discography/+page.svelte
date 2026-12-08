@@ -231,10 +231,14 @@
 	<meta property="og:title" content="{pageHeading} | The Listening Room" />
 	<meta property="og:description" content={discographyDescription} />
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="{pageHeading} — The Listening Room" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="{pageHeading} | The Listening Room" />
 	<meta name="twitter:description" content={discographyDescription} />
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta name="twitter:image:alt" content="{pageHeading} — The Listening Room" />
 
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html discographyBreadcrumbJsonLd}

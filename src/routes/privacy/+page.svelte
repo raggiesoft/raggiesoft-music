@@ -54,10 +54,14 @@
 	<meta property="og:title" content="Privacy Policy | The Listening Room" />
 	<meta property="og:description" content={privacyDescription} />
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="Privacy Policy — The Listening Room" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="Privacy Policy | The Listening Room" />
 	<meta name="twitter:description" content={privacyDescription} />
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta name="twitter:image:alt" content="Privacy Policy — The Listening Room" />
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html privacyBreadcrumbJsonLd}
 </svelte:head>
