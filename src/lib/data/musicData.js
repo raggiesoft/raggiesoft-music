@@ -69,6 +69,7 @@ import rawCatalog from './musicCatalog.json';
  * @property {boolean} [vttVerified]
  * @property {boolean} [isPlayable]
  * @property {string} [lastmod]
+ * @property {Array<{ start: number, end?: number | null, kind: string, src: string, poster?: string, alt: string, kicker: string, caption: string, bookUrl?: string, bookSlug?: string }>} [stageMedia]
  */
 
 /**

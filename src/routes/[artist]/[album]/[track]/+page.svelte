@@ -119,10 +119,11 @@
 	}
 
 	/**
-	 * Starts playback of `track` (if not already playing) and opens the Full-Screen
-	 * Listening Stage so large synchronized sing-along lyrics fill the screen in 1 click!
+	 * Starts playback of `track` (if not already playing) at an optional starting
+	 * timestamp and opens the Full-Screen Story Cinema & Sing-Along Stage in 1 click!
+	 * @param {number | null} [seekSec=null]
 	 */
-	function openSingAlongStage() {
+	function openSingAlongStage(seekSec = null) {
 		if (!track.isPlayable || !track.audioUrl) return;
 		if (!isActiveInPlayer) {
 			const queue = formatAlbumQueue(album);
@@ -131,12 +132,22 @@
 			);
 			if (idx !== -1) {
 				player.loadQueue(queue, idx, true);
+				if (typeof seekSec === 'number' && seekSec >= 0) {
+					setTimeout(() => player.seek(seekSec), 80);
+				}
 			}
-		} else if (!player.isPlaying) {
-			player.play();
+		} else {
+			if (typeof seekSec === 'number' && seekSec >= 0) {
+				player.seek(seekSec);
+			}
+			if (!player.isPlaying) {
+				player.play();
+			}
 		}
 		player.toggleStage(true);
 	}
+
+	let stageMediaCues = $derived(Array.isArray(track?.stageMedia) ? track.stageMedia : []);
 
 	// =========================================================================
 	// INLINE TIME-SYNCED SING-ALONG LYRICS ON THE DEDICATED SONG PAGE
@@ -607,14 +618,16 @@
 								{/if}
 							</button>
 
-							{#if track.vttUrl}
+							{#if track.vttUrl || stageMediaCues.length > 0}
 								<button
 									type="button"
-									onclick={openSingAlongStage}
+									onclick={() => openSingAlongStage()}
 									class="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition-all hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-									title="Play {seo.displayTitle} and open full-screen Sing-Along Stage"
+									title="Play {seo.displayTitle} and open full-screen Story Cinema & Sing-Along Stage"
 								>
-									<span>Sing-Along Stage</span>
+									<span>
+										{stageMediaCues.length > 0 ? 'Story Cinema & Sing Along' : 'Sing-Along Stage'}
+									</span>
 								</button>
 							{/if}
 
@@ -735,6 +748,89 @@
 			</div>
 		{/if}
 	</nav>
+
+	<!-- =================================================================== -->
+	<!-- STORY CINEMA SYNCHRONIZED SCENE GALLERY (WHEN PRESENT)              -->
+	<!-- =================================================================== -->
+	{#if stageMediaCues.length > 0}
+		<section
+			class="space-y-5 rounded-3xl border border-rose-500/35 bg-gradient-to-br from-slate-900/95 via-slate-900/80 to-rose-950/25 p-6 shadow-2xl sm:p-8"
+			aria-labelledby="song-story-cinema-heading"
+		>
+			<div class="flex flex-wrap items-center justify-between gap-4">
+				<div>
+					<div class="mb-1.5 flex flex-wrap items-center gap-2">
+						<span
+							class="rounded-full border border-rose-500/40 bg-rose-950/70 px-3 py-0.5 text-[11px] font-bold tracking-wider text-rose-200 uppercase"
+						>
+							Story Cinema &bull; {stageMediaCues.length} Synchronized Scenes
+						</span>
+					</div>
+					<h2
+						id="song-story-cinema-heading"
+						class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+					>
+						Watch the Story Unfold Alongside the Song
+					</h2>
+					<p class="mt-1 text-xs text-slate-300 sm:text-sm">
+						Click any scene below to launch the full-screen Story Cinema Stage at that exact musical
+						turning point, complete with synchronized sing-along lyrics.
+					</p>
+				</div>
+				{#if track.isPlayable}
+					<button
+						type="button"
+						onclick={() => openSingAlongStage()}
+						class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-rose-600/30 transition-all hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+					>
+						<span>▶ Launch Full-Screen Story Cinema</span>
+					</button>
+				{/if}
+			</div>
+
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{#each stageMediaCues as scene, sIdx (sIdx)}
+					<button
+						type="button"
+						onclick={() => openSingAlongStage(scene.start)}
+						class="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/80 text-left shadow-lg transition-all hover:-translate-y-0.5 hover:border-rose-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+					>
+						<div class="relative aspect-video w-full overflow-hidden bg-slate-950">
+							<img
+								src={scene.poster || scene.src}
+								alt={scene.alt}
+								width="640"
+								height="360"
+								loading="lazy"
+								decoding="async"
+								class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+							/>
+							<span
+								class="absolute top-2.5 left-2.5 rounded-lg border border-slate-700/80 bg-slate-950/85 px-2.5 py-0.5 font-mono text-xs font-bold text-rose-200 backdrop-blur-sm"
+							>
+								Scene {sIdx + 1} &bull; {player.formatTime(scene.start)}
+							</span>
+						</div>
+						<div class="flex flex-1 flex-col justify-between p-4">
+							<div>
+								{#if scene.kicker}
+									<div class="text-[11px] font-bold tracking-wider text-rose-300 uppercase">
+										{scene.kicker}
+									</div>
+								{/if}
+								<p class="mt-1.5 line-clamp-3 text-xs leading-relaxed text-slate-300">
+									{scene.caption}
+								</p>
+							</div>
+							<div class="mt-3 text-xs font-bold text-rose-300 group-hover:text-white">
+								Play from {player.formatTime(scene.start)} in Story Cinema &rarr;
+							</div>
+						</div>
+					</button>
+				{/each}
+			</div>
+		</section>
+	{/if}
 
 	<!-- =================================================================== -->
 	<!-- SONG LORE & OFFICIAL LYRICS                                         -->
@@ -885,7 +981,7 @@
 							{#if track.isPlayable}
 								<button
 									type="button"
-									onclick={openSingAlongStage}
+									onclick={() => openSingAlongStage()}
 									class="rounded-xl border border-emerald-500/50 bg-emerald-950/50 px-3 py-1.5 text-xs font-bold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-600 hover:text-white"
 								>
 									Full-Screen Stage
@@ -895,7 +991,7 @@
 					{:else if track.vttUrl}
 						<button
 							type="button"
-							onclick={openSingAlongStage}
+							onclick={() => openSingAlongStage()}
 							class="rounded-full border border-emerald-500/40 bg-emerald-950/60 px-3 py-1 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-900/70 hover:text-white"
 						>
 							Open Time-Synced Sing-Along

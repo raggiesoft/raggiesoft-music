@@ -631,6 +631,225 @@ function loadVerifiedHubRoutes() {
 }
 
 /**
+ * Parses a human-readable `"MM:SS"` / `"HH:MM:SS"` string or numeric seconds into float seconds.
+ * @param {string | number | undefined | null} raw
+ * @returns {number}
+ */
+function parseStageTimestamp(raw) {
+	if (typeof raw === 'number' && Number.isFinite(raw)) return Math.max(0, raw);
+	const str = String(raw ?? '').trim();
+	if (!str) return 0;
+	if (/^\d+(\.\d+)?$/.test(str)) return Math.max(0, parseFloat(str));
+	const parts = str.split(':').map((p) => parseFloat(p));
+	if (parts.some((n) => Number.isNaN(n))) return 0;
+	if (parts.length === 3) return Math.max(0, parts[0] * 3600 + parts[1] * 60 + parts[2]);
+	if (parts.length === 2) return Math.max(0, parts[0] * 60 + parts[1]);
+	return 0;
+}
+
+/**
+ * Normalizes a `stageMedia` array (either hand-authored in `tracks.json` or auto-harvested
+ * from connected Ocean View Archives novel chapters) into a sorted timeline of image/video cues.
+ *
+ * @param {Array<any> | undefined} rawList
+ * @param {string} durationStr
+ * @returns {Array<{ start: number, end?: number, kind: 'image' | 'video', src: string, poster?: string, alt: string, kicker: string, caption: string, bookUrl?: string, bookSlug?: string }>}
+ */
+function normalizeStageMediaCues(rawList, durationStr) {
+	if (!Array.isArray(rawList) || rawList.length === 0) return [];
+	const totalSec = parseStageTimestamp(durationStr) || 240;
+	const stepSec = Math.max(12, Math.floor(totalSec / Math.max(1, rawList.length)));
+
+	const cleaned = rawList
+		.map((item, idx) => {
+			if (!item || typeof item !== 'object' || !item.src) return null;
+			let src = String(item.src).trim();
+			if (!src) return null;
+			if (src.startsWith('{{CDN}}')) {
+				src = 'https://assets.raggiesoft.com' + src.slice('{{CDN}}'.length);
+			} else if (src.startsWith('/')) {
+				src = 'https://assets.raggiesoft.com' + src;
+			}
+			let poster = item.poster ? String(item.poster).trim() : '';
+			if (poster.startsWith('/')) {
+				poster = 'https://assets.raggiesoft.com' + poster;
+			}
+			let bookUrl = item.bookUrl ? String(item.bookUrl).trim() : '';
+			if (bookUrl.startsWith('/')) {
+				bookUrl = 'https://books.raggiesoft.com' + bookUrl;
+			}
+			const hasExplicitStart = item.at !== undefined || item.start !== undefined;
+			const start = hasExplicitStart
+				? parseStageTimestamp(item.at !== undefined ? item.at : item.start)
+				: idx * stepSec;
+			const end =
+				item.end !== undefined ? parseStageTimestamp(item.end) : undefined;
+			const kind = item.kind === 'video' ? 'video' : 'image';
+			return {
+				start: Math.round(start * 100) / 100,
+				...(end !== undefined && end > start ? { end: Math.round(end * 100) / 100 } : {}),
+				kind,
+				src,
+				...(poster ? { poster } : {}),
+				alt: String(item.alt || item.caption || 'Story scene illustration').trim(),
+				kicker: String(item.kicker || '').trim(),
+				caption: String(item.caption || '').trim(),
+				...(bookUrl ? { bookUrl } : {}),
+				...(item.bookSlug ? { bookSlug: String(item.bookSlug).trim() } : {})
+			};
+		})
+		.filter((x) => x !== null);
+
+	cleaned.sort((a, b) => a.start - b.start);
+	return cleaned;
+}
+
+/**
+ * Automatically cross-links Ocean View Archives novel chapters (`raggiesoft-narratives/books/**`)
+ * that embed `audio:` YAML frontmatter with their `16:9` scene illustrations from `toc.json`,
+ * giving tracks across the 501-song catalog instant Story Cinema slideshows even when no manual
+ * `stageMedia` array was written in `tracks.json`!
+ *
+ * @param {string} errArtistsDir
+ * @returns {Map<string, Array<any>>} Keyed by `"<artistSlug>/<albumSlug>/<fileName>"` or `"<artistSlug>/<albumSlug>"`
+ */
+function buildNovelTrackSceneIndex(errArtistsDir) {
+	/** @type {Map<string, Array<any>>} */
+	const sceneMap = new Map();
+	const raggiesoftAssetsRoot = path.resolve(errArtistsDir, '..', '..');
+	const booksCdnDir = path.join(raggiesoftAssetsRoot, 'raggiesoft-books', 'books');
+	const narrativesBooksDir = path.resolve(
+		raggiesoftAssetsRoot,
+		'..',
+		'raggiesoft-narratives',
+		'books'
+	);
+	if (!fs.existsSync(booksCdnDir) || !fs.existsSync(narrativesBooksDir)) {
+		return sceneMap;
+	}
+
+	const bookSlugs = fs
+		.readdirSync(booksCdnDir)
+		.filter((name) => !name.startsWith('.') && fs.statSync(path.join(booksCdnDir, name)).isDirectory());
+
+	for (const bookSlug of bookSlugs) {
+		const tocPath = path.join(booksCdnDir, bookSlug, 'toc.json');
+		const narrBookDir = path.join(narrativesBooksDir, bookSlug);
+		if (!fs.existsSync(tocPath) || !fs.existsSync(narrBookDir)) continue;
+
+		let toc;
+		try {
+			toc = JSON.parse(fs.readFileSync(tocPath, 'utf-8'));
+		} catch {
+			continue;
+		}
+		const seriesTitle = String(toc.series_title || bookSlug).trim();
+		/** @type {Map<string, { part: any, chapTitle: string, eraTitle: string }>} */
+		const partByFile = new Map();
+		/** @type {Array<{ src: string, alt: string, kicker: string, caption: string, bookUrl: string, bookSlug: string }>} */
+		const bookFallbackSlides = [];
+
+		for (const era of toc.eras || []) {
+			const eraTitle = String(era.era_title || '').trim();
+			for (const chap of era.chapters || []) {
+				const chapTitle = String(chap.chap_title || '').trim();
+				for (const part of chap.parts || []) {
+					if (part.file_path) {
+						partByFile.set(part.file_path, { part, chapTitle, eraTitle });
+					}
+					const imgs = Array.isArray(part.images) ? part.images : [];
+					for (const img of imgs) {
+						if (img?.src && bookFallbackSlides.length < 6) {
+							bookFallbackSlides.push({
+								src: img.src,
+								alt: img.alt || part.image_alt || part.part_title || seriesTitle,
+								kicker: [seriesTitle, chapTitle || eraTitle].filter(Boolean).join(' • '),
+								caption: String(part.excerpt || part.part_title || '').slice(0, 190),
+								bookUrl: part.url || `/${bookSlug}`,
+								bookSlug
+							});
+						}
+					}
+				}
+			}
+		}
+
+		for (const [relFile, meta] of partByFile.entries()) {
+			const mdFull = path.join(narrBookDir, relFile);
+			if (!fs.existsSync(mdFull)) continue;
+			let rawMd = '';
+			try {
+				rawMd = fs.readFileSync(mdFull, 'utf-8').slice(0, 2400);
+			} catch {
+				continue;
+			}
+			const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---/.exec(rawMd);
+			if (!fmMatch) continue;
+			const fm = fmMatch[1];
+			// Never attach any image from a 2001-09-11 chapter (Immutable Visual Safety Rule)
+			if (/^date:\s*["']?2001-09-11/m.test(fm)) continue;
+
+			const audioRefs = [];
+			const singleAudio = /^audio:\s*["']?([^"'\r\n]+)["']?\s*$/m.exec(fm);
+			if (singleAudio && !singleAudio[1].trim().startsWith('[')) {
+				audioRefs.push(singleAudio[1].trim());
+			}
+			const listBlock = /^audio:\s*\r?\n((?:\s*-\s*[^\r\n]+\r?\n?)+)/m.exec(fm);
+			if (listBlock) {
+				const items = listBlock[1].match(/-\s*["']?([^"'\r\n]+)["']?/g) || [];
+				for (const it of items) {
+					audioRefs.push(it.replace(/^-\s*["']?|["']$/g, '').trim());
+				}
+			}
+			if (audioRefs.length === 0) continue;
+
+			const partImgs = Array.isArray(meta.part.images) && meta.part.images.length > 0
+				? meta.part.images.map((im) => ({
+						src: im.src,
+						alt: im.alt || meta.part.image_alt || meta.part.part_title || seriesTitle,
+						kicker: [seriesTitle, meta.chapTitle || meta.eraTitle].filter(Boolean).join(' • '),
+						caption: String(meta.part.excerpt || meta.part.part_title || '').slice(0, 190),
+						bookUrl: meta.part.url || `/${bookSlug}`,
+						bookSlug
+					}))
+				: bookFallbackSlides.slice(0, 4);
+
+			if (partImgs.length === 0) continue;
+
+			for (const ref of audioRefs) {
+				const cleanRef = ref
+					.replace(/^https?:\/\/[^/]+\//, '')
+					.replace(/^engine-room-records\/artists\//, '')
+					.replace(/\.mp3$/i, '');
+				const segs = cleanRef.split('/').filter(Boolean);
+				if (segs.length >= 3) {
+					const trackKey = `${segs[0]}/${segs[1]}/${segs[segs.length - 1]}`;
+					const existing = sceneMap.get(trackKey) || [];
+					for (const slide of partImgs) {
+						if (!existing.some((e) => e.src === slide.src) && existing.length < 8) {
+							existing.push(slide);
+						}
+					}
+					sceneMap.set(trackKey, existing);
+				} else if (segs.length === 2) {
+					const albumKey = `${segs[0]}/${segs[1]}`;
+					const existing = sceneMap.get(albumKey) || [];
+					for (const slide of partImgs) {
+						if (!existing.some((e) => e.src === slide.src) && existing.length < 8) {
+							existing.push(slide);
+						}
+					}
+					sceneMap.set(albumKey, existing);
+				}
+			}
+		}
+	}
+
+	console.log(`🎬 Harvested Story Cinema scene links across ${sceneMap.size} novel-connected songs/albums.`);
+	return sceneMap;
+}
+
+/**
  * Builds the canonical catalog of all artists, albums, and tracks.
  */
 function buildCatalog() {
@@ -650,6 +869,7 @@ function buildCatalog() {
 	}
 
 	console.log(`🔍 Scanning Engine Room Records catalog in: ${assetsDir}`);
+	const novelTrackSceneMap = buildNovelTrackSceneIndex(assetsDir);
 
 	// 1. Ingest narrative lore and lyrics from metadata.json if available
 	/** @type {Map<string, string>} */
@@ -1045,6 +1265,16 @@ function buildCatalog() {
 					datePublished
 				);
 
+				// Resolve Story Cinema `stageMedia` cues: prioritize explicit beat-synced `t.stageMedia`
+				// in `tracks.json`, falling back to auto-harvested Ocean View Archives chapter scenes!
+				const rawStageMedia =
+					Array.isArray(t.stageMedia) && t.stageMedia.length > 0
+						? t.stageMedia
+						: novelTrackSceneMap.get(`${artistSlug}/${albumSlug}/${fileName}`) ||
+							novelTrackSceneMap.get(`${artistSlug}/${albumSlug}`) ||
+							[];
+				const stageMedia = normalizeStageMediaCues(rawStageMedia, duration);
+
 				return {
 					id: `${artistSlug}-${albumSlug}-${discNum}-${trackNum}`,
 					slug: trackSlug,
@@ -1069,6 +1299,7 @@ function buildCatalog() {
 					audioUrl,
 					vttUrl,
 					vttVerified,
+					...(stageMedia.length > 0 ? { stageMedia } : {}),
 					isPlayable: hasPhysicalMp3,
 					lastmod: trackLastmod
 				};

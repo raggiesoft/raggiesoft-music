@@ -3,33 +3,34 @@
 	 * @license MIT
 	 * ============================================================================
 	 * FILE: src/routes/+page.svelte
-	 * URL SERVED: https://music.raggiesoft.com/ (The Root Home & Discovery Dashboard)
+	 * URL SERVED: https://music.raggiesoft.com/ (Streamlined Home & Story Cinema Hub)
 	 * ============================================================================
 	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS:
-	 * Because this `+page.svelte` sits directly at the top of `src/routes/` (not
-	 * inside any subfolder), it serves the root home URL `/` of The Listening Room!
-	 * It inherits `export const prerender = true` from `src/routes/+layout.js`, so
-	 * SvelteKit pre-builds `build/index.html` at compile time, and then "hydrates"
-	 * interactive features (time-of-day greetings, "Jump Back In" session resume,
-	 * and date-driven seasonal showcases) as soon as the page loads in the browser.
+	 * Because this `+page.svelte` sits directly inside `src/routes/`, it serves the
+	 * root Home screen (`/`) of The Listening Room across the web app and the
+	 * Windows desktop app (`ListeningRoom.exe`).
 	 *
-	 * Architectural Principles & What the Listener Sees on Screen:
-	 * 1. SEO-Friendly Navigation & Changing URLs:
-	 *    - Every Artist card links directly to `/[artist]`.
-	 *    - Every Album card links directly to `/[artist]/[album]`.
-	 *    - "Full Discography" links to `/discography`, and "Engine Room Radio" links
-	 *      to `/radio`.
-	 *    - The multi-tier search and filter matrix lives inside the toggleable
-	 *      `<SearchFilterModal />` so the welcome header stays clean.
-	 * 2. Session Persistence ("Jump Back In"):
-	 *    - Restores last played album, track, and playback timestamp from
-	 *      `localStorage` so returning listeners can resume with one tap.
-	 * 3. Automatic Date-Driven Tribute Showcase (`America/New_York` Eastern Time):
-	 *    - Displays the Sir Patrick Stewart *In Memoriam* Cosmic Quartet through
-	 *      Nov 28, 2026 (`23:59:59 EST`).
-	 * 4. Book-Reader-Style Social Sharing:
-	 *    - Includes `<ShareModal />` for spotlight cards and an inline `<ShareSection />`
-	 *      at the bottom of the Home dashboard.
+	 * WHY THIS HOME SCREEN IS STREAMLINED & MUSIC-FIRST:
+	 * Instead of stacking ten competing full-width banners before a listener reaches
+	 * the music, this page is organized into five calm, breathable tiers:
+	 *   1. Unified Welcome Header + Inline Song & Sing-Along Search Bar:
+	 *      Time-of-day greeting, `<h1>The Listening Room</h1>`, quick links to
+	 *      `Engine Room Radio`, `All Albums`, and `Filter Menu`, an inline 1-click
+	 *      song/lyric search bar, and a slim 1-row `Jump Back In` bar when a prior
+	 *      listening session exists.
+	 *   2. Story Cinema & Sing-Along Centerpiece — "The Illusion: Syntax Error":
+	 *      Widescreen 16:9 interactive Story Cinema showcase (`fetchpriority="high"`
+	 *      for fast Core Web Vitals Largest Contentful Paint) with clickable scene
+	 *      thumbnails and a 1-click "Launch Story Cinema & Sing Along" trigger.
+	 *   3. Bands of Engine Room Records (Clean 8-Band Roster Grid):
+	 *      Direct SEO links to every band profile (`/[artist]`).
+	 *   4. Curated Story Picks (Balanced 2-Column Row):
+	 *      Side-by-side cards for the Featured Rock Opera (*Static & Silence*) and
+	 *      Featured Story Playlist (*Before the Distance: The Story of John & Erin*).
+	 *   5. Chronological Album Shelf + Calm Bottom Companion & About Section:
+	 *      Horizontal timeline shelf (`1978`–`2017`), followed by compact Companion
+	 *      links (*RaggieSoft Book Reader* & *RaggieSoft Backstage*), expandable
+	 *      Dual-Timeline & Creative Fiction notices, and `<ShareSection />`.
 	 * ============================================================================
 	 */
 	import { onMount } from 'svelte';
@@ -40,9 +41,7 @@
 		allArtists,
 		catalogStats,
 		formatAlbumQueue,
-		formatReleaseDate,
-		hasAnyDsp,
-		hasFourthwallStore
+		formatReleaseDate
 	} from '#lib/data/musicData.js';
 	import { getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
@@ -50,19 +49,47 @@
 	import ShareModal from '#lib/components/ShareModal.svelte';
 	import ShareSection from '#lib/components/ShareSection.svelte';
 
-	// Reactive `$state` & `$derived` state for the Home Discovery Dashboard:
-	// `currentCatalog` starts with build-time `allAlbums` and refreshes from CDN in `onMount`.
+	// Reactive `$state` & `$derived` state for the streamlined Home dashboard:
+	// `currentCatalog` starts with build-time `allAlbums` and refreshes from the
+	// live `catalog.json` inside `onMount` when online.
 	let currentCatalog = $state(allAlbums);
 	let featuredStoryPlaylist = $derived(getCuratedPlaylistBySlug('john-and-erin', currentCatalog));
 	let savedSession = $state(/** @type {any} */ (null));
-	let showTransparencyNotice = $state(false);
 	let showSearchModal = $state(false);
 	let shareModalData = $state(/** @type {any} */ (null));
 	let homeSongQuery = $state('');
 
+	// Default the Home Story Cinema preview to Scene 5 (`index 4` at `2:17` —
+	// Sarah and Shiloh standing shoulder-to-shoulder rejecting Courtney in the hallway!).
+	let showcasePreviewIdx = $state(4);
+
+	// Resolve the Story Cinema Showcase album & track ("The Illusion: Syntax Error" by Crimson Node)
+	let showcaseAlbum = $derived(
+		currentCatalog.find(
+			(a) => a.artistSlug === 'crimson-node' && a.slug === '2002-crimson-node'
+		) || currentCatalog[0]
+	);
+
+	let showcaseTrack = $derived(
+		showcaseAlbum?.tracks?.find(
+			(t) =>
+				t.slug === 'the-illusion-safe-mode' || t.fileName === '1-04-the-illusion-safe-mode'
+		) || showcaseAlbum?.tracks?.[0]
+	);
+
+	let showcaseScenes = $derived(
+		Array.isArray(showcaseTrack?.stageMedia) ? showcaseTrack.stageMedia : []
+	);
+
+	let activePreviewScene = $derived(
+		showcaseScenes.length > 0
+			? showcaseScenes[Math.min(Math.max(0, showcasePreviewIdx), showcaseScenes.length - 1)]
+			: null
+	);
+
 	/**
 	 * Instant Home-screen song & lyric finder: lets listeners type any song title,
-	 * band name, or lyric phrase (like "Syntax Error") right on Home and open
+	 * band name, or lyric phrase (like "Syntax Error") right in the top bar and open
 	 * full-screen synced Sing-Along lyrics or the Song Page in a single click!
 	 */
 	let homeQuickSongMatches = $derived.by(() => {
@@ -79,6 +106,7 @@
 				if (titleHit || artistHit || albumHit || lyricHit) {
 					let score = 0;
 					if (titleHit) score += 10;
+					if (Array.isArray(tr.stageMedia) && tr.stageMedia.length > 0) score += 4;
 					if (tr.vttUrl) score += 3;
 					if (tr.isPlayable) score += 2;
 					if (lyricHit) score += 1;
@@ -90,43 +118,33 @@
 	});
 
 	/**
-	 * Queues `album` starting at `track`, starts playback, and opens the
-	 * Full-Screen Listening Stage so synced sing-along lyrics appear in 1 click!
+	 * Queues `album` starting at `track` (and optionally seeks to `seekSec`), starts
+	 * playback on explicit user click, and opens the Full-Screen Story Cinema &
+	 * Sing-Along Stage immediately!
 	 *
 	 * @param {any} album
 	 * @param {any} track
+	 * @param {number | null} [seekSec=null]
 	 */
-	function launchSingAlongFromHome(album, track) {
-		if (!track?.isPlayable) return;
+	function launchSingAlongFromHome(album, track, seekSec = null) {
+		if (!album || !track?.isPlayable) return;
 		const queue = formatAlbumQueue(album);
 		const idx = queue.findIndex(
 			(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
 		);
 		if (idx !== -1) {
 			player.loadQueue(queue, idx, true);
+			if (typeof seekSec === 'number' && seekSec > 0) {
+				setTimeout(() => player.seek(seekSec), 80);
+			}
 			player.toggleStage(true);
 		}
 	}
 
 	/**
-	 * Dismisses the Transparency & Dual Timeline notice and persists `'true'` in
-	 * `window.localStorage` so returning listeners aren't interrupted repeatedly.
-	 */
-	function dismissTransparencyNotice() {
-		showTransparencyNotice = false;
-		if (typeof window !== 'undefined') {
-			try {
-				localStorage.setItem('raggiesoft_music_transparency_dismissed', 'true');
-			} catch {
-				// Silently catch quota or privacy restriction errors
-			}
-		}
-	}
-
-	/**
 	 * Hands off to RaggieSoft Book Reader or RaggieSoft Backstage natively via
-	 * Windows `ListeningRoom.exe` Named Pipes when running inside WebView2, or
-	 * lets standard browser / standalone PWA link navigation proceed cleanly.
+	 * Windows `ListeningRoom.exe` desktop messaging when running in the desktop app,
+	 * or lets standard browser link navigation proceed cleanly.
 	 *
 	 * @param {MouseEvent} event
 	 * @param {'books' | 'backstage'} property
@@ -153,7 +171,7 @@
 		return 'Good evening, Listener.';
 	});
 
-	// Featured Rock Opera spotlight album
+	// Featured Rock Opera spotlight album paired alongside our Featured Story Playlist
 	let spotlightAlbum = $derived.by(() => {
 		return (
 			currentCatalog.find((a) => a.slug === '2001-static-and-silence-book-1') ||
@@ -161,77 +179,6 @@
 			currentCatalog[0]
 		);
 	});
-
-	/**
-	 * ============================================================================
-	 * SIR PATRICK STEWART IN MEMORIAM COSMIC QUARTET SHOWCASE (EXPIRES NOV 28, 2026)
-	 * ============================================================================
-	 * Features the four cosmic releases inspired by watching Star Trek: The Next
-	 * Generation as a family:
-	 *   1. Escape Velocity (Ad Astra) (1996-ad-astra-single)
-	 *   2. Moon 1: Sanctuary (Zero-G) (2003-sanctuary-zero-g)
-	 *   3. Moon 2: Mile Marker 98 (2003-mile-marker-98)
-	 *   4. Starfield Calibration (2011-starfield-calibration)
-	 * Automatically hides on or after November 29, 2026 (2026-11-28T23:59:59-05:00).
-	 */
-	const MEMORIAM_EXPIRES_MS = Date.parse('2026-11-28T23:59:59-05:00');
-	let isMemoriamShowcaseActive = $state(Date.now() <= MEMORIAM_EXPIRES_MS);
-
-	let memoriamCosmicAlbums = $derived.by(() => {
-		const targetSpecs = [
-			{
-				slug: '1996-ad-astra-single',
-				displayTitle: 'Escape Velocity (Ad Astra)',
-				cosmicRole: '1996 Cosmic Departure • 4-Movement Opus',
-				cosmicSubtitle: 'The 15-Minute Progressive Space-Rock Suite (1996)',
-				cosmicNote:
-					'The 1996 cosmic departure where The Stardust Engine broke orbit from Earth and landed on Caelum-IV—born directly from childhood evenings watching the NCC-1701-D.'
-			},
-			{
-				slug: '2003-sanctuary-zero-g',
-				displayTitle: 'Moon 1: Sanctuary (Zero-G)',
-				cosmicRole: 'Twin Moons • Moon 1 (The Anchor)',
-				cosmicSubtitle: 'Cassidy O’Connell • The Cosmic Tidal Lock Sound™ (2003)',
-				cosmicNote:
-					'The first half of the 2003 Twin Moons project: a zero-gravity, mathematically serene sanctuary in the endless black led by Cassidy’s vocals and acoustic resonance.'
-			},
-			{
-				slug: '2003-mile-marker-98',
-				displayTitle: 'Moon 2: Mile Marker 98',
-				cosmicRole: 'Twin Moons • Moon 2 (The Engine)',
-				cosmicSubtitle: 'Ryan O’Connell • High-Gravity Arena Rock (2003)',
-				cosmicNote:
-					'The companion second half of the 2003 Twin Moons project: Ryan’s high-gravity propulsion engine confronting the hardships of the past to power the journey to the stars.'
-			},
-			{
-				slug: '2011-starfield-calibration',
-				displayTitle: 'Starfield Calibration',
-				cosmicRole: 'Cosmic Tidal Lock™ Remix Album (2011)',
-				cosmicSubtitle: 'Led by “The Stardust Engine (Cosmic Tidal Lock Mix)” (2011)',
-				cosmicNote:
-					'A Cosmic Tidal Lock™ remix album of fourteen classic Stardust Engine songs led by “The Stardust Engine (Cosmic Tidal Lock Mix)”—born from the curiosity to look up at the stars and wonder what is out there that Captain Picard inspired.'
-			}
-		];
-
-		return targetSpecs
-			.map((spec) => {
-				const found = currentCatalog.find((a) => a.slug === spec.slug);
-				return found ? { ...found, ...spec } : null;
-			})
-			.filter((item) => item !== null);
-	});
-
-	/**
-	 * Queues all four featured Cosmic Quartet albums (Escape Velocity (Ad Astra),
-	 * Moon 1: Sanctuary (Zero-G), Moon 2: Mile Marker 98, and Starfield Calibration)
-	 * back-to-back.
-	 */
-	function playMemoriamCosmicTrilogy() {
-		const combinedQueue = memoriamCosmicAlbums.flatMap((album) => formatAlbumQueue(album));
-		if (combinedQueue.length > 0) {
-			player.loadQueue(combinedQueue, 0, true);
-		}
-	}
 
 	// Complete in-universe timeline sorted chronologically by full temporalCoverage (YYYY-MM-DD)
 	let timelineMilestones = $derived.by(() => {
@@ -244,16 +191,7 @@
 	});
 
 	onMount(() => {
-		isMemoriamShowcaseActive = Date.now() <= MEMORIAM_EXPIRES_MS;
 		savedSession = player.checkSavedSession();
-
-		try {
-			if (localStorage.getItem('raggiesoft_music_transparency_dismissed') !== 'true') {
-				showTransparencyNotice = true;
-			}
-		} catch {
-			showTransparencyNotice = true;
-		}
 
 		fetch('https://assets.raggiesoft.com/engine-room-records/catalog.json')
 			.then((res) => (res.ok ? res.json() : null))
@@ -263,12 +201,13 @@
 				}
 			})
 			.catch(() => {
-				// Retain bundled catalog if offline
+				// Retain bundled catalog when offline
 			});
 	});
 
 	/**
-	 * Plays an entire album sequentially.
+	 * Plays an entire album sequentially, honoring continuous playback if the active
+	 * song shares the same recording ISRC.
 	 * @param {typeof currentCatalog[0]} album
 	 */
 	function playAlbum(album) {
@@ -289,7 +228,7 @@
 	}
 
 	/**
-	 * Resumes playback from saved session.
+	 * Resumes playback from the listener's previous session.
 	 */
 	function handleResumeSession() {
 		player.resumeLastSession();
@@ -306,7 +245,7 @@
 	}
 
 	/**
-	 * Opens the book-reader-style Share Modal for an album.
+	 * Opens the Share Modal for an album or song showcase.
 	 * @param {import('#lib/data/musicData.js').Album} album
 	 */
 	function openShareModal(album) {
@@ -324,7 +263,7 @@
 	<title>The Listening Room | Free Song Samples, Lyrics &amp; Lossless Streaming</title>
 	<meta
 		name="description"
-		content="Discover {catalogStats.albumCount} Engine Room Records albums: play free song samples, read synced lyrics &amp; story lore, then stream lossless audio on Spotify, Apple &amp; Amazon."
+		content="Discover {catalogStats.albumCount} Engine Room Records albums: play free song samples, sing along with synced lyrics &amp; Story Cinema scenes, and stream lossless audio."
 	/>
 	<link rel="canonical" href="https://music.raggiesoft.com/" />
 
@@ -332,10 +271,10 @@
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
 	<meta property="og:url" content="https://music.raggiesoft.com/" />
-	<meta property="og:title" content="The Listening Room — Free Song Samples &amp; Streaming" />
+	<meta property="og:title" content="The Listening Room — Free Song Samples &amp; Story Cinema" />
 	<meta
 		property="og:description"
-		content="Discover {catalogStats.albumCount} Engine Room Records albums: play free song samples, read synced lyrics &amp; story lore, then stream lossless audio on Spotify, Apple &amp; Amazon."
+		content="Discover {catalogStats.albumCount} Engine Room Records albums: play free song samples, sing along with synced lyrics &amp; Story Cinema scenes, and stream lossless audio."
 	/>
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:width" content="1200" />
@@ -348,10 +287,10 @@
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:site" content="@RaggieSoft" />
-	<meta name="twitter:title" content="The Listening Room — Free Song Samples &amp; Streaming" />
+	<meta name="twitter:title" content="The Listening Room — Free Song Samples &amp; Story Cinema" />
 	<meta
 		name="twitter:description"
-		content="Discover {catalogStats.albumCount} Engine Room Records albums: play free song samples, read synced lyrics &amp; story lore, then stream lossless audio on Spotify, Apple &amp; Amazon."
+		content="Discover {catalogStats.albumCount} Engine Room Records albums: play free song samples, sing along with synced lyrics &amp; Story Cinema scenes, and stream lossless audio."
 	/>
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta
@@ -360,742 +299,490 @@
 	/>
 </svelte:head>
 
-<!-- ======================================================================= -->
-<!-- NATIVE APP STYLE TOP BAR & WELCOMING GREETING (SOPHIA STYLE)            -->
-<!-- ======================================================================= -->
-<section
-	class="mb-8 flex flex-col justify-between gap-4 border-b border-slate-800/80 pb-6 sm:flex-row sm:items-end"
->
-	<div>
-		<p class="text-xs font-bold tracking-widest text-blue-400 uppercase sm:text-sm">
-			{timeGreeting}
-		</p>
-		<h1 class="mt-1 text-3xl font-black tracking-tight text-white sm:text-4xl">
-			The Listening Room
-		</h1>
-		<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-			Official Music Discovery, Lyrics &amp; Lore Hub by <strong class="text-slate-200"
-				>Engine Room Records</strong
-			>. Enjoy free 128kbps previews or stream in Lossless HD on your favorite app to support
-			<strong class="text-slate-200">Michael Ragsdale</strong>.
-		</p>
-	</div>
-
-	<!-- Primary Action & Navigation Bar (Real Links + Collapsible Search Modal) -->
-	<div class="flex flex-wrap items-center gap-2.5">
-		<button
-			type="button"
-			onclick={() => (showSearchModal = true)}
-			class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/90 px-4 py-2.5 text-xs font-bold text-slate-200 shadow-sm transition-all hover:border-blue-500/60 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm"
-		>
-			<svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-				<path
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					stroke-width="2"
-					d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-				/>
-			</svg>
-			Search &amp; Filter Menu
-		</button>
-
-		<a
-			href={resolve('/radio')}
-			class="flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-950/60 px-4 py-2.5 text-xs font-bold text-red-200 shadow-sm transition-all hover:border-red-400 hover:bg-red-900/60 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 sm:text-sm"
-		>
-			<span class="h-2 w-2 rounded-full bg-red-400"></span>
-			<span>Engine Room Radio</span>
-		</a>
-
-		<a
-			href={resolve('/discography')}
-			class="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:text-sm"
-		>
-			<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-				<path
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					stroke-width="2"
-					d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-				/>
-			</svg>
-			Full Discography ({currentCatalog.length}) &rarr;
-		</a>
-	</div>
-</section>
-
 <div class="space-y-10">
-	<!-- QUICK SONG & SING-ALONG FINDER (1-Click Path from Home to Synced Lyrics!) -->
-	<section
-		aria-label="Quick Song and Sing-Along Finder"
-		class="rounded-2xl border border-slate-800/90 bg-slate-900/80 p-4 shadow-xl sm:p-5"
-	>
-		<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-			<label
-				for="home-quick-song-input"
-				class="text-xs font-extrabold tracking-wider text-blue-300 uppercase sm:text-sm"
-			>
-				Jump Straight to Any Song or Sing-Along Lyrics
-			</label>
-			<span class="text-[11px] text-slate-400">
-				Type a song title, lyric line, or band to sing along in one click
-			</span>
-		</div>
-		<div class="relative mt-2.5">
-			<div
-				class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"
-			>
-				<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						stroke-width="2"
-						d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-					/>
-				</svg>
+	<!-- =================================================================== -->
+	<!-- 1. UNIFIED WELCOME HEADER + INLINE QUICK SONG & LYRIC SEARCH        -->
+	<!-- =================================================================== -->
+	<section class="space-y-4 border-b border-slate-800/80 pb-6">
+		<div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+			<div class="max-w-2xl">
+				<p class="text-xs font-bold tracking-widest text-blue-400 uppercase">
+					{timeGreeting}
+				</p>
+				<h1 class="mt-1 text-3xl font-black tracking-tight text-white sm:text-4xl">
+					The Listening Room
+				</h1>
+				<p class="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">
+					Stream free song previews, sing along with synchronized lyrics, and watch illustrated
+					Story Cinema scenes across <strong class="text-slate-200"
+						>{catalogStats.albumCount} Engine Room Records</strong
+					> albums.
+				</p>
 			</div>
-			<input
-				id="home-quick-song-input"
-				type="search"
-				bind:value={homeSongQuery}
-				placeholder="Find a song or lyric (try &quot;Syntax Error&quot;, &quot;Ad Astra&quot;, or &quot;Static&quot;)..."
-				class="w-full rounded-xl border border-slate-700/90 bg-slate-950/90 py-2.5 pr-16 pl-10 text-sm text-white placeholder-slate-400 shadow-inner transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
-			/>
-			{#if homeSongQuery}
+
+			<!-- Clean 3-Button Primary Navigation -->
+			<div class="flex flex-wrap items-center gap-2">
 				<button
 					type="button"
-					onclick={() => (homeSongQuery = '')}
-					class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-semibold text-slate-400 hover:text-white"
+					onclick={() => (showSearchModal = true)}
+					class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3.5 py-2 text-xs font-bold text-slate-200 transition-colors hover:border-blue-500/60 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm"
 				>
-					Clear
+					<svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+						/>
+					</svg>
+					<span>Filter Catalog</span>
 				</button>
-			{/if}
+
+				<a
+					href={resolve('/radio')}
+					class="flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-950/60 px-3.5 py-2 text-xs font-bold text-red-200 transition-colors hover:border-red-400 hover:bg-red-900/60 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 sm:text-sm"
+				>
+					<span class="h-2 w-2 rounded-full bg-red-400" aria-hidden="true"></span>
+					<span>Engine Room Radio</span>
+				</a>
+
+				<a
+					href={resolve('/discography')}
+					class="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/25 transition-colors hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:text-sm"
+				>
+					<span>All Albums ({currentCatalog.length}) &rarr;</span>
+				</a>
+			</div>
 		</div>
 
-		{#if homeSongQuery.trim()}
-			{#if homeQuickSongMatches.length > 0}
-				<div class="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2">
-					{#each homeQuickSongMatches as item (item.album.id + '::' + item.track.id)}
-						<div
-							class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/85 p-2.5 transition-colors hover:border-blue-500/40"
-						>
-							<div class="flex min-w-0 flex-1 items-center gap-3">
-								<img
-									src={item.album.artwork}
-									alt=""
-									aria-hidden="true"
-									width="44"
-									height="44"
-									loading="lazy"
-									decoding="async"
-									class="h-11 w-11 shrink-0 rounded-lg object-cover"
-								/>
-								<div class="min-w-0">
+		<!-- Inline Quick Song & Sing-Along Search Input -->
+		<div>
+			<label for="home-quick-song-input" class="sr-only">
+				Find any song, lyric, or band to sing along
+			</label>
+			<div class="relative">
+				<div
+					class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"
+				>
+					<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+						/>
+					</svg>
+				</div>
+				<input
+					id="home-quick-song-input"
+					type="search"
+					bind:value={homeSongQuery}
+					placeholder="Jump to any song or sing-along lyric (try &quot;Syntax Error&quot;, &quot;Ad Astra&quot;, or &quot;Static&quot;)..."
+					class="w-full rounded-xl border border-slate-800 bg-slate-900/85 py-2.5 pr-16 pl-10 text-sm text-white placeholder-slate-400 transition-colors focus:border-blue-500 focus:bg-slate-950 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+				/>
+				{#if homeSongQuery}
+					<button
+						type="button"
+						onclick={() => (homeSongQuery = '')}
+						class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-semibold text-slate-400 hover:text-white"
+					>
+						Clear
+					</button>
+				{/if}
+			</div>
+
+			{#if homeSongQuery.trim()}
+				{#if homeQuickSongMatches.length > 0}
+					<div class="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
+						{#each homeQuickSongMatches as item (item.album.id + '::' + item.track.id)}
+							<div
+								class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/90 p-2.5 transition-colors hover:border-blue-500/40"
+							>
+								<div class="flex min-w-0 flex-1 items-center gap-3">
+									<img
+										src={item.album.artwork}
+										alt=""
+										aria-hidden="true"
+										width="40"
+										height="40"
+										loading="lazy"
+										decoding="async"
+										class="h-10 w-10 shrink-0 rounded-lg object-cover"
+									/>
+									<div class="min-w-0">
+										<a
+											href={resolve('/[artist]/[album]/[track]', {
+												artist: item.album.artistSlug,
+												album: item.album.slug,
+												track: item.track.slug
+											})}
+											class="block truncate text-xs font-bold text-white hover:text-blue-300 hover:underline sm:text-sm"
+										>
+											{item.track.title}{item.track.version ? ` (${item.track.version})` : ''}
+										</a>
+										<div class="truncate text-[11px] text-slate-400">
+											{item.album.artist} &bull; {item.album.title}
+											{#if Array.isArray(item.track.stageMedia) && item.track.stageMedia.length > 0}
+												<span class="ml-1 font-semibold text-rose-400">&bull; Story Cinema</span>
+											{:else if item.track.vttUrl}
+												<span class="ml-1 font-semibold text-emerald-400"
+													>&bull; Synced Lyrics</span
+												>
+											{/if}
+										</div>
+									</div>
+								</div>
+
+								<div class="flex shrink-0 items-center gap-1.5">
+									{#if item.track.isPlayable}
+										<button
+											type="button"
+											onclick={() => launchSingAlongFromHome(item.album, item.track)}
+											class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+										>
+											Sing Along
+										</button>
+									{/if}
 									<a
 										href={resolve('/[artist]/[album]/[track]', {
 											artist: item.album.artistSlug,
 											album: item.album.slug,
 											track: item.track.slug
 										})}
-										class="block truncate text-xs font-bold text-white hover:text-blue-300 hover:underline sm:text-sm"
+										class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:text-white"
 									>
-										{item.track.title}{item.track.version ? ` (${item.track.version})` : ''}
+										Song &rarr;
 									</a>
-									<div class="truncate text-[11px] text-slate-400">
-										{item.album.artist} &bull; {item.album.title}
-										{#if item.track.vttUrl}
-											<span class="ml-1 font-semibold text-emerald-400">&bull; Synced Lyrics</span>
-										{/if}
-									</div>
 								</div>
 							</div>
-
-							<div class="flex shrink-0 items-center gap-1.5">
-								{#if item.track.isPlayable}
-									<button
-										type="button"
-										onclick={() => launchSingAlongFromHome(item.album, item.track)}
-										class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-										title="Play {item.track.title} and open full-screen synced Sing-Along lyrics"
-									>
-										Sing Along
-									</button>
-								{/if}
-								<a
-									href={resolve('/[artist]/[album]/[track]', {
-										artist: item.album.artistSlug,
-										album: item.album.slug,
-										track: item.track.slug
-									})}
-									class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:text-white"
-								>
-									Song Page &rarr;
-								</a>
-							</div>
-						</div>
-					{/each}
-				</div>
-			{:else}
-				<p class="mt-3 text-xs text-slate-400">
-					No songs matched &ldquo;{homeSongQuery.trim()}&rdquo;. Try opening the
-					<button
-						type="button"
-						onclick={() => (showSearchModal = true)}
-						class="font-semibold text-blue-400 underline hover:text-white"
-					>
-						Search &amp; Filter Menu
-					</button>
-					to browse all bands and eras.
-				</p>
+						{/each}
+					</div>
+				{:else}
+					<p class="mt-2.5 text-xs text-slate-400">
+						No songs matched &ldquo;{homeSongQuery.trim()}&rdquo;. Open
+						<button
+							type="button"
+							onclick={() => (showSearchModal = true)}
+							class="font-semibold text-blue-400 underline hover:text-white"
+						>
+							Filter Catalog
+						</button>
+						to browse all bands and eras.
+					</p>
+				{/if}
 			{/if}
-		{/if}
-	</section>
-
-	<!-- 0. TRANSPARENCY & DUAL TIMELINE NOTICE (Front & Center, Dismissible) -->
-	{#if showTransparencyNotice}
-		<section
-			class="relative overflow-hidden rounded-2xl border border-cyan-500/40 bg-gradient-to-r from-slate-900/95 via-cyan-950/25 to-slate-900/95 p-5 shadow-2xl backdrop-blur-md sm:p-6"
-			aria-label="Transparency and Timeline Notice"
-		>
-			<div class="flex items-start justify-between gap-4">
-				<div class="flex items-start gap-3.5 sm:gap-4">
-					<div
-						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-950/60 text-cyan-400 shadow-md"
-					>
-						<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-							<path
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-								d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-							/>
-						</svg>
-					</div>
-
-					<div class="min-w-0 space-y-2.5">
-						<div class="flex flex-wrap items-center gap-2">
-							<span
-								class="rounded border border-cyan-500/30 bg-cyan-950/80 px-2 py-0.5 text-[11px] font-bold tracking-wider text-cyan-300 uppercase"
-							>
-								Transparency &amp; Timeline Notice
-							</span>
-						</div>
-
-						<p class="text-xs leading-relaxed text-slate-300 sm:text-sm">
-							<strong class="text-white">Engine Room Records</strong> is a multimedia storytelling and
-							world-building music project within the RaggieSoft universe. The music is generated using
-							a commercial Suno license, with conceptual lore, characters, and lyrics co-written by human
-							direction and Gemini.
-						</p>
-
-						<p class="text-xs leading-relaxed text-slate-300 sm:text-sm">
-							<strong class="text-white">Dual Timelines:</strong> To maintain our immersive
-							fictional universe while strictly complying with modern digital distribution
-							standards, our catalog features two timelines: a fictional
-							<strong class="text-white">Narrative Era</strong>
-							(e.g., 1983–2008) tied to the artists' in-universe lore, and a real-world
-							<strong class="text-white">Actual Release Date</strong> (e.g., 2026) reflecting when the
-							audio was officially distributed to streaming platforms.
-						</p>
-
-						<div class="flex flex-wrap items-center gap-4 pt-1">
-							<a
-								href="https://raggiesoft.com/about/ai-disclaimer"
-								target="_blank"
-								rel="noopener noreferrer nofollow"
-								class="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-400 underline decoration-cyan-500/50 underline-offset-4 transition-colors hover:text-cyan-300 hover:decoration-cyan-400 sm:text-sm"
-							>
-								Read the full AI Disclaimer
-								<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-									<path
-										stroke-linecap="round"
-										stroke-linejoin="round"
-										stroke-width="2"
-										d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-									/>
-								</svg>
-							</a>
-
-							<button
-								type="button"
-								onclick={dismissTransparencyNotice}
-								class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
-							>
-								Dismiss
-							</button>
-						</div>
-					</div>
-				</div>
-
-				<button
-					type="button"
-					onclick={dismissTransparencyNotice}
-					class="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
-					aria-label="Dismiss transparency notice"
-				>
-					<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-							d="M6 18L18 6M6 6l12 12"
-						/>
-					</svg>
-				</button>
-			</div>
-		</section>
-	{/if}
-
-	<!-- 0A. CONCISE SIR PATRICK STEWART IN MEMORIAM DEDICATION STRIP (EXPIRES NOV 28, 2026) -->
-	{#if isMemoriamShowcaseActive && memoriamCosmicAlbums.length > 0}
-		<div
-			class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-950/25 px-4 py-3 text-xs text-amber-100 sm:text-sm"
-		>
-			<div class="flex flex-wrap items-center gap-2">
-				<span class="text-amber-300" aria-hidden="true">✦</span>
-				<span>
-					<strong class="text-amber-300">In Memoriam: Sir Patrick Stewart (1940–2026)</strong> — “Second
-					star to the right, and straight on ’till morning.”
-				</span>
-			</div>
-			<div class="flex flex-wrap items-center gap-3">
-				<a
-					href="#memoriam-cosmic-showcase-heading"
-					class="font-bold text-amber-300 underline decoration-amber-400/60 underline-offset-2 hover:text-white"
-				>
-					Explore the 4-Album Cosmic Quartet &darr;
-				</a>
-				<a
-					href="https://raggiesoft.com/in-memoriam"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="font-bold text-blue-300 underline decoration-blue-400/60 underline-offset-2 hover:text-white"
-				>
-					Read Full Tribute &nearr;
-				</a>
-			</div>
-		</div>
-	{/if}
-
-	<!-- 0B. SWITCH TO COMPANION RAGGIESOFT EXPERIENCES (Book Reader & Backstage) -->
-	<section aria-labelledby="lr-companion-properties-heading">
-		<div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-			<h2
-				id="lr-companion-properties-heading"
-				class="text-base font-extrabold tracking-tight text-white sm:text-lg"
-			>
-				Switch to Companion RaggieSoft Experiences
-			</h2>
-			<span class="text-xs text-slate-400">
-				Read the novels &amp; behind-the-scenes bonus stories connected to these albums
-			</span>
 		</div>
 
-		<div class="grid gap-4 md:grid-cols-2">
-			<!-- Companion 1: RaggieSoft Book Reader -->
-			<article
-				class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800/90 bg-slate-900/75 p-4 shadow-lg transition-colors hover:border-teal-500/45 sm:p-5"
+		<!-- Slim Single-Row Jump Back In Bar (Only shown when a prior listening session exists) -->
+		{#if savedSession && savedSession.track && savedSession.track.audioUrl}
+			<div
+				class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-500/25 bg-blue-950/25 px-3.5 py-2.5"
 			>
-				<div class="flex items-start gap-3.5">
-					<img
-						src="https://assets.raggiesoft.com/raggiesoft-books/images/pwa-icons/icon-192.png?v=20261207"
-						alt="RaggieSoft Book Reader App Icon"
-						width="60"
-						height="60"
-						loading="lazy"
-						class="h-14 w-14 shrink-0 rounded-2xl object-cover shadow-md sm:h-15 sm:w-15"
-					/>
-					<div class="min-w-0">
-						<span class="block text-[11px] font-extrabold tracking-wider text-teal-400 uppercase">
-							Ocean View Archives &bull; Novels &amp; Story Crossroads
-						</span>
-						<h3 class="mt-0.5 text-base font-extrabold text-white sm:text-lg">
-							RaggieSoft Book Reader
-						</h3>
-						<p class="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
-							Read the serialized contemporary novels, interactive Story Crossroads books, and
-							sci-fi adventures that inspired every band in the catalog.
-						</p>
-					</div>
-				</div>
-				<div class="flex flex-wrap items-center gap-2">
-					<a
-						href="https://books.raggiesoft.com"
-						onclick={(e) => handleCompanionPropertyClick(e, 'books', '')}
-						class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-teal-500"
-					>
-						Open Book Reader &rarr;
-					</a>
-					<a
-						href="https://books.raggiesoft.com/stardust-engine"
-						onclick={(e) => handleCompanionPropertyClick(e, 'books', 'stardust-engine')}
-						class="inline-flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-teal-400/60 hover:text-white"
-					>
-						The Stardust Engine
-					</a>
-					<a
-						href="https://books.raggiesoft.com/library"
-						onclick={(e) => handleCompanionPropertyClick(e, 'books', '')}
-						class="inline-flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-teal-400/60 hover:text-white"
-					>
-						Full Library
-					</a>
-				</div>
-			</article>
-
-			<!-- Companion 2: RaggieSoft Backstage -->
-			<article
-				class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800/90 bg-slate-900/75 p-4 shadow-lg transition-colors hover:border-rose-500/45 sm:p-5"
-			>
-				<div class="flex items-start gap-3.5">
-					<img
-						src="https://assets.raggiesoft.com/raggiesoft-backstage/images/pwa-icons/icon-192.png?v=20261207"
-						alt="RaggieSoft Backstage App Icon"
-						width="60"
-						height="60"
-						loading="lazy"
-						class="h-14 w-14 shrink-0 rounded-2xl object-cover shadow-md sm:h-15 sm:w-15"
-					/>
-					<div class="min-w-0">
-						<span class="block text-[11px] font-extrabold tracking-wider text-rose-400 uppercase">
-							RaggieSoft Media &bull; Behind the Scenes
-						</span>
-						<h3 class="mt-0.5 text-base font-extrabold text-white sm:text-lg">
-							RaggieSoft Backstage
-						</h3>
-						<p class="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
-							Step down the hall into illustrated bonus scenes, band origin stories, character
-							correspondence dossiers, and Story Arc playlists.
-						</p>
-					</div>
-				</div>
-				<div class="flex flex-wrap items-center gap-2">
-					<a
-						href="https://backstage.raggiesoft.com"
-						onclick={(e) => handleCompanionPropertyClick(e, 'backstage', '')}
-						class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-rose-500"
-					>
-						Open Backstage &rarr;
-					</a>
-					<a
-						href="https://backstage.raggiesoft.com/music/stardust-engine-origins"
-						onclick={(e) =>
-							handleCompanionPropertyClick(e, 'backstage', 'music/stardust-engine-origins')}
-						class="inline-flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-rose-400/60 hover:text-white"
-					>
-						1986 Band Origins
-					</a>
-					<a
-						href="https://backstage.raggiesoft.com/arcs"
-						onclick={(e) => handleCompanionPropertyClick(e, 'backstage', 'arcs')}
-						class="inline-flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-rose-400/60 hover:text-white"
-					>
-						Story Arcs
-					</a>
-				</div>
-			</article>
-		</div>
-	</section>
-
-	<!-- 1. JUMP BACK IN SHELF (Session Persistence) -->
-	{#if savedSession && savedSession.track && savedSession.track.audioUrl}
-		<section
-			class="rounded-2xl border border-blue-900/40 bg-gradient-to-r from-blue-950/40 via-slate-900/60 to-indigo-950/40 p-5 shadow-xl sm:p-6"
-		>
-			<div class="mb-3 flex items-center justify-between">
-				<div
-					class="flex items-center gap-2 text-xs font-bold tracking-wider text-blue-400 uppercase"
-				>
-					<span class="h-2 w-2 animate-pulse rounded-full bg-blue-400"></span>
-					Jump Back In
-				</div>
-				<span class="text-xs text-slate-400">Previous Listening Session</span>
-			</div>
-
-			<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-				<div class="flex items-center gap-4">
+				<div class="flex min-w-0 items-center gap-3">
 					{#if savedSession.track.artwork}
 						<img
 							src={savedSession.track.artwork}
-							alt="Artwork for {savedSession.track.title}"
-							width="64"
-							height="64"
+							alt=""
+							aria-hidden="true"
+							width="40"
+							height="40"
 							decoding="async"
-							class="h-16 w-16 shrink-0 rounded-xl border border-slate-700 object-cover shadow-md"
+							class="h-10 w-10 shrink-0 rounded-lg border border-slate-700/80 object-cover"
 						/>
-					{:else}
-						<div
-							class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-slate-400"
-						>
-							♫
-						</div>
 					{/if}
-
 					<div class="min-w-0">
-						<h3 class="truncate text-base font-bold text-white sm:text-lg">
-							{savedSession.track.title}
-						</h3>
-						{#if savedSession.track.artistSlug}
-							<a
-								href={resolve('/[artist]', { artist: savedSession.track.artistSlug })}
-								class="block truncate text-xs font-semibold text-blue-400 hover:underline sm:text-sm"
-							>
-								{savedSession.track.artist}
-							</a>
-						{:else}
-							<p class="truncate text-xs font-semibold text-blue-400 sm:text-sm">
-								{savedSession.track.artist}
-							</p>
-						{/if}
-						{#if savedSession.track.albumSlug && savedSession.track.artistSlug}
-							<a
-								href={resolve('/[artist]/[album]', {
-									artist: savedSession.track.artistSlug,
-									album: savedSession.track.albumSlug
-								})}
-								class="block truncate text-xs text-slate-400 hover:text-white"
-							>
-								{savedSession.track.album}
-							</a>
-						{:else}
-							<p class="truncate text-xs text-slate-400">
-								{savedSession.track.album}
-							</p>
-						{/if}
+						<span class="block text-[10px] font-bold tracking-wider text-blue-400 uppercase">
+							Jump Back In
+						</span>
+						<div class="truncate text-xs text-slate-200 sm:text-sm">
+							<strong class="font-bold text-white">{savedSession.track.title}</strong>
+							<span class="text-slate-400">
+								&bull; {savedSession.track.artist} ({savedSession.track.album})
+							</span>
+						</div>
 					</div>
 				</div>
 
-				<div class="flex flex-wrap items-center gap-2.5">
+				<div class="flex shrink-0 items-center gap-2">
 					<button
 						type="button"
 						onclick={handleResumeSession}
-						class="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400 sm:text-sm"
+						class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 					>
-						<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
-							<path d="M8 5v14l11-7z" />
-						</svg>
-						Resume Playback
+						<span>▶ Resume</span>
 					</button>
 					{#if savedSession.track.vttUrl}
 						<button
 							type="button"
 							onclick={handleResumeSingAlong}
-							class="flex items-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-950/60 px-4 py-2.5 text-xs font-bold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-900/70 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:text-sm"
+							class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-950/60 px-3 py-1.5 text-xs font-bold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-900/70 hover:text-white"
 						>
-							Sing Along
+							<span>Sing Along</span>
 						</button>
 					{/if}
 				</div>
 			</div>
-		</section>
-	{/if}
+		{/if}
+	</section>
 
-	<!-- 2. FEATURED ROCK OPERA SPOTLIGHT (Evergreen LCP Hero) -->
-	<!--
-		CORE WEB VITALS PERFORMANCE TIP (Largest Contentful Paint / LCP):
-		Notice the hero `<img>` below sets `fetchpriority="high"` and explicit
-		`width="600" height="600"` WITHOUT `loading="lazy"`, so the browser fetches
-		the spotlight cover immediately with zero layout shift. Images further down
-		the page use `loading="lazy"` to save mobile bandwidth!
-	-->
-	{#if spotlightAlbum}
-		<section class="relative rounded-3xl border border-slate-800 bg-slate-900/80 shadow-2xl">
-			<div class="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
-				<div
-					class="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-blue-600/10 blur-3xl"
-				></div>
-				<div
-					class="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-purple-600/10 blur-3xl"
-				></div>
-			</div>
-
-			<div class="relative z-10 flex flex-col gap-8 p-6 sm:p-10 lg:flex-row lg:items-center">
-				<!-- Cover Art (Primary LCP Image — fetchpriority="high", never lazy) -->
-				<a
-					href={resolve('/[artist]/[album]', {
-						artist: spotlightAlbum.artistSlug,
-						album: spotlightAlbum.slug
-					})}
-					class="group relative h-64 w-64 shrink-0 self-center overflow-hidden rounded-2xl border border-slate-700/80 shadow-2xl sm:h-72 sm:w-72 lg:self-start"
-				>
-					<img
-						src={spotlightAlbum.artwork}
-						alt="Cover artwork for {spotlightAlbum.title}"
-						width="600"
-						height="600"
-						fetchpriority="high"
-						decoding="async"
-						class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-					/>
+	<!-- =================================================================== -->
+	<!-- 2. CENTERPIECE HERO: THE ILLUSION: SYNTAX ERROR STORY CINEMA        -->
+	<!-- =================================================================== -->
+	{#if showcaseAlbum && showcaseTrack}
+		<section
+			aria-labelledby="home-story-cinema-showcase-heading"
+			class="relative overflow-hidden rounded-3xl border border-rose-500/35 bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-rose-950/30 p-5 shadow-2xl sm:p-8"
+		>
+			<div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
+				<!-- Left 7 Columns: Widescreen 16:9 Interactive Story Cinema Frame + 7-Scene Strip -->
+				<div class="space-y-3 lg:col-span-7">
 					<div
-						class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"
-					></div>
-					<div
-						class="absolute right-3 bottom-3 left-3 flex items-center justify-between text-xs text-white"
+						class="group relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-2xl"
 					>
-						<span class="rounded bg-black/60 px-2 py-1 font-mono backdrop-blur-md"
-							>{spotlightAlbum.year}</span
-						>
-						<span
-							class="rounded bg-indigo-600/80 px-2 py-1 text-[10px] font-bold uppercase backdrop-blur-md"
-							>Spotlight</span
-						>
-					</div>
-				</a>
-
-				<!-- Spotlight Narrative Info -->
-				<div class="flex min-w-0 flex-1 flex-col text-left">
-					<div class="flex flex-wrap items-center gap-2">
-						<span
-							class="rounded border border-indigo-700/50 bg-indigo-900/80 px-2.5 py-0.5 text-xs font-bold tracking-wider text-indigo-300 uppercase"
-						>
-							Featured Rock Opera ⚡
-						</span>
-						<span
-							class="rounded border border-blue-700/50 bg-blue-900/60 px-2 py-0.5 font-mono text-xs text-blue-300"
-						>
-							Narrative Release: {formatReleaseDate(
-								spotlightAlbum.temporalCoverage,
-								spotlightAlbum.year
-							)}
-						</span>
-					</div>
-
-					<h2 class="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">
-						<a
-							href={resolve('/[artist]/[album]', {
-								artist: spotlightAlbum.artistSlug,
-								album: spotlightAlbum.slug
-							})}
-							class="transition-colors hover:text-blue-400"
-						>
-							{spotlightAlbum.title}
-						</a>
-					</h2>
-					<div class="mt-1.5 flex items-center gap-2.5">
-						{#if spotlightAlbum.artistLogo}
-							<img
-								src={spotlightAlbum.artistLogo}
-								alt="{spotlightAlbum.artist} logo"
-								width="24"
-								height="24"
-								decoding="async"
-								class="h-6 w-6 rounded-full border border-slate-700/80 bg-slate-950 object-cover shadow-sm"
-							/>
-						{/if}
-						<a
-							href={resolve('/[artist]', { artist: spotlightAlbum.artistSlug })}
-							class="text-lg font-bold text-blue-400 hover:underline"
-						>
-							{spotlightAlbum.artist}
-						</a>
-					</div>
-
-					<p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
-						{spotlightAlbum.description}
-					</p>
-
-					{#if hasAnyDsp(spotlightAlbum) || hasFourthwallStore(spotlightAlbum)}
-						<p class="mt-4 text-xs leading-relaxed text-slate-300">
-							<strong class="text-blue-400">Enjoying the rock opera?</strong> Streaming on your
-							favorite app or buying the digital archive directly supports
-							<strong class="text-white">Michael Ragsdale</strong> &amp; funds the next
-							<strong class="text-white">Engine Room Records</strong> release.
-						</p>
-					{/if}
-
-					<div class="mt-4 flex flex-wrap items-center gap-3">
-						<!-- Primary Upgrade Action: Official DSP & Fourthwall Storefront -->
-						<StoreButton
-							type="album"
-							size="large"
-							spotifyId={spotlightAlbum.spotifyId}
-							appleId={spotlightAlbum.appleId}
-							amazonId={spotlightAlbum.amazonId}
-							youtubeId={spotlightAlbum.youtubeId}
-							dspExempt={spotlightAlbum.dspExempt}
-							storeStandardUrl={spotlightAlbum.storeStandardUrl}
-							storeAudiophileUrl={spotlightAlbum.storeAudiophileUrl}
+						<img
+							src={activePreviewScene?.src || showcaseAlbum.socialPreview || showcaseAlbum.artwork}
+							alt={activePreviewScene?.alt ||
+								`Story Cinema scene from ${showcaseTrack.title} by ${showcaseAlbum.artist}`}
+							width="1280"
+							height="720"
+							fetchpriority="high"
+							decoding="async"
+							class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
 						/>
+						<div
+							class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent"
+						></div>
 
-						<!-- Secondary Free Onsite 128kbps Preview Stream -->
-						<button
-							type="button"
-							onclick={() => playAlbum(spotlightAlbum)}
-							class="flex items-center gap-2 rounded-xl border border-blue-500/50 bg-slate-900/90 px-5 py-3 text-sm font-bold text-blue-200 transition-all hover:border-blue-400 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-						>
-							<svg class="h-5 w-5 fill-current" viewBox="0 0 24 24">
-								<path d="M8 5v14l11-7z" />
-							</svg>
-							<span>Preview Rock Opera</span>
-							<span
-								class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-300"
+						<!-- Top-Left Scene Badge -->
+						{#if activePreviewScene}
+							<div
+								class="absolute top-3 left-3 flex flex-wrap items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-rose-200 backdrop-blur-md"
 							>
-								128kbps
-							</span>
-						</button>
+								<span>
+									Scene {Math.min(showcasePreviewIdx + 1, showcaseScenes.length)} of
+									{showcaseScenes.length}
+								</span>
+								<span class="text-slate-500" aria-hidden="true">&bull;</span>
+								<span class="font-mono text-white">
+									{player.formatTime(activePreviewScene.start)}
+								</span>
+							</div>
+						{/if}
 
-						<a
-							href={resolve('/[artist]/[album]', {
-								artist: spotlightAlbum.artistSlug,
-								album: spotlightAlbum.slug
-							})}
-							class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white"
+						<!-- Bottom Caption Overlay + 1-Click Play Overlay -->
+						<div class="absolute right-3 bottom-3 left-3 flex items-end justify-between gap-3">
+							<div class="min-w-0">
+								{#if activePreviewScene?.kicker}
+									<p class="truncate text-[11px] font-bold tracking-wider text-rose-300 uppercase">
+										{activePreviewScene.kicker}
+									</p>
+								{/if}
+								{#if activePreviewScene?.caption}
+									<p class="mt-0.5 line-clamp-2 text-xs leading-snug text-slate-100 sm:text-sm">
+										{activePreviewScene.caption}
+									</p>
+								{/if}
+							</div>
+
+							<button
+								type="button"
+								onclick={() =>
+									launchSingAlongFromHome(
+										showcaseAlbum,
+										showcaseTrack,
+										activePreviewScene?.start || 0
+									)}
+								class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white shadow-xl shadow-rose-600/40 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-400"
+								aria-label="Play {showcaseTrack.title} in full-screen Story Cinema from this scene"
+							>
+								<svg
+									class="h-6 w-6 translate-x-0.5 fill-current"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+								>
+									<path d="M8 5v14l11-7z" />
+								</svg>
+							</button>
+						</div>
+					</div>
+
+					<!-- Interactive 7-Scene Filmstrip Preview -->
+					{#if showcaseScenes.length > 1}
+						<div
+							class="grid grid-cols-7 gap-1.5 sm:gap-2"
+							role="tablist"
+							aria-label="Preview Story Cinema scenes for {showcaseTrack.title}"
 						>
-							Lyrics &amp; Lore ({spotlightAlbum.tracks.length} Tracks) &rarr;
-						</a>
+							{#each showcaseScenes as scene, idx (idx)}
+								<button
+									type="button"
+									role="tab"
+									aria-selected={showcasePreviewIdx === idx}
+									onclick={() => (showcasePreviewIdx = idx)}
+									class="group relative aspect-video overflow-hidden rounded-lg border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {showcasePreviewIdx ===
+									idx
+										? 'border-rose-400 ring-2 ring-rose-500/40'
+										: 'border-slate-800 opacity-70 hover:border-slate-600 hover:opacity-100'}"
+									title="Preview Scene {idx + 1} ({player.formatTime(scene.start)})"
+								>
+									<img
+										src={scene.poster || scene.src}
+										alt=""
+										aria-hidden="true"
+										width="160"
+										height="90"
+										loading="lazy"
+										decoding="async"
+										class="h-full w-full object-cover"
+									/>
+									<span
+										class="absolute right-1 bottom-0.5 rounded bg-black/75 px-1 font-mono text-[9px] font-bold text-white"
+									>
+										{player.formatTime(scene.start)}
+									</span>
+								</button>
+							{/each}
+						</div>
+					{/if}
+				</div>
 
-						{#if spotlightAlbum.loreUrl}
+				<!-- Right 5 Columns: Showcase Story Summary & One-Click Launch Actions -->
+				<div class="flex flex-col justify-between space-y-4 lg:col-span-5">
+					<div class="space-y-3">
+						<div class="flex flex-wrap items-center gap-2">
+							<span
+								class="rounded-full border border-rose-500/45 bg-rose-950/75 px-3 py-1 text-[11px] font-extrabold tracking-wider text-rose-200 uppercase"
+							>
+								Story Cinema Showcase &bull; {showcaseScenes.length || 7} Scenes
+							</span>
+							<span
+								class="rounded-full border border-emerald-500/35 bg-emerald-950/60 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300"
+							>
+								Synced Sing-Along
+							</span>
+						</div>
+
+						<div>
+							<h2
+								id="home-story-cinema-showcase-heading"
+								class="text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl"
+							>
+								<a
+									href={resolve('/[artist]/[album]/[track]', {
+										artist: showcaseAlbum.artistSlug,
+										album: showcaseAlbum.slug,
+										track: showcaseTrack.slug
+									})}
+									class="transition-colors hover:text-rose-300"
+								>
+									{showcaseTrack.title}
+								</a>
+							</h2>
+							<p class="mt-1 text-sm font-semibold text-slate-300">
+								<a
+									href={resolve('/[artist]', { artist: showcaseAlbum.artistSlug })}
+									class="font-bold text-rose-300 hover:underline"
+								>
+									{showcaseAlbum.artist}
+								</a>
+								<span class="text-slate-500">&bull;</span>
+								<a
+									href={resolve('/[artist]/[album]', {
+										artist: showcaseAlbum.artistSlug,
+										album: showcaseAlbum.slug
+									})}
+									class="hover:text-white hover:underline"
+								>
+									{showcaseAlbum.title} ({showcaseAlbum.year})
+								</a>
+								<span class="text-slate-500">&bull;</span>
+								<span class="font-mono text-xs text-slate-400">{showcaseTrack.duration}</span>
+							</p>
+						</div>
+
+						<p class="text-sm leading-relaxed text-slate-300">
+							Experience a full widescreen Story Cinema slideshow synchronized beat-for-beat with
+							sing-along lyrics and a live song spectrum meter—following Matt Miller from Courtney's
+							morning hallway illusion and the printed chat logs to the moment newly appointed legal
+							guardians Sarah and Shiloh stand shoulder-to-shoulder and reject her forever.
+						</p>
+					</div>
+
+					<div class="space-y-3 pt-1">
+						<div class="flex flex-wrap items-center gap-2.5">
+							<button
+								type="button"
+								onclick={() => launchSingAlongFromHome(showcaseAlbum, showcaseTrack, 0)}
+								class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-rose-600/30 transition-all hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+							>
+								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M8 5v14l11-7z" />
+								</svg>
+								<span>Launch Story Cinema &amp; Sing Along</span>
+							</button>
+
 							<a
-								href={spotlightAlbum.loreUrl}
+								href={resolve('/[artist]/[album]/[track]', {
+									artist: showcaseAlbum.artistSlug,
+									album: showcaseAlbum.slug,
+									track: showcaseTrack.slug
+								})}
+								class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-rose-400/60 hover:bg-slate-800 hover:text-white sm:text-sm"
+							>
+								<span>Song &amp; Storyboard &rarr;</span>
+							</a>
+						</div>
+
+						<div class="flex flex-wrap items-center gap-2.5">
+							<a
+								href="https://books.raggiesoft.com/crimson-node"
 								target="_blank"
 								rel="noopener noreferrer"
-								class="flex items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-950/50 px-4 py-3 text-sm font-semibold text-indigo-200 transition-colors hover:border-indigo-400 hover:bg-indigo-900/60 hover:text-white"
+								onclick={(e) => handleCompanionPropertyClick(e, 'books', 'crimson-node')}
+								class="inline-flex items-center gap-1.5 rounded-xl border border-teal-500/40 bg-teal-950/45 px-3.5 py-2 text-xs font-bold text-teal-200 transition-colors hover:border-teal-400 hover:bg-teal-900/60 hover:text-white"
 							>
-								<span>Official Lore Archive</span>
-								<span>&nearr;</span>
+								<span>Read Crimson Node in Book Reader &nearr;</span>
 							</a>
-						{/if}
 
-						<button
-							type="button"
-							onclick={() => openShareModal(spotlightAlbum)}
-							class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white"
-							aria-label="Share {spotlightAlbum.title}"
-						>
-							<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-								<path
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									stroke-width="2"
-									d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
-								/>
-							</svg>
-							Share
-						</button>
+							<StoreButton
+								type="album"
+								size="small"
+								spotifyId={showcaseAlbum.spotifyId}
+								appleId={showcaseAlbum.appleId}
+								amazonId={showcaseAlbum.amazonId}
+								youtubeId={showcaseAlbum.youtubeId}
+								dspExempt={showcaseAlbum.dspExempt}
+								storeStandardUrl={showcaseAlbum.storeStandardUrl}
+								storeAudiophileUrl={showcaseAlbum.storeAudiophileUrl}
+							/>
+						</div>
 					</div>
 				</div>
 			</div>
 		</section>
 	{/if}
 
-	<!-- 3. ARTIST ROSTER SHELF (Prominent Evergreen Links to /[artist] Hubs) -->
-	<section>
-		<div class="mb-4">
-			<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+	<!-- =================================================================== -->
+	<!-- 3. BANDS OF ENGINE ROOM RECORDS (CLEAN 8-BAND ROSTER GRID)          -->
+	<!-- =================================================================== -->
+	<section aria-labelledby="home-bands-heading">
+		<div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+			<h2
+				id="home-bands-heading"
+				class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+			>
 				Bands of Engine Room Records
 			</h2>
-			<p class="text-xs text-slate-400 sm:text-sm">
-				Select any band to visit their dedicated profile with full biography, featured songs,
-				discography, streaming links, and shareable cards.
-			</p>
+			<span class="text-xs text-slate-400">
+				Select any band for full discography, lyrics, and story history
+			</span>
 		</div>
 
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 			{#each allArtists as artist (artist.slug)}
 				<a
 					href={resolve('/[artist]', { artist: artist.slug })}
-					class="group flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-left transition-all hover:border-blue-600/60 hover:bg-slate-900 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+					class="group flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 p-3.5 text-left transition-all hover:border-blue-600/60 hover:bg-slate-900 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 				>
 					<div class="flex min-w-0 items-center gap-3">
 						{#if artist.logo}
@@ -1126,7 +813,7 @@
 						</div>
 					</div>
 					<svg
-						class="h-5 w-5 shrink-0 text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-blue-400"
+						class="h-4 w-4 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-400"
 						fill="none"
 						viewBox="0 0 24 24"
 						stroke="currentColor"
@@ -1144,126 +831,206 @@
 		</div>
 	</section>
 
-	<!-- 4. FEATURED STORY PLAYLIST: BEFORE THE DISTANCE (JOHN & ERIN) -->
-	{#if featuredStoryPlaylist}
-		<section
-			class="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 p-6 shadow-2xl sm:p-8"
-		>
-			<div class="flex flex-col gap-6 lg:flex-row lg:items-center">
-				<a
-					href={resolve('/playlists/[slug]', { slug: featuredStoryPlaylist.slug })}
-					class="group relative h-52 w-52 shrink-0 self-center overflow-hidden rounded-2xl border border-amber-500/40 shadow-2xl sm:h-60 sm:w-60 lg:self-start"
+	<!-- =================================================================== -->
+	<!-- 4. CURATED STORY PICKS (BALANCED 2-COLUMN ROCK OPERA & PLAYLIST)    -->
+	<!-- =================================================================== -->
+	{#if spotlightAlbum || featuredStoryPlaylist}
+		<section aria-labelledby="home-curated-picks-heading" class="space-y-3">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2
+					id="home-curated-picks-heading"
+					class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
 				>
-					<img
-						src={featuredStoryPlaylist.artwork}
-						alt={featuredStoryPlaylist.title}
-						width="480"
-						height="480"
-						loading="lazy"
-						decoding="async"
-						class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-					/>
+					Featured Rock Opera &amp; Story Playlist
+				</h2>
+				<a
+					href={resolve('/playlists')}
+					class="text-xs font-semibold text-blue-400 hover:text-blue-300"
+				>
+					All Story Playlists &rarr;
 				</a>
+			</div>
 
-				<div class="min-w-0 flex-1 space-y-3.5">
-					<div class="flex flex-wrap items-center gap-2">
-						<span
-							class="rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-extrabold tracking-wider text-amber-300 uppercase"
-						>
-							🎧 Featured Story Playlist &amp; Book Soundtrack
-						</span>
-						<span class="text-xs font-semibold text-slate-400">
-							{featuredStoryPlaylist.tracks.length} Songs &bull; {featuredStoryPlaylist.formattedDuration}
-						</span>
-					</div>
+			<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+				{#if spotlightAlbum}
+					<article
+						class="flex flex-col justify-between gap-4 rounded-2xl border border-indigo-500/30 bg-slate-900/75 p-5 shadow-xl"
+					>
+						<div class="flex items-start gap-4">
+							<a
+								href={resolve('/[artist]/[album]', {
+									artist: spotlightAlbum.artistSlug,
+									album: spotlightAlbum.slug
+								})}
+								class="group h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-700/80 shadow-lg sm:h-28 sm:w-28"
+							>
+								<img
+									src={spotlightAlbum.artwork}
+									alt="Cover artwork for {spotlightAlbum.title}"
+									width="224"
+									height="224"
+									loading="lazy"
+									decoding="async"
+									class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+								/>
+							</a>
+							<div class="min-w-0 flex-1">
+								<span
+									class="inline-block rounded border border-indigo-500/40 bg-indigo-950/75 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-indigo-300 uppercase"
+								>
+									Featured Rock Opera &bull; {formatReleaseDate(
+										spotlightAlbum.temporalCoverage,
+										spotlightAlbum.year
+									)}
+								</span>
+								<h3 class="mt-1.5 text-lg font-extrabold text-white sm:text-xl">
+									<a
+										href={resolve('/[artist]/[album]', {
+											artist: spotlightAlbum.artistSlug,
+											album: spotlightAlbum.slug
+										})}
+										class="hover:text-blue-400"
+									>
+										{spotlightAlbum.title}
+									</a>
+								</h3>
+								<p class="text-xs font-semibold text-blue-400">{spotlightAlbum.artist}</p>
+								<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+									{spotlightAlbum.description}
+								</p>
+							</div>
+						</div>
 
-					<div>
-						<h2 class="text-2xl font-extrabold text-white sm:text-3xl">
+						<div class="flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3.5">
+							<button
+								type="button"
+								onclick={() => playAlbum(spotlightAlbum)}
+								class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-500"
+							>
+								<span>▶ Play Rock Opera</span>
+							</button>
+							<a
+								href={resolve('/[artist]/[album]', {
+									artist: spotlightAlbum.artistSlug,
+									album: spotlightAlbum.slug
+								})}
+								class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white"
+							>
+								Tracklist &amp; Lyrics ({spotlightAlbum.tracks.length}) &rarr;
+							</a>
+							<button
+								type="button"
+								onclick={() => openShareModal(spotlightAlbum)}
+								class="rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+							>
+								Share
+							</button>
+						</div>
+					</article>
+				{/if}
+
+				{#if featuredStoryPlaylist}
+					<article
+						class="flex flex-col justify-between gap-4 rounded-2xl border border-amber-500/30 bg-slate-900/75 p-5 shadow-xl"
+					>
+						<div class="flex items-start gap-4">
 							<a
 								href={resolve('/playlists/[slug]', { slug: featuredStoryPlaylist.slug })}
-								class="transition-colors hover:text-amber-300"
+								class="group h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-amber-500/40 shadow-lg sm:h-28 sm:w-28"
 							>
-								{featuredStoryPlaylist.title}
+								<img
+									src={featuredStoryPlaylist.artwork}
+									alt={featuredStoryPlaylist.title}
+									width="224"
+									height="224"
+									loading="lazy"
+									decoding="async"
+									class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+								/>
 							</a>
-						</h2>
-						<p class="mt-0.5 text-sm font-semibold text-blue-400">
-							{featuredStoryPlaylist.subtitle} &bull; {featuredStoryPlaylist.curator}
-						</p>
-					</div>
+							<div class="min-w-0 flex-1">
+								<span
+									class="inline-block rounded border border-amber-500/40 bg-amber-950/75 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-amber-300 uppercase"
+								>
+									Story Playlist &bull; {featuredStoryPlaylist.tracks.length} Songs ({featuredStoryPlaylist.formattedDuration})
+								</span>
+								<h3 class="mt-1.5 text-lg font-extrabold text-white sm:text-xl">
+									<a
+										href={resolve('/playlists/[slug]', { slug: featuredStoryPlaylist.slug })}
+										class="hover:text-amber-300"
+									>
+										{featuredStoryPlaylist.title}
+									</a>
+								</h3>
+								<p class="text-xs font-semibold text-blue-400">
+									{featuredStoryPlaylist.subtitle}
+								</p>
+								<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+									{featuredStoryPlaylist.description}
+								</p>
+							</div>
+						</div>
 
-					<p class="text-sm leading-relaxed text-slate-300">
-						{featuredStoryPlaylist.description}
-					</p>
-
-					<div class="flex flex-wrap items-center gap-2.5 pt-1">
-						<button
-							type="button"
-							onclick={() => player.loadQueue(featuredStoryPlaylist.tracks, 0, true)}
-							class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500"
-						>
-							<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
-								<path d="M8 5v14l11-7z" />
-							</svg>
-							Play 5-Song Story Arc
-						</button>
-
-						<a
-							href={resolve('/playlists/[slug]', { slug: featuredStoryPlaylist.slug })}
-							class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-2.5 text-xs font-bold text-slate-100 transition-colors hover:border-blue-500/50 hover:text-white"
-						>
-							<span>Open Story Playlist</span>
-							<span>&rarr;</span>
-						</a>
-
-						<a
-							href={featuredStoryPlaylist.bookUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2.5 text-xs font-extrabold text-slate-950 transition-colors hover:bg-amber-400"
-						>
-							<span>📖 Read Novel (books.raggiesoft.com/erin)</span>
-							<span>↗</span>
-						</a>
-
-						<a
-							href={featuredStoryPlaylist.loreUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-blue-950/40 px-3.5 py-2.5 text-xs font-bold text-blue-300 transition-colors hover:bg-blue-900/50 hover:text-white"
-						>
-							<span>🎸 Stardust Engine Lore</span>
-							<span>↗</span>
-						</a>
-					</div>
-				</div>
+						<div class="flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3.5">
+							<button
+								type="button"
+								onclick={() => player.loadQueue(featuredStoryPlaylist.tracks, 0, true)}
+								class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-sm transition-colors hover:bg-amber-400"
+							>
+								<span>▶ Play Story Arc</span>
+							</button>
+							<a
+								href={resolve('/playlists/[slug]', { slug: featuredStoryPlaylist.slug })}
+								class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white"
+							>
+								Open Playlist &rarr;
+							</a>
+							{#if featuredStoryPlaylist.bookUrl}
+								<a
+									href={featuredStoryPlaylist.bookUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									onclick={(e) => handleCompanionPropertyClick(e, 'books', 'erin')}
+									class="rounded-xl border border-teal-500/40 bg-teal-950/40 px-3 py-2 text-xs font-semibold text-teal-200 transition-colors hover:bg-teal-900/50 hover:text-white"
+								>
+									Read Novel &nearr;
+								</a>
+							{/if}
+						</div>
+					</article>
+				{/if}
 			</div>
 		</section>
 	{/if}
 
-	<!-- 5. CANONICAL IN-UNIVERSE TIMELINE -->
-	<section>
-		<div class="mb-4 flex items-center justify-between">
+	<!-- =================================================================== -->
+	<!-- 5. IN-UNIVERSE CHRONOLOGICAL ALBUM SHELF                            -->
+	<!-- =================================================================== -->
+	<section aria-labelledby="home-timeline-heading">
+		<div class="mb-3 flex items-center justify-between">
 			<div>
-				<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-					In-Universe Chronological Timeline
+				<h2
+					id="home-timeline-heading"
+					class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+				>
+					Chronological Album Timeline
 				</h2>
-				<p class="text-xs text-slate-400 sm:text-sm">
-					Sequenced according to the in-universe historical story timeline.
+				<p class="text-xs text-slate-400">
+					Browse all {timelineMilestones.length} releases in historical story order
 				</p>
 			</div>
 			<a
 				href={resolve('/discography')}
 				class="text-xs font-semibold text-blue-400 hover:text-blue-300"
 			>
-				View All &rarr;
+				Full Discography &rarr;
 			</a>
 		</div>
 
-		<!-- Horizontal Scroll Timeline Cards -->
 		<div class="flex scrollbar-thin gap-4 overflow-x-auto pb-4">
 			{#each timelineMilestones as album (album.id)}
 				<div
-					class="flex w-64 shrink-0 flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 p-4 transition-all hover:border-slate-700 hover:shadow-lg"
+					class="flex w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 p-3.5 transition-all hover:border-slate-700 hover:shadow-lg"
 				>
 					<a
 						href={resolve('/[artist]/[album]', {
@@ -1275,29 +1042,17 @@
 						<img
 							src={album.artwork}
 							alt="Cover artwork for {album.title}"
-							width="256"
-							height="256"
+							width="224"
+							height="224"
 							loading="lazy"
 							decoding="async"
 							class="h-full w-full object-cover transition-transform hover:scale-105"
 						/>
 						<span
-							class="absolute top-2 left-2 rounded bg-black/70 px-2 py-0.5 font-mono text-[11px] font-bold text-blue-300 backdrop-blur-md"
+							class="absolute top-2 left-2 rounded bg-black/75 px-2 py-0.5 font-mono text-[11px] font-bold text-blue-300 backdrop-blur-md"
 						>
 							{album.temporalCoverage ? album.temporalCoverage.slice(0, 4) : album.year}
 						</span>
-						{#if album.artistLogo}
-							<img
-								src={album.artistLogo}
-								alt=""
-								aria-hidden="true"
-								width="24"
-								height="24"
-								loading="lazy"
-								decoding="async"
-								class="absolute top-2 right-2 h-6 w-6 rounded-full border border-slate-700/80 bg-slate-950/80 object-cover shadow-md backdrop-blur-sm"
-							/>
-						{/if}
 					</a>
 
 					<div class="mt-3 flex flex-1 flex-col justify-between">
@@ -1313,38 +1068,25 @@
 									{album.title}
 								</a>
 							</h3>
-							<div class="mt-0.5 flex items-center gap-1.5 truncate">
-								{#if album.artistLogo}
-									<img
-										src={album.artistLogo}
-										alt=""
-										aria-hidden="true"
-										width="14"
-										height="14"
-										loading="lazy"
-										decoding="async"
-										class="h-3.5 w-3.5 shrink-0 rounded-full border border-slate-700/80 bg-slate-950 object-cover"
-									/>
-								{/if}
-								<a
-									href={resolve('/[artist]', { artist: album.artistSlug })}
-									class="truncate text-xs font-medium text-blue-400 hover:underline"
-								>
-									{album.artist}
-								</a>
-							</div>
+							<a
+								href={resolve('/[artist]', { artist: album.artistSlug })}
+								class="mt-0.5 block truncate text-xs font-medium text-blue-400 hover:underline"
+							>
+								{album.artist}
+							</a>
 						</div>
 
-						<div class="mt-3 flex items-center justify-between border-t border-slate-800/80 pt-2.5">
-							<span class="font-mono text-[11px] text-slate-500">
-								{album.playableTrackCount} Playable (128k)
+						<div class="mt-2.5 flex items-center justify-between border-t border-slate-800/80 pt-2">
+							<span class="text-[11px] text-slate-400">
+								{album.playableTrackCount}
+								{album.playableTrackCount === 1 ? 'Song' : 'Songs'}
 							</span>
 							{#if album.status !== 'coming-soon'}
 								<button
 									type="button"
 									onclick={() => playAlbum(album)}
 									class="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white shadow-md shadow-blue-600/30 transition-transform hover:scale-110"
-									aria-label="Preview {album.title} (128kbps stream)"
+									aria-label="Play free preview of {album.title}"
 								>
 									<svg class="h-3.5 w-3.5 translate-x-0.5 fill-current" viewBox="0 0 24 24">
 										<path d="M8 5v14l11-7z" />
@@ -1360,391 +1102,163 @@
 		</div>
 	</section>
 
-	<!-- 6. IN MEMORIAM: SIR PATRICK STEWART COSMIC QUARTET SHOWCASE (EXPIRES NOV 28, 2026) -->
-	{#if isMemoriamShowcaseActive && memoriamCosmicAlbums.length > 0}
-		<section
-			class="relative overflow-hidden rounded-3xl border border-amber-500/45 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/50 p-6 shadow-2xl sm:p-8"
-			aria-labelledby="memoriam-cosmic-showcase-heading"
-			data-memoriam-expires="2026-11-28T23:59:59-05:00"
-		>
-			<!-- Header, Creator's Personal Note & Framed Memorial Tribute Plaque -->
-			<div
-				class="flex flex-col items-stretch justify-between gap-6 border-b border-amber-500/25 pb-6 lg:flex-row lg:items-center"
+	<!-- =================================================================== -->
+	<!-- 6. CALM FOOTER COMPANION LINKS & TRANSPARENCY / FICTION NOTICE      -->
+	<!-- =================================================================== -->
+	<section
+		aria-labelledby="lr-companion-footer-heading"
+		class="space-y-4 border-t border-slate-800/80 pt-8"
+	>
+		<div class="flex flex-wrap items-baseline justify-between gap-2">
+			<h2
+				id="lr-companion-footer-heading"
+				class="text-base font-extrabold tracking-tight text-white sm:text-lg"
 			>
-				<div class="min-w-0 flex-1 space-y-4">
-					<div class="flex flex-wrap items-center gap-2">
-						<span
-							class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-amber-950/80 px-3.5 py-1 text-xs font-extrabold tracking-wider text-amber-300 uppercase"
-						>
-							<span aria-hidden="true">✦</span>
-							<span>In Memoriam: Sir Patrick Stewart (July 13, 1940 – October 28, 2026)</span>
-						</span>
-						<span
-							class="rounded-full border border-blue-500/40 bg-blue-950/70 px-3 py-1 font-mono text-[11px] font-bold text-blue-300"
-						>
-							Second Star to the Right • Featured Through Nov 28, 2026
-						</span>
-					</div>
-
-					<h2
-						id="memoriam-cosmic-showcase-heading"
-						class="text-2xl font-black tracking-tight text-white sm:text-3xl"
-					>
-						The Cosmic Works Inspired by the <span class="text-amber-300 italic">NCC-1701-D</span>:
-						<span class="text-blue-400">Escape Velocity (Ad Astra)</span>,
-						<span class="text-amber-300">The Twin Moons</span> &amp;
-						<span class="text-cyan-300">Starfield Calibration</span>
-					</h2>
-
-					<p class="text-sm leading-relaxed text-slate-300 sm:text-base">
-						Without watching <strong class="text-white italic"
-							>Star Trek: The Next Generation</strong
-						>
-						as a kid with my family every weeknight evening, I never would have had the curiosity to look
-						up to the stars and wonder what is out there—and I never would have had that spark of imagination
-						that led to the creation of
-						<strong class="text-white">Escape Velocity (Ad Astra)</strong> (1996),
-						<strong class="text-white">Moon 1: Sanctuary (Zero-G)</strong> (2003),
-						<strong class="text-white">Moon 2: Mile Marker 98</strong> (2003), and the
-						<em>Cosmic Tidal Lock™</em> remixes of classic Stardust Engine songs on
-						<strong class="text-white">Starfield Calibration</strong> (2011).
-						<em class="text-amber-300"
-							>“Where to? Second star to the right, and straight on ’till morning.” — Ad astra per
-							aspera, Captain.</em
-						>
-					</p>
-
-					<div class="flex flex-wrap items-center gap-2.5 pt-1">
-						<button
-							type="button"
-							onclick={playMemoriamCosmicTrilogy}
-							class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 transition-all hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-sm"
-						>
-							<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
-								<path d="M8 5v14l11-7z" />
-							</svg>
-							<span>Play All 4 Cosmic Albums (39 Songs)</span>
-						</button>
-
-						<a
-							href="https://raggiesoft.com/in-memoriam"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-950/60 px-3.5 py-2.5 text-xs font-bold text-amber-200 transition-colors hover:bg-amber-900/70 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:text-sm"
-						>
-							<span>✦ Read Full Tribute</span>
-							<span aria-hidden="true">↗</span>
-						</a>
-
-						<a
-							href="https://nebulae.raggiesoft.com"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-blue-950/60 px-3.5 py-2.5 text-xs font-bold text-blue-200 transition-colors hover:bg-blue-900/70 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:text-sm"
-						>
-							<span>🌌 Explore Caelum-IV</span>
-							<span aria-hidden="true">↗</span>
-						</a>
-					</div>
-				</div>
-
-				<!-- Right-Column Framed Memorial Artwork Card -->
-				<a
-					href="https://raggiesoft.com/in-memoriam"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="group relative block w-full shrink-0 overflow-hidden rounded-2xl border border-amber-500/50 bg-slate-950 shadow-2xl transition-all hover:border-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 lg:w-[410px] xl:w-[450px]"
-					aria-label="Open In Memoriam: Sir Patrick Stewart (July 13, 1940 – October 28, 2026) Tribute Page"
-				>
-					<img
-						src="https://assets.raggiesoft.com/raggiesoft-corporate/images/og/in-memoriam-patrick-stewart-og.jpg"
-						alt="Second Star to the Right — In Memoriam: Sir Patrick Stewart (July 13, 1940 – October 28, 2026)"
-						width="1200"
-						height="630"
-						loading="lazy"
-						decoding="async"
-						class="aspect-[1200/630] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-					/>
-					<div
-						class="flex items-center justify-between border-t border-amber-500/30 bg-slate-950/95 px-3.5 py-2 text-[11px] font-bold text-amber-200"
-					>
-						<span>✦ Second Star to the Right • Creator’s Cosmic Dedication</span>
-						<span class="text-amber-400 group-hover:underline">raggiesoft.com/in-memoriam ↗</span>
-					</div>
-				</a>
-			</div>
-
-			<!-- 2x2 Balanced Cosmic Quartet Grid -->
-			<div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-				{#each memoriamCosmicAlbums as cosmicAlbum (cosmicAlbum.slug)}
-					<article
-						class="flex flex-col justify-between rounded-2xl border border-slate-700/80 bg-slate-900/90 p-5 shadow-xl transition-all hover:border-amber-500/50"
-					>
-						<div>
-							<div class="flex items-start gap-4">
-								<a
-									href={resolve('/[artist]/[album]', {
-										artist: cosmicAlbum.artistSlug,
-										album: cosmicAlbum.slug
-									})}
-									class="group relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-amber-500/40 shadow-lg sm:h-28 sm:w-28"
-								>
-									<img
-										src={cosmicAlbum.artwork}
-										alt="Cover artwork for {cosmicAlbum.displayTitle}"
-										width="224"
-										height="224"
-										loading="lazy"
-										decoding="async"
-										class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-									/>
-									<span
-										class="absolute bottom-1.5 left-1.5 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300 backdrop-blur-sm"
-									>
-										{cosmicAlbum.year}
-									</span>
-								</a>
-
-								<div class="min-w-0 flex-1">
-									<span
-										class="inline-block rounded border border-amber-500/40 bg-amber-950/70 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-amber-300 uppercase"
-									>
-										{cosmicAlbum.cosmicRole}
-									</span>
-									<h3 class="mt-1.5 text-lg leading-snug font-extrabold text-white">
-										<a
-											href={resolve('/[artist]/[album]', {
-												artist: cosmicAlbum.artistSlug,
-												album: cosmicAlbum.slug
-											})}
-											class="transition-colors hover:text-amber-300"
-										>
-											{cosmicAlbum.displayTitle}
-										</a>
-									</h3>
-									<p class="mt-0.5 text-xs font-semibold text-blue-400">
-										{cosmicAlbum.cosmicSubtitle}
-									</p>
-									<p class="mt-1 font-mono text-[11px] text-slate-400">
-										{cosmicAlbum.tracks.length} Tracks &bull; Narrative Release: {formatReleaseDate(
-											cosmicAlbum.temporalCoverage,
-											cosmicAlbum.year
-										)}
-									</p>
-								</div>
-							</div>
-
-							<p class="mt-3.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-								{cosmicAlbum.cosmicNote}
-							</p>
-						</div>
-
-						<div class="mt-4 space-y-2.5 border-t border-slate-800 pt-3.5">
-							<div class="flex flex-wrap items-center gap-2">
-								<button
-									type="button"
-									onclick={() => playAlbum(cosmicAlbum)}
-									class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-md shadow-blue-600/25 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-								>
-									<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
-										<path d="M8 5v14l11-7z" />
-									</svg>
-									<span>Preview Album (128k)</span>
-								</button>
-
-								<a
-									href={resolve('/[artist]/[album]', {
-										artist: cosmicAlbum.artistSlug,
-										album: cosmicAlbum.slug
-									})}
-									class="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 transition-colors hover:border-amber-500/50 hover:bg-slate-700 hover:text-white"
-								>
-									<span>Lyrics &amp; Lore</span>
-									<span aria-hidden="true">&rarr;</span>
-								</a>
-							</div>
-
-							<div class="flex flex-wrap items-center justify-between gap-2">
-								<StoreButton
-									type="album"
-									size="small"
-									spotifyId={cosmicAlbum.spotifyId}
-									appleId={cosmicAlbum.appleId}
-									amazonId={cosmicAlbum.amazonId}
-									youtubeId={cosmicAlbum.youtubeId}
-									dspExempt={cosmicAlbum.dspExempt}
-									storeStandardUrl={cosmicAlbum.storeStandardUrl}
-									storeAudiophileUrl={cosmicAlbum.storeAudiophileUrl}
-								/>
-
-								<button
-									type="button"
-									onclick={() => openShareModal(cosmicAlbum)}
-									class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
-									aria-label="Share {cosmicAlbum.displayTitle}"
-								>
-									<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-										<path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											stroke-width="2"
-											d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
-										/>
-									</svg>
-									<span>Share</span>
-								</button>
-							</div>
-						</div>
-					</article>
-				{/each}
-			</div>
-		</section>
-	{/if}
-
-	<!-- 
-		5. IN-UNIVERSE LORE BRIEF & CLOSED-SYSTEM DISCLAIMER
-		========================================================================
-		ARCHITECTURAL OVERVIEW:
-		This section anchors Engine Room Records within the broader RaggieSoft Media
-		universe, communicating its narrative origins and four-decade storytelling scope.
-		
-		CLOSED-SYSTEM POLICY & PERIMETER SECURITY:
-		Engine Room Records is an artistic closed system and does NOT sign external artists;
-		every act on the roster is an AI Persona. Real-world unsolicited submissions are
-		automatically dropped and permanently deleted without review at the Microsoft
-		Exchange Transport Rule level.
-		========================================================================
-	-->
-	<section class="rounded-2xl border border-slate-800/80 bg-slate-950/60 p-6 sm:p-8">
-		<div class="max-w-3xl">
-			<div
-				class="mb-2 flex items-center gap-2 text-xs font-bold tracking-wider text-blue-400 uppercase"
-			>
-				<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						stroke-width="2"
-						d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-					/>
-				</svg>
-				The Listening Room Sanctuary
-			</div>
-			<h2 class="text-xl font-bold text-white sm:text-2xl">
-				Music, Lyrics &amp; Narrative Intertwined
+				Companion RaggieSoft Story Experiences
 			</h2>
-			<p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-				The Listening Room is the official music discovery, lyrics, and lore companion for
-				<strong class="text-white">Engine Room Records</strong>, founded by
-				<strong class="text-white">Michael Ragsdale</strong> within RaggieSoft Media. Read complete liner
-				notes and synchronized lyrics while previewing our 128kbps web streams for free—or listen in Lossless/High-Res
-				on Spotify, Apple Music, Amazon Music, YouTube, or Fourthwall to directly support the music.
-			</p>
-
-			<!-- Closed-System Policy & Exchange Transport Notice -->
-			<div
-				class="mt-4 rounded-xl border border-rose-500/40 bg-rose-950/40 p-4 text-xs text-rose-200 sm:text-sm"
-				role="note"
-				aria-label="Closed System and Submission Policy"
-			>
-				<div class="flex items-start gap-3">
-					<svg
-						class="mt-0.5 h-5 w-5 shrink-0 text-rose-400"
-						fill="none"
-						viewBox="0 0 24 24"
-						stroke="currentColor"
-					>
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-							d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-						/>
-					</svg>
-					<div>
-						<div class="mb-0.5 font-bold text-rose-300">
-							Closed System &bull; No Submissions Accepted
-						</div>
-						<p class="leading-relaxed">
-							Engine Room Records does not sign outside artists—every artist on this label is an AI
-							Persona. Any attempts to submit material or demos are automatically intercepted and
-							permanently deleted unread at the Microsoft Exchange Transport Rule level.
-						</p>
-					</div>
-				</div>
-			</div>
-
-			<!-- Work of Fiction / Fictitious Persons & Entities Disclaimer -->
-			<div
-				class="mt-3 rounded-xl border border-amber-500/30 bg-amber-950/30 p-4 text-xs text-amber-100 sm:text-sm"
-				role="note"
-				aria-label="Work of Fiction Disclaimer"
-			>
-				<div class="flex items-start gap-3">
-					<svg
-						class="mt-0.5 h-5 w-5 shrink-0 text-amber-400"
-						fill="none"
-						viewBox="0 0 24 24"
-						stroke="currentColor"
-					>
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-							d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-						/>
-					</svg>
-					<div>
-						<div class="mb-0.5 font-bold text-amber-300">
-							Work of Fiction &bull; All Persons, Bands &amp; Institutions Fictitious
-						</div>
-						<p class="leading-relaxed text-amber-100">
-							Everything presented in The Listening Room and across the RaggieSoft network—including
-							all bands, musicians, biographies, universities (such as Commonwealth Polytechnic
-							Institute / CPI, The Forgers, The Ironheads, The Crucible, Virginia Dominion
-							University / VDU, Piedmont Virginia University / PVU, and Monongahela State University
-							/ MSU), corporations (such as OmniCorp, Apex Records, Prairie Coachworks, and
-							Sainte-Claire), transit agencies (Blue Ridge Transit), legal filings, and historical
-							timelines—is a work of creative fiction. Any resemblance to actual persons, living or
-							dead, real-world businesses, academic institutions, or historical events is purely
-							coincidental.
-						</p>
-					</div>
-				</div>
-			</div>
-
-			<div class="mt-5 flex flex-wrap items-center gap-4">
-				<a
-					href={resolve('/behind-the-scenes')}
-					class="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300"
-				>
-					Peek Behind the Scenes (AI &amp; Creative Process) &rarr;
-				</a>
-				<a
-					href="https://engineroom-records.com"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300"
-				>
-					Visit Official Engine Room Records Label Portal &rarr;
-				</a>
-				<a
-					href="https://books.raggiesoft.com"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300"
-				>
-					Explore Corresponding Books at Ocean View Archives &rarr;
-				</a>
-			</div>
+			<span class="text-xs text-slate-400">
+				Read the connected novels and behind-the-scenes bonus archives
+			</span>
 		</div>
+
+		<div class="grid gap-3 md:grid-cols-2">
+			<a
+				href="https://books.raggiesoft.com"
+				onclick={(e) => handleCompanionPropertyClick(e, 'books', '')}
+				class="group flex items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 transition-colors hover:border-teal-500/50 hover:bg-slate-900"
+			>
+				<div class="flex min-w-0 items-center gap-3.5">
+					<img
+						src="https://assets.raggiesoft.com/raggiesoft-books/images/pwa-icons/icon-192.png?v=20261207"
+						alt="RaggieSoft Book Reader Icon"
+						width="48"
+						height="48"
+						loading="lazy"
+						class="h-12 w-12 shrink-0 rounded-xl object-cover shadow-md"
+					/>
+					<div class="min-w-0">
+						<span class="block text-[10px] font-extrabold tracking-wider text-teal-400 uppercase">
+							Ocean View Archives
+						</span>
+						<span class="block truncate text-sm font-extrabold text-white group-hover:text-teal-300">
+							RaggieSoft Book Reader
+						</span>
+						<span class="block truncate text-xs text-slate-400">
+							Read the novels and interactive Story Crossroads books paired with every band
+						</span>
+					</div>
+				</div>
+				<span class="shrink-0 text-xs font-bold text-teal-300 group-hover:text-white">
+					Open &rarr;
+				</span>
+			</a>
+
+			<a
+				href="https://backstage.raggiesoft.com"
+				onclick={(e) => handleCompanionPropertyClick(e, 'backstage', '')}
+				class="group flex items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 transition-colors hover:border-rose-500/50 hover:bg-slate-900"
+			>
+				<div class="flex min-w-0 items-center gap-3.5">
+					<img
+						src="https://assets.raggiesoft.com/raggiesoft-backstage/images/pwa-icons/icon-192.png?v=20261207"
+						alt="RaggieSoft Backstage Icon"
+						width="48"
+						height="48"
+						loading="lazy"
+						class="h-12 w-12 shrink-0 rounded-xl object-cover shadow-md"
+					/>
+					<div class="min-w-0">
+						<span class="block text-[10px] font-extrabold tracking-wider text-rose-400 uppercase">
+							Behind the Scenes
+						</span>
+						<span class="block truncate text-sm font-extrabold text-white group-hover:text-rose-300">
+							RaggieSoft Backstage
+						</span>
+						<span class="block truncate text-xs text-slate-400">
+							Explore illustrated bonus scenes, band origin dossiers, and Story Arc playlists
+						</span>
+					</div>
+				</div>
+				<span class="shrink-0 text-xs font-bold text-rose-300 group-hover:text-white">
+					Open &rarr;
+				</span>
+			</a>
+		</div>
+
+		<!-- Compact, Always-Clear Creative Fiction Summary + Expandable Full Transparency Details -->
+		<details
+			class="group rounded-2xl border border-slate-800/90 bg-slate-950/65 p-4 text-xs text-slate-300 sm:p-5"
+		>
+			<summary
+				class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 font-semibold text-slate-200 focus:outline-none"
+			>
+				<span>
+					<strong class="text-white">About Engine Room Records:</strong> Creative fiction universe by
+					Michael P. Ragsdale &bull; Dual Story &amp; 2026 Release Timelines &bull; Closed system (no
+					outside submissions)
+				</span>
+				<span class="text-blue-400 group-open:hidden">Read Details &darr;</span>
+				<span class="hidden text-blue-400 group-open:inline">Hide Details &uarr;</span>
+			</summary>
+
+			<div class="mt-4 space-y-3 border-t border-slate-800/80 pt-4 leading-relaxed text-slate-300">
+				<p>
+					<strong class="text-white">Transparency &amp; Dual Timelines:</strong> Engine Room Records is
+					a multimedia storytelling and music project within the RaggieSoft universe. Music is produced
+					under a commercial Suno license with story lore, characters, and lyrics directed and co-written
+					by Michael P. Ragsdale. Each album displays both its in-universe
+					<strong class="text-white">Narrative Era</strong> (1978–2017) and its real-world
+					<strong class="text-white">Actual Release Date</strong> (2026+) on streaming platforms.
+				</p>
+				<p>
+					<strong class="text-rose-300">Closed System (No Submissions Accepted):</strong> Engine Room
+					Records does not sign outside artists. Unsolicited demos or material submissions are automatically
+					deleted unread.
+				</p>
+				<p>
+					<strong class="text-amber-300">Work of Fiction Disclaimer:</strong> All characters, bands, biographies,
+					universities (including Commonwealth Polytechnic Institute / CPI, The Forgers, The Ironheads,
+					The Crucible, Virginia Dominion University / VDU, Piedmont Virginia University / PVU, and Monongahela
+					State University / MSU), companies (including OmniCorp, Apex Records, Prairie Coachworks, and
+					Sainte-Claire), transit agencies (Blue Ridge Transit and CVTA), filings, and historical timelines
+					are works of creative fiction. Any resemblance to actual persons, living or dead, or real-world
+					institutions is purely coincidental.
+				</p>
+				<div class="flex flex-wrap items-center gap-4 pt-1">
+					<a
+						href={resolve('/behind-the-scenes')}
+						class="font-semibold text-blue-400 underline hover:text-white"
+					>
+						Behind the Scenes &amp; Creative Process &rarr;
+					</a>
+					<a
+						href="https://raggiesoft.com/about/ai-disclaimer"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="font-semibold text-cyan-400 underline hover:text-white"
+					>
+						AI Transparency Statement &nearr;
+					</a>
+					<a
+						href="https://raggiesoft.com/in-memoriam"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="font-semibold text-amber-300 underline hover:text-white"
+					>
+						In Memoriam: Sir Patrick Stewart &nearr;
+					</a>
+				</div>
+			</div>
+		</details>
 	</section>
 
-	<!-- 6. BOOK-READER STYLE SHARE SECTION -->
+	<!-- =================================================================== -->
+	<!-- 7. SHARE SECTION                                                    -->
+	<!-- =================================================================== -->
 	<ShareSection
 		title="The Listening Room"
-		subtitle="Music Discovery, Lyrics & Lore by Engine Room Records"
-		description="Explore complete albums, concept rock operas, synchronized lyrics, and four decades of in-universe lore across the Engine Room Records roster."
+		subtitle="Music Discovery, Story Cinema & Synced Lyrics by Engine Room Records"
+		description="Stream free song previews, watch widescreen Story Cinema scenes, and sing along with synchronized lyrics across the Engine Room Records catalog."
 		url="https://music.raggiesoft.com/"
 		socialPreview="https://music.raggiesoft.com/og-image.jpg"
 	/>
@@ -1757,7 +1271,7 @@
 	isStandaloneGlobal={true}
 />
 
-<!-- Book-Reader-Style Share Modal -->
+<!-- Share Modal -->
 <ShareModal
 	isOpen={!!shareModalData}
 	onClose={() => (shareModalData = null)}

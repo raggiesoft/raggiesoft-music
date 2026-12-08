@@ -217,7 +217,8 @@ export class AudioPlayer {
 		radioBlockTitle: '',
 		isRockOpera: false,
 		rockOperaSetId: '',
-		publisherBadge: ''
+		publisherBadge: '',
+		stageMedia: /** @type {Array<any>} */ ([])
 	});
 
 	// Active playback queue & current track index
@@ -380,8 +381,8 @@ export class AudioPlayer {
 			this._masterGain.gain.value = 1.0;
 
 			this._analyser = this._audioCtx.createAnalyser();
-			this._analyser.fftSize = 64;
-			this._analyser.smoothingTimeConstant = 0.82;
+			this._analyser.fftSize = 256;
+			this._analyser.smoothingTimeConstant = 0.8;
 
 			this._sourceNode.connect(this._lowFilter);
 			this._lowFilter.connect(this._midFilter);
@@ -481,16 +482,37 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Fills `targetBins` (`Uint8Array`) with live `0..255` frequency magnitudes for
-	 * the Listening Stage ambient visualizer (returns `false` if Web Audio isn't active).
+	 * Fills `targetBins` (`Uint8Array`) with live `0..255` musical frequency-band
+	 * magnitudes (`~55 Hz` bass through `~14.5 kHz` air) from the active song's
+	 * Web Audio `AnalyserNode` (`returns false` only when Web Audio isn't active
+	 * or if all bins are silent before CORS audio frames arrive).
 	 * @param {Uint8Array} targetBins
 	 * @returns {boolean}
 	 */
 	sampleVisualizerBins(targetBins) {
 		if (!this._analyser || !this.isPlaying) return false;
 		try {
-			this._analyser.getByteFrequencyData(/** @type {any} */ (targetBins));
-			return true;
+			const freqCount = this._analyser.frequencyBinCount;
+			const rawBins = new Uint8Array(freqCount);
+			this._analyser.getByteFrequencyData(rawBins);
+
+			const outCount = targetBins.length;
+			const maxUsefulBin = Math.max(8, Math.floor(freqCount * 0.64)); // ~15 kHz ceiling
+			let anyEnergy = false;
+			for (let i = 0; i < outCount; i++) {
+				// Logarithmic musical mapping so bass, mids, vocals, guitars, and hi-hats span all bars
+				const t0 = i / outCount;
+				const t1 = (i + 1) / outCount;
+				const bStart = Math.max(1, Math.floor(Math.pow(maxUsefulBin, t0)));
+				const bEnd = Math.max(bStart, Math.min(maxUsefulBin - 1, Math.floor(Math.pow(maxUsefulBin, t1))));
+				let peak = 0;
+				for (let b = bStart; b <= bEnd; b++) {
+					if (rawBins[b] > peak) peak = rawBins[b];
+				}
+				targetBins[i] = peak;
+				if (peak > 0) anyEnergy = true;
+			}
+			return anyEnergy;
 		} catch {
 			return false;
 		}
@@ -515,7 +537,9 @@ export class AudioPlayer {
 		if (this.currentTrack.audioUrl) {
 			this.isPlaying = true;
 			this._playTrigger += 1;
-			if (this._audioCtx && this._audioCtx.state === 'suspended') {
+			if (this.isStageOpen && this.useCorsAnonymous) {
+				this.ensureWebAudioGraph();
+			} else if (this._audioCtx && this._audioCtx.state === 'suspended') {
 				this._audioCtx.resume().catch(() => {});
 			}
 			if (this.soundPreset !== 'studio' && this.useCorsAnonymous) {
@@ -883,6 +907,9 @@ export class AudioPlayer {
 			this.currentTrack.dspExempt = Boolean(track.dspExempt);
 			this.currentTrack.dspNotice = track.dspNotice || '';
 			this.currentTrack.publisherBadge = track.publisherBadge || '';
+			if (Array.isArray(track.stageMedia) && track.stageMedia.length > 0) {
+				this.currentTrack.stageMedia = track.stageMedia;
+			}
 
 			if (!this.hasActiveExternalSupportLinks(this.currentTrack)) {
 				this.showDspNudgeBanner = false;
@@ -946,7 +973,8 @@ export class AudioPlayer {
 			radioBlockTitle: track.radioBlockTitle || '',
 			isRockOpera: Boolean(track.isRockOpera),
 			rockOperaSetId: track.rockOperaSetId || '',
-			publisherBadge: track.publisherBadge || ''
+			publisherBadge: track.publisherBadge || '',
+			stageMedia: Array.isArray(track.stageMedia) ? track.stageMedia : []
 		};
 
 		if (!this.hasActiveExternalSupportLinks(this.currentTrack)) {
@@ -969,6 +997,9 @@ export class AudioPlayer {
 		}
 
 		if (autoPlay) {
+			if (this.isStageOpen && this.useCorsAnonymous) {
+				this.ensureWebAudioGraph();
+			}
 			this.startCrossfadeInIfNeeded(previousSnapshot, this.currentTrack);
 			this.isPlaying = true;
 			this._playTrigger += 1;
