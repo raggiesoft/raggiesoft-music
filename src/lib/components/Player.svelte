@@ -327,7 +327,7 @@
 <!-- ======================================================================= -->
 {#if player.isExpanded}
 	<div
-		class="er-safe-drawer-overlay fixed inset-0 z-50 flex flex-col justify-end bg-black/80 backdrop-blur-md transition-opacity duration-300"
+		class="er-safe-drawer-overlay fixed inset-0 z-[1090] flex flex-col justify-end bg-black/80 backdrop-blur-md transition-opacity duration-300"
 		role="dialog"
 		aria-modal="true"
 		aria-label="Now Playing, Lore Notes, and Album Details"

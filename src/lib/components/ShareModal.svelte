@@ -59,7 +59,7 @@
 <!-- Only render the modal overlay DOM when `isOpen` is `true` -->
 {#if isOpen}
 	<div
-		class="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+		class="fixed inset-0 z-[1150] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
 		role="dialog"
 		aria-modal="true"
 		aria-label="Share {title}"

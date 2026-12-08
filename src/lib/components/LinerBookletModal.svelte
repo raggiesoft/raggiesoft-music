@@ -47,7 +47,7 @@
 
 {#if album}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-md sm:p-6"
+		class="fixed inset-0 z-[1120] flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-md sm:p-6"
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="booklet-modal-title"

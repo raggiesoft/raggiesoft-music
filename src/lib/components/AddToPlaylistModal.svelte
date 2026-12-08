@@ -124,7 +124,7 @@
 		and links the dialog's accessible name to the `<h2 id="add-to-playlist-title">` heading.
 	-->
 	<div
-		class="er-safe-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+		class="er-safe-modal-overlay fixed inset-0 z-[1120] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="add-to-playlist-title"

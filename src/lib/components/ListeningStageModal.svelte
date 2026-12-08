@@ -342,7 +342,7 @@
 
 {#if player.isStageOpen}
 	<div
-		class="fixed inset-0 z-50 flex flex-col overflow-hidden bg-slate-950/98 text-slate-100 backdrop-blur-xl"
+		class="fixed inset-0 z-[1100] flex flex-col overflow-hidden bg-slate-950/98 text-slate-100 backdrop-blur-xl"
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="listening-stage-heading"
