@@ -7,6 +7,7 @@
 		"dev": "node scripts/build-catalog.js && vite dev",
 		"build": "node ../../../../raggiesoft-deployment-tools/verify-ui-shell-compliance.mjs --target . && node scripts/build-catalog.js && vite build && node scripts/validate-seo.js",
 		"build:catalog": "node scripts/build-catalog.js",
+		"build:og": "python3 scripts/generate-song-og-cards.py",
 		"test:seo": "node scripts/validate-seo.js",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",

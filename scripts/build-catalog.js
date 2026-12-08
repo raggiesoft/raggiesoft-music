@@ -682,8 +682,7 @@ function normalizeStageMediaCues(rawList, durationStr) {
 			const start = hasExplicitStart
 				? parseStageTimestamp(item.at !== undefined ? item.at : item.start)
 				: idx * stepSec;
-			const end =
-				item.end !== undefined ? parseStageTimestamp(item.end) : undefined;
+			const end = item.end !== undefined ? parseStageTimestamp(item.end) : undefined;
 			const kind = item.kind === 'video' ? 'video' : 'image';
 			return {
 				start: Math.round(start * 100) / 100,
@@ -730,7 +729,9 @@ function buildNovelTrackSceneIndex(errArtistsDir) {
 
 	const bookSlugs = fs
 		.readdirSync(booksCdnDir)
-		.filter((name) => !name.startsWith('.') && fs.statSync(path.join(booksCdnDir, name)).isDirectory());
+		.filter(
+			(name) => !name.startsWith('.') && fs.statSync(path.join(booksCdnDir, name)).isDirectory()
+		);
 
 	for (const bookSlug of bookSlugs) {
 		const tocPath = path.join(booksCdnDir, bookSlug, 'toc.json');
@@ -777,7 +778,7 @@ function buildNovelTrackSceneIndex(errArtistsDir) {
 		for (const [relFile, meta] of partByFile.entries()) {
 			const mdFull = path.join(narrBookDir, relFile);
 			if (!fs.existsSync(mdFull)) continue;
-			let rawMd = '';
+			let rawMd;
 			try {
 				rawMd = fs.readFileSync(mdFull, 'utf-8').slice(0, 2400);
 			} catch {
@@ -803,16 +804,17 @@ function buildNovelTrackSceneIndex(errArtistsDir) {
 			}
 			if (audioRefs.length === 0) continue;
 
-			const partImgs = Array.isArray(meta.part.images) && meta.part.images.length > 0
-				? meta.part.images.map((im) => ({
-						src: im.src,
-						alt: im.alt || meta.part.image_alt || meta.part.part_title || seriesTitle,
-						kicker: [seriesTitle, meta.chapTitle || meta.eraTitle].filter(Boolean).join(' • '),
-						caption: String(meta.part.excerpt || meta.part.part_title || '').slice(0, 190),
-						bookUrl: meta.part.url || `/${bookSlug}`,
-						bookSlug
-					}))
-				: bookFallbackSlides.slice(0, 4);
+			const partImgs =
+				Array.isArray(meta.part.images) && meta.part.images.length > 0
+					? meta.part.images.map((im) => ({
+							src: im.src,
+							alt: im.alt || meta.part.image_alt || meta.part.part_title || seriesTitle,
+							kicker: [seriesTitle, meta.chapTitle || meta.eraTitle].filter(Boolean).join(' • '),
+							caption: String(meta.part.excerpt || meta.part.part_title || '').slice(0, 190),
+							bookUrl: meta.part.url || `/${bookSlug}`,
+							bookSlug
+						}))
+					: bookFallbackSlides.slice(0, 4);
 
 			if (partImgs.length === 0) continue;
 
@@ -845,7 +847,9 @@ function buildNovelTrackSceneIndex(errArtistsDir) {
 		}
 	}
 
-	console.log(`🎬 Harvested Story Cinema scene links across ${sceneMap.size} novel-connected songs/albums.`);
+	console.log(
+		`🎬 Harvested Story Cinema scene links across ${sceneMap.size} novel-connected songs/albums.`
+	);
 	return sceneMap;
 }
 
@@ -1269,7 +1273,6 @@ function buildCatalog() {
 				// in `tracks.json`, falling back to auto-harvested Ocean View Archives chapter scenes!
 				const hasExplicitStageMedia = Array.isArray(t.stageMedia) && t.stageMedia.length > 0;
 				const directTrackSceneKey = `${artistSlug}/${albumSlug}/${fileName}`;
-				const hasDirectTrackNovelScenes = novelTrackSceneMap.has(directTrackSceneKey);
 				const rawStageMedia = hasExplicitStageMedia
 					? t.stageMedia
 					: novelTrackSceneMap.get(directTrackSceneKey) ||
@@ -1278,14 +1281,12 @@ function buildCatalog() {
 				const stageMedia = normalizeStageMediaCues(rawStageMedia, duration);
 
 				// Track-specific 16:9 OpenGraph social card (`socialPreview`):
-				// When a song has its own bespoke Story Cinema slideshow (`hasExplicitStageMedia` or a
-				// direct chapter scene match, such as "The Illusion: Syntax Error"), use its lead 16:9
-				// frame so shared song & Stage View links unfurl with the song's own visual production!
+				// Every song in The Listening Room resolves to its own deterministic 1200x630
+				// Style A Story Cinema / Album-Sleeve OpenGraph card rendered locally by
+				// `scripts/generate-song-og-cards.py` (`.../og/<trackSlug>-og.jpg`, 0 AI tokens),
+				// unless an explicit `t.socialPreview` URL override is set in `tracks.json`.
 				const trackSocialPreview = String(
-					t.socialPreview ||
-						((hasExplicitStageMedia || hasDirectTrackNovelScenes) && stageMedia[0]
-							? stageMedia[0].poster || stageMedia[0].src
-							: '')
+					t.socialPreview || `${CDN_BASE}/${artistSlug}/${albumSlug}/og/${trackSlug}-og.jpg`
 				).trim();
 
 				return {
@@ -1552,8 +1553,49 @@ function buildCatalog() {
 		console.warn('⚠️  Could not write to assets catalog.json:', err);
 	}
 
+	// Render / incrementally verify deterministic 1200x630 Style A Song OpenGraph cards
+	// (`artists/<artist>/<album>/og/<trackSlug>-og.jpg`) using zero AI tokens!
+	runSongOgCardGenerator();
+
 	// Generate XML sitemap index + category sitemaps with truthful <lastmod> dates
 	writeXmlSitemaps(catalog);
+}
+
+/**
+ * Invokes `scripts/generate-song-og-cards.py` using the active platform's Python 3
+ * runtime (with Pillow installed) so every song's `1200x630` OpenGraph social card
+ * stays automatically synchronized with `tracks.json`, Story Cinema scenes, and
+ * artist emblems using zero AI credits and `< 0.15s` incremental SHA-256 caching.
+ */
+function runSongOgCardGenerator() {
+	const ogScriptPath = path.join(__dirname, 'generate-song-og-cards.py');
+	if (!fs.existsSync(ogScriptPath)) return;
+
+	const workspaceRoot = path.resolve(__dirname, '../../../../..');
+	const pythonCandidates = [
+		path.join(workspaceRoot, '.venv', 'bin', 'python3'),
+		path.join(workspaceRoot, 'raggiesoft-servers', '.venv', 'bin', 'python3'),
+		path.join(workspaceRoot, 'raggiesoft-deployment-tools', '.venv', 'bin', 'python3'),
+		'/opt/homebrew/bin/python3',
+		'python3',
+		'python'
+	];
+
+	for (const pyBin of pythonCandidates) {
+		if (pyBin.includes(path.sep) && !fs.existsSync(pyBin)) continue;
+		const probe = spawnSync(pyBin, ['-c', 'import PIL'], { stdio: 'ignore' });
+		if (probe.status !== 0) continue;
+
+		const res = spawnSync(pyBin, [ogScriptPath], { stdio: 'inherit' });
+		if (res.status !== 0) {
+			throw new Error(`generate-song-og-cards.py exited with status ${res.status}`);
+		}
+		return;
+	}
+
+	console.warn(
+		'⚠️  Skipping generate-song-og-cards.py: No Python 3 runtime with Pillow (`PIL`) found.'
+	);
 }
 
 // Execute compilation
