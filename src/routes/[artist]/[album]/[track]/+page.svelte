@@ -163,7 +163,7 @@
 	// DIRECT STAGE VIEW DEEP-LINK HANDLER (`?stage=1`, `&scene=N`, `&t=SEC`, `#stage`)
 	// =========================================================================
 	// Allows sharing a song URL like:
-	//   `https://music.raggiesoft.com/crimson-node/2002-crimson-node/the-illusion-safe-mode?stage=1`
+	//   `https://music.raggiesoft.com/crimson-node/2002-crimson-node/the-illusion-syntax-error?stage=1`
 	// so recipients open straight into the Full-Screen Story Cinema slideshow & Sing-Along Stage!
 	// Audio playback strictly honors `dspManager.autoplayDeepLinks` (default `false` per WCAG 2.1 AA
 	// SC 1.4.2 Audio Control), presenting a 1-click "Play Story Cinema" button on the Stage screen.

@@ -46,7 +46,7 @@
 			(function () {
 				try {
 					// 1. Offline Service Worker & desktop WebView2 fallback redirects for legacy `/artists/*`
-					//    URLs and the title-slug alias for "The Illusion: Syntax Error"
+					//    URLs and Crimson Node's two renamed track slugs (see `legacySlugs` below)
 					if (window.location && /^\/artists(\/|$)/i.test(window.location.pathname)) {
 						var stripped = window.location.pathname.replace(/^\/artists\/?/i, '/');
 						var cleanPath = stripped === '/' ? '/discography' : stripped;
@@ -55,18 +55,31 @@
 						);
 						return;
 					}
+					// 1b. Legacy Crimson Node track slugs (renamed Dec 8, 2026 to match their titles).
+					//     `legacySlugs` is a simple lookup table: old filename piece -> new filename piece.
+					//     Nginx already 301-redirects the old track PAGES, but old album deep links like
+					//     `?track=1-04-the-illusion-safe-mode` keep the old name inside the query string,
+					//     which the server never rewrites. So we patch BOTH the path and the query here,
+					//     and only reload the page if something actually changed.
 					if (
 						window.location &&
-						/^\/crimson-node\/2002-crimson-node\/the-illusion-syntax-error\/?$/i.test(
-							window.location.pathname
-						)
+						/^\/crimson-node\/2002-crimson-node(\/|$)/i.test(window.location.pathname)
 					) {
-						window.location.replace(
-							'/crimson-node/2002-crimson-node/the-illusion-safe-mode' +
-								(window.location.search || '') +
-								(window.location.hash || '')
-						);
-						return;
+						var legacySlugs = {
+							'the-illusion-safe-mode': 'the-illusion-syntax-error',
+							'the-gymnastics-mat': 'safe-mode-the-gymnastic-mat'
+						};
+						var oldUrl = window.location.pathname + (window.location.search || '');
+						var newUrl = oldUrl;
+						for (var oldSlug in legacySlugs) {
+							// `split(...).join(...)` replaces EVERY copy of the old text (ES5-safe replaceAll)
+							newUrl = newUrl.split(oldSlug).join(legacySlugs[oldSlug]);
+						}
+						if (newUrl !== oldUrl) {
+							// `replace()` swaps the page without adding a Back-button history entry
+							window.location.replace(newUrl + (window.location.hash || ''));
+							return;
+						}
 					}
 					// 2. Read saved theme palette & light/dark mode preference from browser localStorage
 					var raw = localStorage.getItem('engine_room_settings');
@@ -130,21 +143,21 @@
 		<link href="/_app/immutable/chunks/CXdiNXUl.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DxgbMuMP.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/y1R-HHTJ.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.Ce5NzB6K.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.DKFPpfHu.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.Ci8326m1.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.CaqrRuS0.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cc2Csi4g.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/SDhuZkqL.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Do0B8G5-.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/Da9VD-AC.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/ymr8esPf.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CBUY5Drv.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BPY2HDms.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CLQ-r-l5.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/ICjEFgmI.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/CXu8Md4e.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/wNTE9vfg.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Di8qkh1U.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/udqG2EDy.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/6.BBAtUiJv.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/6.B-G4nwUy.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CLD3L2jP.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/I6u2AYtj.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DTAiDHML.js" rel="modulepreload">
 		<link href="/_app/immutable/assets/0.rgcK0Oo8.css" rel="stylesheet">
 
 		<!-- PWA Manifest, Standards-Compliant Web App Meta & Dynamic OS Theme Colors -->
@@ -858,16 +871,16 @@ It was just garbage, make no mistake!</p><!----></div><!--]--></div></section></
 			
 			<script>
 				{
-					__sveltekit_15kuuvu = {
+					__sveltekit_12q3psu = {
 						base: "",
-						version: "1796750915180"
+						version: "1796787663889"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.UXjVlGLl.js").then(async (kit) => {
-						kit.init(__sveltekit_15kuuvu);
-						const app = await import("/_app/immutable/entry/app.Ce5NzB6K.js");
+						kit.init(__sveltekit_12q3psu);
+						const app = await import("/_app/immutable/entry/app.Ci8326m1.js");
 						kit.start(app, element, {
 							node_ids: [0, 6],
 							data: [null,null],

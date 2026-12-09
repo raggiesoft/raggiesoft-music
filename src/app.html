@@ -46,7 +46,7 @@
 			(function () {
 				try {
 					// 1. Offline Service Worker & desktop WebView2 fallback redirects for legacy `/artists/*`
-					//    URLs and the title-slug alias for "The Illusion: Syntax Error"
+					//    URLs and Crimson Node's two renamed track slugs (see `legacySlugs` below)
 					if (window.location && /^\/artists(\/|$)/i.test(window.location.pathname)) {
 						var stripped = window.location.pathname.replace(/^\/artists\/?/i, '/');
 						var cleanPath = stripped === '/' ? '/discography' : stripped;
@@ -55,18 +55,31 @@
 						);
 						return;
 					}
+					// 1b. Legacy Crimson Node track slugs (renamed Dec 8, 2026 to match their titles).
+					//     `legacySlugs` is a simple lookup table: old filename piece -> new filename piece.
+					//     Nginx already 301-redirects the old track PAGES, but old album deep links like
+					//     `?track=1-04-the-illusion-safe-mode` keep the old name inside the query string,
+					//     which the server never rewrites. So we patch BOTH the path and the query here,
+					//     and only reload the page if something actually changed.
 					if (
 						window.location &&
-						/^\/crimson-node\/2002-crimson-node\/the-illusion-syntax-error\/?$/i.test(
-							window.location.pathname
-						)
+						/^\/crimson-node\/2002-crimson-node(\/|$)/i.test(window.location.pathname)
 					) {
-						window.location.replace(
-							'/crimson-node/2002-crimson-node/the-illusion-safe-mode' +
-								(window.location.search || '') +
-								(window.location.hash || '')
-						);
-						return;
+						var legacySlugs = {
+							'the-illusion-safe-mode': 'the-illusion-syntax-error',
+							'the-gymnastics-mat': 'safe-mode-the-gymnastic-mat'
+						};
+						var oldUrl = window.location.pathname + (window.location.search || '');
+						var newUrl = oldUrl;
+						for (var oldSlug in legacySlugs) {
+							// `split(...).join(...)` replaces EVERY copy of the old text (ES5-safe replaceAll)
+							newUrl = newUrl.split(oldSlug).join(legacySlugs[oldSlug]);
+						}
+						if (newUrl !== oldUrl) {
+							// `replace()` swaps the page without adding a Back-button history entry
+							window.location.replace(newUrl + (window.location.hash || ''));
+							return;
+						}
 					}
 					// 2. Read saved theme palette & light/dark mode preference from browser localStorage
 					var raw = localStorage.getItem('engine_room_settings');

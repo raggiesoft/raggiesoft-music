@@ -74,7 +74,7 @@
 	let showcaseTrack = $derived(
 		showcaseAlbum?.tracks?.find(
 			(t) =>
-				t.slug === 'the-illusion-safe-mode' || t.fileName === '1-04-the-illusion-safe-mode'
+				t.slug === 'the-illusion-syntax-error' || t.fileName === '1-04-the-illusion-syntax-error'
 		) || showcaseAlbum?.tracks?.[0]
 	);
 

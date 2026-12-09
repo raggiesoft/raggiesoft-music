@@ -13,11 +13,11 @@
  *
  *   What are the TWO kinds of Song Links this module builds?
  *     1. Standard Song Page Link:
- *        `https://music.raggiesoft.com/crimson-node/2002-crimson-node/the-illusion-safe-mode`
+ *        `https://music.raggiesoft.com/crimson-node/2002-crimson-node/the-illusion-syntax-error`
  *        Opens the full Song Page with Dual Chronology credits, storyboard
  *        gallery, clickable 3-line Sing-Along lyrics, and streaming links.
  *     2. Direct Stage View Link (`?stage=1`, plus optional `&scene=N` or `&t=SEC`):
- *        `https://music.raggiesoft.com/crimson-node/2002-crimson-node/the-illusion-safe-mode?stage=1`
+ *        `https://music.raggiesoft.com/crimson-node/2002-crimson-node/the-illusion-syntax-error?stage=1`
  *        Loads the song into the audio deck, warms every Story Cinema slide
  *        (and future music video!), and opens STRAIGHT into the Full-Screen
  *        Listening Stage in widescreen Cinema Focus—while keeping the exact
