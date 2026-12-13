@@ -728,20 +728,7 @@
 					{/if}
 
 					<div class="flex flex-wrap items-center gap-3">
-						<!-- 1. Primary External DSP & Fourthwall Storefront Buttons (when available) -->
-						<StoreButton
-							type="album"
-							size="large"
-							spotifyId={album.spotifyId}
-							appleId={album.appleId}
-							amazonId={album.amazonId}
-							youtubeId={album.youtubeId}
-							dspExempt={album.dspExempt}
-							storeStandardUrl={album.storeStandardUrl}
-							storeAudiophileUrl={album.storeAudiophileUrl}
-						/>
-
-						<!-- 2. Built-In Adaptive 320kbps / 128kbps Stream Button -->
+						<!-- 1. Primary Built-In High-Quality / Smart-Quality Stream Button -->
 						{#if album.status === 'coming-soon'}
 							<span
 								class="flex cursor-not-allowed items-center gap-2 rounded-xl border border-amber-800/60 bg-amber-950/40 px-5 py-3 text-sm font-semibold text-amber-300 select-none"
@@ -759,35 +746,23 @@
 						{:else if album.status === 'in-progress'}
 							<button
 								onclick={playAlbum}
-								class="flex items-center gap-2.5 rounded-xl border border-sky-500/60 bg-sky-950/60 px-5 py-3 text-sm font-semibold text-sky-200 shadow-md transition-all hover:bg-sky-900/70 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+								class="flex items-center gap-2.5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 							>
 								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								Stream Album ({player.preferredQualityTier === 'high' ? '320 kbps' : '128 kbps'} • {album.playableTrackCount} Songs)
-							</button>
-						{:else if hasAnyDsp(album) || hasFourthwallStore(album)}
-							<!-- Outlined / Muted Secondary Hierarchy when DSP or Fourthwall is present -->
-							<button
-								onclick={playAlbum}
-								class="flex items-center gap-2.5 rounded-xl border border-slate-600/90 bg-slate-900/80 px-5 py-3 text-sm font-semibold text-slate-200 transition-all hover:border-blue-400 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-								title="Stream free in The Listening Room ({player.preferredQualityTier === 'high' ? '320 kbps High Quality' : '128 kbps Data Saver'}) while reading lyrics & lore"
-							>
-								<svg class="h-4 w-4 fill-current text-blue-400" viewBox="0 0 24 24">
-									<path d="M8 5v14l11-7z" />
-								</svg>
-								Stream Here ({player.preferredQualityTier === 'high' ? '320 kbps MP3' : '128 kbps MP3'})
+								Play Album ({album.playableTrackCount} Songs)
 							</button>
 						{:else}
-							<!-- Primary button when album is not yet on DSPs or Fourthwall -->
 							<button
 								onclick={playAlbum}
-								class="flex items-center gap-2.5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+								class="flex items-center gap-2.5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+								title="Stream full album free in The Listening Room ({player.preferredQualityTier === 'high' ? 'High Quality' : 'Data Saver'}) while reading lyrics & lore"
 							>
 								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								Stream Album ({player.preferredQualityTier === 'high' ? '320 kbps' : '128 kbps'} • {album.totalTracksCount} Songs)
+								Play Album ({album.totalTracksCount} Songs)
 							</button>
 						{/if}
 
@@ -972,20 +947,33 @@
 						>
 							{album.artist} Profile &rarr;
 						</a>
+
+						<!-- Secondary De-Emphasized External DSP Link -->
+						<StoreButton
+							type="album"
+							size="medium"
+							compactLabel={true}
+							spotifyId={album.spotifyId}
+							appleId={album.appleId}
+							amazonId={album.amazonId}
+							youtubeId={album.youtubeId}
+							dspExempt={album.dspExempt}
+							storeStandardUrl={album.storeStandardUrl}
+							storeAudiophileUrl={album.storeAudiophileUrl}
+						/>
 					</div>
 
-					<!-- Transparent "Support the Artist & CC BY-SA 4.0 Free Download" Microcopy -->
-					{#if hasAnyDsp(album) || hasFourthwallStore(album) || album.freeArchiveUrl}
+					<!-- Transparent CC BY-SA 4.0 Free Streaming & Download Microcopy -->
+					{#if album.freeArchiveUrl || album.playableTrackCount > 0}
 						<div
 							class="rounded-2xl border border-slate-800/90 bg-slate-950/70 px-4 py-3 text-xs leading-relaxed text-slate-300 shadow-inner"
 						>
 							<p>
-								<span class="mr-1" aria-hidden="true">💛</span>
-								<strong class="text-white">CC BY-SA 4.0 Free Downloads &amp; Artist Support:</strong
-								>
-								The built-in player streams free in <strong>320 kbps High Quality</strong> (with an automatic <strong>128 kbps Data Saver</strong> option in Settings), and you can
-								freely download the
+								<strong class="text-white">CC BY-SA 4.0 Free Streaming &amp; Downloads:</strong>
+								The built-in player streams free in <strong>High Quality</strong> (with an automatic
+								<strong>Data Saver</strong> mode for mobile connections), and you can freely download
 								{#if album.freeArchiveUrl}
+									the
 									<!-- eslint-disable svelte/no-navigation-without-resolve -->
 									<a
 										href={album.freeArchiveUrl}
@@ -994,12 +982,12 @@
 										rel="noopener noreferrer"
 										class="font-bold text-emerald-300 underline decoration-emerald-400/60 hover:text-white"
 									>
-										complete 128kbps MP3 Album ZIP Archive
+										complete MP3 Album Archive
 									</a>
 									<!-- eslint-enable svelte/no-navigation-without-resolve -->
-									or individual <strong>128kbps MP3 tracks</strong> below
+									or individual songs below
 								{:else}
-									individual <strong>128kbps MP3 tracks</strong> below
+									individual songs below
 								{/if}
 								under our
 								<a
@@ -1010,21 +998,6 @@
 								>
 									Creative Commons BY-SA 4.0 License
 								</a>.
-								{#if hasAnyDsp(album) || hasFourthwallStore(album)}
-									{#if hasAnyDsp(album)}
-										Streaming in lossless or high-res on your favorite music app—or saving this
-										album to your library—directly supports
-									{:else}
-										Purchasing the studio archive directly on Fourthwall supports
-									{/if}
-									<strong class="text-blue-300">Michael Ragsdale</strong> and helps fund the next
-									<strong class="text-blue-300">Engine Room Records</strong> release.
-									{#if hasFourthwallStore(album)}
-										You can also own the DRM-free digital release on Fourthwall in
-										<strong class="text-cyan-300">High-Quality MP3/OGG</strong> or
-										<strong class="text-amber-300">Master WAV/FLAC</strong>.
-									{/if}
-								{/if}
 							</p>
 						</div>
 					{/if}

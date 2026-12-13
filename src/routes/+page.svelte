@@ -322,8 +322,8 @@
 					The Listening Room
 				</h1>
 				<p class="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">
-					Stream free song previews, sing along with synchronized lyrics, and watch illustrated
-					Story Cinema scenes across <strong class="text-slate-200"
+					Stream full albums in High Quality, sing along with synchronized lyrics, and watch
+					illustrated Story Cinema scenes across <strong class="text-slate-200"
 						>{catalogStats.albumCount} Engine Room Records</strong
 					> albums.
 				</p>
@@ -1183,7 +1183,7 @@
 									type="button"
 									onclick={() => playAlbum(album)}
 									class="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white shadow-md shadow-blue-600/30 transition-transform hover:scale-110"
-									aria-label="Play free preview of {album.title}"
+									aria-label="Play {album.title} in The Listening Room"
 								>
 									<svg class="h-3.5 w-3.5 translate-x-0.5 fill-current" viewBox="0 0 24 24">
 										<path d="M8 5v14l11-7z" />
@@ -1355,7 +1355,7 @@
 	<ShareSection
 		title="The Listening Room"
 		subtitle="Music Discovery, Story Cinema & Synced Lyrics by Engine Room Records"
-		description="Stream free song previews, watch widescreen Story Cinema scenes, and sing along with synchronized lyrics across the Engine Room Records catalog."
+		description="Stream full albums in High Quality, watch widescreen Story Cinema scenes, and sing along with synchronized lyrics across the Engine Room Records catalog."
 		url="https://music.raggiesoft.com/"
 		socialPreview="https://music.raggiesoft.com/og-image.jpg"
 	/>

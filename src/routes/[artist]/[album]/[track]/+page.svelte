@@ -645,36 +645,14 @@
 					</p>
 				</div>
 
-				<!-- User-Initiated Preview + Official DSP & Fourthwall Actions -->
+				<!-- Primary High-Quality Listening Room Actions + Secondary External DSP Link -->
 				<div class="mt-6 space-y-3 border-t border-slate-800/80 pt-5">
-					{#if track.isPlayable && hasAnyDsp(album)}
-						<p class="text-xs font-medium text-blue-200/90">
-							Listen to a free sample right here in The Listening Room, then open your favorite
-							music app to stream the full high-resolution mix.
-						</p>
-					{/if}
 					<div class="flex flex-wrap items-center gap-3">
-						<StoreButton
-							type="album"
-							size="large"
-							spotifyId={album.spotifyId}
-							appleId={album.appleId}
-							amazonId={album.amazonId}
-							youtubeId={album.youtubeId}
-							dspExempt={album.dspExempt}
-							storeStandardUrl={album.storeStandardUrl}
-							storeAudiophileUrl={album.storeAudiophileUrl}
-						/>
-
 						{#if track.isPlayable && track.audioUrl}
 							<button
 								type="button"
 								onclick={togglePreviewTrack}
-								class="flex items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {hasAnyDsp(
-									album
-								) || hasFourthwallStore(album)
-									? 'border border-blue-500/50 bg-slate-900/90 text-blue-200 hover:border-blue-400 hover:bg-slate-800 hover:text-white'
-									: 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500'}"
+								class="flex items-center gap-2.5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 							>
 								{#if isActiveInPlayer && player.isPlaying}
 									<span>❚❚ Pause Song</span>
@@ -682,7 +660,7 @@
 									<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
 										<path d="M8 5v14l11-7z" />
 									</svg>
-									<span>Stream Song ({player.preferredQualityTier === 'high' ? '320 kbps' : '128 kbps'})</span>
+									<span>Play Song</span>
 								{/if}
 							</button>
 
@@ -701,14 +679,14 @@
 
 							<!-- eslint-disable svelte/no-navigation-without-resolve -->
 							<a
-								href={track.audioUrl}
+								href={player.preferredQualityTier === 'high' && track.hqAudioUrl ? track.hqAudioUrl : track.audioUrl}
 								download="{track.fileName || track.id}.mp3"
 								target="_blank"
 								rel="noopener noreferrer"
 								class="flex items-center gap-2 rounded-xl border border-emerald-500/50 bg-emerald-950/50 px-4 py-3 text-sm font-semibold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-900/60 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-								title="Download free 128 kbps MP3 of {seo.displayTitle} under CC BY-SA 4.0"
+								title="Download free MP3 of {seo.displayTitle} under CC BY-SA 4.0"
 							>
-								<span>⬇ Free 128 kbps MP3</span>
+								<span>⬇ Free MP3 Download</span>
 							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
@@ -784,6 +762,19 @@
 							Real-World DSP Verification &nearr;
 						</a>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
+
+						<StoreButton
+							type="album"
+							size="medium"
+							compactLabel={true}
+							spotifyId={album.spotifyId}
+							appleId={album.appleId}
+							amazonId={album.amazonId}
+							youtubeId={album.youtubeId}
+							dspExempt={album.dspExempt}
+							storeStandardUrl={album.storeStandardUrl}
+							storeAudiophileUrl={album.storeAudiophileUrl}
+						/>
 					</div>
 				</div>
 			</div>

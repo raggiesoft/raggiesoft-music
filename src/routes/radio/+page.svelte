@@ -496,31 +496,41 @@
 					</div>
 				</div>
 
-				<!-- Gentle Non-Blocking DSP & Fourthwall Support Box -->
+				<!-- Companion Lyrics, Lore & Optional External App Links -->
 				<div
 					class="rounded-2xl border border-slate-800 bg-slate-950/85 p-5 shadow-inner lg:col-span-6"
 				>
 					<div class="mb-2 flex items-center justify-between gap-2">
 						<span class="text-xs font-extrabold tracking-wider text-emerald-400 uppercase">
-							🎧 Lossless DSP &amp; Vault Companion • Never Stops Playback
+							🎧 Now-Playing Album &amp; Story Companion
 						</span>
 					</div>
 
 					<p class="mb-4 text-xs leading-relaxed text-slate-300">
-						The Listening Room Radio streams continuously in <strong>{player.preferredQualityTier === 'high' ? '320 kbps High Quality' : '128 kbps Data Saver'}</strong>
-						without interruptions. Love what’s playing right now? Open
-						<strong class="text-white">{activeCompanionTrack.album}</strong> in lossless/high-res on
-						your preferred streaming service or grab the DRM-free digital archive on Fourthwall to
-						support
-						<strong class="text-blue-300">Michael Ragsdale</strong>—links open in a new tab so your
-						radio broadcast keeps playing.
+						The Listening Room Radio streams continuously in <strong>{player.preferredQualityTier === 'high' ? 'High Quality' : 'Data Saver'}</strong>
+						without interruptions. Explore the lyrics and backstory for
+						<strong class="text-white">{activeCompanionTrack.album}</strong> right here while the
+						broadcast keeps playing.
 					</p>
 
-					{#if hasAnyDsp(activeCompanionTrack) || hasFourthwallStore(activeCompanionTrack)}
-						<div class="flex flex-wrap items-center gap-3">
+					<div class="flex flex-wrap items-center gap-3">
+						<button
+							type="button"
+							onclick={() => {
+								player.drawerTab = 'lyrics-lore';
+								player.isExpanded = true;
+							}}
+							class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/20 transition-colors hover:bg-blue-500"
+						>
+							<span>📖</span>
+							<span>Read Lyrics &amp; Lore</span>
+						</button>
+
+						{#if hasAnyDsp(activeCompanionTrack)}
 							<StoreButton
 								type="album"
 								size="small"
+								compactLabel={true}
 								spotifyId={activeCompanionTrack.spotifyId}
 								appleId={activeCompanionTrack.appleId}
 								amazonId={activeCompanionTrack.amazonId}
@@ -529,20 +539,9 @@
 								storeStandardUrl={activeCompanionTrack.storeStandardUrl}
 								storeAudiophileUrl={activeCompanionTrack.storeAudiophileUrl}
 							/>
-
-							<button
-								type="button"
-								onclick={() => {
-									player.drawerTab = 'lyrics-lore';
-									player.isExpanded = true;
-								}}
-								class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200 transition-colors hover:border-blue-500 hover:text-white"
-							>
-								<span>📖</span>
-								<span>Read Lyrics &amp; Lore</span>
-							</button>
-						</div>
-					{:else if activeCompanionTrack.dspNotice}
+						{/if}
+					</div>
+					{#if !hasAnyDsp(activeCompanionTrack) && activeCompanionTrack.dspNotice}
 						<div class="flex flex-wrap items-center justify-between gap-3">
 							<p class="text-xs text-amber-300/90 italic">{activeCompanionTrack.dspNotice}</p>
 							<button

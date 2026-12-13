@@ -597,19 +597,15 @@
 
 						{#if player.hasActiveExternalSupportLinks(player.currentTrack)}
 							<div
-								class="mt-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 text-left shadow-inner"
+								class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 px-3 py-2.5 text-left"
 							>
-								<p class="mb-2.5 text-[11px] leading-relaxed text-slate-300">
-									<strong class="text-white">Enjoying the preview?</strong> Listening in
-									lossless/high-res on your favorite streaming app or purchasing the digital archive
-									on Fourthwall directly supports
-									<strong class="text-blue-300">Michael Ragsdale</strong>
-									&amp;
-									<strong class="text-blue-300">Engine Room Records</strong>.
-								</p>
+								<span class="text-[11px] text-slate-400">
+									External music apps:
+								</span>
 								<StoreButton
 									type="album"
 									size="small"
+									compactLabel={true}
 									spotifyId={player.currentTrack.spotifyId}
 									appleId={player.currentTrack.appleId}
 									amazonId={player.currentTrack.amazonId}
@@ -1232,17 +1228,15 @@
 								class="rounded-lg border border-slate-800/60 bg-slate-900/30 p-3.5 text-xs leading-relaxed text-slate-400"
 							>
 								<p class="font-semibold text-slate-300">
-									The Listening Room • Preview Specification:
+									The Listening Room • Free Full-Length Streaming:
 								</p>
 								<p class="mt-1">
-									Onsite audio is served via <code class="text-blue-400">assets.raggiesoft.com</code
-									>
-									as a free <strong>128kbps MP3 Preview Stream</strong> for exploring lyrics and
-									canonical lore. To experience full lossless/high-res audio and support
+									Songs stream free in <strong>High Quality</strong> (with automatic
+									<strong>Data Saver</strong> protection on mobile connections) alongside
+									synchronized lyrics, Story Cinema illustrations, and liner notes under
+									<strong>CC BY-SA 4.0</strong> by
 									<strong class="text-slate-200">Michael Ragsdale</strong> &amp;
-									<strong class="text-slate-200">Engine Room Records</strong>, stream on your
-									preferred DSP or purchase the DRM-free digital archive (High-Quality MP3/OGG or
-									Premium WAV/FLAC) on Fourthwall.
+									<strong class="text-slate-200">Engine Room Records</strong>.
 								</p>
 							</div>
 

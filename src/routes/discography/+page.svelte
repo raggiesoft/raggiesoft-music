@@ -581,37 +581,23 @@
 											</p>
 										</div>
 
-										<!-- Card Action Bar (DSP / Fourthwall + 128kbps Preview) -->
+										<!-- Card Action Bar (Primary Play in The Listening Room + Secondary External DSP) -->
 										<div
 											class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3.5"
 										>
-											<StoreButton
-												type="album"
-												size="small"
-												spotifyId={album.spotifyId}
-												appleId={album.appleId}
-												amazonId={album.amazonId}
-												youtubeId={album.youtubeId}
-												dspExempt={album.dspExempt}
-												storeStandardUrl={album.storeStandardUrl}
-												storeAudiophileUrl={album.storeAudiophileUrl}
-											/>
-
 											{#if album.status !== 'coming-soon'}
 												<button
 													type="button"
 													onclick={() => playAlbum(album)}
-													class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors {albumHasDspOrStore
-														? 'border border-blue-500/40 bg-slate-800/90 text-blue-200 hover:border-blue-400 hover:bg-slate-800 hover:text-white'
-														: 'bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-500'}"
+													class="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-blue-600/20 transition-colors hover:bg-blue-500"
 												>
 													<svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
 														<path d="M8 5v14l11-7z" />
 													</svg>
 													<span>
 														{album.status === 'in-progress'
-															? `Preview (${album.playableTrackCount})`
-															: 'Preview (128k)'}
+															? `Play (${album.playableTrackCount})`
+															: 'Play Album'}
 													</span>
 												</button>
 											{/if}
@@ -658,6 +644,19 @@
 												<span>Lyrics &amp; Lore</span>
 												<span>&rarr;</span>
 											</a>
+
+											<StoreButton
+												type="album"
+												size="small"
+												compactLabel={true}
+												spotifyId={album.spotifyId}
+												appleId={album.appleId}
+												amazonId={album.amazonId}
+												youtubeId={album.youtubeId}
+												dspExempt={album.dspExempt}
+												storeStandardUrl={album.storeStandardUrl}
+												storeAudiophileUrl={album.storeAudiophileUrl}
+											/>
 
 											{#if album.loreUrl}
 												<a

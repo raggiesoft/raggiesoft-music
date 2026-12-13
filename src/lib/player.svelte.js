@@ -1554,9 +1554,10 @@ export class AudioPlayer {
 	 */
 	onTrackEnded() {
 		this._fadeGainMultiplier = 1;
-		if (this.hasActiveExternalSupportLinks(this.currentTrack) && dspManager.canShowPlayerNudge) {
-			this.showDspNudgeBanner = true;
-		}
+		// Note: Because The Listening Room now streams full High Quality (320 kbps) audio
+		// natively, we no longer pop up an end-of-song banner nudging listeners away to
+		// external DSPs.
+		this.showDspNudgeBanner = false;
 
 		if (this.repeatMode === 'one') {
 			this.seek(0);

@@ -291,14 +291,23 @@ export function hasAnyDsp(item) {
 }
 
 /**
- * Checks whether an Album or queued Track item has direct-to-fan Fourthwall digital archive links
- * (`storeStandardUrl` for High-Quality MP3/OGG or `storeAudiophileUrl` for Premium WAV/FLAC).
+ * Feature flag controlling whether direct Fourthwall (`store.raggiesoft.com`) purchase
+ * links are displayed across The Listening Room UI. Set to `false` while the storefront
+ * is parked in "Coming Soon" mode; all underlying `storeStandardUrl` and `storeAudiophileUrl`
+ * fields remain intact in `albums.json` and `musicCatalog.json` for instant reactivation
+ * or headless Storefront API use later.
+ */
+export const ENABLE_FOURTHWALL_STORE = false;
+
+/**
+ * Checks whether an Album or queued Track item has active direct-to-fan Fourthwall digital
+ * archive links AND the Fourthwall storefront is currently enabled (`ENABLE_FOURTHWALL_STORE`).
  *
  * @param {Partial<Album> | null | undefined} item
  * @returns {boolean}
  */
 export function hasFourthwallStore(item) {
-	if (!item) return false;
+	if (!ENABLE_FOURTHWALL_STORE || !item) return false;
 	return Boolean(
 		(item.storeStandardUrl && item.storeStandardUrl.trim()) ||
 		(item.storeAudiophileUrl && item.storeAudiophileUrl.trim())

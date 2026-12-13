@@ -355,47 +355,20 @@
 					</div>
 				</div>
 
-				<!-- Hero Action Buttons & Support Microcopy -->
+				<!-- Hero Action Buttons (The Listening Room Primary, External DSPs Secondary) -->
 				<div class="mt-6 border-t border-slate-800/80 pt-5">
-					{#if artistHasDspOrStore}
-						<p class="mb-3 text-xs leading-relaxed text-slate-300">
-							<strong class="text-blue-400">Support {artist.name}:</strong> Streaming in
-							Lossless/High-Res on your favorite app or purchasing digital masters directly supports
-							<strong class="text-white">Michael Ragsdale</strong> &amp;
-							<strong class="text-white">Engine Room Records</strong>.
-						</p>
-					{/if}
-
 					<div class="flex flex-wrap items-center justify-center gap-3 md:justify-start">
-						<!-- Primary Upgrade Action: Official DSP & Fourthwall Storefront -->
-						<StoreButton
-							type={artist.dspTargetType || 'artist'}
-							size="large"
-							spotifyId={artist.spotifyId}
-							appleId={artist.appleId}
-							amazonId={artist.amazonId}
-							youtubeId={artist.youtubeId}
-							storefrontUrl={artist.storefrontUrl}
-						/>
-
-						<!-- Secondary Free Onsite Preview Stream -->
+						<!-- 1. Primary Onsite High-Quality Stream -->
 						{#if artist.playableTrackCount > 0}
 							<button
 								type="button"
 								onclick={playArtistCatalog}
-								class="flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {artistHasDspOrStore
-									? 'border border-blue-500/50 bg-slate-900/90 text-blue-200 hover:border-blue-400 hover:bg-slate-800 hover:text-white'
-									: 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500'}"
+								class="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 							>
 								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								<span>Preview Catalog ({artist.playableTrackCount} Songs)</span>
-								<span
-									class="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-300"
-								>
-									128kbps
-								</span>
+								<span>Play Catalog ({artist.playableTrackCount} Songs)</span>
 							</button>
 						{/if}
 
@@ -450,6 +423,18 @@
 								</svg>
 							</a>
 						{/if}
+
+						<!-- Secondary De-Emphasized External DSP Link -->
+						<StoreButton
+							type={artist.dspTargetType || 'artist'}
+							size="medium"
+							compactLabel={true}
+							spotifyId={artist.spotifyId}
+							appleId={artist.appleId}
+							amazonId={artist.amazonId}
+							youtubeId={artist.youtubeId}
+							storefrontUrl={artist.storefrontUrl}
+						/>
 
 						<a
 							href={resolve('/discography')}
@@ -765,37 +750,23 @@
 											</p>
 										</div>
 
-										<!-- Action Buttons (DSP / Fourthwall + 128kbps Preview) -->
+										<!-- Action Buttons (Primary Stream in The Listening Room + Secondary External DSP) -->
 										<div
 											class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3.5"
 										>
-											<StoreButton
-												type="album"
-												size="small"
-												spotifyId={album.spotifyId}
-												appleId={album.appleId}
-												amazonId={album.amazonId}
-												youtubeId={album.youtubeId}
-												dspExempt={album.dspExempt}
-												storeStandardUrl={album.storeStandardUrl}
-												storeAudiophileUrl={album.storeAudiophileUrl}
-											/>
-
 											{#if album.status !== 'coming-soon'}
 												<button
 													type="button"
 													onclick={() => playAlbum(album)}
-													class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors {albumHasDspOrStore
-														? 'border border-blue-500/40 bg-slate-800/90 text-blue-200 hover:border-blue-400 hover:bg-slate-800 hover:text-white'
-														: 'bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-500'}"
+													class="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-blue-600/20 transition-colors hover:bg-blue-500"
 												>
 													<svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
 														<path d="M8 5v14l11-7z" />
 													</svg>
 													<span>
 														{album.status === 'in-progress'
-															? `Preview (${album.playableTrackCount})`
-															: 'Preview (128k)'}
+															? `Play (${album.playableTrackCount})`
+															: 'Play Album'}
 													</span>
 												</button>
 											{/if}
@@ -842,6 +813,19 @@
 												<span>Lyrics &amp; Lore</span>
 												<span>&rarr;</span>
 											</a>
+
+											<StoreButton
+												type="album"
+												size="small"
+												compactLabel={true}
+												spotifyId={album.spotifyId}
+												appleId={album.appleId}
+												amazonId={album.amazonId}
+												youtubeId={album.youtubeId}
+												dspExempt={album.dspExempt}
+												storeStandardUrl={album.storeStandardUrl}
+												storeAudiophileUrl={album.storeAudiophileUrl}
+											/>
 
 											{#if album.loreUrl}
 												<a
