@@ -35,7 +35,12 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { themeManager, THEME_PALETTES } from '#lib/theme.svelte.js';
-	import { player, SOUND_PRESETS, CROSSFADE_OPTIONS } from '#lib/player.svelte.js';
+	import {
+		player,
+		SOUND_PRESETS,
+		CROSSFADE_OPTIONS,
+		STREAMING_QUALITY_MODES
+	} from '#lib/player.svelte.js';
 	import { offlineAudioManager, formatBytesFriendly } from '#lib/offlineAudio.svelte.js';
 	import { listenerVault } from '#lib/listenerVault.svelte.js';
 	import {
@@ -240,8 +245,9 @@
 	function resetAllPreferences() {
 		themeManager.reset();
 		dspManager.setAutoplayDeepLinks(false);
+		player.setStreamingQuality('auto');
 		notifyChange(
-			'All theme & autoplay preferences reset to System Default (Studio Cobalt + Match System OS + Autoplay Off).'
+			'All theme, streaming quality & autoplay preferences reset to System Default (Auto 320 kbps + Studio Cobalt + Autoplay Off).'
 		);
 	}
 </script>
@@ -417,7 +423,7 @@
 						Gentle end-of-track streaming upgrade reminders are currently enabled.
 					{:else}
 						You have dismissed the end-of-track streaming reminder—we’ve permanently hidden it so
-						you can enjoy 128kbps web playback uninterrupted.
+						you can enjoy uninterrupted playback.
 					{/if}
 				</p>
 			</div>
@@ -646,18 +652,78 @@
 	</section>
 
 	<!-- =================================================================== -->
-	<!-- 4. SOUND PRESETS, GAPLESS ROCK-OPERA FLOW & PORTABLE BACKUP         -->
+	<!-- 4. STREAMING QUALITY, SOUND PRESETS & GAPLESS ROCK-OPERA FLOW       -->
 	<!-- =================================================================== -->
 	<section class="rounded-3xl border border-slate-800/80 bg-slate-900/60 p-6 shadow-xl sm:p-8">
 		<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-			4. Sound Presets &amp; Song Transitions
+			4. Streaming Audio Quality, Sound Presets &amp; Song Transitions
 		</h2>
 		<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-			Shape the studio tone for headphones, speakers, or quiet evening rooms. Multi-song Rock Operas
-			and sequential album tracks always flow with pure gapless transitions.
+			Stream in full <strong class="text-slate-200">High Quality (320 kbps)</strong> by default on
+			Wi-Fi and desktop, or choose <strong class="text-slate-200">Data Saver (128 kbps)</strong> for
+			mobile data plans. Shape the studio tone below—multi-song Rock Operas and sequential album tracks
+			always flow with pure gapless transitions.
 		</p>
 
-		<div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+		<!-- Streaming Audio Quality Selector (`auto` 320k Default / `high` Always 320k / `saver` 128k) -->
+		<div class="mt-5">
+			<div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+				<span class="text-xs font-bold tracking-wider text-emerald-300 uppercase">
+					Streaming Audio Quality
+				</span>
+				<span
+					class="rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider uppercase {player.preferredQualityTier ===
+					'high'
+						? 'border-emerald-500/50 bg-emerald-950/60 text-emerald-200'
+						: 'border-amber-500/50 bg-amber-950/60 text-amber-200'}"
+				>
+					{player.preferredQualityTier === 'high'
+						? 'Active Target: 320 kbps High Quality'
+						: player.effectiveMeteredConnection && player.streamingQuality === 'auto'
+							? 'Active Target: 128 kbps (Metered / Cellular Protection)'
+							: 'Active Target: 128 kbps Data Saver'}
+				</span>
+			</div>
+
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+				{#each STREAMING_QUALITY_MODES as qMode (qMode.id)}
+					{@const isSelectedQuality = player.streamingQuality === qMode.id}
+					<button
+						type="button"
+						onclick={() => {
+							player.setStreamingQuality(
+								/** @type {'auto' | 'high' | 'saver'} */ (qMode.id)
+							);
+							notifyChange(`Streaming audio quality set to "${qMode.label}".`);
+						}}
+						aria-pressed={isSelectedQuality}
+						class="flex flex-col justify-between rounded-2xl border p-4 text-left transition {isSelectedQuality
+							? 'border-emerald-500 bg-emerald-950/35 ring-1 ring-emerald-500'
+							: 'border-slate-800 bg-slate-950/70 hover:border-slate-700'}"
+					>
+						<div class="flex items-center justify-between gap-2">
+							<span class="text-sm font-extrabold text-white">{qMode.label}</span>
+							{#if isSelectedQuality}
+								<span
+									class="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white uppercase"
+								>
+									Active
+								</span>
+							{/if}
+						</div>
+						<p class="mt-1.5 text-xs leading-relaxed text-slate-400">{qMode.description}</p>
+					</button>
+				{/each}
+			</div>
+		</div>
+
+		<div class="mt-6">
+			<span class="mb-2.5 block text-xs font-bold tracking-wider text-blue-300 uppercase">
+				Sound Shaping Presets
+			</span>
+		</div>
+
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 			{#each SOUND_PRESETS as preset (preset.id)}
 				{@const isChosen = player.soundPreset === preset.id}
 				<button

@@ -527,7 +527,7 @@
 					<button
 						onclick={playAlbum}
 						class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500"
-						aria-label="Play 128kbps Preview of {album.title}"
+						aria-label="Play {album.title} ({player.preferredQualityTier === 'high' ? '320 kbps High Quality' : '128 kbps Data Saver'})"
 					>
 						<span
 							class="flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 text-white shadow-xl shadow-blue-600/50 transition-transform hover:scale-110"
@@ -741,7 +741,7 @@
 							storeAudiophileUrl={album.storeAudiophileUrl}
 						/>
 
-						<!-- 2. Built-In 128kbps Preview Stream Button -->
+						<!-- 2. Built-In Adaptive 320kbps / 128kbps Stream Button -->
 						{#if album.status === 'coming-soon'}
 							<span
 								class="flex cursor-not-allowed items-center gap-2 rounded-xl border border-amber-800/60 bg-amber-950/40 px-5 py-3 text-sm font-semibold text-amber-300 select-none"
@@ -764,19 +764,19 @@
 								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								Preview Stream (128kbps • {album.playableTrackCount} Songs)
+								Stream Album ({player.preferredQualityTier === 'high' ? '320 kbps' : '128 kbps'} • {album.playableTrackCount} Songs)
 							</button>
 						{:else if hasAnyDsp(album) || hasFourthwallStore(album)}
 							<!-- Outlined / Muted Secondary Hierarchy when DSP or Fourthwall is present -->
 							<button
 								onclick={playAlbum}
 								class="flex items-center gap-2.5 rounded-xl border border-slate-600/90 bg-slate-900/80 px-5 py-3 text-sm font-semibold text-slate-200 transition-all hover:border-blue-400 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-								title="Stream free 128kbps web preview while reading lyrics & lore"
+								title="Stream free in The Listening Room ({player.preferredQualityTier === 'high' ? '320 kbps High Quality' : '128 kbps Data Saver'}) while reading lyrics & lore"
 							>
 								<svg class="h-4 w-4 fill-current text-blue-400" viewBox="0 0 24 24">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								Preview Stream (128kbps MP3)
+								Stream Here ({player.preferredQualityTier === 'high' ? '320 kbps MP3' : '128 kbps MP3'})
 							</button>
 						{:else}
 							<!-- Primary button when album is not yet on DSPs or Fourthwall -->
@@ -787,7 +787,7 @@
 								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								Preview Stream (128kbps • {album.totalTracksCount} Songs)
+								Stream Album ({player.preferredQualityTier === 'high' ? '320 kbps' : '128 kbps'} • {album.totalTracksCount} Songs)
 							</button>
 						{/if}
 
@@ -983,7 +983,7 @@
 								<span class="mr-1" aria-hidden="true">💛</span>
 								<strong class="text-white">CC BY-SA 4.0 Free Downloads &amp; Artist Support:</strong
 								>
-								The built-in player streams free <strong>128kbps web previews</strong>, and you can
+								The built-in player streams free in <strong>320 kbps High Quality</strong> (with an automatic <strong>128 kbps Data Saver</strong> option in Settings), and you can
 								freely download the
 								{#if album.freeArchiveUrl}
 									<!-- eslint-disable svelte/no-navigation-without-resolve -->
@@ -1161,7 +1161,7 @@
 					{/if}
 					{album.totalTracksCount} tracks{#if albumTotalSeconds > 0}
 						({albumTotalDurationFormatted} total runtime){/if} • {album.playableTrackCount} available
-					as 128kbps web preview streams &amp; CC BY-SA 4.0 downloads
+					for 320 kbps / 128 kbps streaming &amp; CC BY-SA 4.0 downloads
 				</p>
 			</div>
 

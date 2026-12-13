@@ -37,9 +37,10 @@
  * 3. Canonical Artist Lore & Metadata: Enriches dynamically derived artist entries
  *    with in-universe biographies, primary genres, years active, and dedicated 16:9
  *    OpenGraph social preview images (`social-preview.jpg`) for `/[artist]` routes.
- * 4. 128kbps Reference Preview Streaming: Web audio streams are served via CDN
- *    edge points at `https://assets.raggiesoft.com/` using 128kbps web MP3s for
- *    free discovery alongside synchronized WebVTT lyrics and track lore notes.
+ * 4. Dual-Tier Adaptive Audio Streaming (320 kbps High Quality & 128 kbps Data Saver):
+ *    Web audio streams are served via CDN edge points at `https://assets.raggiesoft.com/`
+ *    with both `hqAudioUrl` (`hq-mp3/*.mp3`, 320 kbps CBR) and `audioUrl` (`web-mp3/*.mp3`,
+ *    128 kbps CBR) alongside synchronized WebVTT lyrics and track lore notes.
  * ============================================================================
  */
 
@@ -65,6 +66,7 @@ import rawCatalog from './musicCatalog.json';
  * @property {string} [lyrics]
  * @property {string} [lyricsHtml]
  * @property {string} audioUrl
+ * @property {string} [hqAudioUrl]
  * @property {string} [vttUrl]
  * @property {boolean} [vttVerified]
  * @property {string} [socialPreview]
@@ -99,6 +101,8 @@ import rawCatalog from './musicCatalog.json';
  * @property {string} status
  * @property {string} statusLabel
  * @property {number} playableTrackCount
+ * @property {number} [hqTrackCount]
+ * @property {boolean} [hasHqAudio]
  * @property {number} totalTracksCount
  * @property {string} artwork
  * @property {string} socialPreview
@@ -456,6 +460,7 @@ export const catalogStats = {
 	totalAlbums: allAlbums.length,
 	totalTracks: totalTracksCount,
 	playableTracks: allAlbums.reduce((acc, curr) => acc + (curr.playableTrackCount || 0), 0),
+	hqTracks: allAlbums.reduce((acc, curr) => acc + (curr.hqTrackCount || 0), 0),
 	artistCount: allArtists.length,
 	albumCount: allAlbums.length,
 	trackCount: totalTracksCount
@@ -474,6 +479,7 @@ export function formatAlbumQueue(album) {
 		.filter((t) => t.isPlayable && t.audioUrl)
 		.map((t) => ({
 			...t,
+			hqAudioUrl: t.hqAudioUrl || '',
 			album: album.title,
 			albumSlug: album.slug,
 			artist: album.artist,
@@ -952,6 +958,7 @@ export function describeTrackVersion(track, album) {
 export function formatSingleTrackForPlayer(track, album) {
 	return {
 		...track,
+		hqAudioUrl: track.hqAudioUrl || '',
 		album: album.title,
 		albumSlug: album.slug,
 		artist: album.artist,

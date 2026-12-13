@@ -253,7 +253,7 @@
 						The Listening Room Radio
 					</h1>
 					<p class="mt-3 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-						A continuous, commercial-free 128kbps discovery broadcast spanning the entire
+						A continuous, commercial-free {player.preferredQualityTier === 'high' ? '320 kbps High-Quality' : '128 kbps Data-Saver'} broadcast spanning the entire
 						<strong class="text-white">Engine Room Records</strong> vault. Standalone studio and
 						live tracks are shuffled freely, while
 						<strong class="text-amber-300">Rock Operas</strong>
@@ -507,7 +507,7 @@
 					</div>
 
 					<p class="mb-4 text-xs leading-relaxed text-slate-300">
-						The Listening Room Radio streams our <strong>128kbps web preview</strong> continuously
+						The Listening Room Radio streams continuously in <strong>{player.preferredQualityTier === 'high' ? '320 kbps High Quality' : '128 kbps Data Saver'}</strong>
 						without interruptions. Love what’s playing right now? Open
 						<strong class="text-white">{activeCompanionTrack.album}</strong> in lossless/high-res on
 						your preferred streaming service or grab the DRM-free digital archive on Fourthwall to

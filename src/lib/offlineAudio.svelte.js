@@ -71,6 +71,7 @@ export function formatBytesFriendly(bytes) {
  * @property {string} artwork - Cover artwork URL.
  * @property {number} trackCount - Number of playable tracks saved.
  * @property {number} totalBytes - Approximate bytes stored in Cache Storage.
+ * @property {'high' | 'saver'} [qualityTier] - Audio tier saved (`'high'` = 320 kbps, `'saver'` = 128 kbps).
  * @property {string} savedAt - ISO 8601 timestamp when saved.
  * @property {string[]} cachedUrls - Normalized URLs stored for this collection.
  */
@@ -199,7 +200,8 @@ class OfflineAudioManager {
 	 * @param {string} opts.subtitle
 	 * @param {string} opts.routePath
 	 * @param {string} opts.artwork
-	 * @param {Array<any>} opts.tracks - Formatted player queue tracks (`audioUrl`, `vttUrl`, `artwork`, `title`).
+	 * @param {Array<any>} opts.tracks - Formatted player queue tracks (`audioUrl`, `hqAudioUrl`, `vttUrl`, `artwork`, `title`).
+	 * @param {'high' | 'saver'} [opts.qualityTier] - Requested offline audio tier (defaults to listener's active quality preference).
 	 * @returns {Promise<boolean>}
 	 */
 	async saveCollectionOffline(opts) {
@@ -211,7 +213,31 @@ class OfflineAudioManager {
 			return false;
 		}
 
-		const playableTracks = (opts.tracks || []).filter((t) => Boolean(t?.audioUrl));
+		// Determine preferred quality tier (`'high'` 320 kbps vs `'saver'` 128 kbps) from saved audio prefs
+		let targetTier = opts.qualityTier || 'high';
+		if (!opts.qualityTier) {
+			try {
+				const rawPrefs = localStorage.getItem('engine_room_audio_prefs_v1');
+				if (rawPrefs) {
+					const parsed = JSON.parse(rawPrefs);
+					if (parsed?.streamingQuality === 'saver') {
+						targetTier = 'saver';
+					} else if (parsed?.streamingQuality === 'high') {
+						targetTier = 'high';
+					} else {
+						const navAny = /** @type {any} */ (navigator);
+						const conn = navAny?.connection || navAny?.mozConnection || navAny?.webkitConnection;
+						if (conn?.saveData || String(conn?.type || '').toLowerCase() === 'cellular') {
+							targetTier = 'saver';
+						}
+					}
+				}
+			} catch {
+				// Default to High Quality (320 kbps)
+			}
+		}
+
+		const playableTracks = (opts.tracks || []).filter((t) => Boolean(t?.audioUrl || t?.hqAudioUrl));
 		if (playableTracks.length === 0) {
 			this.lastError = 'No playable songs were found to save offline.';
 			return false;
@@ -300,13 +326,32 @@ class OfflineAudioManager {
 				await cacheSingleUrl(opts.artwork, false);
 			}
 
-			// 2. Save each song's audio stream + synchronized lyric cues sequentially with live progress
+			// 2. Save each song's audio stream (320 kbps High Quality or 128 kbps Data Saver,
+			//    falling back automatically if only web-mp3 is on CDN) + synchronized lyric cues
+			let anyHighSaved = false;
 			for (let i = 0; i < playableTracks.length; i++) {
 				const track = playableTracks[i];
 				this.progressLabel = `Saving song ${i + 1} of ${playableTracks.length}: ${track.title || 'Song'}…`;
 				this.progressPercent = Math.round(((i + 0.25) / playableTracks.length) * 100);
 
-				await cacheSingleUrl(track.audioUrl, true);
+				const hqCandidate =
+					track.hqAudioUrl ||
+					(track.audioUrl?.includes('/engine-room-records/artists/') &&
+					track.audioUrl?.includes('/web-mp3/')
+						? track.audioUrl.replace('/web-mp3/', '/hq-mp3/')
+						: '');
+
+				if (targetTier === 'high' && hqCandidate) {
+					try {
+						await cacheSingleUrl(hqCandidate, true);
+						anyHighSaved = true;
+					} catch {
+						// Graceful fallback to 128 kbps `web-mp3` if `hq-mp3` is not yet on CDN
+						await cacheSingleUrl(track.audioUrl, true);
+					}
+				} else {
+					await cacheSingleUrl(track.audioUrl || hqCandidate, true);
+				}
 				if (track.vttUrl) {
 					await cacheSingleUrl(track.vttUrl, false);
 				}
@@ -327,6 +372,7 @@ class OfflineAudioManager {
 				artwork: opts.artwork || playableTracks[0]?.artwork || '',
 				trackCount: playableTracks.length,
 				totalBytes: accumulatedBytes,
+				qualityTier: anyHighSaved ? 'high' : 'saver',
 				savedAt: new Date().toISOString(),
 				cachedUrls: Array.from(storedUrlSet)
 			};

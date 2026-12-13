@@ -139,9 +139,9 @@
 		return () => player.setAudioElement(null);
 	});
 
-	// EFFECT 3: Synchronize `<audio>` DOM `.play()` / `.pause()` calls whenever `audioUrl`, `isPlaying`, or `_playTrigger` changes
+	// EFFECT 3: Synchronize `<audio>` DOM `.play()` / `.pause()` calls whenever `activeStreamUrl`, `isPlaying`, or `_playTrigger` changes
 	$effect(() => {
-		const url = player.currentTrack.audioUrl;
+		const url = player.activeStreamUrl;
 		const playing = player.isPlaying;
 		const trigger = player._playTrigger;
 		if (!audioElement || !url) return;
@@ -281,7 +281,7 @@
 -->
 <audio
 	bind:this={audioElement}
-	src={player.currentTrack.audioUrl || undefined}
+	src={player.activeStreamUrl || undefined}
 	crossorigin={player.useCorsAnonymous ? 'anonymous' : undefined}
 	loop={player.repeatMode === 'one'}
 	preload={player.isPlaying ? 'auto' : 'none'}
@@ -294,14 +294,32 @@
 		if (audioElement) {
 			player.duration = audioElement.duration;
 			player.isLoading = false;
+			if (player._pendingQualitySeekTime !== null) {
+				const targetSeek = Math.min(
+					Math.max(0, player._pendingQualitySeekTime),
+					audioElement.duration || player._pendingQualitySeekTime
+				);
+				player._pendingQualitySeekTime = null;
+				audioElement.currentTime = targetSeek;
+				player.currentTime = targetSeek;
+				if (player._pendingQualityAutoPlay) {
+					player._pendingQualityAutoPlay = false;
+					const p = audioElement.play();
+					if (p !== undefined) p.catch(() => {});
+				}
+			}
 		}
 	}}
-	onwaiting={() => (player.isLoading = true)}
+	onwaiting={() => player.handleAudioWaiting()}
 	oncanplay={() => (player.isLoading = false)}
 	onended={() => player.onTrackEnded()}
 	onerror={() => {
-		if (player.useCorsAnonymous && !player.corsSafeMode && player.currentTrack.audioUrl) {
-			// Automatic fallback for third-party Indie Add-On streams without CORS headers
+		// 1. Automatic graceful fallback from `hq-mp3/` (320k) -> `web-mp3/` (128k) if an HQ stream is missing
+		if (player.handleStreamErrorFallback()) {
+			return;
+		}
+		// 2. Automatic fallback for third-party Indie Add-On streams without CORS headers
+		if (player.useCorsAnonymous && !player.corsSafeMode && player.activeStreamUrl) {
 			player.corsSafeMode = true;
 			return;
 		}
@@ -748,10 +766,25 @@
 							</button>
 						</div>
 
-						<!-- Playback Speed & Sleep Timer Utilities -->
+						<!-- Streaming Quality, Playback Speed & Sleep Timer Utilities -->
 						<div
 							class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4"
 						>
+							<!-- Streaming Audio Quality Quick Switcher -->
+							<div class="flex items-center gap-1.5">
+								<span class="text-[11px] font-medium text-slate-500 uppercase">Quality</span>
+								<button
+									type="button"
+									onclick={() => player.cycleStreamingQuality()}
+									class="rounded px-2 py-0.5 text-xs font-bold transition-colors {player.isPlayingHighQuality
+										? 'border border-emerald-500/50 bg-emerald-950/70 text-emerald-200 hover:bg-emerald-900/80 hover:text-white'
+										: 'border border-amber-500/40 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 hover:text-white'}"
+									title="Click to switch streaming quality ({player.activeStreamingQualityMeta.label})"
+								>
+									{player.activeStreamQualityBadge}
+								</button>
+							</div>
+
 							<!-- Playback Speed -->
 							<div class="flex items-center gap-1.5">
 								<span class="text-[11px] font-medium text-slate-500 uppercase">Speed</span>
@@ -1479,13 +1512,17 @@
 							? ` (${player.currentTrack.version})`
 							: ''}
 					</h3>
-					{#if player.currentTrack.audioUrl}
-						<span
-							class="hidden shrink-0 rounded border border-slate-700 bg-slate-800/90 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-400 uppercase sm:inline-block"
-							title="Free 128kbps Discovery Preview Stream"
+					{#if player.activeStreamUrl || player.currentTrack.audioUrl}
+						<button
+							type="button"
+							onclick={() => player.cycleStreamingQuality()}
+							class="hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:inline-block {player.isPlayingHighQuality
+								? 'border-emerald-500/50 bg-emerald-950/75 text-emerald-200 hover:border-emerald-400 hover:text-white'
+								: 'border-slate-700 bg-slate-800/90 text-slate-300 hover:border-blue-400 hover:text-white'}"
+							title="Streaming Audio Quality: {player.activeStreamingQualityMeta.label} (Click to switch between Auto 320 kbps, Always 320 kbps, and 128 kbps Data Saver)"
 						>
-							128k Preview
-						</span>
+							{player.activeStreamQualityBadge}
+						</button>
 					{/if}
 					{#if currentRelatedSongs.length > 0}
 						<button
@@ -1516,7 +1553,7 @@
 						/>
 					{/if}
 					<p class="truncate text-[11px] text-slate-400 sm:text-xs">
-						{player.currentTrack.artist || 'Select a track to preview (128kbps)'}
+						{player.currentTrack.artist || 'Select any song or album to begin listening'}
 					</p>
 					{#if !player.currentTrack.id && player.hasSavedSession}
 						<button

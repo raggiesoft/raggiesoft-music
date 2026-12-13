@@ -14,8 +14,8 @@
  *     change), Node.js executes this script BEFORE SvelteKit builds the website:
  *       - Inputs: Walks every artist & album folder inside
  *         `raggiesoft-assets/engine-room-records/artists/` (`album.json`,
- *         `tracks.json`, `albums.json`, `lyrics/*.md`, `lyrics/*.vtt`, and
- *         `web-mp3/*.mp3`).
+ *         `tracks.json`, `albums.json`, `lyrics/*.md`, `lyrics/*.vtt`,
+ *         `web-mp3/*.mp3` [128 kbps Data Saver], and `hq-mp3/*.mp3` [320 kbps High Quality]).
  *       - Processing: Resolves CDN URLs, checks whether `.vtt` karaoke files are
  *         `HUMAN_VERIFIED`, enforces the Dual-Chronology rule (in-universe story
  *         dates like `1997` go in `temporalCoverage`, while real-world release
@@ -30,8 +30,8 @@
  *    directly, eliminating tedious manual duplication of track/album metadata.
  * 2. Multi-Format Ingestion: Parses `album.json` (Schema.org), `tracks.json`,
  *    `albums.json` (eras/DSPs), and `metadata.json` (canonical lore & lyrics).
- * 3. CDN Audio Resolution: Formats progressive streaming endpoints mapped to
- *    `https://assets.raggiesoft.com/engine-room-records/artists/.../web-mp3/...`.
+ * 3. CDN Audio Resolution: Formats dual-tier progressive streaming endpoints mapped to
+ *    `https://assets.raggiesoft.com/engine-room-records/artists/.../{web-mp3,hq-mp3}/...`.
  * 4. Dual Target Output: Emits both a local bundled JSON file
  *    (`src/lib/data/musicCatalog.json`) for zero-latency offline PWA functionality,
  *    and a public CDN manifest (`catalog.json` in assets) for dynamic client sync.
@@ -1126,8 +1126,9 @@ function buildCatalog() {
 				socialPreview = artwork;
 			}
 
-			// Web MP3 audio directory path
+			// Web MP3 (128 kbps Data Saver) & High-Quality MP3 (320 kbps CBR) audio directory paths
 			const webMp3Dir = path.join(albumDir, 'web-mp3');
+			const hqMp3Dir = path.join(albumDir, 'hq-mp3');
 
 			// Detect CC BY-SA 4.0 Free 128kbps MP3 ZIP Archive inside web-mp3/ if available on disk
 			let freeArchiveUrl = '';
@@ -1202,8 +1203,10 @@ function buildCatalog() {
 				}
 
 				const mp3Path = fileName ? path.join(webMp3Dir, `${fileName}.mp3`) : null;
+				const hqMp3Path = fileName ? path.join(hqMp3Dir, `${fileName}.mp3`) : null;
 				const hasPhysicalMp3 = Boolean(mp3Path && fs.existsSync(mp3Path));
-				const hasRecordingOrIsrc = Boolean(hasPhysicalMp3 || isrc);
+				const hasPhysicalHqMp3 = Boolean(hqMp3Path && fs.existsSync(hqMp3Path));
+				const hasRecordingOrIsrc = Boolean(hasPhysicalMp3 || hasPhysicalHqMp3 || isrc);
 
 				if (!loreNote || (!lyrics && hasRecordingOrIsrc)) {
 					const lookupKey = `${artistName.toLowerCase()}:::${trackTitle.toLowerCase()}`;
@@ -1232,6 +1235,11 @@ function buildCatalog() {
 
 				const audioUrl = hasPhysicalMp3
 					? `${CDN_BASE}/${artistSlug}/${albumSlug}/web-mp3/${fileName}.mp3`
+					: hasPhysicalHqMp3
+						? `${CDN_BASE}/${artistSlug}/${albumSlug}/hq-mp3/${fileName}.mp3`
+						: '';
+				const hqAudioUrl = hasPhysicalHqMp3
+					? `${CDN_BASE}/${artistSlug}/${albumSlug}/hq-mp3/${fileName}.mp3`
 					: '';
 
 				// Detect WebVTT synchronized lyrics if available on disk & check HUMAN_VERIFIED status
@@ -1260,7 +1268,7 @@ function buildCatalog() {
 
 				// Format duration; if unrendered and duration is missing/zero, mark as In Studio
 				let duration = t.duration || '0:00';
-				if (!hasPhysicalMp3 && (duration === '0:00' || !duration)) {
+				if (!hasPhysicalMp3 && !hasPhysicalHqMp3 && (duration === '0:00' || !duration)) {
 					duration = 'In Studio';
 				}
 
@@ -1311,12 +1319,13 @@ function buildCatalog() {
 					lyrics,
 					lyricsHtml: '',
 					audioUrl,
+					...(hqAudioUrl ? { hqAudioUrl } : {}),
 					vttUrl,
 					vttVerified,
 					...(trackSocialPreview ? { socialPreview: trackSocialPreview } : {}),
 					...(hasExplicitStageMedia ? { hasCustomStageProduction: true } : {}),
 					...(stageMedia.length > 0 ? { stageMedia } : {}),
-					isPlayable: hasPhysicalMp3,
+					isPlayable: Boolean(hasPhysicalMp3 || hasPhysicalHqMp3),
 					lastmod: trackLastmod
 				};
 			});
@@ -1326,6 +1335,8 @@ function buildCatalog() {
 			// Automated Album Status Determination based on physical MP3 availability
 			const playableTracks = formattedTracks.filter((t) => t.isPlayable);
 			const playableTrackCount = playableTracks.length;
+			const hqTrackCount = formattedTracks.filter((t) => Boolean(t.hqAudioUrl)).length;
+			const hasHqAudio = hqTrackCount > 0;
 			const totalTracksCount = formattedTracks.length;
 
 			let status = 'released';
@@ -1425,6 +1436,8 @@ function buildCatalog() {
 				status,
 				statusLabel,
 				playableTrackCount,
+				hqTrackCount,
+				hasHqAudio,
 				totalTracksCount,
 				artwork,
 				socialPreview,

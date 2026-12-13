@@ -283,7 +283,8 @@
 											</a>
 											<p class="truncate text-xs text-slate-400">
 												{item.subtitle} • {item.trackCount} songs •
-												{formatBytesFriendly(item.totalBytes)}
+												{formatBytesFriendly(item.totalBytes)} •
+												{item.qualityTier === 'high' ? '320 kbps HQ' : '128 kbps Data Saver'}
 											</p>
 										</div>
 									</div>

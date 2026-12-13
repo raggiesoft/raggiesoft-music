@@ -480,7 +480,7 @@
 						class="absolute right-3 bottom-3 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-xl shadow-blue-600/50 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400"
 						aria-label="{isActiveInPlayer && player.isPlaying
 							? 'Pause'
-							: 'Play'} 128 kbps preview of {seo.displayTitle}"
+							: 'Play'} {seo.displayTitle} ({player.preferredQualityTier === 'high' ? '320 kbps' : '128 kbps'})"
 					>
 						{#if isActiveInPlayer && player.isPlaying}
 							<span class="text-base font-black">❚❚</span>
@@ -677,12 +677,12 @@
 									: 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500'}"
 							>
 								{#if isActiveInPlayer && player.isPlaying}
-									<span>❚❚ Pause Preview</span>
+									<span>❚❚ Pause Song</span>
 								{:else}
 									<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
 										<path d="M8 5v14l11-7z" />
 									</svg>
-									<span>Play Free Preview (128 kbps)</span>
+									<span>Stream Song ({player.preferredQualityTier === 'high' ? '320 kbps' : '128 kbps'})</span>
 								{/if}
 							</button>
 

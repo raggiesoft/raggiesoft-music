@@ -268,6 +268,9 @@
 				case 'play-sound':
 					player.cycleSoundPreset();
 					break;
+				case 'play-quality':
+					player.cycleStreamingQuality();
+					break;
 				case 'play-sleep':
 					player.cycleSleepTimer();
 					break;
@@ -331,6 +334,9 @@
 					break;
 				case 'RELEASE_AUDIO_LOCK':
 					player.releaseAudioLock(msg.artistSlug || '', msg.albumSlug || '');
+					break;
+				case 'HOST_NETWORK_STATE':
+					player.setHostNetworkMetered(Boolean(msg.metered));
 					break;
 				case 'NAVIGATE_MUSIC':
 					if (typeof msg.path === 'string' && msg.path.startsWith('/')) {
@@ -628,6 +634,7 @@
 					{ "id": "play-next",       "menu": "Playback",  "label": "Next Song",                     "shortLabel": "Next",        "icon": "redo",             "ribbonTab": "Now Playing","ribbonGroup": "Controls",       "classicToolbar": false, "compactStrip": false },
 					{ "id": "play-lyrics",     "menu": "Playback",  "label": "Sing-Along Lyrics & Queue",     "shortLabel": "Lyrics",      "icon": "book-open",        "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": true,  "classicShowLabel": false, "compactStrip": false },
 					{ "id": "play-sound",      "menu": "Playback",  "label": "Switch Sound Preset",           "shortLabel": "Sound",       "icon": "audio-waveform",   "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": false, "compactStrip": false },
+					{ "id": "play-quality",    "menu": "Playback",  "label": "Switch Audio Streaming Quality","shortLabel": "Quality",     "icon": "audio-waveform",   "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": false, "compactStrip": false },
 					{ "id": "play-sleep",      "menu": "Playback",  "label": "Cycle Sleep Timer",             "shortLabel": "Sleep Timer", "icon": "moon-theme",       "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": false, "compactStrip": false },
 					{ "id": "comp-books",      "menu": "Companion", "label": "Open RaggieSoft Book Reader",   "shortLabel": "Books",       "icon": "book-open",        "href": "https://books.raggiesoft.com",     "external": true, "ribbonTab": "Companion", "ribbonGroup": "Story World", "classicToolbar": false, "compactStrip": false },
 					{ "id": "comp-backstage",  "menu": "Companion", "label": "Open RaggieSoft Backstage",     "shortLabel": "Backstage",   "icon": "wizard-compass",   "href": "https://backstage.raggiesoft.com", "external": true, "ribbonTab": "Companion", "ribbonGroup": "Story World", "classicToolbar": false, "compactStrip": false },

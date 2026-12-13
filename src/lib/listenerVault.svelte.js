@@ -529,6 +529,7 @@ class ListenerVaultManager {
 				palette: themeManager.theme || 'studio',
 				colorMode: themeManager.colorMode || 'auto'
 			},
+			streamingQuality: playerInstance?.streamingQuality || 'auto',
 			soundPreset: playerInstance?.soundPreset || 'studio',
 			crossfadeSeconds: Number(playerInstance?.crossfadeSeconds) || 0,
 			preferredDsp: dspManager.preferredDsp || 'spotify',
@@ -613,8 +614,14 @@ class ListenerVaultManager {
 				}
 			}
 
-			// 2. Restore Sound Preset & Crossfade
+			// 2. Restore Streaming Quality, Sound Preset & Crossfade
 			if (playerInstance) {
+				if (
+					typeof doc.streamingQuality === 'string' &&
+					typeof playerInstance.setStreamingQuality === 'function'
+				) {
+					playerInstance.setStreamingQuality(doc.streamingQuality);
+				}
 				if (
 					typeof doc.soundPreset === 'string' &&
 					typeof playerInstance.setSoundPreset === 'function'

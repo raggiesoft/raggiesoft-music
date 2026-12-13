@@ -325,7 +325,7 @@
 				</h2>
 			</div>
 			<p class="text-xs text-slate-400">
-				Click any track to stream in 128kbps or expand full lyrics &amp; liner notes
+				Click any track to stream in {player.preferredQualityTier === 'high' ? '320 kbps High Quality' : '128 kbps Data Saver'} or expand full lyrics &amp; liner notes
 			</p>
 		</div>
 
@@ -336,7 +336,7 @@
 				Lyrics & Archival Liner Note drawers update independently per song.
 			-->
 			{#each playlist.tracks as track, idx (track.id + '-' + idx)}
-				{@const isPlayingThis = player.currentTrack.audioUrl === track.audioUrl && player.isPlaying}
+				{@const isPlayingThis = player.currentTrack.id === track.id && player.isPlaying}
 				{@const isExpanded = expandedTrackId === track.id}
 				<article
 					class="overflow-hidden rounded-2xl border transition-all {isPlayingThis

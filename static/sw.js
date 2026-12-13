@@ -32,8 +32,8 @@
  */
 
 // Versioned app-shell & static bundle caches (rotated automatically on app updates).
-const CACHE_NAME = 'err-pwa-v10';
-const STATIC_CACHE = 'err-static-v10';
+const CACHE_NAME = 'err-pwa-v11';
+const STATIC_CACHE = 'err-static-v11';
 
 // Persistent user-saved offline music, cover artwork, and synchronized lyric cache.
 // CRITICAL: Kept in `PROTECTED_CACHES` so app updates never delete saved albums!
@@ -193,26 +193,57 @@ self.addEventListener('fetch', (event) => {
 		url.pathname.endsWith('.flac') ||
 		request.headers.has('range');
 
-	// 0A. Saved Offline Audio Responder:
-	//     If this audio stream was explicitly saved by the listener into `OFFLINE_AUDIO_CACHE`,
-	//     serve it immediately from local device storage (synthesizing `206 Partial Content`
-	//     whenever `Range` is requested!). Otherwise fall straight through to live CDN streaming.
+	// 0A. Saved Offline Audio Responder (with Cross-Tier `hq-mp3` <-> `web-mp3` Offline Fallback!):
+	//     1. If the exact requested tier (`/hq-mp3/` 320k or `/web-mp3/` 128k) was saved into
+	//        `OFFLINE_AUDIO_CACHE`, serve it immediately from local device storage (synthesizing
+	//        `206 Partial Content` whenever `Range` is requested!).
+	//     2. If the exact tier isn't cached, try live CDN streaming first; if the device is
+	//        offline (airplane mode / subway) and the *other* quality tier WAS saved offline,
+	//        transparently serve that saved sibling MP3 so offline albums always play!
 	if (isAudioOrRangeRequest) {
 		event.respondWith(
 			(async () => {
+				const cleanLookupUrl = `${url.origin}${url.pathname}`;
+				const siblingLookupUrl = cleanLookupUrl.includes('/hq-mp3/')
+					? cleanLookupUrl.replace('/hq-mp3/', '/web-mp3/')
+					: cleanLookupUrl.includes('/web-mp3/')
+						? cleanLookupUrl.replace('/web-mp3/', '/hq-mp3/')
+						: '';
+
+				let offlineCache = null;
 				try {
-					const offlineCache = await caches.open(OFFLINE_AUDIO_CACHE);
-					const cleanLookupUrl = `${url.origin}${url.pathname}`;
+					offlineCache = await caches.open(OFFLINE_AUDIO_CACHE);
 					const cachedAudio =
 						(await offlineCache.match(cleanLookupUrl)) ||
 						(await offlineCache.match(request, { ignoreSearch: true }));
 					if (cachedAudio) {
 						return await buildRangeResponse(request, cachedAudio);
 					}
+					if (!self.navigator.onLine && siblingLookupUrl) {
+						const siblingAudio = await offlineCache.match(siblingLookupUrl);
+						if (siblingAudio) {
+							return await buildRangeResponse(request, siblingAudio);
+						}
+					}
 				} catch {
 					// If Cache Storage inspection fails, fall back cleanly to live network streaming
 				}
-				return fetch(request);
+
+				try {
+					return await fetch(request);
+				} catch (netErr) {
+					if (offlineCache && siblingLookupUrl) {
+						try {
+							const siblingAudio = await offlineCache.match(siblingLookupUrl);
+							if (siblingAudio) {
+								return await buildRangeResponse(request, siblingAudio);
+							}
+						} catch {
+							// Ignore fallback cache error
+						}
+					}
+					throw netErr;
+				}
 			})()
 		);
 		return;

@@ -40,6 +40,12 @@
  *        jargon-free sound shapes (*Studio Original*, *Warm Vinyl*, *Clear
  *        Vocals*, *Late-Night Soft*) and feed frequency bars into the
  *        Full-Screen **Listening Stage**!
+ *     4. Adaptive 320 kbps High-Quality & 128 kbps Data-Saver Streaming:
+ *        Streams 320 kbps CBR (`hq-mp3/`) by default on Wi-Fi and desktop,
+ *        automatically steps down to 128 kbps (`web-mp3/`) on cellular, metered,
+ *        hotspot, or stalling connections in `Auto` mode, supports instant
+ *        millisecond-accurate mid-song quality switching, and falls back
+ *        transparently to `web-mp3/` if any `hq-mp3/` file is unavailable!
  * ============================================================================
  */
 
@@ -47,6 +53,37 @@ import { dspManager } from './dspPreference.svelte.js';
 import { listenerVault } from './listenerVault.svelte.js';
 
 const AUDIO_PREFS_STORAGE_KEY = 'engine_room_audio_prefs_v1';
+
+/**
+ * Consumer-friendly 3-mode audio streaming quality choices shared 1:1:1 across
+ * the PWA (`music.raggiesoft.com`), macOS (`ListeningRoom`), and Windows (`ListeningRoom.exe`).
+ */
+export const STREAMING_QUALITY_MODES = [
+	{
+		id: 'auto',
+		label: 'Auto (Smart Quality)',
+		shortLabel: 'Auto HQ',
+		badgeLabel: '320 kbps Default',
+		description:
+			'Streams full High Quality (320 kbps) on Wi-Fi and desktop, and automatically switches to Data Saver (128 kbps) on cellular, hotspot, or slow connections.'
+	},
+	{
+		id: 'high',
+		label: 'Always High Quality (320 kbps)',
+		shortLabel: '320k HQ',
+		badgeLabel: '320 kbps',
+		description:
+			'Full studio detail at all times (~2.4 MB per minute), even when listening over mobile cellular networks.'
+	},
+	{
+		id: 'saver',
+		label: 'Data Saver (128 kbps)',
+		shortLabel: '128k Saver',
+		badgeLabel: '128 kbps',
+		description:
+			'Uses ~60% less data and storage (~1 MB per minute) for capped mobile data plans, rural connections, and travel.'
+	}
+];
 
 /**
  * Everyday, zero-jargon consumer sound presets shared 1:1:1 across
@@ -129,8 +166,18 @@ export class AudioPlayer {
 	vaultModalInitialTab = $state(/** @type {'backup' | 'addons' | 'favorites'} */ ('backup'));
 	bookletAlbum = $state(/** @type {any | null} */ (null));
 
-	// Playback speed (`0.5` to `2.0`), sound shaping preset, crossfade, & sleep timer
+	// Playback speed (`0.5` to `2.0`), streaming quality tier, sound shaping preset, crossfade, & sleep timer
 	playbackRate = $state(1);
+	streamingQuality = $state(/** @type {'auto' | 'high' | 'saver'} */ ('auto'));
+	isNetworkMetered = $state(false);
+	isHostNetworkMetered = $state(false);
+	isBufferStallDowngraded = $state(false);
+	activeStreamUrl = $state('');
+	_hqUnavailableTrackIds = $state(/** @type {string[]} */ ([]));
+	_pendingQualitySeekTime = $state(/** @type {number | null} */ (null));
+	_pendingQualityAutoPlay = $state(false);
+	_recentWaitingTimestamps = /** @type {number[]} */ ([]);
+	_networkListenerBound = false;
 	soundPreset = $state(/** @type {'studio' | 'vinyl' | 'vocals' | 'night'} */ ('studio'));
 	crossfadeSeconds = $state(0);
 	corsSafeMode = $state(false);
@@ -195,6 +242,7 @@ export class AudioPlayer {
 		artwork: '',
 		socialPreview: '',
 		audioUrl: '',
+		hqAudioUrl: '',
 		vttUrl: '',
 		loreNote: '',
 		loreNoteHtml: '',
@@ -257,6 +305,50 @@ export class AudioPlayer {
 		SOUND_PRESETS.find((p) => p.id === this.soundPreset) || SOUND_PRESETS[0]
 	);
 
+	activeStreamingQualityMeta = $derived(
+		STREAMING_QUALITY_MODES.find((m) => m.id === this.streamingQuality) ||
+			STREAMING_QUALITY_MODES[0]
+	);
+
+	// True whenever the browser Network Information API, native Windows/macOS host,
+	// or Safari/Firefox buffer-stall detector signals a metered or weak connection.
+	effectiveMeteredConnection = $derived(
+		this.isNetworkMetered || this.isHostNetworkMetered || this.isBufferStallDowngraded
+	);
+
+	// Target quality tier (`'high'` = 320 kbps `hq-mp3/`, `'saver'` = 128 kbps `web-mp3/`).
+	// Notice `Auto` resolves to `'high'` (320 kbps) unless a metered/stalling signal is active!
+	preferredQualityTier = $derived(
+		this.streamingQuality === 'high'
+			? 'high'
+			: this.streamingQuality === 'saver'
+				? 'saver'
+				: this.effectiveMeteredConnection
+					? 'saver'
+					: 'high'
+	);
+
+	// Reflects whether the currently loaded `<audio src>` is actively streaming the 320 kbps `hq-mp3` tier.
+	isPlayingHighQuality = $derived(
+		Boolean(
+			this.activeStreamUrl &&
+				(this.activeStreamUrl.includes('/hq-mp3/') ||
+					(this.currentTrack.hqAudioUrl &&
+						this.activeStreamUrl === this.currentTrack.hqAudioUrl))
+		)
+	);
+
+	// Concise pill label shown in the persistent bottom player bar and expanded drawer.
+	activeStreamQualityBadge = $derived(
+		this.isPlayingHighQuality
+			? this.streamingQuality === 'auto'
+				? 'Auto • 320k HQ'
+				: '320k HQ'
+			: this.streamingQuality === 'auto' && this.effectiveMeteredConnection
+				? 'Auto • 128k Saver'
+				: '128k Saver'
+	);
+
 	/**
 	 * Determines whether `<audio>` can safely attach `crossorigin="anonymous"`
 	 * for Web Audio EQ & Stage visualization (`assets.raggiesoft.com` and same-origin
@@ -265,14 +357,15 @@ export class AudioPlayer {
 	 */
 	useCorsAnonymous = $derived.by(() => {
 		if (this.corsSafeMode) return false;
-		const u = this.currentTrack.audioUrl || '';
+		const u = this.activeStreamUrl || this.currentTrack.audioUrl || '';
 		if (!u) return true;
 		if (u.startsWith('/') || u.startsWith('blob:')) return true;
 		return u.includes('raggiesoft.com') || u.includes('raggiesoft.app');
 	});
 
 	/**
-	 * Hydrates saved audio shaping preferences & last-played session on client mount.
+	 * Hydrates saved audio shaping preferences, streaming quality mode, metered
+	 * connection listeners, and last-played session on client mount.
 	 */
 	initPreferences() {
 		if (typeof window === 'undefined') return;
@@ -280,6 +373,9 @@ export class AudioPlayer {
 			const raw = localStorage.getItem(AUDIO_PREFS_STORAGE_KEY);
 			if (raw) {
 				const parsed = JSON.parse(raw);
+				if (STREAMING_QUALITY_MODES.some((m) => m.id === parsed?.streamingQuality)) {
+					this.streamingQuality = parsed.streamingQuality;
+				}
 				if (SOUND_PRESETS.some((p) => p.id === parsed?.soundPreset)) {
 					this.soundPreset = parsed.soundPreset;
 				}
@@ -293,6 +389,7 @@ export class AudioPlayer {
 		} catch {
 			// Ignore storage restrictions
 		}
+		this.bindNetworkQualityMonitor();
 		this.checkSavedSession();
 	}
 
@@ -302,6 +399,7 @@ export class AudioPlayer {
 			localStorage.setItem(
 				AUDIO_PREFS_STORAGE_KEY,
 				JSON.stringify({
+					streamingQuality: this.streamingQuality,
 					soundPreset: this.soundPreset,
 					crossfadeSeconds: this.crossfadeSeconds,
 					volume: this.volume
@@ -310,6 +408,209 @@ export class AudioPlayer {
 		} catch {
 			// Ignore
 		}
+	}
+
+	/**
+	 * Inspects the W3C Network Information API (`navigator.connection`, available in
+	 * Chrome, Edge, Brave, Opera, and Android PWAs) plus any native desktop host flag
+	 * (`window.__RS_HOST_NETWORK_METERED__` injected by Windows `ListeningRoom.exe`)
+	 * to detect cellular, Data Saver, tethered hotspot, or slow connections automatically.
+	 *
+	 * On Safari and Firefox (which omit `navigator.connection` for privacy), this
+	 * leaves `isNetworkMetered = false` so `Auto` defaults cleanly to 320 kbps High Quality,
+	 * paired with `handleAudioWaiting()`'s buffer-stall safety net on weak cellular links.
+	 */
+	bindNetworkQualityMonitor() {
+		if (typeof window === 'undefined') return;
+		const winAny = /** @type {any} */ (window);
+		if (typeof winAny.__RS_HOST_NETWORK_METERED__ === 'boolean') {
+			this.isHostNetworkMetered = winAny.__RS_HOST_NETWORK_METERED__;
+		}
+
+		const navAny = /** @type {any} */ (navigator);
+		const conn = navAny?.connection || navAny?.mozConnection || navAny?.webkitConnection;
+		const evaluateBrowserConnection = () => {
+			if (!conn) {
+				this.isNetworkMetered = false;
+				return;
+			}
+			const saveData = Boolean(conn.saveData);
+			const radioType = String(conn.type || '').toLowerCase();
+			const effType = String(conn.effectiveType || '').toLowerCase();
+			const downlink = typeof conn.downlink === 'number' ? conn.downlink : Infinity;
+
+			const meteredOrSlow =
+				saveData ||
+				radioType === 'cellular' ||
+				radioType === 'wimax' ||
+				effType === 'slow-2g' ||
+				effType === '2g' ||
+				effType === '3g' ||
+				(downlink > 0 && downlink < 1.5);
+
+			if (this.isNetworkMetered !== meteredOrSlow) {
+				this.isNetworkMetered = meteredOrSlow;
+				if (!meteredOrSlow) {
+					this.isBufferStallDowngraded = false;
+				}
+				// Clear next-track prebuffer so upcoming gapless tracks use the updated tier
+				// without interrupting the song currently playing!
+				this._prebufferedUrl = '';
+			}
+		};
+
+		evaluateBrowserConnection();
+		if (conn && !this._networkListenerBound && typeof conn.addEventListener === 'function') {
+			conn.addEventListener('change', evaluateBrowserConnection);
+			this._networkListenerBound = true;
+		}
+	}
+
+	/**
+	 * Receives live OS-level metered / Personal Hotspot connection updates from
+	 * Windows `ListeningRoom.exe` (`INetworkCostManager::GetCost`).
+	 * @param {boolean} metered
+	 */
+	setHostNetworkMetered(metered) {
+		const next = Boolean(metered);
+		if (this.isHostNetworkMetered !== next) {
+			this.isHostNetworkMetered = next;
+			if (!next) {
+				this.isBufferStallDowngraded = false;
+			}
+			this._prebufferedUrl = '';
+		}
+	}
+
+	/**
+	 * Resolves the best playable `.mp3` stream URL (`320 kbps` `hq-mp3` vs. `128 kbps` `web-mp3`)
+	 * for any track object based on the listener's quality setting and network conditions.
+	 *
+	 * @param {any} track
+	 * @param {'high' | 'saver'} [tierOverride]
+	 * @returns {string}
+	 */
+	resolveStreamUrlForTrack(track, tierOverride) {
+		if (!track) return '';
+		const stdUrl = String(track.audioUrl || '').trim();
+		let hqUrl = String(track.hqAudioUrl || '').trim();
+
+		// Upgrade older saved-session track objects from `localStorage` that predate `hqAudioUrl`
+		if (
+			!hqUrl &&
+			stdUrl.includes('/engine-room-records/artists/') &&
+			stdUrl.includes('/web-mp3/')
+		) {
+			hqUrl = stdUrl.replace('/web-mp3/', '/hq-mp3/');
+		}
+
+		const trackId = String(track.id || '');
+		const hqBlocked = Boolean(trackId && this._hqUnavailableTrackIds.includes(trackId));
+		const wantTier = tierOverride || this.preferredQualityTier;
+
+		if (wantTier === 'high' && hqUrl && !hqBlocked) {
+			return hqUrl;
+		}
+		return stdUrl || hqUrl || '';
+	}
+
+	/**
+	 * Updates the listener's streaming quality preference (`'auto' | 'high' | 'saver'`)
+	 * and hot-swaps the currently loaded track at its exact playback timestamp (`currentTime`)
+	 * so synchronized `.vtt` lyrics and Story Cinema scenes continue seamlessly!
+	 *
+	 * @param {'auto' | 'high' | 'saver'} modeId
+	 */
+	setStreamingQuality(modeId) {
+		const valid = STREAMING_QUALITY_MODES.find((m) => m.id === modeId);
+		if (!valid) return;
+		this.streamingQuality = /** @type {'auto' | 'high' | 'saver'} */ (valid.id);
+		this.isBufferStallDowngraded = false;
+		this._recentWaitingTimestamps = [];
+		this.persistAudioPrefs();
+		this._prebufferedUrl = '';
+
+		if (this.currentTrack?.audioUrl || this.currentTrack?.hqAudioUrl) {
+			const nextUrl = this.resolveStreamUrlForTrack(this.currentTrack);
+			if (nextUrl && nextUrl !== this.activeStreamUrl) {
+				const resumeAt = this.currentTime;
+				const wasPlaying = this.isPlaying;
+				this._pendingQualitySeekTime = resumeAt > 0.25 ? resumeAt : null;
+				this._pendingQualityAutoPlay = wasPlaying;
+				this.activeStreamUrl = nextUrl;
+			}
+		}
+	}
+
+	/**
+	 * Cycles through `Auto (Smart Quality)` -> `Always High Quality (320 kbps)` -> `Data Saver (128 kbps)`
+	 * from quick-toggle badges in the Player bar, Drawer, Listening Stage, or Desktop Menu Bar.
+	 */
+	cycleStreamingQuality() {
+		const idx = STREAMING_QUALITY_MODES.findIndex((m) => m.id === this.streamingQuality);
+		const next = STREAMING_QUALITY_MODES[(idx + 1) % STREAMING_QUALITY_MODES.length];
+		this.setStreamingQuality(/** @type {'auto' | 'high' | 'saver'} */ (next.id));
+	}
+
+	/**
+	 * Adaptive Bitrate Safety Net for Safari & Firefox (where `navigator.connection` is blocked):
+	 * If a listener in `Auto` mode experiences 2+ `<audio>` buffer stalls within 15 seconds on
+	 * a weak 1-bar cellular connection while streaming `320 kbps`, step down smoothly to `128 kbps`
+	 * at the exact current timestamp so the song plays without stuttering!
+	 */
+	handleAudioWaiting() {
+		this.isLoading = true;
+		if (
+			this.streamingQuality !== 'auto' ||
+			!this.isPlayingHighQuality ||
+			this.currentTime <= 1.5
+		) {
+			return;
+		}
+		const now = Date.now();
+		this._recentWaitingTimestamps = [
+			...this._recentWaitingTimestamps.filter((t) => now - t < 15000),
+			now
+		];
+		if (this._recentWaitingTimestamps.length >= 2) {
+			const saverUrl = this.resolveStreamUrlForTrack(this.currentTrack, 'saver');
+			if (saverUrl && saverUrl !== this.activeStreamUrl) {
+				this.isBufferStallDowngraded = true;
+				this._recentWaitingTimestamps = [];
+				this._pendingQualitySeekTime = this.currentTime;
+				this._pendingQualityAutoPlay = this.isPlaying;
+				this._prebufferedUrl = '';
+				this.activeStreamUrl = saverUrl;
+			}
+		}
+	}
+
+	/**
+	 * Graceful CDN / Partial-Rollout Fallback:
+	 * If `<audio>` encounters an HTTP 404 or network error while trying to load an `hq-mp3/`
+	 * stream and a standard `web-mp3/` stream exists for the track, automatically fall back to
+	 * `web-mp3/` at the exact timestamp with zero user-facing playback interruption!
+	 *
+	 * @returns {boolean} `true` if handled via automatic `web-mp3` fallback.
+	 */
+	handleStreamErrorFallback() {
+		const stdUrl = String(this.currentTrack?.audioUrl || '').trim();
+		if (
+			this.activeStreamUrl &&
+			stdUrl &&
+			this.activeStreamUrl !== stdUrl &&
+			this.activeStreamUrl.includes('/hq-mp3/')
+		) {
+			const id = this.currentTrack.id;
+			if (id && !this._hqUnavailableTrackIds.includes(id)) {
+				this._hqUnavailableTrackIds = [...this._hqUnavailableTrackIds, id];
+			}
+			this._pendingQualitySeekTime = this.currentTime > 0.25 ? this.currentTime : null;
+			this._pendingQualityAutoPlay = this.isPlaying;
+			this.activeStreamUrl = stdUrl;
+			return true;
+		}
+		return false;
 	}
 
 	/**
@@ -536,7 +837,10 @@ export class AudioPlayer {
 	 * Initiates playback of the currently loaded track.
 	 */
 	play() {
-		if (this.currentTrack.audioUrl) {
+		if (this.activeStreamUrl || this.currentTrack.audioUrl) {
+			if (!this.activeStreamUrl && this.currentTrack.audioUrl) {
+				this.activeStreamUrl = this.resolveStreamUrlForTrack(this.currentTrack);
+			}
 			this.isPlaying = true;
 			this._playTrigger += 1;
 			if (this.isStageOpen && this.useCorsAnonymous) {
@@ -674,9 +978,12 @@ export class AudioPlayer {
 		const remaining = this.duration > 0 ? this.duration - newTime : Infinity;
 		const upcoming = this.peekUpcomingTrack();
 
-		// 1. Pre-buffer upcoming audio stream in background so transition is instant
-		if (upcoming?.audioUrl && remaining <= 25 && remaining > 0) {
-			this.prebufferAudioUrl(upcoming.audioUrl);
+		// 1. Pre-buffer upcoming audio stream in the active quality tier so transition is instant
+		if (upcoming && (upcoming.audioUrl || upcoming.hqAudioUrl) && remaining <= 25 && remaining > 0) {
+			const upcomingStream = this.resolveStreamUrlForTrack(upcoming);
+			if (upcomingStream) {
+				this.prebufferAudioUrl(upcomingStream);
+			}
 		}
 
 		// 2. Optional Playlist Crossfade ramp (strictly bypassed inside Rock Operas & contiguous album tracks!)
@@ -895,8 +1202,9 @@ export class AudioPlayer {
 		const previousSnapshot = this.currentTrack?.id ? { ...this.currentTrack } : null;
 		const currentIsrc = (this.currentTrack.isrc || '').trim().toUpperCase();
 		const targetIsrc = (track.isrc || '').trim().toUpperCase();
+		const nextResolvedUrl = this.resolveStreamUrlForTrack(track);
 		const isSameAudioUrl = Boolean(
-			this.currentTrack.audioUrl && track.audioUrl && this.currentTrack.audioUrl === track.audioUrl
+			this.activeStreamUrl && nextResolvedUrl && this.activeStreamUrl === nextResolvedUrl
 		);
 
 		const isSameSongByIsrc = Boolean(
@@ -904,7 +1212,7 @@ export class AudioPlayer {
 				currentIsrc &&
 				targetIsrc &&
 				currentIsrc === targetIsrc &&
-				(this.currentTrack.audioUrl || this.currentTime > 0) &&
+				(this.activeStreamUrl || this.currentTrack.audioUrl || this.currentTime > 0) &&
 				!(this._audioElement && this._audioElement.ended)
 		);
 
@@ -953,11 +1261,19 @@ export class AudioPlayer {
 				this.precacheStageMedia(track.stageMedia);
 			}
 
-			if (!this.hasActiveExternalSupportLinks(this.currentTrack)) {
+			this.activeStreamUrl = this.resolveStreamUrlForTrack(this.currentTrack);
+
+		if (!this.hasActiveExternalSupportLinks(this.currentTrack)) {
 				this.showDspNudgeBanner = false;
 			}
 			if (!this.currentTrack.audioUrl && track.audioUrl) {
 				this.currentTrack.audioUrl = track.audioUrl;
+			}
+			if (track.hqAudioUrl) {
+				this.currentTrack.hqAudioUrl = track.hqAudioUrl;
+			}
+			if (!this.activeStreamUrl && nextResolvedUrl) {
+				this.activeStreamUrl = nextResolvedUrl;
 			}
 			if (track.vttUrl && track.vttUrl !== this.currentTrack.vttUrl) {
 				this.currentTrack.vttUrl = track.vttUrl;
@@ -974,8 +1290,11 @@ export class AudioPlayer {
 			return;
 		}
 
-		// Reset CORS fallback flag on fresh track load
+		// Reset CORS fallback & per-song stall state on fresh track load
 		this.corsSafeMode = false;
+		this._pendingQualitySeekTime = null;
+		this._pendingQualityAutoPlay = false;
+		this._recentWaitingTimestamps = [];
 
 		this.currentTrack = {
 			id: track.id || '',
@@ -993,6 +1312,7 @@ export class AudioPlayer {
 			artwork: track.artwork || '',
 			socialPreview: track.socialPreview || '',
 			audioUrl: track.audioUrl || '',
+			hqAudioUrl: track.hqAudioUrl || '',
 			vttUrl: track.vttUrl || '',
 			loreNote: track.loreNote || '',
 			loreNoteHtml: track.loreNoteHtml || '',
@@ -1020,6 +1340,8 @@ export class AudioPlayer {
 			hasCustomStageProduction: Boolean(track.hasCustomStageProduction),
 			stageMedia: Array.isArray(track.stageMedia) ? track.stageMedia : []
 		};
+
+		this.activeStreamUrl = this.resolveStreamUrlForTrack(this.currentTrack);
 
 		if (!this.hasActiveExternalSupportLinks(this.currentTrack)) {
 			this.showDspNudgeBanner = false;
@@ -1268,6 +1590,7 @@ export class AudioPlayer {
 			return;
 		}
 		this.pause();
+		this.activeStreamUrl = '';
 		if (this._audioElement) {
 			this._audioElement.removeAttribute('src');
 			this._audioElement.load();

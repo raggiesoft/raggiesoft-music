@@ -31,7 +31,7 @@
 	 */
 
 	import { resolve } from '$app/paths';
-	import { player, SOUND_PRESETS } from '#lib/player.svelte.js';
+	import { player, SOUND_PRESETS, STREAMING_QUALITY_MODES } from '#lib/player.svelte.js';
 	import { listenerVault, getCompanionNovelInfo } from '#lib/listenerVault.svelte.js';
 	import { formatStardustMarkdown } from '#lib/data/musicData.js';
 	import { shareManager } from '#lib/share.svelte.js';
@@ -435,6 +435,18 @@
 						</button>
 					</div>
 				{/if}
+
+				<!-- Audio Quality Quick Selector -->
+				<button
+					type="button"
+					onclick={() => player.cycleStreamingQuality()}
+					class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {player.isPlayingHighQuality
+						? 'border-emerald-500/50 bg-emerald-950/70 text-emerald-200 hover:border-emerald-400 hover:text-white'
+						: 'border-slate-700 bg-slate-800/90 text-slate-200 hover:border-blue-400 hover:text-white'}"
+					title="Switch Streaming Audio Quality ({STREAMING_QUALITY_MODES.map((m) => m.label).join(', ')})"
+				>
+					Quality: {player.activeStreamQualityBadge}
+				</button>
 
 				<!-- Sound Preset Quick Selector -->
 				<button
