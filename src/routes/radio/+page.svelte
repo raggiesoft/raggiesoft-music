@@ -192,6 +192,8 @@
 	<meta property="og:description" content={radioDescription} />
 	<meta property="og:url" content="https://music.raggiesoft.com/radio" />
 	<meta property="og:image" content="https://music.raggiesoft.com/og-radio.jpg" />
+	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-radio.jpg" />
+	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta

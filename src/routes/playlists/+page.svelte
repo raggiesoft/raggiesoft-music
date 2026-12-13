@@ -191,6 +191,11 @@
 		property="og:image"
 		content="https://assets.raggiesoft.com/engine-room-records/playlists/john-and-erin/social-preview.jpg"
 	/>
+	<meta
+		property="og:image:secure_url"
+		content="https://assets.raggiesoft.com/engine-room-records/playlists/john-and-erin/social-preview.jpg"
+	/>
+	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta property="og:image:alt" content="Story Playlists &amp; Queue Builder — The Listening Room" />

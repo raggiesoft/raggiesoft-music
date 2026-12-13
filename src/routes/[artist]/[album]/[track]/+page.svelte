@@ -373,6 +373,11 @@
 	<meta property="og:title" content={seo.ogTitle} />
 	<meta property="og:description" content={seo.description} />
 	<meta property="og:image" content={seo.socialPreview} />
+	<meta property="og:image:secure_url" content={seo.socialPreview} />
+	<meta
+		property="og:image:type"
+		content={String(seo.socialPreview).toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg'}
+	/>
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta property="og:image:alt" content="{seo.displayTitle} from {album.title} by {album.artist}" />

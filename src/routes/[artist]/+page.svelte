@@ -185,6 +185,11 @@
 	<meta property="og:title" content={seo.ogTitle} />
 	<meta property="og:description" content={seo.description} />
 	<meta property="og:image" content={artist.socialPreview} />
+	<meta property="og:image:secure_url" content={artist.socialPreview} />
+	<meta
+		property="og:image:type"
+		content={String(artist.socialPreview).toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg'}
+	/>
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta

@@ -113,6 +113,13 @@
 	<meta property="og:description" content={seoDescription} />
 	<meta property="og:url" content="https://music.raggiesoft.com/playlists/{playlist.slug}" />
 	<meta property="og:image" content={playlist.socialPreview || playlist.artwork} />
+	<meta property="og:image:secure_url" content={playlist.socialPreview || playlist.artwork} />
+	<meta
+		property="og:image:type"
+		content={String(playlist.socialPreview || playlist.artwork).toLowerCase().endsWith('.png')
+			? 'image/png'
+			: 'image/jpeg'}
+	/>
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta property="og:image:alt" content="{playlist.title} — Curated Story Playlist on The Listening Room" />
