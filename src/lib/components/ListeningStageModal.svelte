@@ -86,6 +86,7 @@
 	let stageMenuDrawerEl = $state(/** @type {HTMLElement | null} */ (null));
 	let stageMenuCloseBtnEl = $state(/** @type {HTMLButtonElement | null} */ (null));
 	let stageLyricsEl = $state(/** @type {HTMLElement | null} */ (null));
+	let chapterTimelineStripEl = $state(/** @type {HTMLElement | null} */ (null));
 	let sceneTimelineStripEl = $state(/** @type {HTMLElement | null} */ (null));
 	let visualizerCanvas = $state(/** @type {HTMLCanvasElement | null} */ (null));
 
@@ -631,6 +632,45 @@
 
 	let hasStoryCinema = $derived(stageMediaCues.length > 0);
 
+	// Build the ordered list of Story Cinema chapters across the active playback queue so
+	// multi-song Story Cinema playlists, live albums, and rock operas play and navigate
+	// like one continuous slideshow movie (Each Song = Chapter, Each Plate = Page)!
+	let storyCinemaChapters = $derived.by(() => {
+		const q = Array.isArray(player.queue) ? player.queue : [];
+		/** @type {Array<{ queueIndex: number, chapterNum: number, shortTitle: string, pageCount: number, track: any }>} */
+		const chapters = [];
+		for (let i = 0; i < q.length; i++) {
+			const item = q[i];
+			const pages = Array.isArray(item?.stageMedia) ? item.stageMedia.length : 0;
+			if (pages > 0) {
+				const rawNum = Number(item.chapterNumber || 0);
+				chapters.push({
+					queueIndex: i,
+					chapterNum: rawNum > 0 ? rawNum : chapters.length + 1,
+					shortTitle:
+						item.chapterShortTitle ||
+						musicI18n.trackTitle(item) ||
+						item.title ||
+						`Chapter ${chapters.length + 1}`,
+					pageCount: pages,
+					track: item
+				});
+			}
+		}
+		return chapters;
+	});
+
+	let activeCinemaChapterPos = $derived(
+		storyCinemaChapters.findIndex((c) => c.queueIndex === player.currentIndex)
+	);
+	let activeCinemaChapter = $derived(
+		activeCinemaChapterPos >= 0 ? storyCinemaChapters[activeCinemaChapterPos] : null
+	);
+	let isMultiChapterCinema = $derived(storyCinemaChapters.length > 1);
+	let totalStoryCinemaPages = $derived(
+		storyCinemaChapters.reduce((sum, ch) => sum + ch.pageCount, 0)
+	);
+
 	// Compute whichever Story Cinema cue matches `player.currentTime`
 	let timeSyncedSlideIdx = $derived.by(() => {
 		if (stageMediaCues.length === 0) return -1;
@@ -697,7 +737,25 @@
 		return `er-stage-motion-${preset}`;
 	}
 
-	// Keep the active timestamp pill centered in the horizontal scene strip
+	// Keep the active chapter pill centered in the horizontal chapter strip
+	$effect(() => {
+		const pos = activeCinemaChapterPos;
+		if (pos < 0 || !chapterTimelineStripEl || isFullscreenMode) return;
+		const pill = /** @type {HTMLElement | null} */ (
+			chapterTimelineStripEl.querySelector(`[data-stage-chapter-pill="${pos}"]`)
+		);
+		if (!pill) return;
+		const targetLeft = Math.max(
+			0,
+			pill.offsetLeft - chapterTimelineStripEl.clientWidth / 2 + pill.clientWidth / 2
+		);
+		chapterTimelineStripEl.scrollTo({
+			left: targetLeft,
+			behavior: prefersReducedMotion ? 'auto' : 'smooth'
+		});
+	});
+
+	// Keep the active timestamp page pill centered in the horizontal page strip
 	$effect(() => {
 		const idx = activeSlideIdx;
 		if (idx < 0 || !sceneTimelineStripEl || isFullscreenMode) return;
@@ -716,13 +774,60 @@
 	});
 
 	/**
-	 * Steps manually forward/backward across the song's Story Cinema slides.
+	 * Jumps directly to a specific Chapter (`queueIdx`) and Page (`targetPageIdx`) inside
+	 * a multi-chapter Story Cinema movie while keeping Stage View open and playing seamlessly.
+	 *
+	 * @param {number} queueIdx
+	 * @param {number} [targetPageIdx=0]
+	 */
+	function jumpToCinemaChapter(queueIdx, targetPageIdx = 0) {
+		if (queueIdx < 0 || queueIdx >= player.queue.length) return;
+		const targetTrack = player.queue[queueIdx];
+		if (!targetTrack) return;
+		manualSlideOverrideIdx = null;
+		const targetCues = Array.isArray(targetTrack.stageMedia) ? targetTrack.stageMedia : [];
+		const clampedPage =
+			targetCues.length > 0 ? Math.max(0, Math.min(targetCues.length - 1, targetPageIdx)) : 0;
+		const targetSec = Number(targetCues[clampedPage]?.start || 0);
+
+		if (queueIdx === player.currentIndex) {
+			player.seek(targetSec);
+			if (!player.isPlaying) player.play();
+		} else {
+			player.currentIndex = queueIdx;
+			player.loadTrack(targetTrack, true, true);
+			if (targetSec > 0) {
+				setTimeout(() => player.seek(targetSec), 90);
+			}
+		}
+		wakeStageControls();
+	}
+
+	/**
+	 * Steps manually forward/backward across Story Cinema pages—and when playing a
+	 * multi-chapter Story Cinema movie, turns seamlessly into the next or previous Chapter!
 	 * @param {number} delta
 	 */
 	function stepCinemaSlide(delta) {
-		if (stageMediaCues.length <= 1) return;
+		if (stageMediaCues.length === 0) return;
 		const base = activeSlideIdx >= 0 ? activeSlideIdx : 0;
-		manualSlideOverrideIdx = (base + delta + stageMediaCues.length) % stageMediaCues.length;
+		const nextIdx = base + delta;
+
+		if (isMultiChapterCinema && activeCinemaChapterPos >= 0) {
+			if (nextIdx >= stageMediaCues.length && activeCinemaChapterPos + 1 < storyCinemaChapters.length) {
+				const nextChapter = storyCinemaChapters[activeCinemaChapterPos + 1];
+				jumpToCinemaChapter(nextChapter.queueIndex, 0);
+				return;
+			}
+			if (nextIdx < 0 && activeCinemaChapterPos > 0) {
+				const prevChapter = storyCinemaChapters[activeCinemaChapterPos - 1];
+				jumpToCinemaChapter(prevChapter.queueIndex, Math.max(0, prevChapter.pageCount - 1));
+				return;
+			}
+		}
+
+		if (stageMediaCues.length <= 1) return;
+		manualSlideOverrideIdx = (nextIdx + stageMediaCues.length) % stageMediaCues.length;
 		wakeStageControls();
 	}
 
@@ -993,10 +1098,10 @@
 		} else if ((e.key === 'c' || e.key === 'C') && isFullscreenMode) {
 			e.preventDefault();
 			toggleFullscreenSubtitles();
-		} else if (e.key === '[' && stageMediaCues.length > 1) {
+				} else if (e.key === '[' && (stageMediaCues.length > 1 || isMultiChapterCinema)) {
 			e.preventDefault();
 			stepCinemaSlide(-1);
-		} else if (e.key === ']' && stageMediaCues.length > 1) {
+		} else if (e.key === ']' && (stageMediaCues.length > 1 || isMultiChapterCinema)) {
 			e.preventDefault();
 			stepCinemaSlide(1);
 		}
@@ -1147,9 +1252,18 @@
 				></span>
 				<span class="truncate text-xs font-extrabold tracking-wider text-blue-300 uppercase">
 					{#if isFullscreenMode}
-						{musicI18n.trackTitle(player.currentTrack) || 'Story Cinema'}
+						{#if isMultiChapterCinema && activeCinemaChapter}
+							Chapter {activeCinemaChapter.chapterNum}: {activeCinemaChapter.shortTitle}
+						{:else}
+							{musicI18n.trackTitle(player.currentTrack) || 'Story Cinema'}
+						{/if}
 					{:else if hasStoryCinema && activeSlideIdx >= 0}
-						Scene {activeSlideIdx + 1} of {stageMediaCues.length}
+						{#if isMultiChapterCinema && activeCinemaChapter}
+							Chapter {activeCinemaChapter.chapterNum} of {storyCinemaChapters.length} &bull; Page {activeSlideIdx +
+								1} of {stageMediaCues.length}
+						{:else}
+							Page {activeSlideIdx + 1} of {stageMediaCues.length}
+						{/if}
 					{:else}
 						Listening Stage
 					{/if}
@@ -1158,7 +1272,12 @@
 					<span
 						class="hidden shrink-0 rounded-full border border-rose-500/50 bg-rose-950/80 px-2.5 py-0.5 font-mono text-[11px] font-bold text-rose-200 sm:inline-block"
 					>
-						Scene {activeSlideIdx + 1} / {stageMediaCues.length}
+						{#if isMultiChapterCinema && activeCinemaChapter}
+							Ch. {activeCinemaChapter.chapterNum}/{storyCinemaChapters.length} &bull; Page {activeSlideIdx +
+								1}/{stageMediaCues.length}
+						{:else}
+							Page {activeSlideIdx + 1} / {stageMediaCues.length}
+						{/if}
 					</span>
 				{/if}
 				{#if isHqAlbum && !isFullscreenMode}
@@ -1418,13 +1537,15 @@
 									<span>
 										{player.currentTime > 1
 											? 'Resume Story Cinema'
-											: `Play Story Cinema (${stageMediaCues.length} ${stageMediaCues.length === 1 ? 'Scene' : 'Scenes'})`}
+											: isMultiChapterCinema
+												? `Play Story Cinema Movie (${storyCinemaChapters.length} Chapters • ${totalStoryCinemaPages} Pages)`
+												: `Play Story Cinema (${stageMediaCues.length} ${stageMediaCues.length === 1 ? 'Page' : 'Pages'})`}
 									</span>
 								</button>
 							</div>
 						{/if}
 
-						{#if stageMediaCues.length > 1}
+						{#if stageMediaCues.length > 1 || isMultiChapterCinema}
 							<div
 								inert={!effectiveControlsVisible ? true : undefined}
 								class="pointer-events-none absolute top-1/2 right-3 left-3 z-[4] flex -translate-y-1/2 items-center justify-between transition-opacity duration-300 motion-reduce:transition-none {effectiveControlsVisible
@@ -1601,7 +1722,9 @@
 											<span>
 												{player.currentTime > 1
 													? 'Resume Story Cinema'
-													: `Play Story Cinema (${stageMediaCues.length} ${stageMediaCues.length === 1 ? 'Scene' : 'Scenes'})`}
+													: isMultiChapterCinema
+														? `Play Story Cinema Movie (${storyCinemaChapters.length} Chapters • ${totalStoryCinemaPages} Pages)`
+														: `Play Story Cinema (${stageMediaCues.length} ${stageMediaCues.length === 1 ? 'Page' : 'Pages'})`}
 											</span>
 										</button>
 									</div>
@@ -1618,7 +1741,12 @@
 										<span
 											class="hidden rounded-full border border-white/20 bg-black/80 px-2.5 py-1 font-mono text-[11px] font-bold text-white backdrop-blur-md lg:inline-block"
 										>
-											Scene {activeSlideIdx + 1} of {stageMediaCues.length}
+											{#if isMultiChapterCinema && activeCinemaChapter}
+												Chapter {activeCinemaChapter.chapterNum} of {storyCinemaChapters.length} &bull; Page {activeSlideIdx +
+													1} of {stageMediaCues.length}
+											{:else}
+												Page {activeSlideIdx + 1} of {stageMediaCues.length}
+											{/if}
 										</span>
 										{#if manualSlideOverrideIdx !== null}
 											<button
@@ -1635,13 +1763,13 @@
 									</div>
 
 									<div class="flex items-center justify-end gap-1.5">
-										{#if stageMediaCues.length > 1}
+										{#if stageMediaCues.length > 1 || isMultiChapterCinema}
 											<button
 												type="button"
 												onclick={() => stepCinemaSlide(-1)}
 												class="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/25 bg-black/80 text-sm font-bold text-white backdrop-blur-md transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-												aria-label="Preview previous story scene"
-												title="Preview previous story scene ([)"
+												aria-label="Previous story page"
+												title="Previous Page ([)"
 											>
 												&larr;
 											</button>
@@ -1649,8 +1777,8 @@
 												type="button"
 												onclick={() => stepCinemaSlide(1)}
 												class="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/25 bg-black/80 text-sm font-bold text-white backdrop-blur-md transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-												aria-label="Preview next story scene"
-												title="Preview next story scene (])"
+												aria-label="Next story page"
+												title="Next Page (])"
 											>
 												&rarr;
 											</button>
@@ -1681,13 +1809,41 @@
 								</div>
 							</div>
 
-							<!-- Single-Row Horizontally Scrollable Scene Jump Strip -->
+							<!-- Continuous Movie Chapter Selector Strip (Each Song = Chapter) -->
+							{#if isMultiChapterCinema && !isCompactLandscape}
+								<div
+									bind:this={chapterTimelineStripEl}
+									class="flex w-full max-w-5xl scrollbar-thin items-center gap-1.5 overflow-x-auto py-0.5"
+									role="group"
+									aria-label="Jump to Story Cinema chapter"
+								>
+									{#each storyCinemaChapters as chItem, cPos (chItem.queueIndex)}
+										{@const isCurrentChapter = cPos === activeCinemaChapterPos}
+										<button
+											type="button"
+											data-stage-chapter-pill={cPos}
+											onclick={() => jumpToCinemaChapter(chItem.queueIndex, 0)}
+											class="min-h-8 shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCurrentChapter
+												? 'border border-amber-400/80 bg-amber-500/20 text-amber-200 shadow-sm'
+												: 'border border-slate-700 bg-slate-900/85 text-slate-300 hover:border-amber-400/60 hover:text-white'}"
+											title="Chapter {chItem.chapterNum} of {storyCinemaChapters.length}: {chItem.shortTitle} ({chItem.pageCount} {chItem.pageCount ===
+											1
+												? 'Page'
+												: 'Pages'})"
+										>
+											Ch. {chItem.chapterNum} &bull; {chItem.shortTitle}
+										</button>
+									{/each}
+								</div>
+							{/if}
+
+							<!-- Single-Row Horizontally Scrollable Page Jump Strip (Each Plate = Page in Chapter) -->
 							{#if stageMediaCues.length > 1 && !isCompactLandscape}
 								<div
 									bind:this={sceneTimelineStripEl}
 									class="flex w-full max-w-5xl scrollbar-thin items-center gap-1.5 overflow-x-auto py-0.5"
 									role="group"
-									aria-label="Jump to story scene in song"
+									aria-label="Jump to page in current chapter"
 								>
 									{#each stageMediaCues as cueItem, sIdx (sIdx)}
 										<button
@@ -1698,11 +1854,11 @@
 											activeSlideIdx
 												? 'bg-rose-600 text-white shadow-sm'
 												: 'border border-slate-600 bg-slate-900 text-slate-200 hover:border-blue-400 hover:text-white'}"
-											title="Scene {sIdx + 1} ({player.formatTime(
+											title="Page {sIdx + 1} ({player.formatTime(
 												cueItem.start || 0
 											)}) — {musicI18n.sceneKicker(cueItem) || musicI18n.sceneAlt(cueItem)}"
 										>
-											{sIdx + 1} &bull; {player.formatTime(cueItem.start || 0)}
+											Page {sIdx + 1} &bull; {player.formatTime(cueItem.start || 0)}
 										</button>
 									{/each}
 								</div>
@@ -1914,7 +2070,12 @@
 								<div class="rounded-xl border border-rose-500/40 bg-slate-950/75 p-4 shadow-md">
 									<div class="flex flex-wrap items-center justify-between gap-2">
 										<span class="text-xs font-extrabold tracking-wider text-rose-300 uppercase">
-											Scene {activeSlideIdx + 1} of {stageMediaCues.length}
+											{#if isMultiChapterCinema && activeCinemaChapter}
+												Chapter {activeCinemaChapter.chapterNum} of {storyCinemaChapters.length} &bull; Page {activeSlideIdx +
+													1} of {stageMediaCues.length}
+											{:else}
+												Page {activeSlideIdx + 1} of {stageMediaCues.length}
+											{/if}
 											{#if activeSlide.kicker}
 												&bull; {musicI18n.sceneKicker(activeSlide)}
 											{/if}

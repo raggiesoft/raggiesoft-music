@@ -24,6 +24,7 @@
 	 *    books encounter these songs in-universe.
 	 * ============================================================================
 	 */
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { player } from '#lib/player.svelte.js';
 	import { playlistManager } from '#lib/playlists.svelte.js';
@@ -55,9 +56,51 @@
 	 */
 	function playPlaylist(index = 0) {
 		if (playlist?.tracks?.length > 0) {
+			player.isShuffle = false;
 			player.loadQueue(playlist.tracks, index, true);
 		}
 	}
+
+	/**
+	 * Launches the curated playlist directly into the Full-Screen Story Cinema Stage
+	 * starting at Chapter `index + 1`, Page 1 (`0:00`) so all chapters play like a
+	 * continuous slideshow movie.
+	 * @param {number} [index=0]
+	 */
+	function launchPlaylistStoryCinema(index = 0) {
+		if (playlist?.tracks?.length > 0) {
+			player.launchStoryCinemaQueue(playlist.tracks, index, 0, true);
+		}
+	}
+
+	let playlistStoryCinemaChapterCount = $derived(
+		(playlist?.tracks || []).filter(
+			(/** @type {any} */ t) => Array.isArray(t?.stageMedia) && t.stageMedia.length > 0
+		).length
+	);
+	let playlistStoryCinemaTotalPages = $derived(
+		(playlist?.tracks || []).reduce(
+			(/** @type {number} */ sum, /** @type {any} */ t) =>
+				sum + (Array.isArray(t?.stageMedia) ? t.stageMedia.length : 0),
+			0
+		)
+	);
+
+	onMount(() => {
+		if (typeof window === 'undefined') return;
+		const params = new URLSearchParams(window.location.search);
+		const stageFlag = (params.get('stage') || '').toLowerCase();
+		if (
+			(stageFlag === '1' ||
+				stageFlag === 'true' ||
+				stageFlag === 'yes' ||
+				stageFlag === 'cinema') &&
+			playlist?.tracks?.length > 0
+		) {
+			const reqChapter = Math.max(0, (parseInt(params.get('chapter') || '1', 10) || 1) - 1);
+			player.launchStoryCinemaQueue(playlist.tracks, reqChapter, 0, false);
+		}
+	});
 
 	/**
 	 * Toggles inline lyrics & lore accordion for a track: clicking an already-open
@@ -208,6 +251,21 @@
 				/>
 
 				<div class="w-full max-w-xs space-y-2.5">
+					{#if playlistStoryCinemaChapterCount > 0}
+						<button
+							type="button"
+							onclick={() => launchPlaylistStoryCinema(0)}
+							class="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-rose-600/30 transition-all hover:bg-rose-500"
+						>
+							<svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+								<path d="M8 5v14l11-7z" />
+							</svg>
+							<span>
+								Launch Story Cinema ({playlistStoryCinemaChapterCount} Chapters &bull; {playlistStoryCinemaTotalPages} Pages)
+							</span>
+						</button>
+					{/if}
+
 					<button
 						type="button"
 						onclick={() => playPlaylist(0)}
@@ -427,6 +485,15 @@
 						</div>
 
 						<div class="flex shrink-0 flex-wrap items-center gap-2 self-end sm:self-center">
+							{#if Array.isArray(track.stageMedia) && track.stageMedia.length > 0}
+								<button
+									type="button"
+									onclick={() => launchPlaylistStoryCinema(idx)}
+									class="rounded-xl border border-rose-500/50 bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-rose-500"
+								>
+									▶ Watch Chapter {idx + 1} ({track.stageMedia.length} Pages)
+								</button>
+							{/if}
 							<a
 								href={resolve('/[artist]/[album]/[track]', {
 									artist: track.artistSlug,

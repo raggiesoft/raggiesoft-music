@@ -1481,7 +1481,7 @@ export function getRelatedArtists(currentArtistSlug, maxCount = 4) {
  * Artist Hub pages (`/[artist]`) so each band's signature widescreen slideshow
  * is spotlighted consistently:
  *   - Crimson Node        -> "The Illusion: Syntax Error" (2002-crimson-node)
- *   - The Stardust Engine -> "Escape Velocity (Ad Astra)" (2016-live-at-the-crucible)
+ *   - The Stardust Engine -> "From Blueprints to the Stars: The U.S.S. Ad Astra Story Cinema" (5-Chapter Movie)
  *   - The Paper Wall      -> "Airside Sanctuary" (2001-static-and-silence-book-2)
  *   - Mana Canvas         -> "Ocea's Theme" (1992-runebreaker-ost)
  *
@@ -1492,7 +1492,11 @@ export function getRelatedArtists(currentArtistSlug, maxCount = 4) {
  *   defaultSceneIdx: number,
  *   pillLabel: string,
  *   bookLabel: string,
- *   bookSlug: string
+ *   bookSlug: string,
+ *   playlistSlug?: string,
+ *   showcaseTitle?: string,
+ *   showcaseBadge?: string,
+ *   showcaseDescription?: string
  * }>}
  */
 export const ARTIST_STORY_CINEMA_SHOWCASES = {
@@ -1507,10 +1511,15 @@ export const ARTIST_STORY_CINEMA_SHOWCASES = {
 	},
 	'the-stardust-engine': {
 		artistSlug: 'the-stardust-engine',
-		albumSlug: '2016-live-at-the-crucible',
-		fileName: '2-01-escape-velocity-ad-astra',
-		defaultSceneIdx: 11,
-		pillLabel: 'The Stardust Engine • Escape Velocity (Live)',
+		albumSlug: '2007-lost-sounds',
+		fileName: '1-01-the-stardust-engine-alternate',
+		defaultSceneIdx: 0,
+		playlistSlug: 'ad-astra-evolution',
+		showcaseTitle: 'From Blueprints to the Stars: The U.S.S. Ad Astra Story Cinema',
+		showcaseBadge: '5-Chapter Story Cinema Movie • 63 Pages • 42:09',
+		showcaseDescription:
+			"Experience the complete five-chapter starship evolution as one continuous slideshow movie—starting at the very beginning in autumn 1986 around Aunt Martha's Progress Street basement blueprints, climbing through Draft 1 (X-1 Stardust) and Draft 2 (X-2 Stardust), retrofitting the final U.S.S. Ad Astra for Ryan's manual wheelchair in Escape Velocity, and welcoming 65,000 Forger Nation fans aboard the stadium flagship U.S.S. Aethelgard.",
+		pillLabel: 'The Stardust Engine • U.S.S. Ad Astra (5 Chapters)',
 		bookLabel: 'Escape Velocity: Ad Astra',
 		bookSlug: 'ad-astra'
 	},

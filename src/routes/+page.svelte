@@ -108,10 +108,17 @@
 	];
 
 	let activeSpotlightIdx = $state(0);
+	let showcaseChapterIdx = $state(0);
 	let showcasePreviewIdx = $state(16);
 
 	let activeSpotlightDef = $derived(
 		STORY_CINEMA_SPOTLIGHTS[activeSpotlightIdx] || STORY_CINEMA_SPOTLIGHTS[0]
+	);
+
+	let activeShowcasePlaylist = $derived(
+		activeSpotlightDef?.playlistSlug
+			? getCuratedPlaylistBySlug(activeSpotlightDef.playlistSlug, currentCatalog)
+			: null
 	);
 
 	// Count all playable Story Cinema tracks across the entire catalog for the live showcase badge
@@ -135,23 +142,49 @@
 		const def = STORY_CINEMA_SPOTLIGHTS[idx];
 		if (!def) return;
 		activeSpotlightIdx = idx;
+		showcaseChapterIdx = 0;
 		showcasePreviewIdx = def.defaultSceneIdx || 0;
 	}
 
+	/**
+	 * Switches the previewed chapter inside a multi-chapter Story Cinema Movie showcase.
+	 * @param {number} chIdx
+	 */
+	function selectShowcaseChapter(chIdx) {
+		showcaseChapterIdx = chIdx;
+		showcasePreviewIdx = 0;
+	}
+
+	let activeShowcaseChapterTrack = $derived(
+		activeShowcasePlaylist?.tracks?.length
+			? activeShowcasePlaylist.tracks[
+					Math.min(Math.max(0, showcaseChapterIdx), activeShowcasePlaylist.tracks.length - 1)
+				]
+			: null
+	);
+
 	// Resolve the active Story Cinema Showcase album & track
 	let showcaseAlbum = $derived(
-		currentCatalog.find(
-			(a) =>
-				a.artistSlug === activeSpotlightDef.artistSlug && a.slug === activeSpotlightDef.albumSlug
-		) ||
-			currentCatalog.find(
-				(a) => a.artistSlug === 'crimson-node' && a.slug === '2002-crimson-node'
-			) ||
-			currentCatalog[0]
+		activeShowcaseChapterTrack
+			? currentCatalog.find(
+					(a) =>
+						a.artistSlug === activeShowcaseChapterTrack.artistSlug &&
+						a.slug === activeShowcaseChapterTrack.albumSlug
+				) || currentCatalog[0]
+			: currentCatalog.find(
+					(a) =>
+						a.artistSlug === activeSpotlightDef.artistSlug &&
+						a.slug === activeSpotlightDef.albumSlug
+				) ||
+				currentCatalog.find(
+					(a) => a.artistSlug === 'crimson-node' && a.slug === '2002-crimson-node'
+				) ||
+				currentCatalog[0]
 	);
 
 	let showcaseTrack = $derived(
-		showcaseAlbum?.tracks?.find((t) => t.fileName === activeSpotlightDef.fileName) ||
+		activeShowcaseChapterTrack ||
+			showcaseAlbum?.tracks?.find((t) => t.fileName === activeSpotlightDef.fileName) ||
 			showcaseAlbum?.tracks?.find((t) => Array.isArray(t.stageMedia) && t.stageMedia.length > 0) ||
 			showcaseAlbum?.tracks?.[0]
 	);
@@ -226,12 +259,34 @@
 			(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
 		);
 		if (idx !== -1) {
-			player.loadQueue(queue, idx, true);
-			if (typeof seekSec === 'number' && seekSec > 0) {
-				setTimeout(() => player.seek(seekSec), 80);
-			}
-			player.toggleStage(true);
+			player.launchStoryCinemaQueue(queue, idx, seekSec, true);
 		}
+	}
+
+	/**
+	 * Launches the active Home Story Cinema Showcase:
+	 *   - When `fromBeginning` is `true` ("Launch Story Cinema & Sing Along"), multi-chapter
+	 *     Story Cinema Movies ALWAYS start at Chapter 1, Page 1 (`0:00`) and play all
+	 *     chapters continuously from start to finish!
+	 *   - When `fromBeginning` is `false` (tapping the play circle over a specific previewed
+	 *     Chapter & Page), launches the full multi-chapter movie queue at that previewed point.
+	 *
+	 * @param {boolean} [fromBeginning=true]
+	 */
+	function launchActiveHomeShowcase(fromBeginning = true) {
+		if (activeShowcasePlaylist?.tracks?.length) {
+			const startChapter = fromBeginning
+				? 0
+				: Math.min(Math.max(0, showcaseChapterIdx), activeShowcasePlaylist.tracks.length - 1);
+			const seekTo = fromBeginning ? 0 : activePreviewScene?.start || 0;
+			player.launchStoryCinemaQueue(activeShowcasePlaylist.tracks, startChapter, seekTo, true);
+			return;
+		}
+		launchSingAlongFromHome(
+			showcaseAlbum,
+			showcaseTrack,
+			fromBeginning ? 0 : activePreviewScene?.start || 0
+		);
 	}
 
 	/**
@@ -733,14 +788,24 @@
 							class="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent"
 						></div>
 
-						<!-- Top-Left Scene Badge -->
+						<!-- Top-Left Chapter & Page Badge -->
 						{#if activePreviewScene}
 							<div
 								class="absolute top-3 left-3 z-[4] flex flex-wrap items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-rose-200 backdrop-blur-md"
 							>
 								<span>
-									Scene {Math.min(showcasePreviewIdx + 1, showcaseScenes.length)} of
-									{showcaseScenes.length}
+									{#if activeShowcasePlaylist?.tracks?.length}
+										Chapter {Math.min(
+											showcaseChapterIdx + 1,
+											activeShowcasePlaylist.tracks.length
+										)} of {activeShowcasePlaylist.tracks.length} &bull; Page {Math.min(
+											showcasePreviewIdx + 1,
+											showcaseScenes.length
+										)} of {showcaseScenes.length}
+									{:else}
+										Page {Math.min(showcasePreviewIdx + 1, showcaseScenes.length)} of
+										{showcaseScenes.length}
+									{/if}
 								</span>
 								<span class="text-slate-500" aria-hidden="true">&bull;</span>
 								<span class="font-mono text-white">
@@ -768,14 +833,9 @@
 
 							<button
 								type="button"
-								onclick={() =>
-									launchSingAlongFromHome(
-										showcaseAlbum,
-										showcaseTrack,
-										activePreviewScene?.start || 0
-									)}
+								onclick={() => launchActiveHomeShowcase(false)}
 								class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white shadow-xl shadow-rose-600/40 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-400"
-								aria-label="Play {showcaseTrack.title} in full-screen Story Cinema from this scene"
+								aria-label="Play {showcaseTrack.title} in full-screen Story Cinema from this page"
 							>
 								<svg
 									class="h-6 w-6 translate-x-0.5 fill-current"
@@ -788,12 +848,36 @@
 						</div>
 					</div>
 
-					<!-- Interactive 15-Scene Filmstrip Preview (horizontally scrollable so 15 thumbnails stay crisp!) -->
+					<!-- Interactive Chapter Selector Strip (when the active showcase is a multi-chapter Story Cinema Movie) -->
+					{#if activeShowcasePlaylist?.tracks?.length}
+						<div
+							class="flex scrollbar-thin items-center gap-1.5 overflow-x-auto pb-0.5"
+							role="tablist"
+							aria-label="Preview chapters in {activeShowcasePlaylist.title}"
+						>
+							{#each activeShowcasePlaylist.tracks as chTrack, cIdx (chTrack.id + '-' + cIdx)}
+								<button
+									type="button"
+									role="tab"
+									aria-selected={showcaseChapterIdx === cIdx}
+									onclick={() => selectShowcaseChapter(cIdx)}
+									class="shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 {showcaseChapterIdx ===
+									cIdx
+										? 'border-amber-400/80 bg-amber-500/20 text-amber-200 shadow-sm'
+										: 'border-slate-800 bg-slate-950/75 text-slate-300 hover:border-amber-400/50 hover:text-white'}"
+								>
+									Ch. {cIdx + 1} &bull; {chTrack.chapterShortTitle || musicI18n.trackTitle(chTrack)}
+								</button>
+							{/each}
+						</div>
+					{/if}
+
+					<!-- Interactive Page Filmstrip Preview (horizontally scrollable so thumbnails stay crisp!) -->
 					{#if showcaseScenes.length > 1}
 						<div
 							class="flex scrollbar-thin items-center gap-2 overflow-x-auto pb-1"
 							role="tablist"
-							aria-label="Preview Story Cinema scenes for {showcaseTrack.title}"
+							aria-label="Preview Story Cinema pages for {showcaseTrack.title}"
 						>
 							{#each showcaseScenes as scene, idx (idx)}
 								<button
@@ -805,7 +889,7 @@
 									idx
 										? 'border-rose-400 ring-2 ring-rose-500/40'
 										: 'border-slate-800 opacity-70 hover:border-slate-600 hover:opacity-100'}"
-									title="Preview Scene {idx + 1} ({player.formatTime(
+									title="Preview Page {idx + 1} ({player.formatTime(
 										scene.start
 									)}) — {scene.kicker || scene.alt}"
 								>
@@ -837,7 +921,8 @@
 							<span
 								class="rounded-full border border-rose-500/45 bg-rose-950/75 px-3 py-1 text-[11px] font-extrabold tracking-wider text-rose-200 uppercase"
 							>
-								Story Cinema Showcase &bull; {showcaseScenes.length || 7} Scenes
+								{activeSpotlightDef.showcaseBadge ||
+									`Story Cinema Showcase • ${showcaseScenes.length || 7} Pages`}
 							</span>
 							<span
 								class="rounded-full border border-emerald-500/35 bg-emerald-950/60 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300"
@@ -851,16 +936,27 @@
 								id="home-story-cinema-showcase-heading"
 								class="text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl"
 							>
-								<a
-									href={resolve('/[artist]/[album]/[track]', {
-										artist: showcaseAlbum.artistSlug,
-										album: showcaseAlbum.slug,
-										track: showcaseTrack.slug
-									})}
-									class="transition-colors hover:text-rose-300"
-								>
-									{musicI18n.trackTitle(showcaseTrack)}
-								</a>
+								{#if activeShowcasePlaylist}
+									<a
+										href={resolve('/playlists/[slug]', {
+											slug: activeShowcasePlaylist.slug
+										})}
+										class="transition-colors hover:text-rose-300"
+									>
+										{activeSpotlightDef.showcaseTitle || activeShowcasePlaylist.title}
+									</a>
+								{:else}
+									<a
+										href={resolve('/[artist]/[album]/[track]', {
+											artist: showcaseAlbum.artistSlug,
+											album: showcaseAlbum.slug,
+											track: showcaseTrack.slug
+										})}
+										class="transition-colors hover:text-rose-300"
+									>
+										{musicI18n.trackTitle(showcaseTrack)}
+									</a>
+								{/if}
 							</h2>
 							<p class="mt-1 text-sm font-semibold text-slate-300">
 								<a
@@ -870,22 +966,36 @@
 									{showcaseAlbum.artist}
 								</a>
 								<span class="text-slate-500">&bull;</span>
-								<a
-									href={resolve('/[artist]/[album]', {
-										artist: showcaseAlbum.artistSlug,
-										album: showcaseAlbum.slug
-									})}
-									class="hover:text-white hover:underline"
-								>
-									{showcaseAlbum.title} ({showcaseAlbum.year})
-								</a>
-								<span class="text-slate-500">&bull;</span>
-								<span class="font-mono text-xs text-slate-400">{showcaseTrack.duration}</span>
+								{#if activeShowcasePlaylist}
+									<span>
+										Chapter {showcaseChapterIdx + 1}: {musicI18n.trackTitle(showcaseTrack)}{showcaseTrack.version
+											? ` (${showcaseTrack.version})`
+											: ''}
+									</span>
+									<span class="text-slate-500">&bull;</span>
+									<span class="font-mono text-xs text-slate-400">
+										{activeShowcasePlaylist.formattedDuration}
+									</span>
+								{:else}
+									<a
+										href={resolve('/[artist]/[album]', {
+											artist: showcaseAlbum.artistSlug,
+											album: showcaseAlbum.slug
+										})}
+										class="hover:text-white hover:underline"
+									>
+										{showcaseAlbum.title} ({showcaseAlbum.year})
+									</a>
+									<span class="text-slate-500">&bull;</span>
+									<span class="font-mono text-xs text-slate-400">{showcaseTrack.duration}</span>
+								{/if}
 							</p>
 						</div>
 
 						<p class="line-clamp-4 text-sm leading-relaxed text-slate-300">
-							{#if showcaseTrack.loreNote}
+							{#if activeSpotlightDef.showcaseDescription}
+								{activeSpotlightDef.showcaseDescription}
+							{:else if showcaseTrack.loreNote}
 								{musicI18n.trackLoreText(showcaseTrack)}
 							{:else}
 								{musicI18n.t(
@@ -899,25 +1009,40 @@
 						<div class="flex flex-wrap items-center gap-2.5">
 							<button
 								type="button"
-								onclick={() => launchSingAlongFromHome(showcaseAlbum, showcaseTrack, 0)}
+								onclick={() => launchActiveHomeShowcase(true)}
 								class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-rose-600/30 transition-all hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
 							>
 								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								<span>Launch Story Cinema &amp; Sing Along</span>
+								<span>
+									{activeShowcasePlaylist
+										? 'Launch Story Cinema Movie (Ch. 1)'
+										: 'Launch Story Cinema & Sing Along'}
+								</span>
 							</button>
 
-							<a
-								href={resolve('/[artist]/[album]/[track]', {
-									artist: showcaseAlbum.artistSlug,
-									album: showcaseAlbum.slug,
-									track: showcaseTrack.slug
-								})}
-								class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-rose-400/60 hover:bg-slate-800 hover:text-white sm:text-sm"
-							>
-								<span>Song &amp; Storyboard &rarr;</span>
-							</a>
+							{#if activeShowcasePlaylist}
+								<a
+									href={resolve('/playlists/[slug]', {
+										slug: activeShowcasePlaylist.slug
+									})}
+									class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-rose-400/60 hover:bg-slate-800 hover:text-white sm:text-sm"
+								>
+									<span>All {activeShowcasePlaylist.tracks.length} Chapters &rarr;</span>
+								</a>
+							{:else}
+								<a
+									href={resolve('/[artist]/[album]/[track]', {
+										artist: showcaseAlbum.artistSlug,
+										album: showcaseAlbum.slug,
+										track: showcaseTrack.slug
+									})}
+									class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-rose-400/60 hover:bg-slate-800 hover:text-white sm:text-sm"
+								>
+									<span>Song &amp; Storyboard &rarr;</span>
+								</a>
+							{/if}
 
 							<button
 								type="button"

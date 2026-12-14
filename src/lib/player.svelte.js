@@ -544,7 +544,18 @@ export class AudioPlayer {
 		sungLanguage: 'en-US',
 		i18n: /** @type {Record<string, any> | undefined} */ (undefined),
 		hasCustomStageProduction: false,
-		stageMedia: /** @type {Array<any>} */ ([])
+		stageMedia: /** @type {Array<any>} */ ([]),
+		playlistSlug: '',
+		playlistTitle: '',
+		isStoryCinemaMovie: false,
+		chapterNumber: 0,
+		totalChapters: 0,
+		chapterShortTitle: '',
+		actLabel: '',
+		chapterTitle: '',
+		chapterUrl: '',
+		storySummary: '',
+		pov: ''
 	});
 
 	// Active playback queue & current track index
@@ -1290,7 +1301,8 @@ export class AudioPlayer {
 		const remaining = this.duration > 0 ? this.duration - newTime : Infinity;
 		const upcoming = this.peekUpcomingTrack();
 
-		// 1. Pre-buffer upcoming audio stream in the active quality tier so transition is instant
+		// 1. Pre-buffer upcoming audio stream AND opening Story Cinema pages in the final 25s
+		// so chapter-to-chapter movie transitions cut instantaneously with zero flicker!
 		if (
 			upcoming &&
 			(upcoming.audioUrl || upcoming.hqAudioUrl) &&
@@ -1300,6 +1312,9 @@ export class AudioPlayer {
 			const upcomingStream = this.resolveStreamUrlForTrack(upcoming);
 			if (upcomingStream) {
 				this.prebufferAudioUrl(upcomingStream);
+			}
+			if (Array.isArray(upcoming.stageMedia) && upcoming.stageMedia.length > 0) {
+				this.precacheStageMedia(upcoming.stageMedia.slice(0, 4));
 			}
 		}
 
@@ -1337,6 +1352,10 @@ export class AudioPlayer {
 	isContiguousAlbumOrOperaPair(curr, next) {
 		if (!curr || !next) return false;
 		if (curr.isRockOpera || next.isRockOpera) return true;
+		if (curr.isStoryCinemaMovie || next.isStoryCinemaMovie) return true;
+		if (curr.playlistSlug && curr.playlistSlug === next.playlistSlug && !this.isShuffle) {
+			return true;
+		}
 		if (curr.rockOperaSetId && curr.rockOperaSetId === next.rockOperaSetId) return true;
 		if (curr.radioBlockTitle && curr.radioBlockTitle === next.radioBlockTitle) return true;
 		if (
@@ -1577,6 +1596,17 @@ export class AudioPlayer {
 				track.sungLanguage || this.currentTrack.sungLanguage || 'en-US';
 			this.currentTrack.i18n = track.i18n || this.currentTrack.i18n;
 			this.currentTrack.hasCustomStageProduction = Boolean(track.hasCustomStageProduction);
+			this.currentTrack.playlistSlug = track.playlistSlug || '';
+			this.currentTrack.playlistTitle = track.playlistTitle || '';
+			this.currentTrack.isStoryCinemaMovie = Boolean(track.isStoryCinemaMovie);
+			this.currentTrack.chapterNumber = Number(track.chapterNumber || 0);
+			this.currentTrack.totalChapters = Number(track.totalChapters || 0);
+			this.currentTrack.chapterShortTitle = track.chapterShortTitle || '';
+			this.currentTrack.actLabel = track.actLabel || '';
+			this.currentTrack.chapterTitle = track.chapterTitle || '';
+			this.currentTrack.chapterUrl = track.chapterUrl || '';
+			this.currentTrack.storySummary = track.storySummary || '';
+			this.currentTrack.pov = track.pov || '';
 			if (Array.isArray(track.stageMedia) && track.stageMedia.length > 0) {
 				this.currentTrack.stageMedia = track.stageMedia;
 				this.precacheStageMedia(track.stageMedia);
@@ -1661,7 +1691,18 @@ export class AudioPlayer {
 			sungLanguage: track.sungLanguage || 'en-US',
 			i18n: track.i18n || undefined,
 			hasCustomStageProduction: Boolean(track.hasCustomStageProduction),
-			stageMedia: Array.isArray(track.stageMedia) ? track.stageMedia : []
+			stageMedia: Array.isArray(track.stageMedia) ? track.stageMedia : [],
+			playlistSlug: track.playlistSlug || '',
+			playlistTitle: track.playlistTitle || '',
+			isStoryCinemaMovie: Boolean(track.isStoryCinemaMovie),
+			chapterNumber: Number(track.chapterNumber || 0),
+			totalChapters: Number(track.totalChapters || 0),
+			chapterShortTitle: track.chapterShortTitle || '',
+			actLabel: track.actLabel || '',
+			chapterTitle: track.chapterTitle || '',
+			chapterUrl: track.chapterUrl || '',
+			storySummary: track.storySummary || '',
+			pov: track.pov || ''
 		};
 
 		this.activeStreamUrl = this.resolveStreamUrlForTrack(this.currentTrack);
@@ -1752,6 +1793,27 @@ export class AudioPlayer {
 		if (trackList[startIndex]) {
 			this.loadTrack(trackList[startIndex], autoPlay);
 		}
+	}
+
+	/**
+	 * Launches a multi-chapter Story Cinema slideshow movie (or Story Cinema album/playlist)
+	 * in strict sequential chapter order (`isShuffle = false`), starting at `startIndex`
+	 * (defaults to `0` — the very beginning!) and opening the Full-Screen Story Cinema Stage.
+	 *
+	 * @param {Array<any>} trackList
+	 * @param {number} [startIndex=0]
+	 * @param {number | null} [seekSec=null]
+	 * @param {boolean} [autoPlay=true]
+	 */
+	launchStoryCinemaQueue(trackList, startIndex = 0, seekSec = null, autoPlay = true) {
+		if (!Array.isArray(trackList) || trackList.length === 0) return;
+		const safeIdx = Math.max(0, Math.min(trackList.length - 1, startIndex));
+		this.isShuffle = false;
+		this.loadQueue(trackList, safeIdx, autoPlay);
+		if (typeof seekSec === 'number' && seekSec > 0) {
+			setTimeout(() => this.seek(seekSec), 80);
+		}
+		this.toggleStage(true);
 	}
 
 	/**

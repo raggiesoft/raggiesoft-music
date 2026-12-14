@@ -33,9 +33,11 @@
 	import { player } from '#lib/player.svelte.js';
 	import {
 		albumTypeDefinitions,
+		allAlbums,
 		formatAlbumQueue,
 		formatReleaseDate
 	} from '#lib/data/musicData.js';
+	import { getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
 	import { buildArtistJsonLdScript, buildArtistSeoMeta, ensureRealWorldDate } from '#lib/seo.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
@@ -57,13 +59,41 @@
 	let seo = $derived(buildArtistSeoMeta(artist));
 	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 
-	// Interactive preview scene index for the band's flagship Story Cinema Showcase card
+	// Interactive preview chapter & page indices for the band's flagship Story Cinema Showcase card
+	let artistShowcaseChapterIdx = $state(0);
 	let artistShowcaseSceneIdx = $state(0);
 	$effect(() => {
+		artistShowcaseChapterIdx = 0;
 		artistShowcaseSceneIdx = showcaseSlideshow ? showcaseSlideshow.defaultSceneIdx : 0;
 	});
+	let artistShowcasePlaylist = $derived(
+		showcaseSlideshow?.definition?.playlistSlug
+			? getCuratedPlaylistBySlug(showcaseSlideshow.definition.playlistSlug, allAlbums)
+			: null
+	);
+	let activeArtistShowcaseTrack = $derived(
+		artistShowcasePlaylist?.tracks?.length
+			? artistShowcasePlaylist.tracks[
+					Math.min(
+						Math.max(0, artistShowcaseChapterIdx),
+						artistShowcasePlaylist.tracks.length - 1
+					)
+				]
+			: showcaseSlideshow?.track || null
+	);
+	let activeArtistShowcaseAlbum = $derived(
+		activeArtistShowcaseTrack && artistShowcasePlaylist
+			? allAlbums.find(
+					(a) =>
+						a.artistSlug === activeArtistShowcaseTrack.artistSlug &&
+						a.slug === activeArtistShowcaseTrack.albumSlug
+				) || showcaseSlideshow?.album
+			: showcaseSlideshow?.album || null
+	);
 	let artistShowcaseScenes = $derived(
-		Array.isArray(showcaseSlideshow?.track?.stageMedia) ? showcaseSlideshow.track.stageMedia : []
+		Array.isArray(activeArtistShowcaseTrack?.stageMedia)
+			? activeArtistShowcaseTrack.stageMedia
+			: []
 	);
 	let activeArtistShowcaseScene = $derived(
 		artistShowcaseScenes.length > 0
@@ -190,18 +220,25 @@
 	 * @param {import('#lib/data/musicData.js').Track} track
 	 * @param {number | null} [seekSec=null]
 	 */
-	function launchArtistShowcaseStage(album, track, seekSec = null) {
+	function launchArtistShowcaseStage(album, track, seekSec = null, fromBeginning = true) {
+		if (artistShowcasePlaylist?.tracks?.length) {
+			const startChapter = fromBeginning
+				? 0
+				: Math.min(
+						Math.max(0, artistShowcaseChapterIdx),
+						artistShowcasePlaylist.tracks.length - 1
+					);
+			const targetSeek = fromBeginning ? 0 : seekSec || 0;
+			player.launchStoryCinemaQueue(artistShowcasePlaylist.tracks, startChapter, targetSeek, true);
+			return;
+		}
 		if (!album || !track?.isPlayable || !track.audioUrl) return;
 		const queue = formatAlbumQueue(album);
 		const qIdx = queue.findIndex(
 			(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
 		);
 		if (qIdx !== -1) {
-			player.loadQueue(queue, qIdx, true);
-			if (typeof seekSec === 'number' && seekSec > 0) {
-				setTimeout(() => player.seek(seekSec), 80);
-			}
-			player.toggleStage(true);
+			player.launchStoryCinemaQueue(queue, qIdx, fromBeginning ? 0 : seekSec, true);
 		}
 	}
 
@@ -488,9 +525,10 @@
 	<!-- =================================================================== -->
 	<!-- FLAGSHIP STORY CINEMA SHOWCASE FOR THIS BAND                        -->
 	<!-- =================================================================== -->
-	{#if showcaseSlideshow && activeFilterCount === 0}
-		{@const scAlbum = showcaseSlideshow.album}
-		{@const scTrack = showcaseSlideshow.track}
+	{#if showcaseSlideshow && activeArtistShowcaseAlbum && activeArtistShowcaseTrack && activeFilterCount === 0}
+		{@const scAlbum = activeArtistShowcaseAlbum}
+		{@const scTrack = activeArtistShowcaseTrack}
+		{@const scDef = showcaseSlideshow.definition}
 		<section
 			aria-labelledby="artist-story-cinema-showcase-heading"
 			class="relative overflow-hidden rounded-3xl border border-rose-500/35 bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-rose-950/30 p-5 shadow-2xl sm:p-8"
@@ -542,8 +580,18 @@
 								class="absolute top-3 left-3 z-[4] flex flex-wrap items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-rose-200 backdrop-blur-md"
 							>
 								<span>
-									Scene {Math.min(artistShowcaseSceneIdx + 1, artistShowcaseScenes.length)} of
-									{artistShowcaseScenes.length}
+									{#if artistShowcasePlaylist?.tracks?.length}
+										Chapter {Math.min(
+											artistShowcaseChapterIdx + 1,
+											artistShowcasePlaylist.tracks.length
+										)} of {artistShowcasePlaylist.tracks.length} &bull; Page {Math.min(
+											artistShowcaseSceneIdx + 1,
+											artistShowcaseScenes.length
+										)} of {artistShowcaseScenes.length}
+									{:else}
+										Page {Math.min(artistShowcaseSceneIdx + 1, artistShowcaseScenes.length)} of
+										{artistShowcaseScenes.length}
+									{/if}
 								</span>
 								<span class="text-slate-500" aria-hidden="true">&bull;</span>
 								<span class="font-mono text-white">
@@ -574,10 +622,11 @@
 									launchArtistShowcaseStage(
 										scAlbum,
 										scTrack,
-										activeArtistShowcaseScene?.start || 0
+										activeArtistShowcaseScene?.start || 0,
+										false
 									)}
 								class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white shadow-xl shadow-rose-600/40 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-400"
-								aria-label="Play {scTrack.title} in full-screen Story Cinema from this scene"
+								aria-label="Play {scTrack.title} in full-screen Story Cinema from this page"
 							>
 								<svg
 									class="h-6 w-6 translate-x-0.5 fill-current"
@@ -590,11 +639,37 @@
 						</div>
 					</div>
 
+					{#if artistShowcasePlaylist?.tracks?.length}
+						<div
+							class="flex scrollbar-thin items-center gap-1.5 overflow-x-auto pb-0.5"
+							role="tablist"
+							aria-label="Preview chapters in {artistShowcasePlaylist.title}"
+						>
+							{#each artistShowcasePlaylist.tracks as chTrack, cIdx (chTrack.id + '-' + cIdx)}
+								<button
+									type="button"
+									role="tab"
+									aria-selected={artistShowcaseChapterIdx === cIdx}
+									onclick={() => {
+										artistShowcaseChapterIdx = cIdx;
+										artistShowcaseSceneIdx = 0;
+									}}
+									class="shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 {artistShowcaseChapterIdx ===
+									cIdx
+										? 'border-amber-400/80 bg-amber-500/20 text-amber-200 shadow-sm'
+										: 'border-slate-800 bg-slate-950/75 text-slate-300 hover:border-amber-400/50 hover:text-white'}"
+								>
+									Ch. {cIdx + 1} &bull; {chTrack.chapterShortTitle || musicI18n.trackTitle(chTrack)}
+								</button>
+							{/each}
+						</div>
+					{/if}
+
 					{#if artistShowcaseScenes.length > 1}
 						<div
 							class="flex scrollbar-thin items-center gap-2 overflow-x-auto pb-1"
 							role="tablist"
-							aria-label="Preview Story Cinema scenes for {scTrack.title}"
+							aria-label="Preview Story Cinema pages for {scTrack.title}"
 						>
 							{#each artistShowcaseScenes as scene, idx (idx)}
 								<button
@@ -606,7 +681,7 @@
 									idx
 										? 'border-rose-400 ring-2 ring-rose-500/40'
 										: 'border-slate-800 opacity-70 hover:border-slate-600 hover:opacity-100'}"
-									title="Preview Scene {idx + 1} ({player.formatTime(
+									title="Preview Page {idx + 1} ({player.formatTime(
 										scene.start
 									)}) — {scene.kicker || scene.alt}"
 								>
@@ -638,7 +713,8 @@
 							<span
 								class="rounded-full border border-rose-500/45 bg-rose-950/75 px-3 py-1 text-[11px] font-extrabold tracking-wider text-rose-200 uppercase"
 							>
-								{artist.name} Showcase &bull; {artistShowcaseScenes.length} Scenes
+								{scDef.showcaseBadge ||
+									`${artist.name} Showcase • ${artistShowcaseScenes.length} Pages`}
 							</span>
 							{#if scTrack.vttUrl}
 								<span
@@ -654,33 +730,60 @@
 								id="artist-story-cinema-showcase-heading"
 								class="text-2xl font-black tracking-tight text-white sm:text-3xl"
 							>
-								<a
-									href={resolve('/[artist]/[album]/[track]', {
-										artist: scAlbum.artistSlug,
-										album: scAlbum.slug,
-										track: scTrack.slug
-									})}
-									class="transition-colors hover:text-rose-300"
-								>
-									{musicI18n.trackTitle(scTrack)}
-								</a>
+								{#if artistShowcasePlaylist}
+									<a
+										href={resolve('/playlists/[slug]', {
+											slug: artistShowcasePlaylist.slug
+										})}
+										class="transition-colors hover:text-rose-300"
+									>
+										{scDef.showcaseTitle || artistShowcasePlaylist.title}
+									</a>
+								{:else}
+									<a
+										href={resolve('/[artist]/[album]/[track]', {
+											artist: scAlbum.artistSlug,
+											album: scAlbum.slug,
+											track: scTrack.slug
+										})}
+										class="transition-colors hover:text-rose-300"
+									>
+										{musicI18n.trackTitle(scTrack)}
+									</a>
+								{/if}
 							</h2>
 							<p class="mt-1 text-sm font-semibold text-slate-300">
-								<a
-									href={resolve('/[artist]/[album]', {
-										artist: scAlbum.artistSlug,
-										album: scAlbum.slug
-									})}
-									class="font-bold text-rose-300 hover:underline"
-								>
-									{scAlbum.title} ({scAlbum.year})
-								</a>
-								<span class="text-slate-500">&bull;</span>
-								<span class="font-mono text-xs text-slate-400">{scTrack.duration}</span>
+								{#if artistShowcasePlaylist}
+									<span class="font-bold text-rose-300">
+										Chapter {artistShowcaseChapterIdx + 1}: {musicI18n.trackTitle(scTrack)}{scTrack.version
+											? ` (${scTrack.version})`
+											: ''}
+									</span>
+									<span class="text-slate-500">&bull;</span>
+									<span class="font-mono text-xs text-slate-400">
+										{artistShowcasePlaylist.formattedDuration}
+									</span>
+								{:else}
+									<a
+										href={resolve('/[artist]/[album]', {
+											artist: scAlbum.artistSlug,
+											album: scAlbum.slug
+										})}
+										class="font-bold text-rose-300 hover:underline"
+									>
+										{scAlbum.title} ({scAlbum.year})
+									</a>
+									<span class="text-slate-500">&bull;</span>
+									<span class="font-mono text-xs text-slate-400">{scTrack.duration}</span>
+								{/if}
 							</p>
 						</div>
 
-						{#if scTrack.loreNote}
+						{#if scDef.showcaseDescription}
+							<p class="line-clamp-4 text-sm leading-relaxed text-slate-300">
+								{scDef.showcaseDescription}
+							</p>
+						{:else if scTrack.loreNote}
 							<p class="line-clamp-4 text-sm leading-relaxed text-slate-300">
 								{musicI18n.trackLoreText(scTrack)}
 							</p>
@@ -690,25 +793,40 @@
 					<div class="flex flex-wrap items-center gap-2.5 pt-1">
 						<button
 							type="button"
-							onclick={() => launchArtistShowcaseStage(scAlbum, scTrack, 0)}
+							onclick={() => launchArtistShowcaseStage(scAlbum, scTrack, 0, true)}
 							class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-rose-600/30 transition-all hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
 						>
 							<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
 								<path d="M8 5v14l11-7z" />
 							</svg>
-							<span>Launch Story Cinema &amp; Sing Along</span>
+							<span>
+								{artistShowcasePlaylist
+									? 'Launch Story Cinema Movie (Ch. 1)'
+									: 'Launch Story Cinema & Sing Along'}
+							</span>
 						</button>
 
-						<a
-							href={resolve('/[artist]/[album]/[track]', {
-								artist: scAlbum.artistSlug,
-								album: scAlbum.slug,
-								track: scTrack.slug
-							})}
-							class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-rose-400/60 hover:bg-slate-800 hover:text-white sm:text-sm"
-						>
-							<span>Song &amp; Storyboard &rarr;</span>
-						</a>
+						{#if artistShowcasePlaylist}
+							<a
+								href={resolve('/playlists/[slug]', {
+									slug: artistShowcasePlaylist.slug
+								})}
+								class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-rose-400/60 hover:bg-slate-800 hover:text-white sm:text-sm"
+							>
+								<span>All {artistShowcasePlaylist.tracks.length} Chapters &rarr;</span>
+							</a>
+						{:else}
+							<a
+								href={resolve('/[artist]/[album]/[track]', {
+									artist: scAlbum.artistSlug,
+									album: scAlbum.slug,
+									track: scTrack.slug
+								})}
+								class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-rose-400/60 hover:bg-slate-800 hover:text-white sm:text-sm"
+							>
+								<span>Song &amp; Storyboard &rarr;</span>
+							</a>
+						{/if}
 
 						<button
 							type="button"

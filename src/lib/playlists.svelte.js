@@ -55,6 +55,7 @@ const STORAGE_KEY = 'engine_room_user_playlists_v1';
  * @property {string} albumSlug - Canonical album slug (e.g., `'2004-progress-street'`).
  * @property {string} trackId - Track identifier within the album (e.g., `'1-03'`).
  * @property {string} [actLabel] - Narrative act or chapter badge (e.g., `'Act I • Chapter 1, Scene 1'`).
+ * @property {string} [chapterShortTitle] - Concise pill label for the Story Cinema Stage Chapter Strip (e.g., `'Blueprints (1986)'`).
  * @property {string} [chapterTitle] - Corresponding book chapter/scene title.
  * @property {string} [chapterUrl] - Direct deep link to the corresponding book chapter on `books.raggiesoft.com`.
  * @property {string} [storySummary] - Narrative context explaining what happens in this song within the playlist arc.
@@ -72,6 +73,7 @@ const STORAGE_KEY = 'engine_room_user_playlists_v1';
  * @property {string} artistSlug - Primary artist slug for navigation.
  * @property {string} year - In-universe publication / timeline coverage.
  * @property {string} badge - Category badge label.
+ * @property {boolean} [isStoryCinemaMovie] - `true` when every track in this playlist is a sequential chapter in a continuous Story Cinema slideshow movie.
  * @property {string} artwork - 1:1 square cover image URL on `assets.raggiesoft.com`.
  * @property {string} socialPreview - 16:9 OpenGraph banner image URL on `assets.raggiesoft.com`.
  * @property {string} description - Short summary for cards and OpenGraph tags.
@@ -88,6 +90,118 @@ const STORAGE_KEY = 'engine_room_user_playlists_v1';
  * @type {CuratedPlaylist[]}
  */
 export const curatedPlaylists = [
+	{
+		slug: 'ad-astra-evolution',
+		title: 'From Blueprints to the Stars: The U.S.S. Ad Astra Story Cinema',
+		ogTitle: 'U.S.S. Ad Astra Story Cinema Movie — The Stardust Engine',
+		ogDescription:
+			'Watch the 5-chapter, 63-page Story Cinema movie tracing U.S.S. Ad Astra from 1986 basement blueprints to Caelum-IV.',
+		subtitle: 'A Five-Chapter Continuous Story Cinema Movie (63 Synchronized Pages • 1986–2016)',
+		curator: "The Stardust Engine (Ryan, Cassidy, Holly, Evan & Tyler)",
+		artistSlug: 'the-stardust-engine',
+		year: '1986–2016 (5 Chapters • 63 Pages • 42 min 9 sec)',
+		badge: 'Official 5-Chapter Story Cinema Movie',
+		isStoryCinemaMovie: true,
+		artwork:
+			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/cover.jpg',
+		socialPreview:
+			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg',
+		description:
+			"Experience the complete five-chapter aerospace evolution of the U.S.S. Ad Astra and U.S.S. Aethelgard as one continuous 42-minute Story Cinema slideshow movie—beginning in autumn 1986 around the drafting table in Aunt Martha's Progress Street NE basement recording studio, rolling out the riveted-aluminum sub-orbital Draft 1 (X-1 Stardust), calibrating orbital zero-gravity resonance in Draft 2 (X-2 Stardust), retrofitting the production cruiser U.S.S. Ad Astra for Ryan's manual wheelchair in Escape Velocity, and welcoming 65,000 Forger Nation fans aboard the stadium-scale flagship U.S.S. Aethelgard.",
+		storyParagraphs: [
+			"Before a single bulkhead was riveted or a single thruster ignited beneath the Appalachian ridges, the dream of reaching Caelum-IV began on blue cyanotype paper down the wooden basement stairs of Aunt Martha's farmhouse on Progress Street NE. In autumn 1986—inside the family's original basement recording studio beside the upright piano, the humming dehumidifier, Tyler's drum kit on the rug, and five ceramic mugs of hot chocolate—Ryan, Cassidy, Holly, Tyler, and Evan drew up their very first starship blueprints around Holly's one-dollar family partnership agreement ('The Stardust Engine [The Rejected Mix]').",
+			"Across the next two chapters, those basement drawings take flight in two pre-1990 aerospace prototypes: first as the raw, riveted brushed-aluminum sub-orbital testbed Draft 1 ('X-1 Stardust' on 1987's 'The Stardust Engine'), punching past the 100 km Kármán line over Blacksburg; and then as the sleek two-tone swept-wing orbital testbed Draft 2 ('X-2 Stardust' on 'The Stardust Engine [Cosmic Tidal Lock Mix]'), where the five cousins experience weightless 0.00G cabin flight for the first time, test Cassidy's Mark I cyan Harmonic Continuum ring in cislunar tidal lock, and lock onto a distant signal from Vespera and Caelum-IV.",
+			"After Ryan's December 1990 spinal cord injury, the family unbolts the prototype's center seat and retrofits the final five-person production survey cruiser—U.S.S. Ad Astra (Registry ERR-1996)—with four-point aerospace diamond-plate wheelchair tie-downs, a zero-lip aft boarding ramp, and 0.88G sanctuary calibration ('Escape Velocity [Ad Astra] [Full Suite]'). Twenty years later, on May 21, 2016, the five cousins return to Blacksburg aboard the stadium-scale glass-domed flagship U.S.S. Aethelgard (Registry ERR-2016) to carry sophomore Jordan Fuller, his family, and all 65,000 Forger Nation fans across the exact deep-space voyage they pioneered together ('Escape Velocity [Ad Astra] [Live at the Crucible]')."
+		],
+		loreUrl: 'https://stardust.raggiesoft.com/story/ad-astra',
+		bookUrl: 'https://books.raggiesoft.com/ad-astra',
+		hubBookUrl: 'https://books.raggiesoft.com/stardust-engine',
+		crossUniverseLinks: [
+			{
+				label: 'Ocean View Archives • Cosmic Canon',
+				title: 'Escape Velocity: Ad Astra (Full Companion Novel)',
+				description:
+					'Read the complete onboard narrative of Ryan, Cassidy, Holly, Evan, and Tyler aboard the wheelchair-accessible survey cruiser U.S.S. Ad Astra and on the 0.88G sanctuary world of Caelum-IV.',
+				url: 'https://books.raggiesoft.com/ad-astra'
+			},
+			{
+				label: 'The Eleventh Child • May 21, 2016',
+				title: 'Jordan Fuller & Forger Nation Aboard U.S.S. Aethelgard',
+				description:
+					'Follow CPI sophomore Jordan Fuller in his manual wheelchair Shuttlecraft Galileo from Accessible Section 104 Row A into zero-gravity Sanctuary aboard the 2016 concert flagship.',
+				url: 'https://books.raggiesoft.com/aubrie'
+			}
+		],
+		trackSpecs: [
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2007-lost-sounds',
+				trackId: '1-01',
+				chapterShortTitle: 'Blueprints (1986)',
+				actLabel: 'Chapter 1 of 5 • Draft Blueprint (1986 Progress Street Basement • 5 Pages)',
+				chapterTitle: 'Cyanotype Blueprints, Copper Coils & The $1.00 Family Pact',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989',
+				pov: 'Ryan, Cassidy, Holly, Evan & Tyler (Autumn 1986)',
+				storySummary:
+					"Down the wooden stairs in Aunt Martha's Progress Street NE farmhouse basement—their original 1985–1990 recording studio—all five cousins unroll their very first cyanotype blueprints for the U.S.S. Ad Astra, wire Cassidy's analog synthesizer into a glowing copper test core, draft thruster geometry beside Holly's $1.00 partnership contract, and chalk out the full-scale hull outline inside their Appalachian barn-hangar."
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1987-electric-color',
+				trackId: '1-13',
+				chapterShortTitle: 'Draft 1 (X-1 Stardust)',
+				actLabel: 'Chapter 2 of 5 • Draft 1 Sub-Orbital Prototype (X-1 Stardust • 5 Pages)',
+				chapterTitle: 'Riveted Aluminum, Analog CRTs & Crossing the 100 km Kármán Line',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989',
+				pov: 'The Five-Cousin Flight Crew (1987)',
+				storySummary:
+					"Picking up directly at the barn-hangar threshold where Chapter 1 chalked the keel, the unpainted riveted-aluminum Draft 1 prototype X-1 Stardust rolls out on launch skids, powers up its hand-wired octagonal analog cockpit, blasts off over the pine ridge at night, punches past 100 km into black space, and coasts along Earth's sapphire sunrise."
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2011-starfield-calibration',
+				trackId: '1-01',
+				chapterShortTitle: 'Draft 2 (X-2 Stardust)',
+				actLabel: 'Chapter 3 of 5 • Draft 2 Orbital & Zero-G Calibration (X-2 Stardust • 5 Pages)',
+				chapterTitle: 'Two-Tone Hull, First 0.00G Cabin Test & Locking Onto Caelum-IV',
+				chapterUrl:
+					'https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions',
+				pov: 'Cassidy & Ryan O’Connell with Holly, Evan & Tyler',
+				storySummary:
+					"Evolving X-1's raw riveted skin into sleek two-tone titanium-and-slate panels and a glowing cyan Mark I Harmonic Continuum nosecone ring, Draft 2 (X-2 Stardust) climbs to 340 km orbit, gives all five cousins their first weightless 0.00G cabin flight, glides in cislunar tidal-lock equilibrium between the Moon and Earth, and touches down in newly carved Subterranean Launch Silo Alpha with a locked deep-space signal from Vespera."
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1996-ad-astra-single',
+				trackId: '1-01',
+				chapterShortTitle: 'Final (U.S.S. Ad Astra)',
+				actLabel:
+					'Chapter 4 of 5 • Final Production Cruiser (U.S.S. Ad Astra ERR-1996 • 28 Pages)',
+				chapterTitle: 'Wheelchair Tie-Down Retrofit, MECO & First Footsteps on Caelum-IV',
+				chapterUrl:
+					'https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-i-the-cage-industrial-park-road-subterranean-silo-alpha/industrial-park-road-subterranean-silo-alpha',
+				pov: "Cassidy & Ryan O'Connell (1996 Production Cruiser)",
+				storySummary:
+					"Retrofitted after Ryan's spinal cord injury with four-point diamond-plate wheelchair tie-downs in place of the bolted center seat and a zero-lip aft ramp where Cassidy steadies her gait on Ryan's rear push-handles, the completed five-person survey cruiser U.S.S. Ad Astra blasts out of Subterranean Launch Silo Alpha, pulls the plug at Main Engine Cutoff, crosses the Harmonic Continuum, and lands the five cousins on bioluminescent Caelum-IV."
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2016-live-at-the-crucible',
+				trackId: '2-01',
+				chapterShortTitle: 'Concert (U.S.S. Aethelgard)',
+				actLabel:
+					'Chapter 5 of 5 • Stadium Concert Flagship (U.S.S. Aethelgard ERR-2016 • 20 Pages)',
+				chapterTitle: 'Bringing Jordan Fuller & 65,000 Forger Nation Fans to Sanctuary',
+				chapterUrl:
+					'https://books.raggiesoft.com/aubrie/era-8-college-freshman-sophomore-years-2014-2016/chapter-4-reignition-at-the-crucible-may-21-2016/part-4-act-iii-cosmic-tidal-lock-escape-velocity-ad-astra-moon-1',
+				pov: 'Jordan Fuller, The O’Connell-Wright Family & 65,000 Fans (May 21, 2016)',
+				storySummary:
+					"Twenty years after their five-person maiden flight, the band and Orbital Crew open the boarding ramps of the stadium-scale glass-domed flagship U.S.S. Aethelgard at The Crucible—welcoming sophomore Jordan Fuller, his fifteen family members, and 65,000 glowing-wristband passengers into weightless 0.00G Sanctuary and onto the purple-basalt shore of Caelum-IV."
+			}
+		]
+	},
 	{
 		slug: 'john-and-erin',
 		title: 'Before the Distance: The Story of John & Erin',
@@ -491,9 +605,10 @@ function matchesPlaylistTrackId(track, targetTrackId, album) {
  *
  * @param {PlaylistTrackSpec[]} trackSpecs
  * @param {import('#lib/data/musicData.js').Album[]} [catalog=allAlbums]
+ * @param {{ slug?: string, title?: string, isStoryCinemaMovie?: boolean } | null} [playlistMeta=null]
  * @returns {Array<any>}
  */
-export function resolvePlaylistTracks(trackSpecs, catalog = allAlbums) {
+export function resolvePlaylistTracks(trackSpecs, catalog = allAlbums, playlistMeta = null) {
 	if (!Array.isArray(trackSpecs)) return [];
 
 	/** @type {Array<any>} */
@@ -536,7 +651,13 @@ export function resolvePlaylistTracks(trackSpecs, catalog = allAlbums) {
 			storeAudiophileUrl: album.storeAudiophileUrl || '',
 			dspExempt: Boolean(album.dspExempt),
 			dspNotice: album.dspNotice || '',
-			// Attach playlist narrative metadata
+			// Attach playlist narrative & Story Cinema Movie chapter metadata
+			playlistSlug: playlistMeta?.slug || '',
+			playlistTitle: playlistMeta?.title || '',
+			isStoryCinemaMovie: Boolean(playlistMeta?.isStoryCinemaMovie),
+			chapterNumber: i + 1,
+			totalChapters: trackSpecs.length,
+			chapterShortTitle: spec.chapterShortTitle || spec.chapterTitle || matchedTrack.title,
 			playlistIndex: i + 1,
 			actLabel: spec.actLabel || `Track ${i + 1}`,
 			chapterTitle: spec.chapterTitle || '',
@@ -588,7 +709,7 @@ export function getCuratedPlaylistBySlug(slug, catalog = allAlbums) {
 	const found = curatedPlaylists.find((p) => p.slug === slug);
 	if (!found) return null;
 
-	const tracks = resolvePlaylistTracks(found.trackSpecs, catalog);
+	const tracks = resolvePlaylistTracks(found.trackSpecs, catalog, found);
 	const durationInfo = computePlaylistDuration(tracks);
 
 	return {
@@ -606,7 +727,7 @@ export function getCuratedPlaylistBySlug(slug, catalog = allAlbums) {
  */
 export function getAllCuratedPlaylists(catalog = allAlbums) {
 	return curatedPlaylists.map((p) => {
-		const tracks = resolvePlaylistTracks(p.trackSpecs, catalog);
+		const tracks = resolvePlaylistTracks(p.trackSpecs, catalog, p);
 		const durationInfo = computePlaylistDuration(tracks);
 		return {
 			...p,
