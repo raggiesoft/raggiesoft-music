@@ -126,17 +126,18 @@
 							break;
 						}
 					}
-					var activeLoc = locCookie || (localStorage.getItem('rs_valdaura_locale') || 'en-us').toLowerCase();
+					var activeLoc =
+						locCookie || (localStorage.getItem('rs_valdaura_locale') || 'en-us').toLowerCase();
 					var langMap = {
 						'en-us': 'en-US',
 						'x-valdauran': 'x-valdauran',
 						'fr-ca': 'fr-CA',
 						'en-gb': 'en-GB',
 						'en-ca': 'en-CA',
-						'de': 'de-DE',
-						'fr': 'fr-FR',
-						'cs': 'cs-CZ',
-						'la': 'la'
+						de: 'de-DE',
+						fr: 'fr-FR',
+						cs: 'cs-CZ',
+						la: 'la'
 					};
 					if (langMap[activeLoc]) {
 						root.setAttribute('lang', langMap[activeLoc]);

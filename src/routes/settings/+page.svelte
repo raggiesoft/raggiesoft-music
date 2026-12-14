@@ -99,17 +99,6 @@
 	<meta name="twitter:image:alt" content="Preferences &amp; Theme Settings — The Listening Room" />
 </svelte:head>
 
-<style>
-	@media (display-mode: standalone),
-		(display-mode: window-controls-overlay),
-		(display-mode: minimal-ui),
-		(display-mode: fullscreen) {
-		.rs-browser-only-portal-link {
-			display: none !important;
-		}
-	}
-</style>
-
 <div class="mx-auto max-w-5xl space-y-10">
 	<!-- Top Page Header -->
 	<section class="border-b border-slate-800/80 pb-6">
@@ -230,3 +219,14 @@
 		</div>
 	</section>
 </div>
+
+<style>
+	@media (display-mode: standalone),
+		(display-mode: window-controls-overlay),
+		(display-mode: minimal-ui),
+		(display-mode: fullscreen) {
+		.rs-browser-only-portal-link {
+			display: none !important;
+		}
+	}
+</style>

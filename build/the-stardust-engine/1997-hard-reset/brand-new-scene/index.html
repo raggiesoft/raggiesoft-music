@@ -126,17 +126,18 @@
 							break;
 						}
 					}
-					var activeLoc = locCookie || (localStorage.getItem('rs_valdaura_locale') || 'en-us').toLowerCase();
+					var activeLoc =
+						locCookie || (localStorage.getItem('rs_valdaura_locale') || 'en-us').toLowerCase();
 					var langMap = {
 						'en-us': 'en-US',
 						'x-valdauran': 'x-valdauran',
 						'fr-ca': 'fr-CA',
 						'en-gb': 'en-GB',
 						'en-ca': 'en-CA',
-						'de': 'de-DE',
-						'fr': 'fr-FR',
-						'cs': 'cs-CZ',
-						'la': 'la'
+						de: 'de-DE',
+						fr: 'fr-FR',
+						cs: 'cs-CZ',
+						la: 'la'
 					};
 					if (langMap[activeLoc]) {
 						root.setAttribute('lang', langMap[activeLoc]);
@@ -178,22 +179,24 @@
 		<link href="/_app/immutable/chunks/CXdiNXUl.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DxgbMuMP.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/y1R-HHTJ.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.du3GFDlZ.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.CAK6kYpl.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.CoSyjGKO.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.CKJx4ejh.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cc2Csi4g.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/SDhuZkqL.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Do0B8G5-.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/6WdLcFAQ.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B0ruYjiO.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Bh4PHEhn.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/D-GeXQtS.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D_6HFxpc.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/DyoJTaZm.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/LcDckylU.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Dguy6zhD.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BB8AZnrF.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/udqG2EDy.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/6.BYNE0uCx.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/6.DroI2rLT.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CLD3L2jP.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DT5WiNQi.js" rel="modulepreload">
-		<link href="/_app/immutable/assets/0.BnCaM5EG.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/VocalPauseDots.B2ggknAn.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/0.CRoOUgp-.css" rel="stylesheet">
 
 		<!-- PWA Manifest, Standards-Compliant Web App Meta & Dynamic OS Theme Colors -->
 		<link rel="manifest" href="/manifest.json" />
@@ -924,34 +927,307 @@
 	-->
 	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="flex min-h-screen max-w-full flex-col overflow-x-clip bg-slate-950 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] text-slate-100 selection:bg-blue-600 selection:text-white"><nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network"><div class="rs-network-bar-inner"><span class="rs-network-label">✦ RaggieSoft Network:</span> <ul class="rs-network-links"><li><a href="https://raggiesoft.com">🌐 Hub</a></li> <li><a href="https://nebulae.raggiesoft.com">🌌 Nebulae</a></li> <li><a href="https://books.raggiesoft.com">📚 Books</a></li> <li class="rs-network-dropdown"><button type="button" class="rs-network-dropdown-toggle is-active" aria-expanded="false" aria-controls="rs-static-err-menu"><span aria-hidden="true">⚙️</span> <span>Engine Room</span> <span class="rs-network-caret" aria-hidden="true">▾</span></button> <ul id="rs-static-err-menu" class="rs-network-dropdown-menu" aria-label="Engine Room Records &amp; Band Roster"><li><a href="https://engineroom.raggiesoft.com"><span aria-hidden="true">⚙️</span><span>Engine Room Records Hub</span></a></li> <li><a href="https://music.raggiesoft.com" aria-current="page" class="is-active"><span aria-hidden="true">🎧</span><span>The Listening Room</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists"><span aria-hidden="true">🎸</span><span>All Artists Directory (7)</span></a></li> <li><a href="https://engineroom.raggiesoft.com/isrc"><span aria-hidden="true">🏷️</span><span>Official Music Catalog Registry</span></a></li> <li><a href="https://engineroom.raggiesoft.com/dsp-verification"><span aria-hidden="true">🔍</span><span>DSP Verification Ledger</span></a></li> <li class="rs-network-dropdown-divider" aria-hidden="true"></li> <li class="rs-network-dropdown-header" aria-hidden="true">✦ Band Roster (A–Z)</li> <li><a href="https://engineroom.raggiesoft.com/artists/crimson-node"><span aria-hidden="true">🔴</span><span>Crimson Node</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists/firelight"><span aria-hidden="true">🔥</span><span>Firelight</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists/fractured-prisms"><span aria-hidden="true">💎</span><span>Fractured Prisms</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists/mana-canvas"><span aria-hidden="true">🎨</span><span>Mana Canvas</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists/the-arctic-symphony-project"><span aria-hidden="true">❄️</span><span>The Arctic Symphony Project</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists/the-paper-wall"><span aria-hidden="true">🧱</span><span>The Paper Wall</span></a></li> <li><a href="https://stardust.raggiesoft.com"><span aria-hidden="true">🚀</span><span>The Stardust Engine</span></a></li></ul></li> <li><a href="https://corporate.raggiesoft.com">🏢 Corporate</a></li> <li><a href="https://storetrainer.raggiesoft.com">💾 StoreTrainer</a></li> <li><a href="https://michaelpragsdale.com">👔 Portfolio &amp; Resume</a></li></ul></div></nav> <div id="rs-music-desktop-shell-wrap" class="hidden md:block"><rs-ui-shell id="rs-music-ui-shell" app-slug="listening-room" app-name="The Listening Room" family="consumer" brand-href="/" brand-icon="audio-waveform" allow-focus="true"><script type="application/json" data-rs-shell-config="">
-			{
-				"commands": [
-					{ "id": "nav-home",        "menu": "Music",     "label": "Home",                          "shortLabel": "Home",        "icon": "home",             "href": "/",                 "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true },
-					{ "id": "nav-discography", "menu": "Music",     "label": "Browse Albums",                 "shortLabel": "Albums",      "icon": "cd-disc",          "href": "/discography",      "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "primary": true },
-					{ "id": "nav-playlists",   "menu": "Music",     "label": "Story & Custom Playlists",      "shortLabel": "Playlists",   "icon": "signpost",         "href": "/playlists",        "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true },
-					{ "id": "nav-radio",       "menu": "Music",     "label": "The Listening Room Radio",      "shortLabel": "Radio",       "icon": "audio-waveform",   "href": "/radio",            "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true },
-					{ "id": "music-offline",   "menu": "Music",     "label": "Saved Offline Music...",        "shortLabel": "Offline",     "icon": "download-offline", "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": false, "dividerBefore": true },
-					{ "id": "music-favorites", "menu": "Music",     "label": "Favorite Songs & Albums...",    "shortLabel": "Favorites",   "icon": "bookmark",         "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": true,  "classicShowLabel": false, "compactStrip": false },
-					{ "id": "music-addons",    "menu": "Music",     "label": "Album Add-Ons...",              "shortLabel": "Add-Ons",     "icon": "folder-add",       "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": false, "compactStrip": false },
-					{ "id": "music-backup",    "menu": "Music",     "label": "Backup & Restore Collection...", "shortLabel": "Backup",     "icon": "save-disk",        "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": false, "compactStrip": false },
-					{ "id": "music-share",     "menu": "Music",     "label": "Share Page or Song Link...",    "shortLabel": "Share",       "icon": "globe",            "ribbonTab": "Music",      "ribbonGroup": "Share",          "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true, "dividerBefore": true },
-					{ "id": "view-stage",      "menu": "View",      "label": "Listening Stage (Full Screen)", "shortLabel": "Stage",       "icon": "focus-maximize",   "ribbonTab": "Appearance", "ribbonGroup": "Display",        "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true, "dividerBefore": true },
-					{ "id": "nav-settings",    "menu": "View",      "label": "Color Theme & Preferences",     "shortLabel": "Appearance",  "icon": "moon-theme",       "href": "/settings",         "ribbonTab": "Appearance", "ribbonGroup": "Display",        "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true },
-					{ "id": "play-toggle",     "menu": "Playback",  "label": "Play or Pause",                 "shortLabel": "Play/Pause",  "icon": "play-build",       "shortcut": "Space",         "ribbonTab": "Now Playing","ribbonGroup": "Controls",       "classicToolbar": false, "compactStrip": false },
-					{ "id": "play-prev",       "menu": "Playback",  "label": "Previous Song",                 "shortLabel": "Previous",    "icon": "undo",             "ribbonTab": "Now Playing","ribbonGroup": "Controls",       "classicToolbar": false, "compactStrip": false },
-					{ "id": "play-next",       "menu": "Playback",  "label": "Next Song",                     "shortLabel": "Next",        "icon": "redo",             "ribbonTab": "Now Playing","ribbonGroup": "Controls",       "classicToolbar": false, "compactStrip": false },
-					{ "id": "play-lyrics",     "menu": "Playback",  "label": "Sing-Along Lyrics & Queue",     "shortLabel": "Lyrics",      "icon": "book-open",        "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": true,  "classicShowLabel": false, "compactStrip": false },
-					{ "id": "play-sound",      "menu": "Playback",  "label": "Switch Sound Preset",           "shortLabel": "Sound",       "icon": "audio-waveform",   "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": false, "compactStrip": false },
-					{ "id": "play-quality",    "menu": "Playback",  "label": "Switch Audio Streaming Quality","shortLabel": "Quality",     "icon": "audio-waveform",   "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": false, "compactStrip": false },
-					{ "id": "play-sleep",      "menu": "Playback",  "label": "Cycle Sleep Timer",             "shortLabel": "Sleep Timer", "icon": "moon-theme",       "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": false, "compactStrip": false },
-					{ "id": "comp-books",      "menu": "Companion", "label": "Open RaggieSoft Book Reader",   "shortLabel": "Books",       "icon": "book-open",        "href": "https://books.raggiesoft.com",     "external": true, "ribbonTab": "Companion", "ribbonGroup": "Story World", "classicToolbar": false, "compactStrip": false },
-					{ "id": "comp-backstage",  "menu": "Companion", "label": "Open RaggieSoft Backstage",     "shortLabel": "Backstage",   "icon": "wizard-compass",   "href": "https://backstage.raggiesoft.com", "external": true, "ribbonTab": "Companion", "ribbonGroup": "Story World", "classicToolbar": false, "compactStrip": false },
-					{ "id": "nav-bts",         "menu": "Companion", "label": "Behind the Music & Process",    "shortLabel": "Behind Music","icon": "gear",             "href": "/behind-the-scenes","ribbonTab": "Companion",  "ribbonGroup": "Story World",    "classicToolbar": false, "compactStrip": false },
-					{ "id": "help-search",     "menu": "Help",      "label": "Search Songs & Albums...",      "shortLabel": "Search",      "icon": "search",           "ribbonTab": "Help",       "ribbonGroup": "Find & Legal",   "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true },
-					{ "id": "nav-privacy",     "menu": "Help",      "label": "Privacy & Offline Storage",     "shortLabel": "Privacy",     "icon": "check-shield",     "href": "/privacy",          "ribbonTab": "Help",       "ribbonGroup": "Find & Legal",   "classicToolbar": false, "compactStrip": false },
-					{ "id": "nav-terms",       "menu": "Help",      "label": "About & Work of Fiction Notice","shortLabel": "About",       "icon": "help",             "href": "/terms",            "ribbonTab": "Help",       "ribbonGroup": "Find & Legal",   "classicToolbar": true,  "classicShowLabel": false, "compactStrip": false }
-				]
-			}
+				{
+					"commands": [
+						{
+							"id": "nav-home",
+							"menu": "Music",
+							"label": "Home",
+							"shortLabel": "Home",
+							"icon": "home",
+							"href": "/",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true
+						},
+						{
+							"id": "nav-discography",
+							"menu": "Music",
+							"label": "Browse Albums",
+							"shortLabel": "Albums",
+							"icon": "cd-disc",
+							"href": "/discography",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"primary": true
+						},
+						{
+							"id": "nav-playlists",
+							"menu": "Music",
+							"label": "Story & Custom Playlists",
+							"shortLabel": "Playlists",
+							"icon": "signpost",
+							"href": "/playlists",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true
+						},
+						{
+							"id": "nav-radio",
+							"menu": "Music",
+							"label": "The Listening Room Radio",
+							"shortLabel": "Radio",
+							"icon": "audio-waveform",
+							"href": "/radio",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true
+						},
+						{
+							"id": "music-offline",
+							"menu": "Music",
+							"label": "Saved Offline Music...",
+							"shortLabel": "Offline",
+							"icon": "download-offline",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": false,
+							"dividerBefore": true
+						},
+						{
+							"id": "music-favorites",
+							"menu": "Music",
+							"label": "Favorite Songs & Albums...",
+							"shortLabel": "Favorites",
+							"icon": "bookmark",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": true,
+							"classicShowLabel": false,
+							"compactStrip": false
+						},
+						{
+							"id": "music-addons",
+							"menu": "Music",
+							"label": "Album Add-Ons...",
+							"shortLabel": "Add-Ons",
+							"icon": "folder-add",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "music-backup",
+							"menu": "Music",
+							"label": "Backup & Restore Collection...",
+							"shortLabel": "Backup",
+							"icon": "save-disk",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "music-share",
+							"menu": "Music",
+							"label": "Share Page or Song Link...",
+							"shortLabel": "Share",
+							"icon": "globe",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Share",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true,
+							"dividerBefore": true
+						},
+						{
+							"id": "view-stage",
+							"menu": "View",
+							"label": "Listening Stage (Full Screen)",
+							"shortLabel": "Stage",
+							"icon": "focus-maximize",
+							"ribbonTab": "Appearance",
+							"ribbonGroup": "Display",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true,
+							"dividerBefore": true
+						},
+						{
+							"id": "nav-settings",
+							"menu": "View",
+							"label": "Color Theme & Preferences",
+							"shortLabel": "Appearance",
+							"icon": "moon-theme",
+							"href": "/settings",
+							"ribbonTab": "Appearance",
+							"ribbonGroup": "Display",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true
+						},
+						{
+							"id": "play-toggle",
+							"menu": "Playback",
+							"label": "Play or Pause",
+							"shortLabel": "Play/Pause",
+							"icon": "play-build",
+							"shortcut": "Space",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Controls",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-prev",
+							"menu": "Playback",
+							"label": "Previous Song",
+							"shortLabel": "Previous",
+							"icon": "undo",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Controls",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-next",
+							"menu": "Playback",
+							"label": "Next Song",
+							"shortLabel": "Next",
+							"icon": "redo",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Controls",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-lyrics",
+							"menu": "Playback",
+							"label": "Sing-Along Lyrics & Queue",
+							"shortLabel": "Lyrics",
+							"icon": "book-open",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": true,
+							"classicShowLabel": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-sound",
+							"menu": "Playback",
+							"label": "Switch Sound Preset",
+							"shortLabel": "Sound",
+							"icon": "audio-waveform",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-quality",
+							"menu": "Playback",
+							"label": "Switch Audio Streaming Quality",
+							"shortLabel": "Quality",
+							"icon": "audio-waveform",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-sleep",
+							"menu": "Playback",
+							"label": "Cycle Sleep Timer",
+							"shortLabel": "Sleep Timer",
+							"icon": "moon-theme",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "comp-books",
+							"menu": "Companion",
+							"label": "Open RaggieSoft Book Reader",
+							"shortLabel": "Books",
+							"icon": "book-open",
+							"href": "https://books.raggiesoft.com",
+							"external": true,
+							"ribbonTab": "Companion",
+							"ribbonGroup": "Story World",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "comp-backstage",
+							"menu": "Companion",
+							"label": "Open RaggieSoft Backstage",
+							"shortLabel": "Backstage",
+							"icon": "wizard-compass",
+							"href": "https://backstage.raggiesoft.com",
+							"external": true,
+							"ribbonTab": "Companion",
+							"ribbonGroup": "Story World",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "nav-bts",
+							"menu": "Companion",
+							"label": "Behind the Music & Process",
+							"shortLabel": "Behind Music",
+							"icon": "gear",
+							"href": "/behind-the-scenes",
+							"ribbonTab": "Companion",
+							"ribbonGroup": "Story World",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "help-search",
+							"menu": "Help",
+							"label": "Search Songs & Albums...",
+							"shortLabel": "Search",
+							"icon": "search",
+							"ribbonTab": "Help",
+							"ribbonGroup": "Find & Legal",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true
+						},
+						{
+							"id": "nav-privacy",
+							"menu": "Help",
+							"label": "Privacy & Offline Storage",
+							"shortLabel": "Privacy",
+							"icon": "check-shield",
+							"href": "/privacy",
+							"ribbonTab": "Help",
+							"ribbonGroup": "Find & Legal",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "nav-terms",
+							"menu": "Help",
+							"label": "About & Work of Fiction Notice",
+							"shortLabel": "About",
+							"icon": "help",
+							"href": "/terms",
+							"ribbonTab": "Help",
+							"ribbonGroup": "Find & Legal",
+							"classicToolbar": true,
+							"classicShowLabel": false,
+							"compactStrip": false
+						}
+					]
+				}
 			</script><!----></rs-ui-shell></div> <header class="er-global-header sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 px-3 py-1.5 backdrop-blur-md sm:px-4 sm:py-1.5 md:hidden"><div class="mx-auto flex max-w-7xl items-center justify-between gap-2"><a href="/" title="Return to The Listening Room Home (music.raggiesoft.com)" aria-label="The Listening Room by Engine Room Records — Home" class="group flex min-w-0 items-center gap-2 rounded-lg p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:gap-2.5"><div class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-700/80 bg-slate-900/90 shadow-sm transition-transform group-hover:scale-105 sm:h-9 sm:w-9"><img src="/icons/icon-192.png?v=3" alt="The Listening Room App Icon" width="36" height="36" decoding="async" class="h-full w-full object-cover"/></div> <div class="min-w-0"><span class="block truncate text-sm leading-tight font-extrabold tracking-tight text-white sm:text-base">The Listening Room</span> <span class="flex items-center gap-1 truncate text-[10px] font-semibold tracking-wider text-blue-400 uppercase sm:text-[11px]"><img src="https://assets.raggiesoft.com/engine-room-records/images/logos/engine-room-records-logo.png" alt="" width="14" height="14" decoding="async" aria-hidden="true" class="er-logo-light inline-block h-3.5 w-3.5 shrink-0 object-contain"/> <img src="https://assets.raggiesoft.com/engine-room-records/images/logos/engine-room-records-logo-white.png" alt="" width="14" height="14" decoding="async" aria-hidden="true" class="er-logo-dark inline-block h-3.5 w-3.5 shrink-0 object-contain"/> <span>by Engine Room Records</span></span></div></a> <div class="flex shrink-0 items-center gap-1.5 sm:gap-2"><nav class="hidden items-center gap-1 text-xs font-semibold md:flex lg:gap-2 lg:text-sm" aria-label="Global Navigation"><!--[-1--><!--]--> <a href="/discography" class="rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 bg-blue-600 text-white shadow-sm">Discography</a> <a href="/playlists" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 text-slate-300 hover:bg-slate-800 hover:text-white"><span>Playlists</span></a> <a href="/radio" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 text-slate-300 hover:bg-slate-800 hover:text-white"><span class="h-1.5 w-1.5 rounded-full bg-red-500"></span> <span>Radio</span></a> <a href="/settings" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 text-slate-300 hover:bg-slate-800 hover:text-white" aria-label="Theme and Preferences Settings" title="Themes &amp; Settings"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> <span class="hidden lg:inline">Settings</span></a></nav> <button type="button" class="flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="Share current page or song link" title="Share Link or Direct Stage View"><svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg> <span class="hidden sm:inline">Share</span></button> <button type="button" class="flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:px-3" aria-label="Open Search and Filter Menu" title="Search &amp; Filter Catalog"><svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg> <span class="hidden sm:inline">Search</span></button> <button type="button" id="mobile-menu-toggle" aria-expanded="false" aria-controls="music-mobile-navigation" aria-label="Open navigation menu" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/80 text-slate-200 hover:border-blue-500/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:hidden"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><!--[-1--><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" d="M4 6h16M4 12h16M4 18h16"></path><!--]--></svg></button></div></div> <div id="music-mobile-navigation" class="hidden mx-auto mt-3 max-w-7xl border-t border-slate-800 pt-3 md:hidden"><nav class="grid grid-cols-2 gap-2 text-xs font-bold" aria-label="Mobile Listening Room Navigation"><a href="/" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">🏠 Home</a> <a href="/discography" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">💿 Discography</a> <a href="/playlists" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">🎶 Playlists</a> <a href="/radio" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">📻 Radio</a> <a href="/behind-the-scenes" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">🎚️ Studio Workflow</a> <a href="/settings" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">⚙️ Themes &amp; Settings</a> <button type="button" class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2.5 text-left text-slate-200">📥 Saved Offline</button> <button type="button" class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2.5 text-left text-slate-200">💾 Backup &amp; Favorites</button> <button type="button" class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-blue-500/40 bg-blue-950/35 px-3 py-2.5 text-center text-blue-200">🔗 Share Current Page or Stage View Link</button></nav></div></header> <main class="mx-auto w-full max-w-7xl flex-grow overflow-x-clip px-4 py-8 sm:px-6 lg:px-8"><aside class="mb-6 rounded-2xl border border-amber-500/40 bg-amber-950/35 px-4 py-3 text-xs leading-relaxed text-amber-100 shadow-md sm:px-5 sm:py-3.5" aria-label="Dual Timelines and DSP Copyright Verification Disclaimer"><div class="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between"><p class="font-extrabold tracking-wide text-amber-300 uppercase">⏱️ Dual Timelines Disclaimer (In-Universe Lore Era vs. 2026 Real-World Release)</p> <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold"><a href="https://engineroom.raggiesoft.com/dsp-verification/?artist=the-stardust-engine&amp;album=1997-hard-reset&amp;track=1-03-brand-new-scene" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline hover:text-white">DSP Verification (The Stardust Engine — Hard Reset) ↗</a> <!--[0--><span class="text-amber-500/60" aria-hidden="true">•</span> <a href="https://engineroom.raggiesoft.com/dsp-verification/" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline hover:text-white">Official Catalog Registry ↗</a><!--]--> <span class="text-amber-500/60" aria-hidden="true">•</span> <a href="/behind-the-scenes" class="text-amber-300 underline hover:text-white">Behind the Scenes →</a></div></div> <p class="mt-1 text-amber-100/95"><!--[0--><strong>The Stardust Engine</strong> and the historical release date for <em>Hard Reset</em> (1997-11-18) represent <strong>in-universe story dates</strong> within the fictional
 					RaggieSoft literary universe. In the real world, <strong>100% of all sound recordings, lyrics, and arrangements on this release are original 2026-04-05
 						studio creations</strong> written, produced, and owned by <strong>Michael P. Ragsdale</strong> under his real-world
@@ -1018,16 +1294,16 @@ We're coming home...<br />
 			
 			<script>
 				{
-					__sveltekit_iky78x = {
+					__sveltekit_1oo3pwb = {
 						base: "",
-						version: "1797217582799"
+						version: "1797218745478"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.-WQroswR.js").then(async (kit) => {
-						kit.init(__sveltekit_iky78x);
-						const app = await import("/_app/immutable/entry/app.du3GFDlZ.js");
+						kit.init(__sveltekit_1oo3pwb);
+						const app = await import("/_app/immutable/entry/app.CoSyjGKO.js");
 						kit.start(app, element, {
 							node_ids: [0, 6],
 							data: [null,null],

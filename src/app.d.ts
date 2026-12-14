@@ -25,16 +25,12 @@ declare global {
 	namespace App {
 		// Custom shape for SvelteKit error objects (`$page.error`), if customized
 		// interface Error {}
-
 		// Server-only per-request data attached in `src/hooks.server.js` (`event.locals`)
 		// interface Locals {}
-
 		// Shared data returned from root layout load functions to all pages
 		// interface PageData {}
-
 		// Ephemeral browser history state passed to `pushState` / `replaceState`
 		// interface PageState {}
-
 		// Hosting platform bindings (unused on static Nginx builds)
 		// interface Platform {}
 	}

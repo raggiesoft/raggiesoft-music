@@ -187,7 +187,11 @@ class ThemeManager {
 				this.theme = m.theme;
 				changed = true;
 			}
-			if (m.colorMode && m.colorMode !== this.colorMode && ['auto', 'light', 'dark'].includes(m.colorMode)) {
+			if (
+				m.colorMode &&
+				m.colorMode !== this.colorMode &&
+				['auto', 'light', 'dark'].includes(m.colorMode)
+			) {
 				this.colorMode = m.colorMode;
 				changed = true;
 			}

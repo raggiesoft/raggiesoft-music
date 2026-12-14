@@ -159,8 +159,7 @@
 		if (!wv || typeof wv.postMessage !== 'function') return;
 		const songTitle = player.currentTrack?.title || '';
 		const songArtist = player.currentTrack?.artist || '';
-		const subTitle =
-			songTitle && songArtist ? `${songTitle} — ${songArtist}` : songTitle;
+		const subTitle = songTitle && songArtist ? `${songTitle} — ${songArtist}` : songTitle;
 		try {
 			wv.postMessage({
 				type: 'UPDATE_WINDOW_TITLE',
@@ -331,7 +330,11 @@
 					player.toggleStage(true);
 					break;
 				case 'FULLSCREEN_CHANGED':
-					if (typeof msg.isFullScreen === 'boolean' && msg.isFullScreen && player.currentTrack.audioUrl) {
+					if (
+						typeof msg.isFullScreen === 'boolean' &&
+						msg.isFullScreen &&
+						player.currentTrack.audioUrl
+					) {
 						player.isStageOpen = true;
 					}
 					break;
@@ -542,10 +545,7 @@
 							>
 						</li>
 						<li>
-							<a
-								href="https://music.raggiesoft.com"
-								aria-current="page"
-								class="is-active"
+							<a href="https://music.raggiesoft.com" aria-current="page" class="is-active"
 								><span aria-hidden="true">🎧</span><span>The Listening Room</span></a
 							>
 						</li>
@@ -622,34 +622,307 @@
 			allow-focus="true"
 		>
 			<script type="application/json" data-rs-shell-config>
-			{
-				"commands": [
-					{ "id": "nav-home",        "menu": "Music",     "label": "Home",                          "shortLabel": "Home",        "icon": "home",             "href": "/",                 "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true },
-					{ "id": "nav-discography", "menu": "Music",     "label": "Browse Albums",                 "shortLabel": "Albums",      "icon": "cd-disc",          "href": "/discography",      "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "primary": true },
-					{ "id": "nav-playlists",   "menu": "Music",     "label": "Story & Custom Playlists",      "shortLabel": "Playlists",   "icon": "signpost",         "href": "/playlists",        "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true },
-					{ "id": "nav-radio",       "menu": "Music",     "label": "The Listening Room Radio",      "shortLabel": "Radio",       "icon": "audio-waveform",   "href": "/radio",            "ribbonTab": "Music",      "ribbonGroup": "Browse",         "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true },
-					{ "id": "music-offline",   "menu": "Music",     "label": "Saved Offline Music...",        "shortLabel": "Offline",     "icon": "download-offline", "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": false, "dividerBefore": true },
-					{ "id": "music-favorites", "menu": "Music",     "label": "Favorite Songs & Albums...",    "shortLabel": "Favorites",   "icon": "bookmark",         "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": true,  "classicShowLabel": false, "compactStrip": false },
-					{ "id": "music-addons",    "menu": "Music",     "label": "Album Add-Ons...",              "shortLabel": "Add-Ons",     "icon": "folder-add",       "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": false, "compactStrip": false },
-					{ "id": "music-backup",    "menu": "Music",     "label": "Backup & Restore Collection...", "shortLabel": "Backup",     "icon": "save-disk",        "ribbonTab": "Music",      "ribbonGroup": "My Collection",  "classicToolbar": false, "compactStrip": false },
-					{ "id": "music-share",     "menu": "Music",     "label": "Share Page or Song Link...",    "shortLabel": "Share",       "icon": "globe",            "ribbonTab": "Music",      "ribbonGroup": "Share",          "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true, "dividerBefore": true },
-					{ "id": "view-stage",      "menu": "View",      "label": "Listening Stage (Full Screen)", "shortLabel": "Stage",       "icon": "focus-maximize",   "ribbonTab": "Appearance", "ribbonGroup": "Display",        "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true, "dividerBefore": true },
-					{ "id": "nav-settings",    "menu": "View",      "label": "Color Theme & Preferences",     "shortLabel": "Appearance",  "icon": "moon-theme",       "href": "/settings",         "ribbonTab": "Appearance", "ribbonGroup": "Display",        "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true },
-					{ "id": "play-toggle",     "menu": "Playback",  "label": "Play or Pause",                 "shortLabel": "Play/Pause",  "icon": "play-build",       "shortcut": "Space",         "ribbonTab": "Now Playing","ribbonGroup": "Controls",       "classicToolbar": false, "compactStrip": false },
-					{ "id": "play-prev",       "menu": "Playback",  "label": "Previous Song",                 "shortLabel": "Previous",    "icon": "undo",             "ribbonTab": "Now Playing","ribbonGroup": "Controls",       "classicToolbar": false, "compactStrip": false },
-					{ "id": "play-next",       "menu": "Playback",  "label": "Next Song",                     "shortLabel": "Next",        "icon": "redo",             "ribbonTab": "Now Playing","ribbonGroup": "Controls",       "classicToolbar": false, "compactStrip": false },
-					{ "id": "play-lyrics",     "menu": "Playback",  "label": "Sing-Along Lyrics & Queue",     "shortLabel": "Lyrics",      "icon": "book-open",        "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": true,  "classicShowLabel": false, "compactStrip": false },
-					{ "id": "play-sound",      "menu": "Playback",  "label": "Switch Sound Preset",           "shortLabel": "Sound",       "icon": "audio-waveform",   "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": false, "compactStrip": false },
-					{ "id": "play-quality",    "menu": "Playback",  "label": "Switch Audio Streaming Quality","shortLabel": "Quality",     "icon": "audio-waveform",   "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": false, "compactStrip": false },
-					{ "id": "play-sleep",      "menu": "Playback",  "label": "Cycle Sleep Timer",             "shortLabel": "Sleep Timer", "icon": "moon-theme",       "ribbonTab": "Now Playing","ribbonGroup": "Lyrics & Sound", "classicToolbar": false, "compactStrip": false },
-					{ "id": "comp-books",      "menu": "Companion", "label": "Open RaggieSoft Book Reader",   "shortLabel": "Books",       "icon": "book-open",        "href": "https://books.raggiesoft.com",     "external": true, "ribbonTab": "Companion", "ribbonGroup": "Story World", "classicToolbar": false, "compactStrip": false },
-					{ "id": "comp-backstage",  "menu": "Companion", "label": "Open RaggieSoft Backstage",     "shortLabel": "Backstage",   "icon": "wizard-compass",   "href": "https://backstage.raggiesoft.com", "external": true, "ribbonTab": "Companion", "ribbonGroup": "Story World", "classicToolbar": false, "compactStrip": false },
-					{ "id": "nav-bts",         "menu": "Companion", "label": "Behind the Music & Process",    "shortLabel": "Behind Music","icon": "gear",             "href": "/behind-the-scenes","ribbonTab": "Companion",  "ribbonGroup": "Story World",    "classicToolbar": false, "compactStrip": false },
-					{ "id": "help-search",     "menu": "Help",      "label": "Search Songs & Albums...",      "shortLabel": "Search",      "icon": "search",           "ribbonTab": "Help",       "ribbonGroup": "Find & Legal",   "classicToolbar": true,  "classicShowLabel": true,  "compactStrip": true,  "compactRight": true },
-					{ "id": "nav-privacy",     "menu": "Help",      "label": "Privacy & Offline Storage",     "shortLabel": "Privacy",     "icon": "check-shield",     "href": "/privacy",          "ribbonTab": "Help",       "ribbonGroup": "Find & Legal",   "classicToolbar": false, "compactStrip": false },
-					{ "id": "nav-terms",       "menu": "Help",      "label": "About & Work of Fiction Notice","shortLabel": "About",       "icon": "help",             "href": "/terms",            "ribbonTab": "Help",       "ribbonGroup": "Find & Legal",   "classicToolbar": true,  "classicShowLabel": false, "compactStrip": false }
-				]
-			}
+				{
+					"commands": [
+						{
+							"id": "nav-home",
+							"menu": "Music",
+							"label": "Home",
+							"shortLabel": "Home",
+							"icon": "home",
+							"href": "/",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true
+						},
+						{
+							"id": "nav-discography",
+							"menu": "Music",
+							"label": "Browse Albums",
+							"shortLabel": "Albums",
+							"icon": "cd-disc",
+							"href": "/discography",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"primary": true
+						},
+						{
+							"id": "nav-playlists",
+							"menu": "Music",
+							"label": "Story & Custom Playlists",
+							"shortLabel": "Playlists",
+							"icon": "signpost",
+							"href": "/playlists",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true
+						},
+						{
+							"id": "nav-radio",
+							"menu": "Music",
+							"label": "The Listening Room Radio",
+							"shortLabel": "Radio",
+							"icon": "audio-waveform",
+							"href": "/radio",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true
+						},
+						{
+							"id": "music-offline",
+							"menu": "Music",
+							"label": "Saved Offline Music...",
+							"shortLabel": "Offline",
+							"icon": "download-offline",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": false,
+							"dividerBefore": true
+						},
+						{
+							"id": "music-favorites",
+							"menu": "Music",
+							"label": "Favorite Songs & Albums...",
+							"shortLabel": "Favorites",
+							"icon": "bookmark",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": true,
+							"classicShowLabel": false,
+							"compactStrip": false
+						},
+						{
+							"id": "music-addons",
+							"menu": "Music",
+							"label": "Album Add-Ons...",
+							"shortLabel": "Add-Ons",
+							"icon": "folder-add",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "music-backup",
+							"menu": "Music",
+							"label": "Backup & Restore Collection...",
+							"shortLabel": "Backup",
+							"icon": "save-disk",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "music-share",
+							"menu": "Music",
+							"label": "Share Page or Song Link...",
+							"shortLabel": "Share",
+							"icon": "globe",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Share",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true,
+							"dividerBefore": true
+						},
+						{
+							"id": "view-stage",
+							"menu": "View",
+							"label": "Listening Stage (Full Screen)",
+							"shortLabel": "Stage",
+							"icon": "focus-maximize",
+							"ribbonTab": "Appearance",
+							"ribbonGroup": "Display",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true,
+							"dividerBefore": true
+						},
+						{
+							"id": "nav-settings",
+							"menu": "View",
+							"label": "Color Theme & Preferences",
+							"shortLabel": "Appearance",
+							"icon": "moon-theme",
+							"href": "/settings",
+							"ribbonTab": "Appearance",
+							"ribbonGroup": "Display",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true
+						},
+						{
+							"id": "play-toggle",
+							"menu": "Playback",
+							"label": "Play or Pause",
+							"shortLabel": "Play/Pause",
+							"icon": "play-build",
+							"shortcut": "Space",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Controls",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-prev",
+							"menu": "Playback",
+							"label": "Previous Song",
+							"shortLabel": "Previous",
+							"icon": "undo",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Controls",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-next",
+							"menu": "Playback",
+							"label": "Next Song",
+							"shortLabel": "Next",
+							"icon": "redo",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Controls",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-lyrics",
+							"menu": "Playback",
+							"label": "Sing-Along Lyrics & Queue",
+							"shortLabel": "Lyrics",
+							"icon": "book-open",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": true,
+							"classicShowLabel": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-sound",
+							"menu": "Playback",
+							"label": "Switch Sound Preset",
+							"shortLabel": "Sound",
+							"icon": "audio-waveform",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-quality",
+							"menu": "Playback",
+							"label": "Switch Audio Streaming Quality",
+							"shortLabel": "Quality",
+							"icon": "audio-waveform",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-sleep",
+							"menu": "Playback",
+							"label": "Cycle Sleep Timer",
+							"shortLabel": "Sleep Timer",
+							"icon": "moon-theme",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "comp-books",
+							"menu": "Companion",
+							"label": "Open RaggieSoft Book Reader",
+							"shortLabel": "Books",
+							"icon": "book-open",
+							"href": "https://books.raggiesoft.com",
+							"external": true,
+							"ribbonTab": "Companion",
+							"ribbonGroup": "Story World",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "comp-backstage",
+							"menu": "Companion",
+							"label": "Open RaggieSoft Backstage",
+							"shortLabel": "Backstage",
+							"icon": "wizard-compass",
+							"href": "https://backstage.raggiesoft.com",
+							"external": true,
+							"ribbonTab": "Companion",
+							"ribbonGroup": "Story World",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "nav-bts",
+							"menu": "Companion",
+							"label": "Behind the Music & Process",
+							"shortLabel": "Behind Music",
+							"icon": "gear",
+							"href": "/behind-the-scenes",
+							"ribbonTab": "Companion",
+							"ribbonGroup": "Story World",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "help-search",
+							"menu": "Help",
+							"label": "Search Songs & Albums...",
+							"shortLabel": "Search",
+							"icon": "search",
+							"ribbonTab": "Help",
+							"ribbonGroup": "Find & Legal",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true
+						},
+						{
+							"id": "nav-privacy",
+							"menu": "Help",
+							"label": "Privacy & Offline Storage",
+							"shortLabel": "Privacy",
+							"icon": "check-shield",
+							"href": "/privacy",
+							"ribbonTab": "Help",
+							"ribbonGroup": "Find & Legal",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "nav-terms",
+							"menu": "Help",
+							"label": "About & Work of Fiction Notice",
+							"shortLabel": "About",
+							"icon": "help",
+							"href": "/terms",
+							"ribbonTab": "Help",
+							"ribbonGroup": "Find & Legal",
+							"classicToolbar": true,
+							"classicShowLabel": false,
+							"compactStrip": false
+						}
+					]
+				}
 			</script>
 		</rs-ui-shell>
 	</div>

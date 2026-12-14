@@ -66,9 +66,8 @@
 
 	// Resolve the Story Cinema Showcase album & track ("The Illusion: Syntax Error" by Crimson Node)
 	let showcaseAlbum = $derived(
-		currentCatalog.find(
-			(a) => a.artistSlug === 'crimson-node' && a.slug === '2002-crimson-node'
-		) || currentCatalog[0]
+		currentCatalog.find((a) => a.artistSlug === 'crimson-node' && a.slug === '2002-crimson-node') ||
+			currentCatalog[0]
 	);
 
 	let showcaseTrack = $derived(
@@ -436,8 +435,7 @@
 											{#if Array.isArray(item.track.stageMedia) && item.track.stageMedia.length > 0}
 												<span class="ml-1 font-semibold text-rose-400">&bull; Story Cinema</span>
 											{:else if item.track.vttUrl}
-												<span class="ml-1 font-semibold text-emerald-400"
-													>&bull; Synced Lyrics</span
+												<span class="ml-1 font-semibold text-emerald-400">&bull; Synced Lyrics</span
 												>
 											{/if}
 										</div>
@@ -477,8 +475,7 @@
 										onclick={() =>
 											shareManager.openForTrack(item.track, item.album, {
 												preferStage:
-													Array.isArray(item.track.stageMedia) &&
-													item.track.stageMedia.length > 0
+													Array.isArray(item.track.stageMedia) && item.track.stageMedia.length > 0
 											})}
 										class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:text-white"
 										title="Share {item.track.title}"
@@ -583,7 +580,8 @@
 					>
 						{#if showcaseScenes.length > 0}
 							{#each showcaseScenes as scene, idx (idx)}
-								{@const isActiveScene = idx === Math.min(Math.max(0, showcasePreviewIdx), showcaseScenes.length - 1)}
+								{@const isActiveScene =
+									idx === Math.min(Math.max(0, showcasePreviewIdx), showcaseScenes.length - 1)}
 								<img
 									src={scene.poster || scene.src}
 									alt={isActiveScene ? scene.alt : ''}
@@ -630,7 +628,9 @@
 						{/if}
 
 						<!-- Bottom Caption Overlay + 1-Click Play Overlay -->
-						<div class="absolute right-3 bottom-3 left-3 z-[4] flex items-end justify-between gap-3">
+						<div
+							class="absolute right-3 bottom-3 left-3 z-[4] flex items-end justify-between gap-3"
+						>
 							<div class="min-w-0">
 								{#if activePreviewScene?.kicker}
 									<p class="truncate text-[11px] font-bold tracking-wider text-rose-300 uppercase">
@@ -683,8 +683,9 @@
 									idx
 										? 'border-rose-400 ring-2 ring-rose-500/40'
 										: 'border-slate-800 opacity-70 hover:border-slate-600 hover:opacity-100'}"
-									title="Preview Scene {idx + 1} ({player.formatTime(scene.start)}) — {scene.kicker ||
-										scene.alt}"
+									title="Preview Scene {idx + 1} ({player.formatTime(
+										scene.start
+									)}) — {scene.kicker || scene.alt}"
 								>
 									<img
 										src={scene.poster || scene.src}
@@ -763,10 +764,11 @@
 
 						<p class="text-sm leading-relaxed text-slate-300">
 							Experience a full widescreen Story Cinema slideshow synchronized beat-for-beat with
-							sing-along lyrics and a live song spectrum meter—pitched and sung on lead vocals by Courtney Evans
-							herself inside the Albemarle County Kids House garage, capturing a raw snapshot of high
-							school from the morning hallway bubble and printed chat logs to Sarah and Shiloh's
-							unbreakable guardian firewall and the redemption that brought Courtney home into the band.
+							sing-along lyrics and a live song spectrum meter—pitched and sung on lead vocals by
+							Courtney Evans herself inside the Albemarle County Kids House garage, capturing a raw
+							snapshot of high school from the morning hallway bubble and printed chat logs to Sarah
+							and Shiloh's unbreakable guardian firewall and the redemption that brought Courtney
+							home into the band.
 						</p>
 					</div>
 
@@ -1239,7 +1241,9 @@
 						<span class="block text-[10px] font-extrabold tracking-wider text-teal-400 uppercase">
 							Ocean View Archives
 						</span>
-						<span class="block truncate text-sm font-extrabold text-white group-hover:text-teal-300">
+						<span
+							class="block truncate text-sm font-extrabold text-white group-hover:text-teal-300"
+						>
 							RaggieSoft Book Reader
 						</span>
 						<span class="block truncate text-xs text-slate-400">
@@ -1270,7 +1274,9 @@
 						<span class="block text-[10px] font-extrabold tracking-wider text-rose-400 uppercase">
 							Behind the Scenes
 						</span>
-						<span class="block truncate text-sm font-extrabold text-white group-hover:text-rose-300">
+						<span
+							class="block truncate text-sm font-extrabold text-white group-hover:text-rose-300"
+						>
 							RaggieSoft Backstage
 						</span>
 						<span class="block truncate text-xs text-slate-400">
@@ -1302,10 +1308,10 @@
 
 			<div class="mt-4 space-y-3 border-t border-slate-800/80 pt-4 leading-relaxed text-slate-300">
 				<p>
-					<strong class="text-white">Transparency &amp; Dual Timelines:</strong> Engine Room Records is
-					a multimedia storytelling and music project within the RaggieSoft universe. Music is produced
-					under a commercial Suno license with story lore, characters, and lyrics directed and co-written
-					by Michael P. Ragsdale. Each album displays both its in-universe
+					<strong class="text-white">Transparency &amp; Dual Timelines:</strong> Engine Room Records
+					is a multimedia storytelling and music project within the RaggieSoft universe. Music is
+					produced under a commercial Suno license with story lore, characters, and lyrics directed
+					and co-written by Michael P. Ragsdale. Each album displays both its in-universe
 					<strong class="text-white">Narrative Era</strong> (1978–2017) and its real-world
 					<strong class="text-white">Actual Release Date</strong> (2026+) on streaming platforms.
 				</p>

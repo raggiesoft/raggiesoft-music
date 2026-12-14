@@ -143,6 +143,365 @@ export const CROSSFADE_OPTIONS = [
 	{ seconds: 6, label: 'Radio Blend (6 Seconds)' }
 ];
 
+/**
+ * Minimum silent / instrumental gap (in seconds) before an upcoming sung line
+ * that triggers Apple Music-style `. .. ...` vocal-pause countdown dots.
+ * Brief `< 3.0s` natural breaths between consecutive lines hold the just-sung
+ * line steady instead so sing-along focus never flickers off mid-verse!
+ */
+export const VOCAL_PAUSE_GAP_THRESHOLD_SEC = 3.0;
+
+/**
+ * @typedef {Object} SyncedLyricTimelineItem
+ * @property {string} id - Stable DOM-safe row ID (`'cue-0'`, `'gap-intro'`, `'gap-after-34'`)
+ * @property {'lyric' | 'pause' | 'outro'} kind - `'lyric'` = sung/spoken line, `'pause'` = instrumental break before vocals, `'outro'` = trailing instrumental outro after final vocals
+ * @property {boolean} isSyntheticGap - `true` when synthesized from an untimed `>= 3.0s` gap (glides open only while active!)
+ * @property {number} cueIndex - Index in raw `cues` (`-1` for synthetic gap rows)
+ * @property {number} start - Active slice start timestamp in seconds
+ * @property {number} end - Active slice end timestamp in seconds
+ * @property {number} seekTime - Exact timestamp jumped to when the listener clicks this row
+ * @property {number} pauseWindowStart - Start of the full contiguous non-vocal break (`0%` of `. .. ...`)
+ * @property {number} pauseWindowEnd - Exact timestamp when the next vocal line begins (`100%` of `. .. ...`)
+ * @property {string} text - Raw lyric text
+ * @property {string} label - Clean bracket-free musical note (e.g. `'Guitar Solo'`, or `''` for untimed breaks)
+ */
+
+/**
+ * @typedef {Object} SyncedLyricPlaybackState
+ * @property {number} activeIndex - Active index inside `timeline` (`-1` when idle)
+ * @property {SyncedLyricTimelineItem | null} activeItem - Active timeline entry (`null` when idle)
+ * @property {number} upcomingVocalIndex - Next `'lyric'` index inside `timeline` (`-1` if none remain)
+ * @property {SyncedLyricTimelineItem | null} upcomingVocalItem - Next `'lyric'` entry (`null` if none remain)
+ * @property {boolean} isVocalPause - `true` whenever playback sits inside an instrumental break before vocals
+ * @property {number} pauseProgress - Normalized `0..1` progress across the entire vocal break
+ * @property {number} activeDotCount - Discrete Apple Music dot stage (`1` = `.`, `2` = `..`, `3` = `...`, `0` when inactive)
+ * @property {number} activeDotIndex - Currently counting dot index (`0`, `1`, or `2`; `-1` when inactive)
+ * @property {[number, number, number]} dotFills - Smooth `0..1` fill ratios for each of the 3 dots
+ * @property {boolean} isImminentVocalEntry - `true` during the final `1.5s` right before vocals resume
+ * @property {number} remainingPauseSeconds - Seconds remaining until the next vocal line starts
+ */
+
+/**
+ * Returns `true` when a timed cue is a pure `[Bracketed]` instrumental/musical marker
+ * (such as `[Guitar Solo]` or `[Instrumental Intro: ...]`) rather than sung or spoken words.
+ *
+ * Plain-English Guardrails:
+ *   - Must start with `[` and end with `]` with no unbracketed words outside.
+ *   - Excludes spoken dialogue samples, quoted lyrics (`"..."`), vocal ad-libs, and
+ *     wordless vocalizations so singers never miss real vocal moments!
+ *
+ * @param {string} rawText
+ * @returns {boolean}
+ */
+export function isInstrumentalBreakCue(rawText) {
+	const trimmed = String(rawText || '').trim();
+	if (!/^\[[^[\]]+\]$/.test(trimmed)) return false;
+	const inner = trimmed.slice(1, -1).trim();
+	if (!inner) return false;
+	if (/["“”]|(\b(spoken|vocal ad-libs?|vocalizations?|relay operator)\b)/i.test(inner)) {
+		return false;
+	}
+	return true;
+}
+
+/**
+ * Strips outer `[` and `]` brackets from an instrumental cue so UI labels read cleanly
+ * (for example, `"[Guitar Solo]"` -> `"Guitar Solo"`).
+ *
+ * @param {string} rawText
+ * @returns {string}
+ */
+export function cleanInstrumentalLabel(rawText) {
+	return String(rawText || '')
+		.trim()
+		.replace(/^\[+/, '')
+		.replace(/\]+$/, '')
+		.trim();
+}
+
+/**
+ * Transforms raw `.vtt` cues (`[{ start, end, text }]`) into an Apple Music-ready
+ * sing-along timeline uniting:
+ *   1. Sung/spoken lyric lines (`kind: 'lyric'`),
+ *   2. Explicit instrumental solos/intros/interludes before upcoming vocals (`kind: 'pause'`,
+ *      merging back-to-back instrumental cues into one continuous `[pauseWindowStart, pauseWindowEnd]`
+ *      countdown so `. -> .. -> ...` never resets mid-solo!),
+ *   3. Synthesized vocal-pause rows (`kind: 'pause', isSyntheticGap: true`) wherever
+ *      two vocal lines (or `0:00` and the first vocal line) are separated by `>= 3.0s`
+ *      of untimed instrumental music, and
+ *   4. Trailing instrumental outros after all vocals have finished (`kind: 'outro'`,
+ *      shown without vocal-return countdown dots so listeners aren't misled into expecting
+ *      another verse).
+ *
+ * Purely instrumental recordings (tracks with zero vocal cues) keep all movement cards
+ * as `kind: 'lyric'` so descriptive soundscape blueprints remain intact.
+ *
+ * @param {Array<{ start: number, end: number, text: string }>} cues
+ * @returns {Array<SyncedLyricTimelineItem>}
+ */
+export function buildSyncedLyricTimeline(cues) {
+	if (!Array.isArray(cues) || cues.length === 0) return [];
+
+	const vocalFlags = cues.map((c) => !isInstrumentalBreakCue(c.text));
+	const hasAnyVocals = vocalFlags.some(Boolean);
+
+	// Purely instrumental track safeguard: keep every movement cue visible as-is
+	if (!hasAnyVocals) {
+		return cues.map((c, i) => ({
+			id: `cue-${i}`,
+			kind: /** @type {'lyric'} */ ('lyric'),
+			isSyntheticGap: false,
+			cueIndex: i,
+			start: c.start,
+			end: c.end,
+			seekTime: c.start,
+			pauseWindowStart: c.start,
+			pauseWindowEnd: c.end,
+			text: c.text,
+			label: ''
+		}));
+	}
+
+	/** @type {Array<SyncedLyricTimelineItem>} */
+	const timeline = [];
+
+	for (let i = 0; i < cues.length; i++) {
+		const cue = cues[i];
+		const isVocal = vocalFlags[i];
+
+		// Locate surrounding vocal anchors (`prevVocalIdx` before `i`, `nextVocalAfterIdx` after `i`)
+		let prevVocalIdx = -1;
+		for (let p = i - 1; p >= 0; p--) {
+			if (vocalFlags[p]) {
+				prevVocalIdx = p;
+				break;
+			}
+		}
+		let nextVocalAfterIdx = -1;
+		for (let n = i + 1; n < cues.length; n++) {
+			if (vocalFlags[n]) {
+				nextVocalAfterIdx = n;
+				break;
+			}
+		}
+
+		if (isVocal) {
+			// Check for an untimed `>= 3.0s` instrumental intro or inter-lyric instrumental break
+			if (i === 0 && cue.start >= VOCAL_PAUSE_GAP_THRESHOLD_SEC) {
+				timeline.push({
+					id: 'gap-intro',
+					kind: 'pause',
+					isSyntheticGap: true,
+					cueIndex: -1,
+					start: 0,
+					end: cue.start,
+					seekTime: 0,
+					pauseWindowStart: 0,
+					pauseWindowEnd: cue.start,
+					text: '',
+					label: ''
+				});
+			} else if (
+				i > 0 &&
+				vocalFlags[i - 1] &&
+				cue.start - cues[i - 1].end >= VOCAL_PAUSE_GAP_THRESHOLD_SEC
+			) {
+				const gapStart = cues[i - 1].end;
+				const gapEnd = cue.start;
+				timeline.push({
+					id: `gap-after-${i - 1}`,
+					kind: 'pause',
+					isSyntheticGap: true,
+					cueIndex: -1,
+					start: gapStart,
+					end: gapEnd,
+					seekTime: gapStart,
+					pauseWindowStart: gapStart,
+					pauseWindowEnd: gapEnd,
+					text: '',
+					label: ''
+				});
+			}
+
+			timeline.push({
+				id: `cue-${i}`,
+				kind: 'lyric',
+				isSyntheticGap: false,
+				cueIndex: i,
+				start: cue.start,
+				end: cue.end,
+				seekTime: cue.start,
+				pauseWindowStart: cue.start,
+				pauseWindowEnd: cue.end,
+				text: cue.text,
+				label: ''
+			});
+		} else if (nextVocalAfterIdx === -1) {
+			// Trailing instrumental outro after the final vocal line of the song
+			timeline.push({
+				id: `cue-${i}`,
+				kind: 'outro',
+				isSyntheticGap: false,
+				cueIndex: i,
+				start: cue.start,
+				end: cue.end,
+				seekTime: cue.start,
+				pauseWindowStart: cue.start,
+				pauseWindowEnd: cue.end,
+				text: cue.text,
+				label: cleanInstrumentalLabel(cue.text)
+			});
+		} else {
+			// Explicit instrumental intro, interlude, or solo followed by upcoming vocals!
+			const pauseWindowStart = prevVocalIdx >= 0 ? Math.min(cues[prevVocalIdx].end, cue.start) : 0;
+			const pauseWindowEnd = Math.max(cue.end, cues[nextVocalAfterIdx].start);
+			const isFirstInBlock = i === 0 || vocalFlags[i - 1];
+			const isLastInBlock = i + 1 < cues.length && vocalFlags[i + 1];
+			const sliceStart = isFirstInBlock ? pauseWindowStart : cues[i - 1].end;
+			const sliceEnd = isLastInBlock ? pauseWindowEnd : cue.end;
+
+			timeline.push({
+				id: `cue-${i}`,
+				kind: 'pause',
+				isSyntheticGap: false,
+				cueIndex: i,
+				start: sliceStart,
+				end: sliceEnd,
+				seekTime: cue.start,
+				pauseWindowStart,
+				pauseWindowEnd,
+				text: cue.text,
+				label: cleanInstrumentalLabel(cue.text)
+			});
+		}
+	}
+
+	return timeline;
+}
+
+/**
+ * Evaluates the live sing-along playback state at `currentTime`, including:
+ *   - Active lyric or vocal-pause entry (with `< 3.0s` breath hold between consecutive lyrics),
+ *   - Next upcoming vocal line (for "Up Next" readiness brightening), and
+ *   - Apple Music `. .. ...` 3-dot fill ratios (`dotFills`), active dot stage (`1..3`),
+ *     and final-1.5s vocal-entry readiness glow (`isImminentVocalEntry`).
+ *
+ * @param {Array<SyncedLyricTimelineItem>} timeline
+ * @param {number} currentTime
+ * @param {boolean} [isPlaying=false]
+ * @returns {SyncedLyricPlaybackState}
+ */
+export function resolveSyncedLyricState(timeline, currentTime, isPlaying = false) {
+	/** @type {SyncedLyricPlaybackState} */
+	const empty = {
+		activeIndex: -1,
+		activeItem: null,
+		upcomingVocalIndex: -1,
+		upcomingVocalItem: null,
+		isVocalPause: false,
+		pauseProgress: 0,
+		activeDotCount: 0,
+		activeDotIndex: -1,
+		dotFills: [0, 0, 0],
+		isImminentVocalEntry: false,
+		remainingPauseSeconds: 0
+	};
+
+	if (!Array.isArray(timeline) || timeline.length === 0) return empty;
+
+	const t = Number(currentTime || 0);
+
+	// Before the listener starts playback (`t <= 0.05` and paused), keep synthetic intro dots
+	// tucked away and point `upcomingVocalIndex` cleanly at the opening lyric line.
+	if (!isPlaying && t <= 0.05) {
+		const firstVocal = timeline.findIndex((item) => item.kind === 'lyric');
+		return {
+			...empty,
+			upcomingVocalIndex: firstVocal,
+			upcomingVocalItem: firstVocal >= 0 ? timeline[firstVocal] : null
+		};
+	}
+
+	let activeIndex = -1;
+	for (let i = timeline.length - 1; i >= 0; i--) {
+		const item = timeline[i];
+		const nextStartsAtOrBeforeEnd = i + 1 < timeline.length && timeline[i + 1].start <= item.end;
+		const withinEnd = nextStartsAtOrBeforeEnd ? t < item.end : t <= item.end;
+		if (t >= item.start && withinEnd) {
+			activeIndex = i;
+			break;
+		}
+	}
+
+	// Hold the just-sung lyric across brief `< 3.0s` natural breaths so karaoke highlighting
+	// transitions smoothly from line to line without blinking gray in between!
+	if (activeIndex === -1) {
+		const nextIdx = timeline.findIndex((item) => item.start > t);
+		if (nextIdx > 0) {
+			const prev = timeline[nextIdx - 1];
+			if (prev.kind === 'lyric' && t >= prev.end && t - prev.end < VOCAL_PAUSE_GAP_THRESHOLD_SEC) {
+				activeIndex = nextIdx - 1;
+			}
+		}
+	}
+
+	const activeItem = activeIndex >= 0 ? timeline[activeIndex] : null;
+
+	// Find the next upcoming sung lyric line after the current position
+	let upcomingVocalIndex = -1;
+	const searchStart = activeIndex >= 0 ? activeIndex + 1 : 0;
+	for (let j = searchStart; j < timeline.length; j++) {
+		if (timeline[j].kind === 'lyric' && (activeIndex >= 0 || timeline[j].start > t)) {
+			upcomingVocalIndex = j;
+			break;
+		}
+	}
+
+	if (!activeItem || activeItem.kind !== 'pause') {
+		return {
+			...empty,
+			activeIndex,
+			activeItem,
+			upcomingVocalIndex,
+			upcomingVocalItem: upcomingVocalIndex >= 0 ? timeline[upcomingVocalIndex] : null
+		};
+	}
+
+	const span = Math.max(0.25, activeItem.pauseWindowEnd - activeItem.pauseWindowStart);
+	const pauseProgress = Math.max(0, Math.min(1, (t - activeItem.pauseWindowStart) / span));
+	const remainingPauseSeconds = Math.max(0, activeItem.pauseWindowEnd - t);
+	const activeDotIndex = pauseProgress < 1 / 3 ? 0 : pauseProgress < 2 / 3 ? 1 : 2;
+	const activeDotCount = activeDotIndex + 1;
+
+	/** @type {[number, number, number]} */
+	const dotFills = [0, 0, 0];
+	for (let d = 0; d < 3; d++) {
+		const stagePos = pauseProgress * 3 - d;
+		if (stagePos >= 1) {
+			dotFills[d] = 1;
+		} else if (d === activeDotIndex) {
+			// Ensure the active counting dot is visibly lit (`.`, `..`, `...`) from the first beat
+			dotFills[d] = 0.42 + 0.58 * Math.max(0, Math.min(1, stagePos));
+		} else {
+			dotFills[d] = 0;
+		}
+	}
+
+	return {
+		activeIndex,
+		activeItem,
+		upcomingVocalIndex,
+		upcomingVocalItem: upcomingVocalIndex >= 0 ? timeline[upcomingVocalIndex] : null,
+		isVocalPause: true,
+		pauseProgress,
+		activeDotCount,
+		activeDotIndex,
+		dotFills,
+		isImminentVocalEntry: remainingPauseSeconds <= 1.5 && remainingPauseSeconds > 0,
+		remainingPauseSeconds
+	};
+}
+
 export class AudioPlayer {
 	// Primary reactive playback state
 	isPlaying = $state(false);
@@ -282,12 +641,25 @@ export class AudioPlayer {
 	hasPrevious = $derived(this.currentIndex > 0);
 	hasNext = $derived(this.currentIndex >= 0 && this.currentIndex < this.queue.length - 1);
 
-	activeCue = $derived(
-		this.cues.find((c) => this.currentTime >= c.start && this.currentTime <= c.end) || null
+	// Apple Music-style synced lyric timeline (including `. .. ...` vocal-pause slots)
+	lyricTimeline = $derived(buildSyncedLyricTimeline(this.cues));
+
+	lyricPlaybackState = $derived(
+		resolveSyncedLyricState(this.lyricTimeline, this.currentTime, this.isPlaying)
 	);
 
-	activeCueIndex = $derived(
-		this.activeCue ? this.cues.indexOf(this.activeCue) : -1
+	activeCueIndex = $derived.by(() => {
+		const item = this.lyricPlaybackState.activeItem;
+		if (item && item.cueIndex >= 0 && item.cueIndex < this.cues.length) {
+			return item.cueIndex;
+		}
+		return this.cues.findIndex((c) => this.currentTime >= c.start && this.currentTime <= c.end);
+	});
+
+	activeCue = $derived(
+		this.activeCueIndex >= 0 && this.activeCueIndex < this.cues.length
+			? this.cues[this.activeCueIndex]
+			: null
 	);
 
 	formattedCurrentTime = $derived(this.formatTime(this.currentTime));
@@ -332,9 +704,8 @@ export class AudioPlayer {
 	isPlayingHighQuality = $derived(
 		Boolean(
 			this.activeStreamUrl &&
-				(this.activeStreamUrl.includes('/hq-mp3/') ||
-					(this.currentTrack.hqAudioUrl &&
-						this.activeStreamUrl === this.currentTrack.hqAudioUrl))
+			(this.activeStreamUrl.includes('/hq-mp3/') ||
+				(this.currentTrack.hqAudioUrl && this.activeStreamUrl === this.currentTrack.hqAudioUrl))
 		)
 	);
 
@@ -592,11 +963,7 @@ export class AudioPlayer {
 	 */
 	handleAudioWaiting() {
 		this.isLoading = true;
-		if (
-			this.streamingQuality !== 'auto' ||
-			!this.isPlayingHighQuality ||
-			this.currentTime <= 1.5
-		) {
+		if (this.streamingQuality !== 'auto' || !this.isPlayingHighQuality || this.currentTime <= 1.5) {
 			return;
 		}
 		const now = Date.now();
@@ -666,11 +1033,7 @@ export class AudioPlayer {
 	 *             -> Frequency Analyser -> Speakers (`audioCtx.destination`)
 	 */
 	ensureWebAudioGraph() {
-		if (
-			typeof window === 'undefined' ||
-			!this._audioElement ||
-			!this.useCorsAnonymous
-		) {
+		if (typeof window === 'undefined' || !this._audioElement || !this.useCorsAnonymous) {
 			return false;
 		}
 		if (this._sourceNode && this._boundElement === this._audioElement) {
@@ -681,8 +1044,7 @@ export class AudioPlayer {
 			return true;
 		}
 
-		const AudioCtx =
-			window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
+		const AudioCtx = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
 		if (!AudioCtx) return false;
 
 		try {
@@ -750,8 +1112,7 @@ export class AudioPlayer {
 			return;
 		}
 
-		const preset =
-			SOUND_PRESETS.find((p) => p.id === this.soundPreset) || SOUND_PRESETS[0];
+		const preset = SOUND_PRESETS.find((p) => p.id === this.soundPreset) || SOUND_PRESETS[0];
 		const now = this._audioCtx.currentTime;
 
 		this._lowFilter.gain.setTargetAtTime(preset.lowGainDb, now, 0.04);
@@ -839,7 +1200,10 @@ export class AudioPlayer {
 				const t0 = i / outCount;
 				const t1 = (i + 1) / outCount;
 				const bStart = Math.max(1, Math.floor(Math.pow(maxUsefulBin, t0)));
-				const bEnd = Math.max(bStart, Math.min(maxUsefulBin - 1, Math.floor(Math.pow(maxUsefulBin, t1))));
+				const bEnd = Math.max(
+					bStart,
+					Math.min(maxUsefulBin - 1, Math.floor(Math.pow(maxUsefulBin, t1)))
+				);
 				let peak = 0;
 				for (let b = bStart; b <= bEnd; b++) {
 					if (rawBins[b] > peak) peak = rawBins[b];
@@ -930,9 +1294,7 @@ export class AudioPlayer {
 	seek(time) {
 		const maxDur =
 			this.duration ||
-			(this._audioElement && !isNaN(this._audioElement.duration)
-				? this._audioElement.duration
-				: 0);
+			(this._audioElement && !isNaN(this._audioElement.duration) ? this._audioElement.duration : 0);
 		const targetTime = maxDur > 0 ? Math.max(0, Math.min(maxDur, time)) : Math.max(0, time);
 		this.currentTime = targetTime;
 		if (this._audioElement) {
@@ -1011,7 +1373,12 @@ export class AudioPlayer {
 		const upcoming = this.peekUpcomingTrack();
 
 		// 1. Pre-buffer upcoming audio stream in the active quality tier so transition is instant
-		if (upcoming && (upcoming.audioUrl || upcoming.hqAudioUrl) && remaining <= 25 && remaining > 0) {
+		if (
+			upcoming &&
+			(upcoming.audioUrl || upcoming.hqAudioUrl) &&
+			remaining <= 25 &&
+			remaining > 0
+		) {
 			const upcomingStream = this.resolveStreamUrlForTrack(upcoming);
 			if (upcomingStream) {
 				this.prebufferAudioUrl(upcomingStream);
@@ -1241,11 +1608,11 @@ export class AudioPlayer {
 
 		const isSameSongByIsrc = Boolean(
 			!forceRestart &&
-				currentIsrc &&
-				targetIsrc &&
-				currentIsrc === targetIsrc &&
-				(this.activeStreamUrl || this.currentTrack.audioUrl || this.currentTime > 0) &&
-				!(this._audioElement && this._audioElement.ended)
+			currentIsrc &&
+			targetIsrc &&
+			currentIsrc === targetIsrc &&
+			(this.activeStreamUrl || this.currentTrack.audioUrl || this.currentTime > 0) &&
+			!(this._audioElement && this._audioElement.ended)
 		);
 
 		if (isSameSongByIsrc) {
@@ -1295,7 +1662,7 @@ export class AudioPlayer {
 
 			this.activeStreamUrl = this.resolveStreamUrlForTrack(this.currentTrack);
 
-		if (!this.hasActiveExternalSupportLinks(this.currentTrack)) {
+			if (!this.hasActiveExternalSupportLinks(this.currentTrack)) {
 				this.showDspNudgeBanner = false;
 			}
 			if (!this.currentTrack.audioUrl && track.audioUrl) {
@@ -1433,13 +1800,13 @@ export class AudioPlayer {
 			!track.dspExempt &&
 			Boolean(
 				(track.spotifyId && track.spotifyId.trim()) ||
-					(track.appleId && track.appleId.trim()) ||
-					(track.amazonId && track.amazonId.trim()) ||
-					(track.youtubeId && track.youtubeId.trim())
+				(track.appleId && track.appleId.trim()) ||
+				(track.amazonId && track.amazonId.trim()) ||
+				(track.youtubeId && track.youtubeId.trim())
 			);
 		const hasStore = Boolean(
 			(track.storeStandardUrl && track.storeStandardUrl.trim()) ||
-				(track.storeAudiophileUrl && track.storeAudiophileUrl.trim())
+			(track.storeAudiophileUrl && track.storeAudiophileUrl.trim())
 		);
 		return hasDsp || hasStore;
 	}
@@ -1474,11 +1841,7 @@ export class AudioPlayer {
 			return;
 		}
 		const insertAt = this.currentIndex + 1;
-		this.queue = [
-			...this.queue.slice(0, insertAt),
-			track,
-			...this.queue.slice(insertAt)
-		];
+		this.queue = [...this.queue.slice(0, insertAt), track, ...this.queue.slice(insertAt)];
 	}
 
 	/**

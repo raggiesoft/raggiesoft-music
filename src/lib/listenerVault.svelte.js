@@ -50,7 +50,8 @@ const COMPANION_NOVEL_BY_ARTIST = {
 	'the-stardust-engine': {
 		bookSlug: 'stardust-engine',
 		bookTitle: 'The Stardust Engine',
-		tagline: "Follow Ryan, Cassidy, Holly, Evan & Tyler O'Connell from Blacksburg to the arena stage."
+		tagline:
+			"Follow Ryan, Cassidy, Holly, Evan & Tyler O'Connell from Blacksburg to the arena stage."
 	},
 	'fractured-prisms': {
 		bookSlug: 'rachel',
@@ -426,10 +427,7 @@ class ListenerVaultManager {
 				}))
 			};
 
-			this.indieAlbums = [
-				albumRecord,
-				...this.indieAlbums.filter((a) => a.id !== albumRecord.id)
-			];
+			this.indieAlbums = [albumRecord, ...this.indieAlbums.filter((a) => a.id !== albumRecord.id)];
 			this.persistImportedIndieAlbums();
 			return {
 				ok: true,
@@ -439,7 +437,8 @@ class ListenerVaultManager {
 		} catch {
 			return {
 				ok: false,
-				message: 'Could not read that Album Add-On file. Please choose a valid album-addon.json file.'
+				message:
+					'Could not read that Album Add-On file. Please choose a valid album-addon.json file.'
 			};
 		}
 	}
@@ -449,7 +448,9 @@ class ListenerVaultManager {
 	 * @param {string} albumId
 	 */
 	removeImportedIndieAlbum(albumId) {
-		this.indieAlbums = this.indieAlbums.filter((a) => !(a.id === albumId && a.source !== 'desktop'));
+		this.indieAlbums = this.indieAlbums.filter(
+			(a) => !(a.id === albumId && a.source !== 'desktop')
+		);
 		this.persistImportedIndieAlbums();
 	}
 
@@ -603,10 +604,7 @@ class ListenerVaultManager {
 
 			// 1. Restore Theme Palette & Light/Dark Appearance Mode
 			if (doc.theme && typeof doc.theme === 'object') {
-				if (
-					doc.theme.palette &&
-					THEME_PALETTES.some((p) => p.id === doc.theme.palette)
-				) {
+				if (doc.theme.palette && THEME_PALETTES.some((p) => p.id === doc.theme.palette)) {
 					themeManager.setTheme(doc.theme.palette);
 				}
 				if (['auto', 'light', 'dark'].includes(doc.theme.colorMode)) {
@@ -664,9 +662,7 @@ class ListenerVaultManager {
 			// 5. Merge Custom User Playlists (`{ id, name, description, createdAt, updatedAt, trackSpecs }`)
 			let restoredPlaylistCount = 0;
 			if (Array.isArray(doc.userPlaylists)) {
-				const existingById = new Map(
-					(playlistManager.playlists || []).map((pl) => [pl.id, pl])
-				);
+				const existingById = new Map((playlistManager.playlists || []).map((pl) => [pl.id, pl]));
 				for (const incoming of doc.userPlaylists) {
 					const plName = String(incoming?.name || incoming?.title || '').trim();
 					if (!plName) continue;
@@ -695,7 +691,8 @@ class ListenerVaultManager {
 			// 6. Restore Last-Played Session ("Continue Listening") without auto-starting audio
 			if (doc.lastSession && doc.lastSession.audioUrl && typeof window !== 'undefined') {
 				const restoredTrack = {
-					id: doc.lastSession.trackId || `${doc.lastSession.artistSlug}-${doc.lastSession.albumSlug}`,
+					id:
+						doc.lastSession.trackId || `${doc.lastSession.artistSlug}-${doc.lastSession.albumSlug}`,
 					title: doc.lastSession.title || 'Saved Song',
 					artist: doc.lastSession.artist || 'Engine Room Records',
 					artistSlug: doc.lastSession.artistSlug || '',
@@ -733,7 +730,8 @@ class ListenerVaultManager {
 		} catch {
 			return {
 				ok: false,
-				message: 'Could not read that backup file. Please select a valid raggiesoft-listening-backup.json file.'
+				message:
+					'Could not read that backup file. Please select a valid raggiesoft-listening-backup.json file.'
 			};
 		}
 	}

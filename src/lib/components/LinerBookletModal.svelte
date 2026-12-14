@@ -29,8 +29,7 @@
 	);
 	let isSavingNow = $derived(
 		album
-			? offlineAudioManager.activeKey ===
-					offlineAudioManager.albumKey(album.artistSlug, album.slug)
+			? offlineAudioManager.activeKey === offlineAudioManager.albumKey(album.artistSlug, album.slug)
 			: false
 	);
 
@@ -158,7 +157,7 @@
 						<h3 class="mb-2 text-sm font-bold tracking-wide text-blue-300 uppercase">
 							Album Story &amp; Session Notes
 						</h3>
-						<div class="prose prose-sm prose-invert max-w-none text-slate-200">
+						<div class="prose prose-sm max-w-none text-slate-200 prose-invert">
 							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 							{@html formatStardustMarkdown(album.linerNotes || album.description || '')}
 						</div>
@@ -184,14 +183,16 @@
 							</div>
 
 							{#if track.loreNote}
-								<div class="prose prose-sm prose-invert mt-2 max-w-none text-slate-300">
+								<div class="prose prose-sm mt-2 max-w-none text-slate-300 prose-invert">
 									<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 									{@html formatStardustMarkdown(track.loreNote)}
 								</div>
 							{/if}
 
 							{#if track.lyrics}
-								<details class="mt-3 rounded-lg border border-slate-800 bg-slate-900/80 px-3.5 py-2">
+								<details
+									class="mt-3 rounded-lg border border-slate-800 bg-slate-900/80 px-3.5 py-2"
+								>
 									<summary class="cursor-pointer text-xs font-semibold text-blue-300">
 										Read Printed Lyrics
 									</summary>

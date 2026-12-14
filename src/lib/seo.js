@@ -557,11 +557,11 @@ export function resolveCanonicalComposition(track, album) {
 	const trackFp = buildLyricsFingerprint(track.lyrics);
 	const suppressDuplicateStubLyrics = Boolean(
 		isUnrecordedStub &&
-			!isPrimaryCompositionPage &&
-			comp.isPlayable &&
-			trackFp &&
-			comp.lyricsFingerprint &&
-			trackFp === comp.lyricsFingerprint
+		!isPrimaryCompositionPage &&
+		comp.isPlayable &&
+		trackFp &&
+		comp.lyricsFingerprint &&
+		trackFp === comp.lyricsFingerprint
 	);
 
 	return {
@@ -627,8 +627,7 @@ export function buildTrackSeoMeta(track, album) {
 	const trackSlug = track.slug || track.fileName || track.id;
 	const canonicalUrl = `${SITE_ORIGIN}/${album.artistSlug}/${album.slug}/${trackSlug}`;
 	const stageUrl = `${canonicalUrl}?stage=1`;
-	const socialPreview =
-		track.socialPreview || album.socialPreview || `${SITE_ORIGIN}/og-image.jpg`;
+	const socialPreview = track.socialPreview || album.socialPreview || `${SITE_ORIGIN}/og-image.jpg`;
 	const displayTitle = getTrackDisplayTitle(track);
 	const collisionKey = `${album.artistSlug}:::${displayTitle.toLowerCase()}`;
 	const collision = trackTitleCollisionMap.get(collisionKey);
@@ -805,7 +804,8 @@ export function buildAlbumJsonLdScript(album) {
 		name: album.title,
 		url: pageUrl,
 		image: album.artwork,
-		description: `Original ${realYear} ${album.genre} release written and produced by Michael P. Ragsdale under Engine Room Records (${album.year} story setting for ${album.artist}). Free 128 kbps song samples available on The Listening Room with full high-resolution streaming on official music platforms. ${cleanAlbumDesc}`.trim(),
+		description:
+			`Original ${realYear} ${album.genre} release written and produced by Michael P. Ragsdale under Engine Room Records (${album.year} story setting for ${album.artist}). Free 128 kbps song samples available on The Listening Room with full high-resolution streaming on official music platforms. ${cleanAlbumDesc}`.trim(),
 		disambiguatingDescription: `Original ${realYear} Engine Room Records release by Michael P. Ragsdale; the ${album.year} narrative date, ${album.artist} band lore, and any in-universe record label references (such as Apex Records or OmniCorp) belong to the fictional RaggieSoft story universe.`,
 		genre: album.genre,
 		inLanguage: 'en-US',
@@ -987,9 +987,7 @@ export function buildTrackJsonLdScript(track, album) {
 		.trim()
 		.toUpperCase();
 	const primaryMaster = cleanIsrc ? primaryRecordingByIsrcMap.get(cleanIsrc) : null;
-	const isSharedAnthologyMaster = Boolean(
-		primaryMaster && primaryMaster.albumSlug !== album.slug
-	);
+	const isSharedAnthologyMaster = Boolean(primaryMaster && primaryMaster.albumSlug !== album.slug);
 
 	const currentInAlbum = {
 		'@type': 'MusicAlbum',

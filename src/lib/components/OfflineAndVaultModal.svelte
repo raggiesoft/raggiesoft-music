@@ -215,7 +215,9 @@
 				{/if}
 
 				{#if activeTab === 'offline'}
-					<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-300">
+					<div
+						class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-300"
+					>
 						<div class="flex flex-wrap items-center justify-between gap-2">
 							<span>
 								<strong>Saved Music Space:</strong>
@@ -302,8 +304,7 @@
 				{:else if activeTab === 'favorites'}
 					{#if favoriteAlbumsResolved.length === 0 && favoriteTracksResolved.length === 0}
 						<p class="py-10 text-center text-sm text-slate-400">
-							Tap <strong>Favorite</strong> on any album or song to build your personal quick-access
-							shelf.
+							Tap <strong>Favorite</strong> on any album or song to build your personal quick-access shelf.
 						</p>
 					{:else}
 						{#if favoriteAlbumsResolved.length > 0}
@@ -395,8 +396,8 @@
 						<p class="text-xs leading-relaxed text-slate-300">
 							Your playlists, favorite songs, color theme, sound preset, preferred streaming
 							service, and current listening position stay private on your own device. Save a
-							personal backup file anytime to carry everything seamlessly between your browser,
-							the macOS app, and the Windows app!
+							personal backup file anytime to carry everything seamlessly between your browser, the
+							macOS app, and the Windows app!
 						</p>
 
 						<div class="flex flex-wrap gap-3 pt-1">
@@ -435,8 +436,8 @@
 									</h3>
 									<p class="mt-1 text-xs text-slate-300">
 										Albums installed in your local Music folder or packaged with
-										<strong>RaggieSoft Audio Studio</strong> appear automatically here with their
-										publisher badge, liner notes, and synchronized lyrics.
+										<strong>RaggieSoft Audio Studio</strong> appear automatically here with their publisher
+										badge, liner notes, and synchronized lyrics.
 									</p>
 								</div>
 								<label

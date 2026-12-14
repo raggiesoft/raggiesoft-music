@@ -31,7 +31,7 @@
 	 */
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { player } from '#lib/player.svelte.js';
+	import { buildSyncedLyricTimeline, player, resolveSyncedLyricState } from '#lib/player.svelte.js';
 	import { dspManager } from '#lib/dspPreference.svelte.js';
 	import { playlistManager } from '#lib/playlists.svelte.js';
 	import { parseStageDeepLink, shareManager } from '#lib/share.svelte.js';
@@ -48,6 +48,7 @@
 	} from '#lib/seo.js';
 	import ShareSection from '#lib/components/ShareSection.svelte';
 	import StoreButton from '#lib/components/StoreButton.svelte';
+	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
 
 	// Receive the loaded song graph from `[artist]/[album]/[track]/+page.js` -> `load()`.
 	let { data } = $props();
@@ -251,55 +252,45 @@
 		};
 	});
 
-	/**
-	 * Active cue index (`0..N-1`) on this Song Page when `isActiveInPlayer` is true,
-	 * holding the completed cue across brief `< 2.25s` vocal breaths so sing-along
-	 * focus never flickers between consecutive lines.
-	 */
-	let pageActiveCueIdx = $derived.by(() => {
-		if (!isActiveInPlayer || pageCues.length === 0) return -1;
-		const t = player.currentTime || 0;
-		for (let i = pageCues.length - 1; i >= 0; i--) {
-			if (t >= pageCues[i].start && t <= pageCues[i].end) {
-				return i;
-			}
-		}
-		const upcoming = pageCues.findIndex((c) => c.start > t);
-		if (upcoming > 0 && t - pageCues[upcoming - 1].end < 2.25) {
-			return upcoming - 1;
-		}
-		return -1;
-	});
-
-	let pageUpcomingCueIdx = $derived.by(() => {
-		if (pageCues.length === 0) return -1;
-		if (!isActiveInPlayer) return 0;
-		if (pageActiveCueIdx >= 0) {
-			return pageActiveCueIdx + 1 < pageCues.length ? pageActiveCueIdx + 1 : -1;
-		}
-		return pageCues.findIndex((c) => c.start > (player.currentTime || 0));
-	});
+	// Build the Apple Music-style synced lyric timeline (including `. .. ...` vocal-pause rows)
+	// and evaluate live playback progress whenever this track is active in `player`.
+	let pageTimeline = $derived(buildSyncedLyricTimeline(pageCues));
+	let pageLyricState = $derived(
+		isActiveInPlayer
+			? resolveSyncedLyricState(pageTimeline, player.currentTime, player.isPlaying)
+			: resolveSyncedLyricState(pageTimeline, 0, false)
+	);
 
 	// Gently scroll only the inner `lyricsScrollContainer` (never the outer browser page!)
-	// to keep the active lyric line centered as the song plays.
+	// to keep the active lyric line or `. .. ...` vocal-pause indicator centered as the song plays.
 	$effect(() => {
-		const idx = pageActiveCueIdx;
-		if (idx < 0 || lyricsViewMode !== 'synced' || !lyricsScrollContainer) return;
-		const activeBtn = /** @type {HTMLElement | null} */ (
-			lyricsScrollContainer.querySelector(`[data-page-cue-idx="${idx}"]`)
-		);
-		if (!activeBtn) return;
-		const targetTop = Math.max(
-			0,
-			activeBtn.offsetTop - lyricsScrollContainer.clientHeight / 2 + activeBtn.clientHeight / 2
-		);
+		const activeItem = pageLyricState.activeItem;
+		if (!isActiveInPlayer || !activeItem || lyricsViewMode !== 'synced' || !lyricsScrollContainer) {
+			return;
+		}
+		const container = lyricsScrollContainer;
 		const reducedMotion =
 			typeof window !== 'undefined' &&
-			window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		lyricsScrollContainer.scrollTo({
-			top: targetTop,
-			behavior: reducedMotion ? 'auto' : 'smooth'
-		});
+			Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+		const scrollCenter = () => {
+			const activeBtn = /** @type {HTMLElement | null} */ (
+				container.querySelector(`[data-page-timeline-id="${activeItem.id}"]`)
+			);
+			if (!activeBtn) return;
+			const targetTop = Math.max(
+				0,
+				activeBtn.offsetTop - container.clientHeight / 2 + Math.max(20, activeBtn.clientHeight) / 2
+			);
+			container.scrollTo({
+				top: targetTop,
+				behavior: reducedMotion ? 'auto' : 'smooth'
+			});
+		};
+		if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+			window.requestAnimationFrame(scrollCenter);
+		} else {
+			scrollCenter();
+		}
 	});
 
 	/**
@@ -1150,24 +1141,28 @@
 							</a>
 						</div>
 					</div>
-				{:else if pageCues.length > 0 && lyricsViewMode === 'synced'}
+				{:else if pageTimeline.length > 0 && lyricsViewMode === 'synced'}
 					<!-- 3-Line Sing-Along Focus Teleprompter + Interactive Click-to-Seek Lyric Timeline -->
-					{@const prevCue =
-						pageActiveCueIdx > 0
-							? pageCues[pageActiveCueIdx - 1]
-							: pageUpcomingCueIdx > 0
-								? pageCues[pageUpcomingCueIdx - 1]
-								: null}
-					{@const currCue = pageActiveCueIdx >= 0 ? pageCues[pageActiveCueIdx] : null}
-					{@const nextCue =
-						pageUpcomingCueIdx >= 0 && pageUpcomingCueIdx < pageCues.length
-							? pageCues[pageUpcomingCueIdx]
-							: null}
+					{@const prevLyricItem = (() => {
+						const startFrom =
+							pageLyricState.activeIndex > 0
+								? pageLyricState.activeIndex - 1
+								: pageLyricState.upcomingVocalIndex > 0
+									? pageLyricState.upcomingVocalIndex - 1
+									: -1;
+						for (let p = startFrom; p >= 0; p--) {
+							if (pageTimeline[p]?.kind === 'lyric') return pageTimeline[p];
+						}
+						return null;
+					})()}
+					{@const currItem = pageLyricState.activeItem}
+					{@const nextLyricItem = pageLyricState.upcomingVocalItem}
 					<div class="mt-5 space-y-4">
 						<div
 							class="rounded-xl border border-emerald-500/35 bg-slate-950/90 p-3.5 shadow-inner"
 							role="region"
 							aria-label="Three-line Sing-Along focus teleprompter"
+							data-no-ui-i18n="true"
 						>
 							<div class="mb-1 flex items-center justify-between text-[11px] text-slate-400">
 								<span class="font-bold tracking-wider text-emerald-400 uppercase">
@@ -1177,56 +1172,144 @@
 							</div>
 							<div class="space-y-1">
 								<div class="truncate text-xs text-slate-400/75">
-									{prevCue ? prevCue.text.replace(/\s+/g, ' ') : '—'}
+									{prevLyricItem ? prevLyricItem.text.replace(/\s+/g, ' ') : '—'}
 								</div>
 								<div
-									class="truncate text-sm font-extrabold sm:text-base {currCue
+									class="flex min-h-6 items-center truncate text-sm font-extrabold sm:text-base {currItem?.kind ===
+									'lyric'
 										? 'text-white'
-										: 'text-emerald-200/80 italic'}"
+										: 'text-emerald-200/90'}"
 									aria-live="polite"
 								>
-									{#if currCue}
-										&#9834; {currCue.text.replace(/\s+/g, ' ')}
-									{:else if isActiveInPlayer && player.isPlaying}
-										&#9834; Instrumental…
+									{#if pageLyricState.isVocalPause}
+										<VocalPauseDots
+											dotFills={pageLyricState.dotFills}
+											activeDotIndex={pageLyricState.activeDotIndex}
+											isActive={true}
+											isPlaying={isActiveInPlayer && player.isPlaying}
+											imminent={pageLyricState.isImminentVocalEntry}
+											size="md"
+											accent="emerald"
+											label={currItem?.label || ''}
+										/>
+									{:else if currItem?.kind === 'outro'}
+										<span class="italic">&#9834; {currItem.label || currItem.text}</span>
+									{:else if currItem}
+										&#9834; {currItem.text.replace(/\s+/g, ' ')}
 									{:else}
-										&#9834; Press Play or click any line below to start singing along
+										<span class="italic"
+											>&#9834; Press Play or click any line below to start singing along</span
+										>
 									{/if}
 								</div>
 								<div class="truncate text-xs text-emerald-200/80 italic">
-									{nextCue ? `Next: ${nextCue.text.replace(/\s+/g, ' ')}` : '—'}
+									{nextLyricItem ? `Next: ${nextLyricItem.text.replace(/\s+/g, ' ')}` : '—'}
 								</div>
 							</div>
 						</div>
 
 						<div
 							bind:this={lyricsScrollContainer}
-							class="relative max-h-[32rem] space-y-1.5 overflow-y-auto rounded-xl border border-slate-800/90 bg-slate-950/60 p-3 sm:p-4"
+							data-no-ui-i18n="true"
+							class="relative max-h-[32rem] overflow-y-auto rounded-xl border border-slate-800/90 bg-slate-950/60 p-3 sm:p-4"
 						>
-							{#each pageCues as cue, cIdx (cIdx)}
-								{@const isCueActive = cIdx === pageActiveCueIdx}
-								{@const isCuePrev = pageActiveCueIdx >= 0 && cIdx === pageActiveCueIdx - 1}
-								{@const isCueNext = cIdx === pageUpcomingCueIdx}
-								<button
-									type="button"
-									data-page-cue-idx={cIdx}
-									aria-current={isCueActive ? 'true' : undefined}
-									onclick={() => seekOrPlayFromCue(cue.start)}
-									class="flex w-full items-baseline gap-3 rounded-lg px-3 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 {isCueActive
-										? 'border border-emerald-500/50 bg-emerald-950/60 font-extrabold text-white shadow-sm'
-										: isCueNext
-											? 'bg-slate-900/90 font-semibold text-emerald-100/90 hover:bg-slate-800'
-											: isCuePrev
-												? 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+							{#each pageTimeline as item, tIdx (item.id)}
+								{@const isCueActive = isActiveInPlayer && tIdx === pageLyricState.activeIndex}
+								{@const isCueNext = tIdx === pageLyricState.upcomingVocalIndex}
+								{#if item.kind === 'pause' && item.isSyntheticGap}
+									<div
+										data-page-timeline-id={item.id}
+										aria-hidden={!isCueActive}
+										class="grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out motion-reduce:transition-none {isCueActive
+											? 'my-1 grid-rows-[1fr] opacity-100'
+											: 'pointer-events-none my-0 grid-rows-[0fr] opacity-0'}"
+									>
+										<div class="overflow-hidden">
+											<button
+												type="button"
+												tabindex={isCueActive ? 0 : -1}
+												aria-label="Short instrumental break before next lyrics"
+												onclick={() => seekOrPlayFromCue(item.seekTime)}
+												class="flex w-full items-center gap-3 rounded-lg border border-emerald-500/40 bg-emerald-950/50 px-3 py-2 text-left"
+											>
+												<span class="shrink-0 font-mono text-[11px] text-emerald-300/80">
+													{player.formatTime(item.start)}
+												</span>
+												<VocalPauseDots
+													dotFills={pageLyricState.dotFills}
+													activeDotIndex={pageLyricState.activeDotIndex}
+													isActive={isCueActive}
+													isPlaying={isActiveInPlayer && player.isPlaying}
+													imminent={pageLyricState.isImminentVocalEntry}
+													size="md"
+													accent="emerald"
+												/>
+											</button>
+										</div>
+									</div>
+								{:else if item.kind === 'pause'}
+									<button
+										type="button"
+										data-page-timeline-id={item.id}
+										aria-current={isCueActive ? 'true' : undefined}
+										aria-label="{item.label ||
+											'Instrumental break'} — short musical break before next lyrics"
+										onclick={() => seekOrPlayFromCue(item.seekTime)}
+										class="my-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 {isCueActive
+											? 'border border-emerald-500/50 bg-emerald-950/60 shadow-sm'
+											: 'opacity-75 hover:bg-slate-900 hover:opacity-100'}"
+									>
+										<span class="shrink-0 font-mono text-[11px] text-slate-400">
+											{player.formatTime(item.seekTime)}
+										</span>
+										<VocalPauseDots
+											dotFills={pageLyricState.dotFills}
+											activeDotIndex={pageLyricState.activeDotIndex}
+											isActive={isCueActive}
+											isPlaying={isActiveInPlayer && player.isPlaying}
+											imminent={pageLyricState.isImminentVocalEntry}
+											size="md"
+											accent="emerald"
+											label={item.label}
+										/>
+									</button>
+								{:else if item.kind === 'outro'}
+									<button
+										type="button"
+										data-page-timeline-id={item.id}
+										aria-current={isCueActive ? 'true' : undefined}
+										onclick={() => seekOrPlayFromCue(item.seekTime)}
+										class="my-1 flex w-full items-baseline gap-3 rounded-lg px-3 py-1.5 text-left italic transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 {isCueActive
+											? 'border border-emerald-500/40 bg-emerald-950/50 font-semibold text-emerald-200'
+											: 'text-slate-500 hover:bg-slate-900 hover:text-slate-300'}"
+									>
+										<span class="shrink-0 font-mono text-[11px] text-slate-500">
+											{player.formatTime(item.seekTime)}
+										</span>
+										<span class="text-xs leading-relaxed sm:text-sm">
+											&#9834; {item.label || item.text}
+										</span>
+									</button>
+								{:else}
+									<button
+										type="button"
+										data-page-timeline-id={item.id}
+										aria-current={isCueActive ? 'true' : undefined}
+										onclick={() => seekOrPlayFromCue(item.seekTime)}
+										class="my-1 flex w-full items-baseline gap-3 rounded-lg px-3 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 {isCueActive
+											? 'border border-emerald-500/50 bg-emerald-950/60 font-extrabold text-white shadow-sm'
+											: isCueNext
+												? 'bg-slate-900/90 font-semibold text-emerald-100/90 hover:bg-slate-800'
 												: 'text-slate-300 hover:bg-slate-900 hover:text-white'}"
-								>
-									<span class="shrink-0 font-mono text-[11px] text-slate-400">
-										{player.formatTime(cue.start)}
-									</span>
-									<span class="text-sm leading-relaxed whitespace-pre-line sm:text-base">
-										{cue.text}
-									</span>
-								</button>
+									>
+										<span class="shrink-0 font-mono text-[11px] text-slate-400">
+											{player.formatTime(item.seekTime)}
+										</span>
+										<span class="text-sm leading-relaxed whitespace-pre-line sm:text-base">
+											{item.text}
+										</span>
+									</button>
+								{/if}
 							{/each}
 						</div>
 					</div>

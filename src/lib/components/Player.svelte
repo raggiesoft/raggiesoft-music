@@ -53,6 +53,7 @@
 		getRelatedSongs
 	} from '#lib/data/musicData.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
+	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
 
 	// `bind:this={audioElement}` binds the invisible `<audio>` HTML tag below directly to this `$state` variable.
 	// `isScrubbing` + `scrubTime` hold temporary slider position while the user drags the progress bar
@@ -97,36 +98,45 @@
 		}
 	}
 
-	// Synchronized WebVTT lyrics scroll container (`bind:this={lyricsContainer}`) and previous cue index
+	// Synchronized lyrics scroll container (`bind:this={lyricsContainer}`) and previous timeline ID
 	let lyricsContainer = $state(/** @type {HTMLElement | null} */ (null));
-	let lastActiveIndex = -1;
+	let lastActiveTimelineId = '';
 
-	// EFFECT 1: Auto-scroll synchronized karaoke lyrics to keep `player.activeCue` centered vertically.
-	// Math breakdown: `elTop - containerHeight / 2 + elHeight / 2` aligns the middle of the active lyric
-	// button with the exact vertical midpoint of the scrollable `lyricsContainer` box!
+	// EFFECT 1: Auto-scroll synchronized karaoke lyrics (including `. .. ...` vocal-pause breaks)
+	// to keep the active entry centered vertically inside `lyricsContainer`.
 	$effect(() => {
 		if (!player.isExpanded || player.drawerTab !== 'lyrics-lore') {
-			lastActiveIndex = -1;
+			lastActiveTimelineId = '';
 			return;
 		}
 
-		const currentCue = player.activeCue;
-		if (!currentCue || !lyricsContainer) return;
+		const activeItem = player.lyricPlaybackState.activeItem;
+		if (!activeItem || !lyricsContainer) return;
 
-		const activeIndex = player.cues.indexOf(currentCue);
-		if (activeIndex !== -1 && activeIndex !== lastActiveIndex) {
-			lastActiveIndex = activeIndex;
-			const activeEl = lyricsContainer.querySelector(`#lyric-cue-${activeIndex}`);
-			if (activeEl instanceof HTMLElement) {
-				const containerHeight = lyricsContainer.clientHeight;
-				const elTop = activeEl.offsetTop;
-				const elHeight = activeEl.clientHeight;
-				const targetScrollTop = elTop - containerHeight / 2 + elHeight / 2;
+		if (activeItem.id !== lastActiveTimelineId) {
+			lastActiveTimelineId = activeItem.id;
+			const container = lyricsContainer;
+			const reducedMotion =
+				typeof window !== 'undefined' &&
+				Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+			const scrollIntoCenter = () => {
+				const activeEl = container.querySelector(`#drawer-timeline-${activeItem.id}`);
+				if (activeEl instanceof HTMLElement) {
+					const containerHeight = container.clientHeight;
+					const elTop = activeEl.offsetTop;
+					const elHeight = Math.max(20, activeEl.clientHeight);
+					const targetScrollTop = elTop - containerHeight / 2 + elHeight / 2;
 
-				lyricsContainer.scrollTo({
-					top: Math.max(0, targetScrollTop),
-					behavior: 'smooth'
-				});
+					container.scrollTo({
+						top: Math.max(0, targetScrollTop),
+						behavior: reducedMotion ? 'auto' : 'smooth'
+					});
+				}
+			};
+			if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+				window.requestAnimationFrame(scrollIntoCenter);
+			} else {
+				scrollIntoCenter();
 			}
 		}
 	});
@@ -599,9 +609,7 @@
 							<div
 								class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 px-3 py-2.5 text-left"
 							>
-								<span class="text-[11px] text-slate-400">
-									External music apps:
-								</span>
+								<span class="text-[11px] text-slate-400"> External music apps: </span>
 								<StoreButton
 									type="album"
 									size="small"
@@ -775,7 +783,8 @@
 									class="rounded px-2 py-0.5 text-xs font-bold transition-colors {player.isPlayingHighQuality
 										? 'border border-emerald-500/50 bg-emerald-950/70 text-emerald-200 hover:bg-emerald-900/80 hover:text-white'
 										: 'border border-amber-500/40 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 hover:text-white'}"
-									title="Click to switch streaming quality ({player.activeStreamingQualityMeta.label})"
+									title="Click to switch streaming quality ({player.activeStreamingQualityMeta
+										.label})"
 								>
 									{player.activeStreamQualityBadge}
 								</button>
@@ -852,7 +861,8 @@
 							  and `aria-current="true"` for assistive technologies.
 							- Clicking any lyric line calls `player.seek(cue.start)` to jump straight to that timestamp!
 						-->
-						{#if player.cues.length > 0}
+						{#if player.lyricTimeline.length > 0}
+							{@const drawerLyricState = player.lyricPlaybackState}
 							<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-5">
 								<div class="mb-3 flex items-center justify-between">
 									<h3 class="text-xs font-semibold tracking-wider text-slate-400 uppercase">
@@ -865,25 +875,99 @@
 								</div>
 								<div
 									bind:this={lyricsContainer}
-									class="relative max-h-72 space-y-2.5 overflow-y-auto scroll-smooth pr-2"
+									data-no-ui-i18n="true"
+									class="relative max-h-72 overflow-y-auto scroll-smooth pr-2"
 								>
-									{#each player.cues as cue, idx (cue.start + '-' + idx)}
-										{@const isActive =
-											player.currentTime >= cue.start && player.currentTime <= cue.end}
-										<button
-											type="button"
-											id="lyric-cue-{idx}"
-											onclick={() => {
-												player.seek(cue.start);
-												if (audioElement) audioElement.currentTime = cue.start;
-											}}
-											class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm transition-all duration-200 hover:bg-slate-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {isActive
-												? 'scale-102 border-l-4 border-blue-500 bg-blue-950/30 pl-3 text-base font-bold text-white shadow-sm'
-												: 'text-slate-400 hover:text-slate-200'}"
-											aria-current={isActive ? 'true' : undefined}
-										>
-											{cue.text}
-										</button>
+									{#each player.lyricTimeline as item, idx (item.id)}
+										{@const isActive = idx === drawerLyricState.activeIndex}
+										{#if item.kind === 'pause' && item.isSyntheticGap}
+											<div
+												id="drawer-timeline-{item.id}"
+												aria-hidden={!isActive}
+												class="grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out motion-reduce:transition-none {isActive
+													? 'my-1 grid-rows-[1fr] opacity-100'
+													: 'pointer-events-none my-0 grid-rows-[0fr] opacity-0'}"
+											>
+												<div class="overflow-hidden">
+													<button
+														type="button"
+														tabindex={isActive ? 0 : -1}
+														aria-label="Short instrumental break before next lyrics"
+														onclick={() => {
+															player.seek(item.seekTime);
+															if (audioElement) audioElement.currentTime = item.seekTime;
+														}}
+														class="flex w-full cursor-pointer items-center rounded-lg border-l-4 border-blue-500 bg-blue-950/30 px-3 py-2 text-left"
+													>
+														<VocalPauseDots
+															dotFills={drawerLyricState.dotFills}
+															activeDotIndex={drawerLyricState.activeDotIndex}
+															{isActive}
+															isPlaying={player.isPlaying}
+															imminent={drawerLyricState.isImminentVocalEntry}
+															size="sm"
+															accent="blue"
+														/>
+													</button>
+												</div>
+											</div>
+										{:else if item.kind === 'pause'}
+											<button
+												type="button"
+												id="drawer-timeline-{item.id}"
+												aria-current={isActive ? 'true' : undefined}
+												aria-label="{item.label ||
+													'Instrumental break'} — short musical break before next lyrics"
+												onclick={() => {
+													player.seek(item.seekTime);
+													if (audioElement) audioElement.currentTime = item.seekTime;
+												}}
+												class="my-1 flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left transition-all duration-200 hover:bg-slate-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {isActive
+													? 'border-l-4 border-blue-500 bg-blue-950/30 shadow-sm'
+													: 'opacity-70 hover:opacity-100'}"
+											>
+												<VocalPauseDots
+													dotFills={drawerLyricState.dotFills}
+													activeDotIndex={drawerLyricState.activeDotIndex}
+													{isActive}
+													isPlaying={player.isPlaying}
+													imminent={drawerLyricState.isImminentVocalEntry}
+													size="sm"
+													accent="blue"
+													label={item.label}
+												/>
+											</button>
+										{:else if item.kind === 'outro'}
+											<button
+												type="button"
+												id="drawer-timeline-{item.id}"
+												aria-current={isActive ? 'true' : undefined}
+												onclick={() => {
+													player.seek(item.seekTime);
+													if (audioElement) audioElement.currentTime = item.seekTime;
+												}}
+												class="my-1 block w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-xs italic transition-all duration-200 hover:bg-slate-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {isActive
+													? 'border-l-4 border-blue-500 bg-blue-950/30 font-semibold text-blue-200'
+													: 'text-slate-500 hover:text-slate-300'}"
+											>
+												&#9834; {item.label || item.text}
+											</button>
+										{:else}
+											<button
+												type="button"
+												id="drawer-timeline-{item.id}"
+												onclick={() => {
+													player.seek(item.seekTime);
+													if (audioElement) audioElement.currentTime = item.seekTime;
+												}}
+												class="my-1 block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm transition-all duration-200 hover:bg-slate-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {isActive
+													? 'scale-102 border-l-4 border-blue-500 bg-blue-950/30 pl-3 text-base font-bold text-white shadow-sm'
+													: 'text-slate-400 hover:text-slate-200'}"
+												aria-current={isActive ? 'true' : undefined}
+											>
+												{item.text}
+											</button>
+										{/if}
 									{/each}
 								</div>
 							</div>
@@ -1241,7 +1325,9 @@
 							</div>
 
 							{#if player.currentTrack.albumSlug && player.currentTrack.artistSlug}
-								<div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
+								<div
+									class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3"
+								>
 									<a
 										href={resolve('/[artist]/[album]', {
 											artist: player.currentTrack.artistSlug,
@@ -1513,7 +1599,8 @@
 							class="hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:inline-block {player.isPlayingHighQuality
 								? 'border-emerald-500/50 bg-emerald-950/75 text-emerald-200 hover:border-emerald-400 hover:text-white'
 								: 'border-slate-700 bg-slate-800/90 text-slate-300 hover:border-blue-400 hover:text-white'}"
-							title="Streaming Audio Quality: {player.activeStreamingQualityMeta.label} (Click to switch between Auto 320 kbps, Always 320 kbps, and 128 kbps Data Saver)"
+							title="Streaming Audio Quality: {player.activeStreamingQualityMeta
+								.label} (Click to switch between Auto 320 kbps, Always 320 kbps, and 128 kbps Data Saver)"
 						>
 							{player.activeStreamQualityBadge}
 						</button>
@@ -1559,9 +1646,31 @@
 						</button>
 					{/if}
 				</div>
-				{#if player.activeCue?.text}
+				{#if player.lyricPlaybackState.isVocalPause}
 					<button
 						type="button"
+						data-no-ui-i18n="true"
+						onclick={() => player.toggleStage(true)}
+						class="mt-0.5 hidden max-w-full items-center gap-2 truncate text-left text-[11px] font-medium text-emerald-300 transition-colors hover:text-emerald-200 md:inline-flex"
+						title="Open Full-Screen Sing-Along Stage"
+						aria-label="Short instrumental break before next lyrics — open Full-Screen Sing-Along Stage"
+					>
+						<span>&#9834;</span>
+						<VocalPauseDots
+							dotFills={player.lyricPlaybackState.dotFills}
+							activeDotIndex={player.lyricPlaybackState.activeDotIndex}
+							isActive={true}
+							isPlaying={player.isPlaying}
+							imminent={player.lyricPlaybackState.isImminentVocalEntry}
+							size="sm"
+							accent="emerald"
+							label={player.lyricPlaybackState.activeItem?.label || ''}
+						/>
+					</button>
+				{:else if player.activeCue?.text}
+					<button
+						type="button"
+						data-no-ui-i18n="true"
 						onclick={() => player.toggleStage(true)}
 						class="mt-0.5 hidden max-w-full truncate text-left text-[11px] font-medium text-emerald-300 italic transition-colors hover:text-emerald-200 hover:underline md:block"
 						title="Open Full-Screen Sing-Along Stage"
@@ -1754,8 +1863,8 @@
 				type="button"
 				onclick={() => player.toggleStage(true)}
 				disabled={!player.currentTrack.id}
-				class="inline-flex rounded-lg border px-2.5 py-1 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 {player.cues
-					.length > 0
+				class="inline-flex rounded-lg border px-2.5 py-1 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 {player
+					.cues.length > 0
 					? 'border-emerald-500/50 bg-emerald-950/60 text-emerald-200 hover:bg-emerald-600 hover:text-white'
 					: 'border-blue-500/40 bg-blue-950/50 text-blue-200 hover:bg-blue-600 hover:text-white'}"
 				title="Open Full-Screen Sing-Along Stage with large synchronized lyrics and ambient visualizer"

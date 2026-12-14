@@ -74,7 +74,10 @@
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="Behind the Scenes: Creative Process — The Listening Room" />
+	<meta
+		property="og:image:alt"
+		content="Behind the Scenes: Creative Process — The Listening Room"
+	/>
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
@@ -82,7 +85,10 @@
 	<meta name="twitter:title" content="Behind the Scenes: Creative Process | The Listening Room" />
 	<meta name="twitter:description" content={btsDescription} />
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta name="twitter:image:alt" content="Behind the Scenes: Creative Process — The Listening Room" />
+	<meta
+		name="twitter:image:alt"
+		content="Behind the Scenes: Creative Process — The Listening Room"
+	/>
 
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html btsBreadcrumbJsonLd}

@@ -51,8 +51,7 @@ export function toPublicMusicUrl(rawUrlOrPath) {
 	}
 	try {
 		const parsed = new SvelteURL(raw, PUBLIC_MUSIC_ORIGIN);
-		const cleanPath =
-			parsed.pathname === '/' ? '/' : parsed.pathname.replace(/\/+$/, '');
+		const cleanPath = parsed.pathname === '/' ? '/' : parsed.pathname.replace(/\/+$/, '');
 		return `${PUBLIC_MUSIC_ORIGIN}${cleanPath}${parsed.search}${parsed.hash}`;
 	} catch {
 		return `${PUBLIC_MUSIC_ORIGIN}/`;
@@ -301,8 +300,7 @@ class ShareController {
 			url: cleanUrl,
 			stageUrl: config.stageUrl ? toPublicMusicUrl(config.stageUrl) : '',
 			socialPreview: config.socialPreview || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
-			sharePrompt:
-				config.sharePrompt || 'Share this release with friends and fellow listeners.',
+			sharePrompt: config.sharePrompt || 'Share this release with friends and fellow listeners.',
 			hasStoryCinema: Boolean(config.hasStoryCinema),
 			sceneCount: Number(config.sceneCount || 0),
 			activeSceneNumber: config.activeSceneNumber ?? null,
@@ -392,8 +390,7 @@ class ShareController {
 				`Play free song previews and read lyrics from ${album.title} by ${album.artist} on The Listening Room.`,
 			url: `${PUBLIC_MUSIC_ORIGIN}/${album.artistSlug}/${album.slug}`,
 			stageUrl: '',
-			socialPreview:
-				album.socialPreview || album.artwork || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
+			socialPreview: album.socialPreview || album.artwork || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
 			sharePrompt: 'Share this album with friends and fellow listeners.'
 		});
 	}
@@ -439,8 +436,7 @@ class ShareController {
 				subtitle: 'Engine Room Records Artist Profile',
 				description: data.artist.description || '',
 				url: `${PUBLIC_MUSIC_ORIGIN}/${data.artist.slug}`,
-				socialPreview:
-					data.artist.socialPreview || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
+				socialPreview: data.artist.socialPreview || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
 				sharePrompt: `Share ${data.artist.name}'s discography, lyrics, and story archive.`
 			});
 			return;

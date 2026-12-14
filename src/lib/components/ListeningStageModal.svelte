@@ -35,6 +35,7 @@
 	import { listenerVault, getCompanionNovelInfo } from '#lib/listenerVault.svelte.js';
 	import { formatStardustMarkdown } from '#lib/data/musicData.js';
 	import { shareManager } from '#lib/share.svelte.js';
+	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
 
 	// Active right-hand pane mode inside the stage (`'lyrics'` or `'story'`)
 	let stagePane = $state(/** @type {'lyrics' | 'story'} */ ('lyrics'));
@@ -51,7 +52,7 @@
 	let sceneTimelineStripEl = $state(/** @type {HTMLElement | null} */ (null));
 	let visualizerCanvas = $state(/** @type {HTMLCanvasElement | null} */ (null));
 	let prefersReducedMotion = $state(false);
-	let lastScrolledCueIdx = -1;
+	let lastScrolledTimelineId = '';
 
 	/**
 	 * Updates and persists the listener's preferred Stage visual layout mode.
@@ -240,23 +241,33 @@
 		return () => mq.removeEventListener('change', onChange);
 	});
 
-	// EFFECT 2: Smoothly center the active karaoke lyric line inside `stageLyricsEl`
+	// EFFECT 2: Smoothly center the active karaoke lyric line (or Apple Music `. .. ...`
+	// vocal-pause row during instrumental sections!) inside `stageLyricsEl`.
 	$effect(() => {
 		if (!player.isStageOpen || stagePane !== 'lyrics' || !stageLyricsEl) {
-			lastScrolledCueIdx = -1;
+			lastScrolledTimelineId = '';
 			return;
 		}
-		const idx = player.activeCueIndex;
-		if (idx >= 0 && idx !== lastScrolledCueIdx) {
-			lastScrolledCueIdx = idx;
-			const row = stageLyricsEl.querySelector(`#stage-cue-${idx}`);
-			if (row instanceof HTMLElement) {
-				const targetTop =
-					row.offsetTop - stageLyricsEl.clientHeight / 2 + row.clientHeight / 2;
-				stageLyricsEl.scrollTo({
-					top: Math.max(0, targetTop),
-					behavior: prefersReducedMotion ? 'auto' : 'smooth'
-				});
+		const activeItem = player.lyricPlaybackState.activeItem;
+		const activeId = activeItem ? activeItem.id : '';
+		if (activeId && activeId !== lastScrolledTimelineId) {
+			lastScrolledTimelineId = activeId;
+			const container = stageLyricsEl;
+			const scrollRowIntoCenter = () => {
+				const row = container.querySelector(`#stage-timeline-${activeId}`);
+				if (row instanceof HTMLElement) {
+					const targetTop =
+						row.offsetTop - container.clientHeight / 2 + Math.max(20, row.clientHeight) / 2;
+					container.scrollTo({
+						top: Math.max(0, targetTop),
+						behavior: prefersReducedMotion ? 'auto' : 'smooth'
+					});
+				}
+			};
+			if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+				window.requestAnimationFrame(scrollRowIntoCenter);
+			} else {
+				scrollRowIntoCenter();
 			}
 		}
 	});
@@ -296,9 +307,7 @@
 				} else {
 					// Fallback only for external third-party streams without CORS headers
 					ratio =
-						0.22 +
-						0.32 * Math.sin(phase + i * 0.42) * Math.cos(phase * 0.65 - i * 0.19) +
-						0.18;
+						0.22 + 0.32 * Math.sin(phase + i * 0.42) * Math.cos(phase * 0.65 - i * 0.19) + 0.18;
 				}
 
 				const barHeight = Math.max(5, Math.min(h - 4, ratio * (h - 6)));
@@ -443,7 +452,9 @@
 					class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {player.isPlayingHighQuality
 						? 'border-emerald-500/50 bg-emerald-950/70 text-emerald-200 hover:border-emerald-400 hover:text-white'
 						: 'border-slate-700 bg-slate-800/90 text-slate-200 hover:border-blue-400 hover:text-white'}"
-					title="Switch Streaming Audio Quality ({STREAMING_QUALITY_MODES.map((m) => m.label).join(', ')})"
+					title="Switch Streaming Audio Quality ({STREAMING_QUALITY_MODES.map((m) => m.label).join(
+						', '
+					)})"
 				>
 					Quality: {player.activeStreamQualityBadge}
 				</button>
@@ -512,7 +523,8 @@
 						onclick={() =>
 							shareManager.openForTrack(player.currentTrack, undefined, {
 								preferStage: true,
-								activeSceneNumber: hasStoryCinema && activeSlideIdx >= 0 ? activeSlideIdx + 1 : null,
+								activeSceneNumber:
+									hasStoryCinema && activeSlideIdx >= 0 ? activeSlideIdx + 1 : null,
 								activeTimestampSeconds:
 									player.currentTime >= 3 ? Math.floor(player.currentTime) : null
 							})}
@@ -598,14 +610,20 @@
 
 							<!-- One-Click Play Overlay when arriving from a shared `?stage=1` link (`autoplay = false` until user clicks!) -->
 							{#if !player.isPlaying && player.currentTrack.audioUrl}
-								<div class="absolute inset-0 z-[3] flex items-center justify-center bg-slate-950/25">
+								<div
+									class="absolute inset-0 z-[3] flex items-center justify-center bg-slate-950/25"
+								>
 									<button
 										type="button"
 										onclick={() => player.play()}
 										class="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-rose-600/95 px-6 py-3 text-sm font-extrabold text-white shadow-2xl shadow-rose-950/70 backdrop-blur-md transition-transform hover:scale-105 hover:bg-rose-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-300 sm:text-base"
 										aria-label="Play {player.currentTrack.title} in Story Cinema Stage"
 									>
-										<svg class="h-5 w-5 translate-x-0.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+										<svg
+											class="h-5 w-5 translate-x-0.5 fill-current"
+											viewBox="0 0 24 24"
+											aria-hidden="true"
+										>
 											<path d="M8 5v14l11-7z" />
 										</svg>
 										<span>
@@ -675,8 +693,9 @@
 										activeSlideIdx
 											? 'bg-rose-600 text-white shadow-sm'
 											: 'border border-slate-800 bg-slate-900/90 text-slate-400 hover:border-slate-600 hover:text-white'}"
-										title="Scene {sIdx + 1} ({player.formatTime(cueItem.start || 0)}) — {cueItem.kicker ||
-											cueItem.alt}"
+										title="Scene {sIdx + 1} ({player.formatTime(
+											cueItem.start || 0
+										)}) — {cueItem.kicker || cueItem.alt}"
 									>
 										{sIdx + 1} &bull; {player.formatTime(cueItem.start || 0)}
 									</button>
@@ -919,36 +938,148 @@
 						: 'lg:col-span-7'}"
 			>
 				{#if stagePane === 'lyrics'}
+					{@const lyricState = player.lyricPlaybackState}
 					<div
 						bind:this={stageLyricsEl}
+						data-no-ui-i18n="true"
 						class="flex-1 overflow-y-auto {isCinemaFocusMode
-							? 'space-y-2 px-3.5 py-5 sm:px-5'
-							: 'space-y-3 px-5 py-8 sm:px-8'}"
+							? 'px-3.5 py-5 sm:px-5'
+							: 'px-5 py-8 sm:px-8'}"
 						aria-label="Synchronized Sing-Along Lyrics"
 					>
-						{#if player.cues.length > 0}
-							{#each player.cues as cue, idx (idx)}
-								{@const isCurrent = idx === player.activeCueIndex}
-								<button
-									type="button"
-									id="stage-cue-{idx}"
-									onclick={() => {
-										player.seek(cue.start);
-										if (!player.isPlaying) player.play();
-									}}
-									class="block w-full rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
-										? isCurrent
-											? 'bg-rose-600/20 px-3 py-2 text-base leading-snug font-extrabold text-white shadow-sm sm:text-lg'
-											: 'px-3 py-1.5 text-sm leading-snug font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-										: isCurrent
-											? 'bg-blue-600/20 px-4 py-2.5 text-xl font-extrabold text-white shadow-sm sm:text-2xl'
-											: 'px-4 py-2.5 text-base font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 sm:text-lg'}"
-								>
-									{cue.text}
-								</button>
+						{#if player.lyricTimeline.length > 0}
+							{#each player.lyricTimeline as item, tIdx (item.id)}
+								{@const isCurrent = tIdx === lyricState.activeIndex}
+								{@const isUpNextAfterPause =
+									lyricState.isVocalPause && tIdx === lyricState.upcomingVocalIndex}
+
+								{#if item.kind === 'pause' && item.isSyntheticGap}
+									<!--
+										Synthesized Apple Music `. .. ...` Vocal-Pause Row:
+										Glides open smoothly (`grid-rows-[0fr]` -> `grid-rows-[1fr]`) ONLY during
+										`>= 3.0s` untimed instrumental breaks between vocals, leaving ZERO extra
+										blank margin when collapsed so static lyric reading stays clean!
+									-->
+									<div
+										id="stage-timeline-{item.id}"
+										aria-hidden={!isCurrent}
+										class="grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out motion-reduce:transition-none {isCurrent
+											? isCinemaFocusMode
+												? 'my-1 grid-rows-[1fr] opacity-100'
+												: 'my-1.5 grid-rows-[1fr] opacity-100'
+											: 'pointer-events-none my-0 grid-rows-[0fr] opacity-0'}"
+									>
+										<div class="overflow-hidden">
+											<button
+												type="button"
+												tabindex={isCurrent ? 0 : -1}
+												aria-label="Short instrumental break before next lyrics"
+												onclick={() => {
+													player.seek(item.seekTime);
+													if (!player.isPlaying) player.play();
+												}}
+												class="flex w-full items-center rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
+													? 'bg-rose-600/15 px-3 py-2.5'
+													: 'bg-blue-600/15 px-4 py-3'}"
+											>
+												<VocalPauseDots
+													dotFills={lyricState.dotFills}
+													activeDotIndex={lyricState.activeDotIndex}
+													isActive={isCurrent}
+													isPlaying={player.isPlaying}
+													imminent={lyricState.isImminentVocalEntry}
+													{prefersReducedMotion}
+													size={isCinemaFocusMode ? 'md' : 'lg'}
+													accent={isCinemaFocusMode ? 'rose' : 'blue'}
+												/>
+											</button>
+										</div>
+									</div>
+								{:else if item.kind === 'pause'}
+									<!--
+										Explicit Instrumental Intro / Solo Break Before Upcoming Vocals
+										(e.g. `Instrumental Intro` or `Guitar Solo`):
+										Clickable anytime to jump straight to the solo, and animates the progressive
+										Apple Music `. .. ...` three-dot vocal-return countdown while active!
+									-->
+									<button
+										type="button"
+										id="stage-timeline-{item.id}"
+										aria-current={isCurrent ? 'true' : undefined}
+										aria-label="{item.label ||
+											'Instrumental break'} — short musical break before next lyrics"
+										onclick={() => {
+											player.seek(item.seekTime);
+											if (!player.isPlaying) player.play();
+										}}
+										class="flex w-full items-center rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
+											? isCurrent
+												? 'my-1.5 bg-rose-600/18 px-3 py-2.5 shadow-sm'
+												: 'my-1 px-3 py-1.5 opacity-70 hover:bg-slate-800/60 hover:opacity-100'
+											: isCurrent
+												? 'my-2 bg-blue-600/18 px-4 py-3 shadow-sm'
+												: 'my-1.5 px-4 py-2 opacity-70 hover:bg-slate-800/60 hover:opacity-100'}"
+									>
+										<VocalPauseDots
+											dotFills={lyricState.dotFills}
+											activeDotIndex={lyricState.activeDotIndex}
+											isActive={isCurrent}
+											isPlaying={player.isPlaying}
+											imminent={lyricState.isImminentVocalEntry}
+											{prefersReducedMotion}
+											size={isCinemaFocusMode ? 'md' : 'lg'}
+											accent={isCinemaFocusMode ? 'rose' : 'blue'}
+											label={item.label}
+										/>
+									</button>
+								{:else if item.kind === 'outro'}
+									<!-- Trailing musical outro after the final vocal line (no countdown dots since vocals are finished) -->
+									<button
+										type="button"
+										id="stage-timeline-{item.id}"
+										aria-current={isCurrent ? 'true' : undefined}
+										onclick={() => {
+											player.seek(item.seekTime);
+											if (!player.isPlaying) player.play();
+										}}
+										class="block w-full rounded-xl text-left italic transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
+											? isCurrent
+												? 'my-1.5 bg-rose-600/15 px-3 py-2 text-xs font-semibold text-rose-200'
+												: 'my-1 px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-800/60 hover:text-slate-300'
+											: isCurrent
+												? 'my-2 bg-blue-600/15 px-4 py-2.5 text-sm font-semibold text-blue-200'
+												: 'my-1.5 px-4 py-2 text-xs font-medium text-slate-500 hover:bg-slate-800/60 hover:text-slate-300 sm:text-sm'}"
+									>
+										&#9834; {item.label || item.text}
+									</button>
+								{:else}
+									<!-- Standard Sung / Spoken Lyric Line -->
+									<button
+										type="button"
+										id="stage-timeline-{item.id}"
+										aria-current={isCurrent ? 'true' : undefined}
+										onclick={() => {
+											player.seek(item.seekTime);
+											if (!player.isPlaying) player.play();
+										}}
+										class="block w-full rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
+											? isCurrent
+												? 'my-1 bg-rose-600/20 px-3 py-2 text-base leading-snug font-extrabold text-white shadow-sm sm:text-lg'
+												: isUpNextAfterPause
+													? 'my-1 bg-slate-800/45 px-3 py-1.5 text-sm leading-snug font-semibold text-slate-200 hover:bg-slate-800/70 hover:text-white'
+													: 'my-1 px-3 py-1.5 text-sm leading-snug font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
+											: isCurrent
+												? 'my-1.5 bg-blue-600/20 px-4 py-2.5 text-xl font-extrabold text-white shadow-sm sm:text-2xl'
+												: isUpNextAfterPause
+													? 'my-1.5 bg-slate-800/45 px-4 py-2.5 text-base font-semibold text-slate-200 hover:bg-slate-800/70 hover:text-white sm:text-lg'
+													: 'my-1.5 px-4 py-2.5 text-base font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 sm:text-lg'}"
+									>
+										{item.text}
+									</button>
+								{/if}
 							{/each}
 						{:else if player.currentTrack.lyrics}
-							<div class="prose prose-invert max-w-none whitespace-pre-line text-slate-200">
+							<div class="prose max-w-none whitespace-pre-line text-slate-200 prose-invert">
 								{player.currentTrack.lyrics}
 							</div>
 						{:else}
@@ -964,7 +1095,7 @@
 						<h3 class="text-lg font-bold text-white">Behind the Song &amp; Story Connection</h3>
 
 						{#if player.currentTrack.loreNote}
-							<div class="prose prose-sm prose-invert max-w-none text-slate-200">
+							<div class="prose prose-sm max-w-none text-slate-200 prose-invert">
 								<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 								{@html formatStardustMarkdown(player.currentTrack.loreNote)}
 							</div>

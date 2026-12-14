@@ -68,8 +68,8 @@
 	let canPinCurrentMoment = $derived(
 		Boolean(
 			stageUrl &&
-				((typeof activeSceneNumber === 'number' && activeSceneNumber > 1) ||
-					(typeof activeTimestampSeconds === 'number' && activeTimestampSeconds >= 3))
+			((typeof activeSceneNumber === 'number' && activeSceneNumber > 1) ||
+				(typeof activeTimestampSeconds === 'number' && activeTimestampSeconds >= 3))
 		)
 	);
 

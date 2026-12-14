@@ -181,7 +181,9 @@
 	>
 		<!-- 1. SECONDARY / DE-EMPHASIZED SPLIT DSP STREAMING BUTTON -->
 		{#if activePlatform}
-			<div class="relative inline-flex max-w-full rounded-xl border border-slate-700/85 bg-slate-900/80 shadow-sm">
+			<div
+				class="relative inline-flex max-w-full rounded-xl border border-slate-700/85 bg-slate-900/80 shadow-sm"
+			>
 				<!-- Secondary Action Link (Opens Preferred DSP in New Tab; calm slate surface with subtle brand-tinted icon) -->
 				<a
 					href={activePlatform.url}
@@ -195,26 +197,46 @@
 				>
 					<!-- Platform Brand SVG Icon (subtle brand color accent rather than full saturated button background) -->
 					{#if activePlatform.id === 'spotify'}
-						<svg class="h-3.5 w-3.5 shrink-0 fill-current" style="color: {activePlatform.config.brandHex};" viewBox="0 0 24 24" aria-hidden="true">
+						<svg
+							class="h-3.5 w-3.5 shrink-0 fill-current"
+							style="color: {activePlatform.config.brandHex};"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
 							<path
 								d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"
 							/>
 						</svg>
 					{:else if activePlatform.id === 'apple'}
-						<svg class="h-3.5 w-3.5 shrink-0 fill-current" style="color: {activePlatform.config.brandHex};" viewBox="0 0 24 24" aria-hidden="true">
+						<svg
+							class="h-3.5 w-3.5 shrink-0 fill-current"
+							style="color: {activePlatform.config.brandHex};"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
 							<path
 								d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3"
 							/>
 						</svg>
 					{:else if activePlatform.id === 'amazon'}
-						<svg class="h-3.5 w-3.5 shrink-0 fill-current" style="color: {activePlatform.config.brandHex};" viewBox="0 0 24 24" aria-hidden="true">
+						<svg
+							class="h-3.5 w-3.5 shrink-0 fill-current"
+							style="color: {activePlatform.config.brandHex};"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
 							<path
 								d="M15.93 17.09c-2.75 2.03-6.73 3.11-10.16 3.11-4.81 0-9.14-1.78-12.42-4.74-.26-.23-.03-.55.28-.37 3.54 2.06 7.91 3.3 12.43 3.3 3.05 0 6.41-.63 9.51-1.95.46-.2.85.31.36.65zm1.16-1.29c-.35-.45-2.32-.21-3.21-.11-.27.03-.31-.2-.07-.38 1.57-1.11 4.15-.79 4.45-.42.3.38-.08 2.99-1.56 4.24-.23.19-.45.09-.35-.16.34-.85 1.09-2.72.74-3.17z"
 								transform="translate(3, -2)"
 							/>
 						</svg>
 					{:else}
-						<svg class="h-3.5 w-3.5 shrink-0 fill-current" style="color: {activePlatform.config.brandHex};" viewBox="0 0 24 24" aria-hidden="true">
+						<svg
+							class="h-3.5 w-3.5 shrink-0 fill-current"
+							style="color: {activePlatform.config.brandHex};"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
 							<path
 								d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
 							/>

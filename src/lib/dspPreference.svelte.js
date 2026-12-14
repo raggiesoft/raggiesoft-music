@@ -214,7 +214,10 @@ class DspPreferenceManager {
 			) {
 				this.preferredDsp = m.preferredDsp;
 			}
-			if (typeof m.autoplayDeepLinks === 'boolean' && m.autoplayDeepLinks !== this.autoplayDeepLinks) {
+			if (
+				typeof m.autoplayDeepLinks === 'boolean' &&
+				m.autoplayDeepLinks !== this.autoplayDeepLinks
+			) {
 				this.autoplayDeepLinks = m.autoplayDeepLinks;
 			}
 		});
