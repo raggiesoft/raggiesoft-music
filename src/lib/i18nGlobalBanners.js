@@ -77,7 +77,8 @@ export function getGlobalBannerCopy(rawLocale) {
 			footerCodeLabel: 'Còde :',
 			footerContentLabel: 'Contengut creatiu e musica :',
 			footerOrDsp: '(o licéncia de plataforma aplicabla, o',
-			footerCommercialLink: 'Licéncia comerciala acordada per Michael Ragsdale / RaggieSoft Media ↗',
+			footerCommercialLink:
+				'Licéncia comerciala acordada per Michael Ragsdale / RaggieSoft Media ↗',
 			footerFictionLabel: 'Mencion d’òbra de ficcion :',
 			footerFictionBody:
 				'Totes los grops, personatges, universitats (inclusent Commonwealth Polytechnic Institute / CPI, The Forgers, The Ironheads, The Crucible, Virginia Dominion University / VDU, Piedmont Virginia University / PVU e Monongahela State University / MSU), societats (inclusent OmniCorp, Apex Records, Prairie Coachworks e Sainte-Claire), malhums de transpòrt (Blue Ridge Transit), contractes e eveniments istorics presentats sus aqueste site son d’òbras de ficcion. Tota semblança amb de personas realas, vivas o defuntas, d’entrepresas, d’institucions o d’eveniments es purament fortuïta.',
@@ -370,8 +371,7 @@ export function getGlobalBannerCopy(rawLocale) {
 
 	if (loc === 'la') {
 		return {
-			dualHeader:
-				'⏱️ Nota Duplicis Temporis (Aetas Fabulae Fictae vs. Editio Vera MMXXVI)',
+			dualHeader: '⏱️ Nota Duplicis Temporis (Aetas Fabulae Fictae vs. Editio Vera MMXXVI)',
 			dspVerifyAll: 'Probatio DSP et Index Publicus Tabularii ↗',
 			dspVerifyArtistAlbum: (/** @type {string} */ a, /** @type {string} */ b) =>
 				`Probatio DSP (${a} — ${b}) ↗`,

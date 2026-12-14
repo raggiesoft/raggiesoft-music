@@ -18434,7 +18434,7 @@
             "bookSlug": "aubrie"
           },
           {
-            "start": 8,
+            "start": 9,
             "kind": "image",
             "motion": "push-in",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-02-cassidy-vocalise-dark-starship-stage.jpg",
@@ -18456,7 +18456,7 @@
             "bookSlug": "aubrie"
           },
           {
-            "start": 57,
+            "start": 68,
             "kind": "image",
             "motion": "pull-out",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-04-part-i-white-searchlight-cage.jpg",
@@ -18467,7 +18467,7 @@
             "bookSlug": "stardust-engine"
           },
           {
-            "start": 96,
+            "start": 106,
             "kind": "image",
             "motion": "push-in",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-05-shedding-weight-twin-guitar-synth.jpg",
@@ -18478,7 +18478,7 @@
             "bookSlug": "stardust-engine"
           },
           {
-            "start": 134,
+            "start": 143,
             "kind": "image",
             "motion": "push-in",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-06-wilderness-cell-pre-ignition-lock.jpg",
@@ -18489,7 +18489,7 @@
             "bookSlug": "aubrie"
           },
           {
-            "start": 183,
+            "start": 193,
             "kind": "image",
             "motion": "climb",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-07-part-ii-ignition-aethelgard-liftoff.jpg",
@@ -18500,7 +18500,7 @@
             "bookSlug": "stardust-engine"
           },
           {
-            "start": 235,
+            "start": 240,
             "kind": "image",
             "motion": "climb",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-08-earth-horizon-curving-away.jpg",
@@ -18511,7 +18511,7 @@
             "bookSlug": "stardust-engine"
           },
           {
-            "start": 288,
+            "start": 298,
             "kind": "image",
             "motion": "pan-left",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-09-jordan-family-watching-ascent.jpg",
@@ -18522,7 +18522,7 @@
             "bookSlug": "aubrie"
           },
           {
-            "start": 313,
+            "start": 334,
             "kind": "image",
             "motion": "climb",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-10-booster-climax-guitar-synth-duel.jpg",
@@ -18533,7 +18533,7 @@
             "bookSlug": "stardust-engine"
           },
           {
-            "start": 388,
+            "start": 389,
             "kind": "image",
             "motion": "pull-out",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-11-meco-killswitch-orbital-ovation.jpg",
@@ -18544,7 +18544,7 @@
             "bookSlug": "stardust-engine"
           },
           {
-            "start": 433,
+            "start": 475,
             "kind": "image",
             "motion": "push-in",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-12-sixty-five-thousand-wristbands-nebula-bloom.jpg",
@@ -18557,7 +18557,7 @@
             "ogFocusY": 0.2
           },
           {
-            "start": 469,
+            "start": 511,
             "kind": "image",
             "motion": "float",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-13-zero-g-jordan-and-family-floating.jpg",
@@ -18568,7 +18568,7 @@
             "bookSlug": "aubrie"
           },
           {
-            "start": 526,
+            "start": 563,
             "kind": "image",
             "motion": "float",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-14-ryan-zero-g-sustainer-guitar-solo.jpg",
@@ -18579,7 +18579,7 @@
             "bookSlug": "stardust-engine"
           },
           {
-            "start": 589,
+            "start": 615,
             "kind": "image",
             "motion": "drift-up-right",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-15-cassidy-stardust-that-is-me.jpg",
@@ -18590,7 +18590,7 @@
             "bookSlug": "stardust-engine"
           },
           {
-            "start": 636,
+            "start": 655,
             "kind": "image",
             "motion": "descend",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-16-aethelgard-approach-vespera-and-caelum-iv.jpg",
@@ -18601,7 +18601,7 @@
             "bookSlug": "ad-astra"
           },
           {
-            "start": 669,
+            "start": 680,
             "kind": "image",
             "motion": "descend",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-17-part-iv-descending-over-caelum-iv-coast.jpg",
@@ -18612,7 +18612,7 @@
             "bookSlug": "ad-astra"
           },
           {
-            "start": 717,
+            "start": 720,
             "kind": "image",
             "motion": "pull-out",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-18-sixty-five-thousand-roar-held-by-the-sun.jpg",
@@ -18623,7 +18623,7 @@
             "bookSlug": "aubrie"
           },
           {
-            "start": 732,
+            "start": 739,
             "kind": "image",
             "motion": "descend",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-crucible-live/live-19-touchdown-mother-grove-starport.jpg",

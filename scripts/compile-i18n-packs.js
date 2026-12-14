@@ -644,7 +644,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
 		const masterPath = path.resolve(process.argv[assembleIdx + 1]);
 		const scratchOut = path.join(path.dirname(masterPath), 'out');
 		const aiStagingOut = path.resolve(PROJECT_ROOT, '../../../../ai-staging/i18n_shards/out');
-		assembleCatalogDictionariesFromShards(masterPath, [aiStagingOut, scratchOut]);
+		assembleCatalogDictionariesFromShards(masterPath, [
+			aiStagingOut,
+			scratchOut,
+			'/tmp/i18n_shards/out'
+		]);
 	}
 
 	const catalogPath = path.join(PROJECT_ROOT, 'src/lib/data/musicCatalog.json');

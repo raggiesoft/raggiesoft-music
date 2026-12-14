@@ -46,15 +46,19 @@
 	import { player } from '#lib/player.svelte.js';
 	import { listenerVault } from '#lib/listenerVault.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
-	import {
-		buildSongFamilyComparisonQueue,
-		formatReleaseDate,
-		formatStardustMarkdown,
-		getRelatedSongs
-	} from '#lib/data/musicData.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
+	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
+	import { buildSongFamilyComparisonQueue, getRelatedSongs } from '#lib/data/musicData.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
 	import LanguageSwitcherPill from '#lib/components/LanguageSwitcherPill.svelte';
+
+	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
+
+	// Automatically synchronize any standalone Phase-2 localized `.vtt` file when language or song changes
+	$effect(() => {
+		void player.syncLocalizedVttUrl(musicI18n.trackVttUrl(player.currentTrack));
+	});
 
 	// `bind:this={audioElement}` binds the invisible `<audio>` HTML tag below directly to this `$state` variable.
 	// `isScrubbing` + `scrubTime` hold temporary slider position while the user drags the progress bar
@@ -195,7 +199,7 @@
 		}
 
 		navigator.mediaSession.metadata = new MediaMetadata({
-			title: player.currentTrack.title || 'Unknown Title',
+			title: musicI18n.trackTitle(player.currentTrack) || 'Unknown Title',
 			artist: player.currentTrack.artist || 'Engine Room Records',
 			album: player.currentTrack.album || 'Engine Room Records',
 			artwork: player.currentTrack.artwork
@@ -347,7 +351,9 @@
 -->
 <div class="sr-only" aria-live="polite" aria-atomic="true">
 	{#if player.currentTrack.title}
-		Now playing {player.currentTrack.title} by {player.currentTrack.artist}.
+		{musicI18n.t(
+			`Now playing ${musicI18n.trackTitle(player.currentTrack)} by ${player.currentTrack.artist}.`
+		)}
 	{/if}
 </div>
 
@@ -523,19 +529,37 @@
 								class="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-800/90 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-slate-300 uppercase"
 							>
 								<span>🎧</span>
-								<span>128kbps Preview Stream</span>
+								<span>
+									{musicI18n.t(
+										player.isPlayingHighQuality
+											? '320kbps High-Quality Stream'
+											: '128kbps Preview Stream'
+									)}
+								</span>
 							</span>
 							{#if player.currentTrack.version}
 								<span
 									class="inline-flex items-center gap-1 rounded-full border border-cyan-500/40 bg-cyan-950/60 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-cyan-200"
 								>
-									{player.currentTrack.version}
+									{musicI18n.trackVersion(player.currentTrack.version, player.currentTrack)}
+								</span>
+							{/if}
+							{#if musicI18n.trackSungLanguageNotice(player.currentTrack)}
+								<span
+									class="inline-flex items-center gap-1 rounded-full border border-indigo-500/40 bg-indigo-950/60 px-2.5 py-0.5 text-[10px] font-semibold text-indigo-200"
+								>
+									{musicI18n.trackSungLanguageNotice(player.currentTrack)}
 								</span>
 							{/if}
 						</div>
 						<h2 class="text-2xl font-bold tracking-tight text-white">
-							{player.currentTrack.title || 'The Listening Room'}
+							{musicI18n.trackTitle(player.currentTrack) || musicI18n.t('The Listening Room')}
 						</h2>
+						{#if musicI18n.trackOriginalTitle(player.currentTrack)}
+							<p class="mt-0.5 text-xs text-slate-400 italic">
+								{musicI18n.trackOriginalTitle(player.currentTrack)}
+							</p>
+						{/if}
 						<div class="mt-1 flex items-center justify-center gap-2 md:justify-start">
 							{#if player.currentTrack.artistLogo}
 								<img
@@ -848,8 +872,7 @@
 								</div>
 								<!-- eslint-disable svelte/no-at-html-tags -->
 								<div class="er-lore-prose text-sm">
-									{@html player.currentTrack.loreNoteHtml ||
-										formatStardustMarkdown(player.currentTrack.loreNote)}
+									{@html musicI18n.trackLoreHtml(player.currentTrack)}
 								</div>
 								<!-- eslint-enable svelte/no-at-html-tags -->
 							</div>
@@ -940,8 +963,7 @@
 								</h3>
 								<!-- eslint-disable svelte/no-at-html-tags -->
 								<div class="er-lyrics-prose max-h-80 overflow-y-auto pr-2 font-sans text-sm">
-									{@html player.currentTrack.lyricsHtml ||
-										formatStardustMarkdown(player.currentTrack.lyrics)}
+									{@html musicI18n.trackLyricsHtml(player.currentTrack)}
 								</div>
 								<!-- eslint-enable svelte/no-at-html-tags -->
 							</div>
@@ -1000,7 +1022,10 @@
 														<span
 															class="rounded border border-purple-500/40 bg-purple-950/80 px-1.5 py-0.5 text-[10px] font-bold text-purple-200 uppercase"
 														>
-															{rel.releaseYear} • {rel.versionLabel}
+															{rel.releaseYear} • {musicI18n.trackVersion(
+																rel.versionLabel,
+																rel.track
+															)}
 														</span>
 														{#if rel.sharedMasterLabel}
 															<span
@@ -1008,7 +1033,7 @@
 																title="This album includes the exact same studio master recording ({rel
 																	.track.isrc})"
 															>
-																🔗 {rel.sharedMasterLabel}
+																🔗 {musicI18n.c(rel.sharedMasterLabel)}
 															</span>
 														{/if}
 														{#if !rel.track.isPlayable}
@@ -1020,7 +1045,7 @@
 														{/if}
 													</div>
 													<div class="mt-0.5 truncate text-xs font-bold text-white">
-														{rel.track.title}
+														{musicI18n.trackTitle(rel.track)}
 													</div>
 													<div class="truncate text-[11px] text-slate-300">
 														{rel.album.title}
@@ -1064,9 +1089,9 @@
 										🔀 Related Recordings &amp; Alternate Versions ({currentRelatedSongs.length})
 									</h3>
 									<p class="mt-1 text-xs text-slate-300">
-										Every known studio recording, early demo, alternate mix, and live concert
-										performance of <strong class="text-white">{player.currentTrack.title}</strong> across
-										the Engine Room Records catalog.
+										{musicI18n.t(
+											`Every known studio recording, early demo, alternate mix, and live concert performance of ${musicI18n.trackTitle(player.currentTrack)} across the Engine Room Records catalog.`
+										)}
 									</p>
 								</div>
 
@@ -1103,7 +1128,10 @@
 														<span
 															class="rounded border border-purple-500/40 bg-purple-950/80 px-1.5 py-0.5 text-[10px] font-bold text-purple-200 uppercase"
 														>
-															{rel.releaseYear} • {rel.versionLabel}
+															{rel.releaseYear} • {musicI18n.trackVersion(
+																rel.versionLabel,
+																rel.track
+															)}
 														</span>
 														{#if rel.sharedMasterLabel}
 															<span
@@ -1111,7 +1139,7 @@
 																title="This album includes the exact same studio master recording ({rel
 																	.track.isrc})"
 															>
-																🔗 {rel.sharedMasterLabel}
+																🔗 {musicI18n.c(rel.sharedMasterLabel)}
 															</span>
 														{/if}
 														{#if !rel.track.isPlayable}
@@ -1123,11 +1151,11 @@
 														{/if}
 													</div>
 													<div class="mt-1 truncate text-xs font-bold text-white sm:text-sm">
-														{rel.track.title}
+														{musicI18n.trackTitle(rel.track)}
 													</div>
 													<div class="truncate text-[11px] text-slate-300">
-														{rel.album.artist} • {rel.album.title} (Disc {rel.track.disc || 1},
-														Track {rel.track.track})
+														{rel.album.artist} • {rel.album.title}
+														{musicI18n.t(`(Disc ${rel.track.disc || 1}, Track ${rel.track.track})`)}
 													</div>
 												</div>
 											</div>
@@ -1190,10 +1218,10 @@
 												{/if}
 											</span>
 											<div class="truncate">
-												<span class="block truncate text-sm">{track.title}</span>
+												<span class="block truncate text-sm">{musicI18n.trackTitle(track)}</span>
 												{#if track.loreNote}
 													<span class="block truncate text-[11px] text-slate-500"
-														>{track.loreNote.slice(0, 60)}...</span
+														>{musicI18n.trackLoreText(track).slice(0, 60)}...</span
 													>
 												{/if}
 											</div>
@@ -1218,7 +1246,7 @@
 										>In-Universe Release</span
 									>
 									<span class="mt-0.5 block font-semibold text-slate-200">
-										{formatReleaseDate(
+										{musicI18n.formatDate(
 											player.currentTrack.temporalCoverage,
 											player.currentTrack.year
 										)}
@@ -1230,7 +1258,7 @@
 										>Earth Release Year</span
 									>
 									<span class="mt-0.5 block font-semibold text-slate-200">
-										{player.currentTrack.year || 'Standard Catalog'}
+										{player.currentTrack.year || musicI18n.t('Standard Catalog')}
 									</span>
 								</div>
 
@@ -1264,7 +1292,8 @@
 										>Master Quality Tier</span
 									>
 									<span class="mt-0.5 block font-semibold text-emerald-400">
-										{player.currentTrack.legacyTier || 'Lossless Vault Master'}
+										{musicI18n.c(player.currentTrack.legacyTier) ||
+											musicI18n.t('Lossless Vault Master')}
 									</span>
 								</div>
 							</div>
@@ -1273,16 +1302,10 @@
 								class="rounded-lg border border-slate-800/60 bg-slate-900/30 p-3.5 text-xs leading-relaxed text-slate-400"
 							>
 								<p class="font-semibold text-slate-300">
-									The Listening Room • Free Full-Length Streaming:
+									{bannerCopy.playerFreeStreamingTitle}
 								</p>
-								<p class="mt-1">
-									Songs stream free in <strong>High Quality</strong> (with automatic
-									<strong>Data Saver</strong> protection on mobile connections) alongside
-									synchronized lyrics, Story Cinema illustrations, and liner notes under
-									<strong>CC BY-SA 4.0</strong> by
-									<strong class="text-slate-200">Michael Ragsdale</strong> &amp;
-									<strong class="text-slate-200">Engine Room Records</strong>.
-								</p>
+								<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+								<p class="mt-1">{@html bannerCopy.playerFreeStreamingBodyHtml}</p>
 							</div>
 
 							{#if player.currentTrack.albumSlug && player.currentTrack.artistSlug}
@@ -1349,7 +1372,7 @@
 						Support the Artist
 					</span>
 					<span class="text-xs font-bold text-white sm:text-sm">
-						Enjoying <em>{player.currentTrack.album}</em>?
+						{musicI18n.t(`Enjoying ${player.currentTrack.album}?`)}
 					</span>
 				</div>
 
@@ -1365,12 +1388,9 @@
 			</div>
 
 			<!-- Full-Width Body Copy (Never Crushed by Action Buttons) -->
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 			<p class="text-xs leading-relaxed text-slate-300">
-				We’re keeping the free <strong class="text-white">128kbps preview stream</strong> playing
-				for you! If you use a streaming app—or want to own the High-Quality MP3/OGG or Studio Master
-				WAV/FLAC via Fourthwall—listening there upgrades your audio and directly supports
-				<strong class="text-white">Michael Ragsdale</strong> &amp;
-				<strong class="text-white">Engine Room Records</strong>.
+				{@html bannerCopy.playerSupportNudgeBodyHtml}
 			</p>
 
 			<!-- Bottom Action Row: Store / Streaming Links + Dismissal Options -->
@@ -1549,8 +1569,9 @@
 			<div class="min-w-0 truncate text-left">
 				<div class="flex items-center gap-1.5 truncate">
 					<h3 class="truncate text-xs leading-snug font-bold text-white sm:text-sm">
-						{player.currentTrack.title || 'The Listening Room'}{player.currentTrack.version
-							? ` (${player.currentTrack.version})`
+						{musicI18n.trackTitle(player.currentTrack) || musicI18n.t('The Listening Room')}{player
+							.currentTrack.version
+							? ` (${musicI18n.trackVersion(player.currentTrack.version, player.currentTrack)})`
 							: ''}
 					</h3>
 					{#if player.activeStreamUrl || player.currentTrack.audioUrl}

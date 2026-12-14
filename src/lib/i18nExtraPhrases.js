@@ -686,24 +686,8 @@ const EXTRA_PHRASE_ROWS = [
 		'Již brzy',
 		'Mox Editur'
 	],
-	[
-		'Released',
-		'Publicat',
-		'Paru',
-		'Veröffentlicht',
-		'Paru',
-		'Vydáno',
-		'Editum'
-	],
-	[
-		'In Studio',
-		'En estúdio',
-		'En studio',
-		'Im Studio',
-		'En studio',
-		'Ve studiu',
-		'In Officina'
-	],
+	['Released', 'Publicat', 'Paru', 'Veröffentlicht', 'Paru', 'Vydáno', 'Editum'],
+	['In Studio', 'En estúdio', 'En studio', 'Im Studio', 'En studio', 'Ve studiu', 'In Officina'],
 	[
 		'In Production / Studio',
 		'En produccion / Estúdio',
@@ -866,15 +850,7 @@ const EXTRA_PHRASE_ROWS = [
 		'⬇ MP3 128 kbps',
 		'⬇ MP3 128 kbps'
 	],
-	[
-		'⬇ MP3',
-		'⬇ MP3',
-		'⬇ MP3',
-		'⬇ MP3',
-		'⬇ MP3',
-		'⬇ MP3',
-		'⬇ MP3'
-	],
+	['⬇ MP3', '⬇ MP3', '⬇ MP3', '⬇ MP3', '⬇ MP3', '⬇ MP3', '⬇ MP3'],
 	[
 		'Saving Offline…',
 		'Enregistrament fòra linha…',
@@ -911,24 +887,8 @@ const EXTRA_PHRASE_ROWS = [
 		'Booklet alba',
 		'Libellus Albi'
 	],
-	[
-		'♥ Favorite',
-		'♥ Favorit',
-		'♥ Favori',
-		'♥ Favorit',
-		'♥ Favori',
-		'♥ Oblíbené',
-		'♥ Dilectum'
-	],
-	[
-		'♡ Favorite',
-		'♡ Favorit',
-		'♡ Favori',
-		'♡ Favorit',
-		'♡ Favori',
-		'♡ Oblíbené',
-		'♡ Dilectum'
-	],
+	['♥ Favorite', '♥ Favorit', '♥ Favori', '♥ Favorit', '♥ Favori', '♥ Oblíbené', '♥ Dilectum'],
+	['♡ Favorite', '♡ Favorit', '♡ Favori', '♡ Favorit', '♡ Favori', '♡ Oblíbené', '♡ Dilectum'],
 	[
 		'Share Album',
 		'Partatjar l’album',
@@ -1064,15 +1024,7 @@ const EXTRA_PHRASE_ROWS = [
 		'+ Přidat do seznamu',
 		'+ Adde Ordini'
 	],
-	[
-		'+ Playlist',
-		'+ Lista',
-		'+ Liste',
-		'+ Liste',
-		'+ Liste',
-		'+ Seznam',
-		'+ Ordo'
-	],
+	['+ Playlist', '+ Lista', '+ Liste', '+ Liste', '+ Liste', '+ Seznam', '+ Ordo'],
 	[
 		'✓ Stage Link Copied!',
 		'✓ Ligam Scèna copiat !',
@@ -1181,24 +1133,8 @@ const EXTRA_PHRASE_ROWS = [
 		'• Synchronizovaný text',
 		'• Verba Synchrona'
 	],
-	[
-		'Sing Along',
-		'Cantar',
-		'Chanter',
-		'Mitsingen',
-		'Chanter',
-		'Zpívat',
-		'Concinere'
-	],
-	[
-		'Stage',
-		'Scèna',
-		'Scène',
-		'Bühne',
-		'Scène',
-		'Jeviště',
-		'Scaena'
-	],
+	['Sing Along', 'Cantar', 'Chanter', 'Mitsingen', 'Chanter', 'Zpívat', 'Concinere'],
+	['Stage', 'Scèna', 'Scène', 'Bühne', 'Scène', 'Jeviště', 'Scaena'],
 	[
 		'Song Page →',
 		'Pagina cançon →',
@@ -1208,15 +1144,7 @@ const EXTRA_PHRASE_ROWS = [
 		'Stránka písně →',
 		'Pagina Carminis →'
 	],
-	[
-		'Song →',
-		'Cançon →',
-		'Chanson →',
-		'Lied →',
-		'Chanson →',
-		'Píseň →',
-		'Carmen →'
-	],
+	['Song →', 'Cançon →', 'Chanson →', 'Lied →', 'Chanson →', 'Píseň →', 'Carmen →'],
 	[
 		'Hide Details',
 		'Amagar los detalhs',
@@ -1325,15 +1253,7 @@ const EXTRA_PHRASE_ROWS = [
 		'🔗 Stejná nahrávka hraje',
 		'🔗 Idem Sonus Canit'
 	],
-	[
-		'▶ Play',
-		'▶ Escotar',
-		'▶ Écouter',
-		'▶ Abspielen',
-		'▶ Écouter',
-		'▶ Přehrát',
-		'▶ Cane'
-	],
+	['▶ Play', '▶ Escotar', '▶ Écouter', '▶ Abspielen', '▶ Écouter', '▶ Přehrát', '▶ Cane'],
 	[
 		'Official Lyrics',
 		'Parolas oficialas',
@@ -1833,60 +1753,12 @@ const EXTRA_PHRASE_ROWS = [
 		'Stanice připravena',
 		'Statio Parata'
 	],
-	[
-		'Day',
-		'Jorn',
-		'Jour',
-		'Tag',
-		'Jour',
-		'Den',
-		'Dies'
-	],
-	[
-		'Days',
-		'Jorns',
-		'Jours',
-		'Tage',
-		'Jours',
-		'Dny',
-		'Dies'
-	],
-	[
-		'Hour',
-		'Ora',
-		'Heure',
-		'Stunde',
-		'Heure',
-		'Hodina',
-		'Hora'
-	],
-	[
-		'Hours',
-		'Oras',
-		'Heures',
-		'Stunden',
-		'Heures',
-		'Hodiny',
-		'Horae'
-	],
-	[
-		'Minute',
-		'Minuta',
-		'Minute',
-		'Minute',
-		'Minute',
-		'Minuta',
-		'Minutum'
-	],
-	[
-		'Minutes',
-		'Minutas',
-		'Minutes',
-		'Minuten',
-		'Minutes',
-		'Minuty',
-		'Minuta'
-	],
+	['Day', 'Jorn', 'Jour', 'Tag', 'Jour', 'Den', 'Dies'],
+	['Days', 'Jorns', 'Jours', 'Tage', 'Jours', 'Dny', 'Dies'],
+	['Hour', 'Ora', 'Heure', 'Stunde', 'Heure', 'Hodina', 'Hora'],
+	['Hours', 'Oras', 'Heures', 'Stunden', 'Heures', 'Hodiny', 'Horae'],
+	['Minute', 'Minuta', 'Minute', 'Minute', 'Minute', 'Minuta', 'Minutum'],
+	['Minutes', 'Minutas', 'Minutes', 'Minuten', 'Minutes', 'Minuty', 'Minuta'],
 	[
 		'Reality Check:',
 		'Punt de repèri :',
@@ -2069,15 +1941,7 @@ const EXTRA_PHRASE_ROWS = [
 		'Náhodně: Zap.',
 		'Sors: Activa'
 	],
-	[
-		'Shuffle',
-		'Aleatòri',
-		'Aléatoire',
-		'Zufall',
-		'Aléatoire',
-		'Náhodně',
-		'Sors'
-	],
+	['Shuffle', 'Aleatòri', 'Aléatoire', 'Zufall', 'Aléatoire', 'Náhodně', 'Sors'],
 	[
 		'Repeat: Off',
 		'Repeticion : Non',
@@ -2105,42 +1969,10 @@ const EXTRA_PHRASE_ROWS = [
 		'Opakovat: 1 píseň',
 		'Iteratio: Unum'
 	],
-	[
-		'Quality',
-		'Qualitat',
-		'Qualité',
-		'Qualität',
-		'Qualité',
-		'Kvalita',
-		'Qualitas'
-	],
-	[
-		'Speed',
-		'Velocitat',
-		'Vitesse',
-		'Tempo',
-		'Vitesse',
-		'Rychlost',
-		'Celeritas'
-	],
-	[
-		'Sleep',
-		'Velha',
-		'Veille',
-		'Schlummer',
-		'Veille',
-		'Časovač',
-		'Somnus'
-	],
-	[
-		'Off',
-		'Non',
-		'Non',
-		'Aus',
-		'Non',
-		'Vyp.',
-		'Non'
-	],
+	['Quality', 'Qualitat', 'Qualité', 'Qualität', 'Qualité', 'Kvalita', 'Qualitas'],
+	['Speed', 'Velocitat', 'Vitesse', 'Tempo', 'Vitesse', 'Rychlost', 'Celeritas'],
+	['Sleep', 'Velha', 'Veille', 'Schlummer', 'Veille', 'Časovač', 'Somnus'],
+	['Off', 'Non', 'Non', 'Aus', 'Non', 'Vyp.', 'Non'],
 	[
 		'Continuous Rock Opera Flow',
 		'Flus continú d’opèra rock',
@@ -2186,15 +2018,7 @@ const EXTRA_PHRASE_ROWS = [
 		'Základní katalog',
 		'Index Communis'
 	],
-	[
-		'ISRC Code',
-		'Còde ISRC',
-		'Code ISRC',
-		'ISRC-Code',
-		'Code ISRC',
-		'Kód ISRC',
-		'Nota ISRC'
-	],
+	['ISRC Code', 'Còde ISRC', 'Code ISRC', 'ISRC-Code', 'Code ISRC', 'Kód ISRC', 'Nota ISRC'],
 	[
 		'Pending Registration',
 		'En espèra d’enregistrament',
@@ -2648,6 +2472,493 @@ const EXTRA_PHRASE_ROWS = [
 		'Lisez le roman en cinq parties sur le campus de CPI directement inspiré par ces chansons.',
 		'Přečtěte si pětidílný univerzitní román z kampusu CPI přímo inspirovaný těmito písněmi.',
 		'Lege narrationem quinque partium academiae CPI his carminibus inspiratam.'
+	],
+	[
+		'Every link includes a widescreen social preview card for Facebook, Bluesky, Discord, Slack, and iMessage.',
+		'Cada ligam inclutz una carta d’apercebut grand ecran per Facebook, Bluesky, Discord, Slack e iMessage.',
+		'Chaque lien inclut une carte d’aperçu grand écran pour Facebook, Bluesky, Discord, Slack et iMessage.',
+		'Jeder Link enthält eine Breitbild-Vorschaukarte für Facebook, Bluesky, Discord, Slack und iMessage.',
+		'Chaque lien inclut une carte d’aperçu grand écran pour Facebook, Bluesky, Discord, Slack et iMessage.',
+		'Každý odkaz obsahuje širokoúhlou náhledovou kartu pro Facebook, Bluesky, Discord, Slack a iMessage.',
+		'Omnis nexus tabulam praevisam latam pro Facebook, Bluesky, Discord, Slack et iMessage praebet.'
+	],
+	[
+		'music.raggiesoft.com • Direct Stage View',
+		'music.raggiesoft.com • Vista Scèna dirècta',
+		'music.raggiesoft.com • Mode Scène direct',
+		'music.raggiesoft.com • Direkte Bühnenansicht',
+		'music.raggiesoft.com • Mode Scène direct',
+		'music.raggiesoft.com • Přímé Jevištní zobrazení',
+		'music.raggiesoft.com • Conspectus Scaenae Directus'
+	],
+	[
+		'Saved Music Space:',
+		'Espaci musical gardat :',
+		'Espace musical enregistré :',
+		'Gespeicherter Musikspeicher:',
+		'Espace musical enregistré :',
+		'Využité místo uložené hudby:',
+		'Spatium Musicae Servatae:'
+	],
+	[
+		'No albums or playlists are saved offline yet. Open any Album or Playlist and tap Save Offline for uninterrupted airplane and commute listening!',
+		'Cap d’album o de lista es pas encara gardat fòra linha. Dobrissètz quin album o lista que siá e tocatz Gardar fòra linha per escotar sens interrupcion en avion o en camin !',
+		'Aucun album ni aucune liste de lecture n’est encore enregistré hors ligne. Ouvrez n’importe quel album ou liste et touchez Enregistrer hors ligne pour une écoute continue en avion ou en déplacement !',
+		'Noch sind keine Alben oder Wiedergabelisten offline gespeichert. Öffnen Sie ein beliebiges Album oder eine Wiedergabeliste und tippen Sie auf Offline speichern für unterbrechungsfreies Hören unterwegs!',
+		'Aucun album ni aucune liste n’est encore enregistré hors ligne. Ouvrez n’importe quel album ou liste et touchez Enregistrer hors ligne pour une écoute continue en avion ou en déplacement !',
+		'Zatím nejsou offline uložena žádná alba ani seznamy skladeb. Otevřete libovolné album či seznam a klepněte na Uložit offline pro nerušený poslech v letadle i na cestách!',
+		'Nullum album neque ordo adhuc sine nexu servatur. Aperi quodlibet album vel ordinem et preme Serva Sine Nexu ad continuam auditionem in itinere!'
+	],
+	[
+		'Tap Favorite on any album or song to build your personal quick-access shelf.',
+		'Tocatz Favorit sus quin album o cançon que siá per bastir vòstra estagièra personala d’accès rapid.',
+		'Touchez Favori sur n’importe quel album ou chanson pour bâtir votre étagère personnelle d’accès rapide.',
+		'Tippen Sie bei einem beliebigen Album oder Lied auf Favorit, um Ihr persönliches Schnellzugriffsregal aufzubauen.',
+		'Touchez Favori sur n’importe quel album ou chanson pour constituer votre étagère personnelle d’accès rapide.',
+		'Klepněte na Oblíbené u libovolného alba nebo písně a vytvořte si osobní poličku pro rychlý přístup.',
+		'Preme Dilectum in quolibet albo vel carmine ut pluteum proprium celeris aditus aedifices.'
+	],
+	[
+		'Downloaded your Listening Room backup file.',
+		'Vòstre fichièr de salvagarda de La Sala d’Escota es estat telecargat.',
+		'Votre fichier de sauvegarde de La Salle d’Écoute a été téléchargé.',
+		'Ihre Hörraum-Sicherungsdatei wurde heruntergeladen.',
+		'Votre fichier de sauvegarde de La Salle d’Écoute a été téléchargé.',
+		'Soubor se zálohou Poslechové místnosti byl stažen.',
+		'Fasciculus exemplaris Conclavis Auditionis demissus est.'
+	],
+	[
+		'This Album Add-On includes liner metadata only (no playable audio URLs).',
+		'Aqueste album addicional inclutz solament las nòtas del quasernet (sens fichièrs àudio).',
+		'Ce module d’album contient uniquement les notes du livret (aucun flux audio écoutable).',
+		'Diese Album-Erweiterung enthält nur Begleittext-Metadaten (keine abspielbaren Audiodateien).',
+		'Ce module d’album contient uniquement les notes du livret (aucun flux audio écoutable).',
+		'Toto rozšíření alba obsahuje pouze doprovodná metadata (žádné přehratelné zvukové soubory).',
+		'Hoc additamentum albi solas notas libelli continet (sine nexibus sonoris).'
+	],
+	[
+		'Albums installed in your local Music folder or packaged with RaggieSoft Audio Studio appear automatically here with their publisher badge, liner notes, and synchronized lyrics.',
+		'Los albums installats dins vòstre dorsièr Musica local o empaquetats amb RaggieSoft Audio Studio apareisson automaticament aicí amb lor insigne d’editor, lors nòtas de quasernet e lors parolas sincronizadas.',
+		'Les albums installés dans votre dossier Musique local ou préparés avec RaggieSoft Audio Studio apparaissent automatiquement ici avec leur insigne d’éditeur, leurs notes de livret et leurs paroles synchronisées.',
+		'Alben aus Ihrem lokalen Musikordner oder Pakete aus RaggieSoft Audio Studio erscheinen hier automatisch mit Herausgeber-Abzeichen, Begleittexten und synchronisierten Liedtexten.',
+		'Les albums installés dans votre dossier Musique local ou préparés avec RaggieSoft Audio Studio apparaissent automatiquement ici avec leur insigne d’éditeur, leurs notes de livret et leurs paroles synchronisées.',
+		'Alba nainstalovaná ve vaší místní složce Hudba nebo připravená v RaggieSoft Audio Studio se zde zobrazí automaticky včetně štítku vydavatele, poznámek v bookletu a synchronizovaných textů.',
+		'Alba in capsa Musica locali imposita vel per RaggieSoft Audio Studio composita hic ultro cum insigni editoris, notis libelli et verbis synchronis apparent.'
+	],
+	[
+		'320 kbps HQ',
+		'320 kbps NQ',
+		'320 kbps HQ',
+		'320 kbps HQ',
+		'320 kbps HQ',
+		'320 kbps VK',
+		'320 kbps SQ'
+	],
+	[
+		'128 kbps Data Saver',
+		'128 kbps Estalvi de donadas',
+		'128 kbps Économie de données',
+		'128 kbps Datensparmodus',
+		'128 kbps Économie de données',
+		'128 kbps Úspora dat',
+		'128 kbps Parsimonia Datorum'
+	],
+	[
+		'Read the connected novels and behind-the-scenes bonus archives',
+		'Legissètz los romans ligats e los archius inedits dels coulisses',
+		'Lisez les romans associés et les archives inédites des coulisses',
+		'Lesen Sie die verbundenen Romane und unveröffentlichten Hintergrundarchive',
+		'Lisez les romans associés et les archives inédites des coulisses',
+		'Čtěte propojené romány a bonusové archivy ze zákulisí',
+		'Lege libros fabularum coniunctos et acta arcana post scaenam'
+	],
+	[
+		'The Listening Room — Free Streaming • Synchronized Lyrics • Story Cinema',
+		'La Sala d’Escota — Escota gratuita • Parolas sincronizadas • Cinèma Narratiu',
+		'La Salle d’Écoute — Écoute gratuite • Paroles synchronisées • Cinéma Narratif',
+		'Der Hörraum — Kostenloses Streaming • Synchronisierte Texte • Story-Kino',
+		'La Salle d’Écoute — Écoute gratuite • Paroles synchronisées • Cinéma Narratif',
+		'Poslechová místnost — Bezplatný poslech • Synchronizované texty • Příběhové kino',
+		'Conclave Auditionis — Auditio Gratuita • Verba Synchrona • Theatrum Fabularum'
+	],
+	[
+		'Complete Discography — The Listening Room — Engine Room Records',
+		'Discografia completa — La Sala d’Escota — Engine Room Records',
+		'Discographie complète — La Salle d’Écoute — Engine Room Records',
+		'Gesamte Diskografie — Der Hörraum — Engine Room Records',
+		'Discographie complète — La Salle d’Écoute — Engine Room Records',
+		'Kompletní diskografie — Poslechová místnost — Engine Room Records',
+		'Discographia Integra — Conclave Auditionis — Engine Room Records'
+	],
+	[
+		'Explore the complete narrative discography, lyrics, and lore of Engine Room Records across all 8 bands.',
+		'Exploratz la discografia narrativa completa, las parolas e las istòrias d’Engine Room Records a travèrs los 8 grops.',
+		'Explorez la discographie narrative complète, les paroles et les récits d’Engine Room Records à travers les 8 groupes.',
+		'Entdecken Sie die vollständige erzählerische Diskografie, Liedtexte und Hintergrundgeschichten aller 8 Bands von Engine Room Records.',
+		'Explorez la discographie narrative complète, les paroles et les récits d’Engine Room Records à travers les 8 groupes.',
+		'Prozkoumejte kompletní příběhovou diskografii, texty a historii všech 8 kapel Engine Room Records.',
+		'Inspice integram discographiam, verba et fabulas Engine Room Records per omnes octo greges.'
+	],
+	[
+		'Search & Filter Catalog',
+		'Cercar e filtrar lo catalòg',
+		'Rechercher et filtrer le catalogue',
+		'Katalog durchsuchen & filtern',
+		'Rechercher et filtrer le catalogue',
+		'Hledat a filtrovat katalog',
+		'Quaere et Cola Catalogum'
+	],
+	[
+		'Explore sister bands and fellow touring artists from the RaggieSoft story universe',
+		'Exploratz los grops fraires e artistas en virada de l’univèrs narratiu RaggieSoft',
+		'Explorez les groupes frères et artistes de tournée de l’univers narratif RaggieSoft',
+		'Entdecken Sie Schwesterbands und befreundete Tour-Künstler aus dem RaggieSoft-Erzähluniversum',
+		'Explorez les groupes frères et artistes de tournée de l’univers narratif RaggieSoft',
+		'Prozkoumejte sesterské kapely a spřátelené koncertní umělce z příběhového světa RaggieSoft',
+		'Inspice greges cognatos et artifices ex universo fabularum RaggieSoft'
+	],
+	[
+		'📖 Read the Companion Novel & Band Lore',
+		'📖 Legir lo roman ligat e l’istòria del grop',
+		'📖 Lire le roman associé et l’histoire du groupe',
+		'📖 Begleitroman & Bandgeschichte lesen',
+		'📖 Lire le roman associé et l’histoire du groupe',
+		'📖 Číst doprovodný román a příběh kapely',
+		'📖 Lege Librum Comitem et Historiam Gregis'
+	],
+	[
+		'📖 Read Novel on Ocean View Archives',
+		'📖 Legir lo roman sus Ocean View Archives',
+		'📖 Lire le roman sur Ocean View Archives',
+		'📖 Roman in den Ocean View Archives lesen',
+		'📖 Lire le roman sur Ocean View Archives',
+		'📖 Číst román v Ocean View Archives',
+		'📖 Lege Librum in Ocean View Archives'
+	],
+	[
+		'Click any track to stream in 320 kbps High Quality or expand full lyrics & liner notes',
+		'Clicatz sus quina pèça que siá per l’escotar en Nauta Qualitat 320 kbps o dobrir las parolas completas e las nòtas',
+		'Cliquez sur n’importe quelle piste pour l’écouter en Haute Qualité 320 kbps ou afficher les paroles complètes et les notes',
+		'Klicken Sie auf ein Lied, um es in 320 kbps Hoher Qualität abzuspielen oder Liedtexte und Begleitnotizen zu öffnen',
+		'Cliquez sur une piste pour l’écouter en Haute Qualité 320 kbps ou dérouler les paroles complètes et les notes',
+		'Kliknutím na libovolnou skladbu spustíte poslech ve Vysoké kvalitě 320 kbps nebo zobrazíte celý text a poznámky',
+		'Preme quodlibet carmen ad audiendum in Summa Qualitate 320 kbps vel ad verba et notas aperiendas'
+	],
+	[
+		'Use the form above to create your first playlist, or click',
+		'Utilizatz lo formulari çai sus per crear vòstra primièra lista, o clicatz sus',
+		'Utilisez le formulaire ci-dessus pour créer votre première liste, ou cliquez sur',
+		'Nutzen Sie das Formular oben für Ihre erste Wiedergabeliste oder klicken Sie auf',
+		'Utilisez le formulaire ci-dessus pour créer votre première liste, ou cliquez sur',
+		'Pomocí formuláře výše vytvořte svůj první seznam skladeb, nebo klikněte na',
+		'Utere forma supra ad primum ordinem creandum, aut preme'
+	],
+	[
+		'on any track across the catalog.',
+		'sus quina cançon que siá del catalòg.',
+		'sur n’importe quelle chanson du catalogue.',
+		'bei einem beliebigen Lied im Katalog.',
+		'sur n’importe quelle chanson du catalogue.',
+		'u libovolné skladby v katalogu.',
+		'in quolibet carmine catalogi.'
+	],
+	[
+		'Create a playlist on the left to start combining songs across all 8 Engine Room Records bands—or click',
+		'Creatz una lista a esquèrra per combinar de cançons dels 8 grops d’Engine Room Records — o clicatz sus',
+		'Créez une liste à gauche pour combiner des chansons des 8 groupes d’Engine Room Records — ou cliquez sur',
+		'Erstellen Sie links eine Wiedergabeliste, um Lieder aller 8 Bands von Engine Room Records zu kombinieren — oder klicken Sie auf',
+		'Créez une liste à gauche pour combiner des chansons des 8 groupes d’Engine Room Records — ou cliquez sur',
+		'Vytvořte vlevo seznam skladeb a zkombinujte písně všech 8 kapel Engine Room Records — nebo klikněte na',
+		'Crea ordinem a sinistra ad carmina omnium octo gregum Engine Room Records iungenda — aut preme'
+	],
+	[
+		'The Listening Room Radio — Engine Room Records',
+		'Ràdio La Sala d’Escota — Engine Room Records',
+		'Radio La Salle d’Écoute — Engine Room Records',
+		'Hörraum-Radio — Engine Room Records',
+		'Radio La Salle d’Écoute — Engine Room Records',
+		'Rádio Poslechové místnosti — Engine Room Records',
+		'Radiophonia Conclavis Auditionis — Engine Room Records'
+	],
+	[
+		'The Eleventh Child Book 1 & Book 2',
+		'The Eleventh Child Libre 1 e Libre 2',
+		'The Eleventh Child Livre 1 et Livre 2',
+		'The Eleventh Child Buch 1 & Buch 2',
+		'The Eleventh Child Livre 1 et Livre 2',
+		'The Eleventh Child Kniha 1 a Kniha 2',
+		'The Eleventh Child Liber I et Liber II'
+	],
+	[
+		'The Eleventh Child Saga (Book 1: System.Crash → Book 2: System.Restore)',
+		'La Saga The Eleventh Child (Libre 1 : System.Crash → Libre 2 : System.Restore)',
+		'La saga The Eleventh Child (Livre 1 : System.Crash → Livre 2 : System.Restore)',
+		'Die The-Eleventh-Child-Saga (Buch 1: System.Crash → Buch 2: System.Restore)',
+		'La saga The Eleventh Child (Livre 1 : System.Crash → Livre 2 : System.Restore)',
+		'Sága The Eleventh Child (Kniha 1: System.Crash → Kniha 2: System.Restore)',
+		'Series The Eleventh Child (Liber I: System.Crash → Liber II: System.Restore)'
+	],
+	// Accessibility aria-labels, placeholders & tooltips
+	[
+		'Return to The Listening Room Home (music.raggiesoft.com)',
+		'Tornar a l’acuèlh de La Sala d’Escota (music.raggiesoft.com)',
+		'Retour à l’accueil de La Salle d’Écoute (music.raggiesoft.com)',
+		'Zurück zur Startseite des Hörraums (music.raggiesoft.com)',
+		'Retour à l’accueil de La Salle d’Écoute (music.raggiesoft.com)',
+		'Zpět na úvod Poslechové místnosti (music.raggiesoft.com)',
+		'Redi ad Domum Conclavis Auditionis (music.raggiesoft.com)'
+	],
+	[
+		'The Listening Room by Engine Room Records — Home',
+		'La Sala d’Escota per Engine Room Records — Acuèlh',
+		'La Salle d’Écoute par Engine Room Records — Accueil',
+		'Der Hörraum von Engine Room Records — Startseite',
+		'La Salle d’Écoute par Engine Room Records — Accueil',
+		'Poslechová místnost od Engine Room Records — Domů',
+		'Conclave Auditionis ab Engine Room Records — Domus'
+	],
+	[
+		'Theme and Preferences Settings',
+		'Paramètres de tèma e de preferéncias',
+		'Paramètres de thème et de préférences',
+		'Design- und Wiedergabeeinstellungen',
+		'Paramètres de thème et de préférences',
+		'Nastavení motivu a předvoleb',
+		' Optiones Speciei et Praeferentiarum'
+	],
+	[
+		'Themes & Settings',
+		'Tèmas e paramètres',
+		'Thèmes et paramètres',
+		'Designs & Einstellungen',
+		'Thèmes et paramètres',
+		'Motivy a nastavení',
+		'Species et Optiones'
+	],
+	[
+		'Share current page or song link',
+		'Partatjar la pagina actuala o lo ligam de la cançon',
+		'Partager la page actuelle ou le lien de la chanson',
+		'Aktuelle Seite oder Liedlink teilen',
+		'Partager la page actuelle ou le lien de la chanson',
+		'Sdílet aktuální stránku nebo odkaz na píseň',
+		'Partire hanc paginam vel nexum carminis'
+	],
+	[
+		'Share Link or Direct Stage View',
+		'Partatjar lo ligam o la Vista Scèna dirècta',
+		'Partager le lien ou le Mode Scène direct',
+		'Link oder direkte Bühnenansicht teilen',
+		'Partager le lien ou le Mode Scène direct',
+		'Sdílet odkaz nebo přímé Jevištní zobrazení',
+		'Partire Nexum vel Conspectum Scaenae'
+	],
+	[
+		'Open Search and Filter Menu',
+		'Dobrir lo menú de recèrca e de filtres',
+		'Ouvrir le menu de recherche et de filtres',
+		'Such- und Filtermenü öffnen',
+		'Ouvrir le menu de recherche et de filtres',
+		'Otevřít nabídku hledání a filtrů',
+		'Aperi Indicem Quaerendi et Colandi'
+	],
+	[
+		'Dual Timelines and DSP Copyright Verification Disclaimer',
+		'Avís sus las doas linhas temporalas e la verificacion dels dreches d’autor',
+		'Avis sur la double chronologie et la vérification des droits d’auteur',
+		'Hinweis zu den zwei Zeitebenen und zur Urheberrechtsprüfung',
+		'Avis sur la double chronologie et la vérification des droits d’auteur',
+		'Upozornění na dvojí časovou osu a ověření autorských práv',
+		'Monitum de Duplici Temporum Ordine et Iure Auctoris'
+	],
+	[
+		'Featured Story Cinema Songs',
+		'Cançons en vedeta del Cinèma Narratiu',
+		'Chansons phares du Cinéma Narratif',
+		'Ausgewählte Story-Kino-Lieder',
+		'Chansons phares du Cinéma Narratif',
+		'Vybrané písně Příběhového kina',
+		'Carmina Selecta Theatri Fabularum'
+	],
+	[
+		'Choose preferred external music app',
+		'Causir l’aplicacion musicala extèrna preferida',
+		'Choisir l’application musicale externe préférée',
+		'Bevorzugte externe Musik-App auswählen',
+		'Choisir l’application musicale externe préférée',
+		'Vybrat preferovanou externí hudební aplikaci',
+		'Elige applicationem musicam externam'
+	],
+	[
+		'Choose which music app opens when clicking external links',
+		'Causissètz quina aplicacion musicala se dobrís quand clicatz suls ligams extèrnes',
+		'Choisissez quelle application musicale s’ouvre lors d’un clic sur les liens externes',
+		'Wählen Sie aus, welche Musik-App sich beim Klicken auf externe Links öffnet',
+		'Choisissez quelle application musicale s’ouvre lors d’un clic sur les liens externes',
+		'Vyberte, která hudební aplikace se otevře po kliknutí na externí odkazy',
+		'Elige quae applicatio musica aperiatur cum nexus externos premis'
+	],
+	[
+		'Share on Facebook (opens in new tab)',
+		'Partatjar sus Facebook (se dobrís dins un onglet nòu)',
+		'Partager sur Facebook (s’ouvre dans un nouvel onglet)',
+		'Auf Facebook teilen (öffnet neuen Tab)',
+		'Partager sur Facebook (s’ouvre dans un nouvel onglet)',
+		'Sdílet na Facebooku (otevře se na nové kartě)',
+		'Partire in Facebook (in nova scheda aperitur)'
+	],
+	[
+		'Share on Bluesky (opens in new tab)',
+		'Partatjar sus Bluesky (se dobrís dins un onglet nòu)',
+		'Partager sur Bluesky (s’ouvre dans un nouvel onglet)',
+		'Auf Bluesky teilen (öffnet neuen Tab)',
+		'Partager sur Bluesky (s’ouvre dans un nouvel onglet)',
+		'Sdílet na Bluesky (otevře se na nové kartě)',
+		'Partire in Bluesky (in nova scheda aperitur)'
+	],
+	[
+		'Footer Legal and Behind the Scenes Links',
+		'Ligams legals e dels coulisses en pè de pagina',
+		'Liens juridiques et des coulisses en pied de page',
+		'Rechtliche Hinweise und Hintergrund-Links im Fußbereich',
+		'Liens juridiques et des coulisses en pied de page',
+		'Právní odkazy a odkazy do zákulisí v zápatí',
+		'Nexus Iuridici et Arcani in Ima Pagina'
+	],
+	[
+		'View album artwork and canonical lore',
+		'Veire la pochette de l’album e lo rècit canonic',
+		'Voir la pochette de l’album et le récit canonique',
+		'Albumcover und Hintergrundgeschichte anzeigen',
+		'Voir la pochette de l’album et le récit canonique',
+		'Zobrazit obal alba a příběhové pozadí',
+		'Vide imaginem albi et historiam fabulae'
+	],
+	[
+		'Shuffle is OFF: Playing queue in track order (Click to shuffle)',
+		'Lectura aleatòria DESACTIVADA : lectura dins l’òrdre (clicatz per mesclar)',
+		'Lecture aléatoire DÉSACTIVÉE : lecture dans l’ordre (cliquer pour mélanger)',
+		'Zufallswiedergabe AUS: Wiedergabe in Titelreihenfolge (Klicken zum Mischen)',
+		'Lecture aléatoire DÉSACTIVÉE : lecture dans l’ordre (cliquer pour mélanger)',
+		'Náhodné přehrávání VYPNUTO: hraje podle pořadí (kliknutím zamícháte)',
+		'Ordo Fortuitus INERS: ordine carminum canit (preme ad miscendum)'
+	],
+	[
+		'Shuffle is ON: Playing queue in random order (Click to turn off)',
+		'Lectura aleatòria ACTIVADA : lectura mesclada (clicatz per desactivar)',
+		'Lecture aléatoire ACTIVÉE : lecture mélangée (cliquer pour désactiver)',
+		'Zufallswiedergabe AN: Wiedergabe in zufälliger Reihenfolge (Klicken zum Ausschalten)',
+		'Lecture aléatoire ACTIVÉE : lecture mélangée (cliquer pour désactiver)',
+		'Náhodné přehrávání ZAPNUTO: hraje v náhodném pořadí (kliknutím vypnete)',
+		'Ordo Fortuitus ACTIVUS: fortuito ordine canit (preme ad sistendum)'
+	],
+	[
+		'Repeat is OFF: Play queue once and stop (Click to Repeat Entire Queue)',
+		'Repeticion DESACTIVADA : legir la fila un còp (clicatz per repetir tota la fila)',
+		'Répétition DÉSACTIVÉE : lire la file une fois (cliquer pour répéter toute la file)',
+		'Wiederholung AUS: Warteschlange einmal abspielen (Klicken zum Wiederholen der Liste)',
+		'Répétition DÉSACTIVÉE : lire la file une fois (cliquer pour répéter toute la file)',
+		'Opakování VYPNUTO: přehraje frontu jednou (kliknutím zopakujete celou frontu)',
+		'Iteratio INERS: semel ordinem canit (preme ad totum ordinem iterandum)'
+	],
+	[
+		'Repeat is OFF: Play queue once (Click to Repeat Entire Queue)',
+		'Repeticion DESACTIVADA : legir la fila un còp (clicatz per repetir tota la fila)',
+		'Répétition DÉSACTIVÉE : lire la file une fois (cliquer pour répéter toute la file)',
+		'Wiederholung AUS: Warteschlange einmal abspielen (Klicken zum Wiederholen der Liste)',
+		'Répétition DÉSACTIVÉE : lire la file une fois (cliquer pour répéter toute la file)',
+		'Opakování VYPNUTO: přehraje frontu jednou (kliknutím zopakujete celou frontu)',
+		'Iteratio INERS: semel ordinem canit (preme ad totum ordinem iterandum)'
+	],
+	[
+		'Open Full-Screen Sing-Along Stage with large synchronized lyrics and ambient visualizer',
+		'Dobrir la Scèna de Cant en ecran complet amb grandas parolas sincronizadas e visualizador',
+		'Ouvrir la Scène plein écran avec grandes paroles synchronisées et visualiseur sonore',
+		'Vollbild-Mitsing-Bühne mit großen synchronisierten Liedtexten und Klangvisualisierung öffnen',
+		'Ouvrir la Scène plein écran avec grandes paroles synchronisées et visualiseur sonore',
+		'Otevřít celoobrazovkovou Poslechovou scénu s velkými synchronizovanými texty a vizualizérem',
+		'Aperi Scaenam Plenam cum magnis verbis synchronis et speculo sonoro'
+	],
+	[
+		'Toggle canonical lore and lyrics',
+		'Afichar o amagar lo rècit e las parolas',
+		'Afficher ou masquer le récit et les paroles',
+		'Hintergrundgeschichte und Liedtexte ein-/ausblenden',
+		'Afficher ou masquer le récit et les paroles',
+		'Zobrazit nebo skrýt příběh a texty',
+		'Ostende vel cela fabulam et verba'
+	],
+	[
+		'Quick search songs or lore...',
+		'Recèrca rapida de cançons o de rècits...',
+		'Recherche rapide de chansons ou de récits...',
+		'Schnellsuche nach Liedern oder Geschichten ...',
+		'Recherche rapide de chansons ou de récits...',
+		'Rychlé hledání písní nebo příběhů...',
+		'Celeriter quaere carmina vel fabulas...'
+	],
+	[
+		'Quick search discography',
+		'Recèrca rapida dins la discografia',
+		'Recherche rapide dans la discographie',
+		'Schnellsuche in der Diskografie',
+		'Recherche rapide dans la discographie',
+		'Rychlé hledání v diskografii',
+		'Celeriter quaere in discographia'
+	],
+	[
+		'Read the official in-universe album lore archive on RaggieSoft.com',
+		'Legir l’archiu narratiu oficial de l’album sus RaggieSoft.com',
+		'Lire les archives narratives officielles de l’album sur RaggieSoft.com',
+		'Offizielles erzählinternes Albumarchiv auf RaggieSoft.com lesen',
+		'Lire les archives narratives officielles de l’album sur RaggieSoft.com',
+		'Číst oficiální příběhový archiv alba na RaggieSoft.com',
+		'Lege tabularium publicum fabulae huius albi in RaggieSoft.com'
+	],
+	[
+		'Stream full album free in The Listening Room (High Quality) while reading lyrics & lore',
+		'Escotatz l’album complet gratuitament dins La Sala d’Escota (Nauta Qualitat) en legissent las parolas e lo rècit',
+		'Écoutez l’album complet gratuitement dans La Salle d’Écoute (Haute Qualité) tout en lisant les paroles et le récit',
+		'Vollständiges Album kostenlos im Hörraum (Hohe Qualität) hören und dabei Texte & Hintergrund lesen',
+		'Écoutez l’album complet gratuitement dans La Salle d’Écoute (Haute Qualité) tout en lisant les paroles et le récit',
+		'Poslouchejte celé album zdarma v Poslechové místnosti (Vysoká kvalita) při čtení textů a příběhu',
+		'Audi totum album gratis in Conclavi Auditionis (Summa Qualitate) dum verba et fabulam legis'
+	],
+	[
+		'Download Free 128kbps MP3 Album Archive (.zip) — Licensed under CC BY-SA 4.0',
+		'Telecargar gratuitament l’archiu MP3 128 kbps de l’album (.zip) — Jos licéncia CC BY-SA 4.0',
+		'Télécharger gratuitement l’archive MP3 128 kbps de l’album (.zip) — Sous licence CC BY-SA 4.0',
+		'Kostenloses 128-kbps-MP3-Albumarchiv (.zip) herunterladen — Lizenziert unter CC BY-SA 4.0',
+		'Télécharger gratuitement l’archive MP3 128 kbps de l’album (.zip) — Sous licence CC BY-SA 4.0',
+		'Stáhnout zdarma MP3 archiv alba 128 kbps (.zip) — Pod licencí CC BY-SA 4.0',
+		'Demitte gratis tabularium albi MP3 128 kbps (.zip) — Sub licentia CC BY-SA 4.0'
+	],
+	[
+		'Download Full Album 128kbps MP3 Archive (.zip) under CC BY-SA 4.0',
+		'Telecargar l’archiu MP3 128 kbps de l’album complet (.zip) jos CC BY-SA 4.0',
+		'Télécharger l’archive MP3 128 kbps de l’album complet (.zip) sous CC BY-SA 4.0',
+		'Vollständiges 128-kbps-MP3-Albumarchiv (.zip) unter CC BY-SA 4.0 herunterladen',
+		'Télécharger l’archive MP3 128 kbps de l’album complet (.zip) sous CC BY-SA 4.0',
+		'Stáhnout celý MP3 archiv alba 128 kbps (.zip) pod CC BY-SA 4.0',
+		'Demitte totum album MP3 128 kbps (.zip) sub CC BY-SA 4.0'
+	],
+	[
+		'Choose song link destination',
+		'Causir la destinacion del ligam de la cançon',
+		'Choisir la destination du lien de la chanson',
+		'Ziel des Liedlinks auswählen',
+		'Choisir la destination du lien de la chanson',
+		'Zvolit cíl odkazu na píseň',
+		'Elige quo nexus carminis ducat'
+	],
+	[
+		'Generate a new block-level shuffle while keeping Rock Operas and Series intact',
+		'Generar una novèla mescla per blòcs en gardant los Opèras Rock e las Sèrias intactes',
+		'Générer un nouveau mélange par blocs tout en gardant les opéras rock et les séries intacts',
+		'Neue Block-Zufallsfolge erzeugen und dabei Rockopern und Reihen zusammenhalten',
+		'Générer un nouveau mélange par blocs tout en conservant l’ordre des opéras rock et séries',
+		'Vygenerovat nové blokové zamíchání při zachování celistvosti rockových oper a sérií',
+		'Crea novum ordinem fortuitum servata integritate Operarum et Serierum'
 	]
 ];
 
@@ -2705,8 +3016,7 @@ export function translateExtraDynamicMusicPattern(loc, text) {
 	// `Browse all N releases in historical story order`
 	if ((m = /^Browse all\s+(\d+)\s+releases in historical story order$/.exec(text))) {
 		const n = m[1];
-		if (loc === 'x-valdauran')
-			return `Percórrer las ${n} sortidas dins l’òrdre istoric del rècit`;
+		if (loc === 'x-valdauran') return `Percórrer las ${n} sortidas dins l’òrdre istoric del rècit`;
 		if (loc === 'fr-ca' || loc === 'fr')
 			return `Parcourir les ${n} parutions dans l’ordre chronologique du récit`;
 		if (loc === 'de')
@@ -3277,7 +3587,8 @@ export function translateExtraDynamicMusicPattern(loc, text) {
 	if ((m = /^Explore Official\s+(.+)\s+Story Archive$/.exec(text))) {
 		const a = m[1];
 		if (loc === 'x-valdauran') return `Explorar l’archiu narratiu oficial de ${a}`;
-		if (loc === 'fr-ca' || loc === 'fr') return `Explorer les archives narratives officielles de ${a}`;
+		if (loc === 'fr-ca' || loc === 'fr')
+			return `Explorer les archives narratives officielles de ${a}`;
 		if (loc === 'de') return `Offizielles Erzählarchiv von ${a} entdecken`;
 		if (loc === 'cs') return `Prozkoumat oficiální příběhový archiv ${a}`;
 		if (loc === 'la') return `Inspice Tabularium Publicum ${a}`;
@@ -3306,7 +3617,9 @@ export function translateExtraDynamicMusicPattern(loc, text) {
 		if (loc === 'cs') return `Profil ${a} →`;
 		if (loc === 'la') return `Pagina ${a} →`;
 	}
-	if ((m = /^Songs from\s+(.+)\s+appear in these multi-era Engine Room Records playlists$/.exec(text))) {
+	if (
+		(m = /^Songs from\s+(.+)\s+appear in these multi-era Engine Room Records playlists$/.exec(text))
+	) {
 		const alb = m[1];
 		if (loc === 'x-valdauran')
 			return `De cançons de ${alb} figuran dins aquestas listas multi-epòcas d’Engine Room Records`;
@@ -3342,6 +3655,362 @@ export function translateExtraDynamicMusicPattern(loc, text) {
 		if (loc === 'de') return `Als Nächstes: ${line}`;
 		if (loc === 'cs') return `Následuje: ${line}`;
 		if (loc === 'la') return `Sequitur: ${line}`;
+	}
+	if ((m = /^Now playing\s+(.+)\s+by\s+(.+)\.$/.exec(text))) {
+		const [, t, a] = m;
+		if (loc === 'x-valdauran') return `En escota : ${t} per ${a}.`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Lecture en cours : ${t} par ${a}.`;
+		if (loc === 'de') return `Es läuft ${t} von ${a}.`;
+		if (loc === 'cs') return `Právě hraje ${t} od ${a}.`;
+		if (loc === 'la') return `Nunc canit ${t} ab ${a}.`;
+	}
+	if (
+		(m =
+			/^Every known studio recording, early demo, alternate mix, and live concert performance of\s+(.+)\s+across the Engine Room Records catalog\.$/.exec(
+				text
+			))
+	) {
+		const t = m[1];
+		if (loc === 'x-valdauran')
+			return `Cada enregistrament d’estúdio conegut, maqueta primièra, mesclatge alternatiu e interpretacion en concèrt de ${t} dins lo catalòg d’Engine Room Records.`;
+		if (loc === 'fr-ca' || loc === 'fr')
+			return `Chaque enregistrement studio connu, première maquette, mixage alternatif et prestation en concert de ${t} à travers le catalogue d’Engine Room Records.`;
+		if (loc === 'de')
+			return `Jede bekannte Studioaufnahme, frühe Demo, alternative Abmischung und Live-Konzertfassung von ${t} im Katalog von Engine Room Records.`;
+		if (loc === 'cs')
+			return `Každá známá studiová nahrávka, rané demo, alternativní mix a živé koncertní provedení písně ${t} napříč katalogem Engine Room Records.`;
+		if (loc === 'la')
+			return `Omne exemplar officinae notum, rudimentum primum, mixtura alterna et actio viva carminis ${t} per catalogum Engine Room Records.`;
+	}
+	if ((m = /^Album Sequence\s*\((\d+)\s+Tracks?\)$/.exec(text))) {
+		const n = m[1];
+		if (loc === 'x-valdauran') return `Sequéncia de l’album (${n} pèças)`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Séquence de l’album (${n} pistes)`;
+		if (loc === 'de') return `Albumfolge (${n} Titel)`;
+		if (loc === 'cs') return `Pořadí alba (${n} skladeb)`;
+		if (loc === 'la') return `Ordo Albi (${n} carmina)`;
+	}
+	if ((m = /^Enjoying\s+(.+)\?$/.exec(text))) {
+		const alb = m[1];
+		if (loc === 'x-valdauran') return `Vos agrada ${alb} ?`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Vous appréciez ${alb} ?`;
+		if (loc === 'de') return `Gefällt Ihnen ${alb}?`;
+		if (loc === 'cs') return `Líbí se vám ${alb}?`;
+		if (loc === 'la') return `Placetne tibi ${alb}?`;
+	}
+	if ((m = /^\(Device browser storage available:\s*(.+)\)$/.exec(text))) {
+		const b = m[1];
+		if (loc === 'x-valdauran') return `(Espaci disponible dins lo navigador : ${b})`;
+		if (loc === 'fr-ca' || loc === 'fr')
+			return `(Espace disponible dans le navigateur de l’appareil : ${b})`;
+		if (loc === 'de') return `(Verfügbarer Browser-Speicher auf dem Gerät: ${b})`;
+		if (loc === 'cs') return `(Dostupné úložiště prohlížeče v zařízení: ${b})`;
+		if (loc === 'la') return `(Spatium navigatri in instrumento reliquum: ${b})`;
+	}
+	if ((m = /^Added\s+[“"](.+)[”"]\s+to\s+[“"](.+)[”"]!$/.exec(text))) {
+		const [, t, pl] = m;
+		if (loc === 'x-valdauran') return `« ${t} » es estada aponduda a « ${pl} » !`;
+		if (loc === 'fr-ca' || loc === 'fr') return `« ${t} » a été ajoutée à « ${pl} » !`;
+		if (loc === 'de') return `„${t}“ wurde zu „${pl}“ hinzugefügt!`;
+		if (loc === 'cs') return `Skladba „${t}“ byla přidána do „${pl}“!`;
+		if (loc === 'la') return `« ${t} » addita est ad « ${pl} »!`;
+	}
+	if ((m = /^Created playlist\s+[“"](.+)[”"]\s+with\s+[“"](.+)[”"]!$/.exec(text))) {
+		const [, pl, t] = m;
+		if (loc === 'x-valdauran') return `Lista « ${pl} » creada amb « ${t} » !`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Liste « ${pl} » créée avec « ${t} » !`;
+		if (loc === 'de') return `Wiedergabeliste „${pl}“ mit „${t}“ erstellt!`;
+		if (loc === 'cs') return `Seznam skladeb „${pl}“ byl vytvořen s písní „${t}“!`;
+		if (loc === 'la') return `Ordo « ${pl} » creatus est cum « ${t} »!`;
+	}
+	if ((m = /^(\d+)\s+(?:tracks?|songs?)$/i.exec(text))) {
+		const n = m[1];
+		const one = n === '1';
+		if (loc === 'x-valdauran') return `${n} ${one ? 'cançon' : 'cançons'}`;
+		if (loc === 'fr-ca' || loc === 'fr') return `${n} ${one ? 'chanson' : 'chansons'}`;
+		if (loc === 'de') return `${n} ${one ? 'Lied' : 'Lieder'}`;
+		if (loc === 'cs')
+			return `${n} ${one ? 'skladba' : Number(n) >= 2 && Number(n) <= 4 ? 'skladby' : 'skladeb'}`;
+		if (loc === 'la') return `${n} ${one ? 'carmen' : 'carmina'}`;
+	}
+	if ((m = /^DSP Verification\s*\((.+)\)\s*↗$/.exec(text))) {
+		const a = m[1];
+		if (loc === 'x-valdauran') return `Verificacion DSP (${a}) ↗`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Vérification DSP (${a}) ↗`;
+		if (loc === 'de') return `DSP-Verifizierung (${a}) ↗`;
+		if (loc === 'cs') return `Ověření DSP (${a}) ↗`;
+		if (loc === 'la') return `Probatio DSP (${a}) ↗`;
+	}
+	if ((m = /^Read the\s+(.+)\s+Novel at Ocean View Archives\s*↗$/.exec(text))) {
+		const n = m[1];
+		if (loc === 'x-valdauran') return `Legir lo roman ${n} sus Ocean View Archives ↗`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Lire le roman ${n} sur Ocean View Archives ↗`;
+		if (loc === 'de') return `Den Roman ${n} in den Ocean View Archives lesen ↗`;
+		if (loc === 'cs') return `Číst román ${n} v Ocean View Archives ↗`;
+		if (loc === 'la') return `Lege librum ${n} in Ocean View Archives ↗`;
+	}
+	if ((m = /^(\d+)\s+Songs?\s*•\s*(\d+)\s*min\s*(\d+)\s*sec$/.exec(text))) {
+		const [, n, mn, sc] = m;
+		if (loc === 'x-valdauran') return `${n} cançons • ${mn} min ${sc} s`;
+		if (loc === 'fr-ca' || loc === 'fr') return `${n} chansons • ${mn} min ${sc} s`;
+		if (loc === 'de') return `${n} Lieder • ${mn} Min. ${sc} Sek.`;
+		if (loc === 'cs') return `${n} skladeb • ${mn} min ${sc} s`;
+		if (loc === 'la') return `${n} carmina • ${mn} min ${sc} s`;
+	}
+	if (
+		(m =
+			/^Manage albums saved on this device for offline listening, export or restore your personal favorites & playlists, or import purchased High-Quality Album Add-Ons\.\s*\((.+)\)$/.exec(
+				text
+			))
+	) {
+		const tail = m[1];
+		const base =
+			MUSIC_UI_EXTRA_PHRASES[loc]?.[
+				'Manage albums saved on this device for offline listening, export or restore your personal favorites & playlists, or import purchased High-Quality Album Add-Ons.'
+			];
+		if (base) return `${base} (${tail})`;
+	}
+	if ((m = /^(.+)\s+\((\d+)\s+Songs?\)$/.exec(text))) {
+		const [, alb, n] = m;
+		if (loc === 'x-valdauran') return `${alb} (${n} cançons)`;
+		if (loc === 'fr-ca' || loc === 'fr') return `${alb} (${n} chansons)`;
+		if (loc === 'de') return `${alb} (${n} Lieder)`;
+		if (loc === 'cs') return `${alb} (${n} skladeb)`;
+		if (loc === 'la') return `${alb} (${n} carmina)`;
+	}
+	// Dynamic aria-labels & tooltips
+	if ((m = /^Play\s+(.+)\s+in The Listening Room$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Escotar ${t} dins La Sala d’Escota`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Écouter ${t} dans La Salle d’Écoute`;
+		if (loc === 'de') return `${t} im Hörraum abspielen`;
+		if (loc === 'cs') return `Přehrát ${t} v Poslechové místnosti`;
+		if (loc === 'la') return `Cane ${t} in Conclavi Auditionis`;
+	}
+	if ((m = /^Play\s+(.+)\s+in full-screen Story Cinema from this scene$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran')
+			return `Escotar ${t} en Cinèma Narratiu plen ecran a partir d’aquesta scèna`;
+		if (loc === 'fr-ca' || loc === 'fr')
+			return `Écouter ${t} en Cinéma Narratif plein écran depuis cette scène`;
+		if (loc === 'de') return `${t} ab dieser Szene im Vollbild-Story-Kino abspielen`;
+		if (loc === 'cs') return `Přehrát ${t} v celoobrazovkovém Příběhovém kině od této scény`;
+		if (loc === 'la') return `Cane ${t} in Theatro Fabularum ab hac scaena`;
+	}
+	if ((m = /^Preview Story Cinema scenes for\s+(.+)$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Apercebut de las scènas de Cinèma Narratiu per ${t}`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Aperçu des scènes de Cinéma Narratif pour ${t}`;
+		if (loc === 'de') return `Vorschau der Story-Kino-Szenen für ${t}`;
+		if (loc === 'cs') return `Náhled scén Příběhového kina pro ${t}`;
+		if (loc === 'la') return `Praevisio scaenarum Theatri Fabularum pro ${t}`;
+	}
+	if ((m = /^Preview Scene\s+(\d+)\s*\(([^)]+)\)\s*—\s*(.+)$/.exec(text))) {
+		const [, n, ts, rest] = m;
+		if (loc === 'x-valdauran') return `Apercebut de la scèna ${n} (${ts}) — ${rest}`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Aperçu de la scène ${n} (${ts}) — ${rest}`;
+		if (loc === 'de') return `Vorschau Szene ${n} (${ts}) — ${rest}`;
+		if (loc === 'cs') return `Náhled scény ${n} (${ts}) — ${rest}`;
+		if (loc === 'la') return `Scaena ${n} (${ts}) — ${rest}`;
+	}
+	if (
+		(m = /^Copy a direct link that opens\s+(.+)\s+straight into the Story Cinema Stage$/.exec(text))
+	) {
+		const t = m[1];
+		if (loc === 'x-valdauran')
+			return `Copiar un ligam dirècte que dobrís ${t} dins la Scèna de Cinèma Narratiu`;
+		if (loc === 'fr-ca' || loc === 'fr')
+			return `Copier un lien direct ouvrant ${t} dans la Scène de Cinéma Narratif`;
+		if (loc === 'de')
+			return `Direktlink kopieren, der ${t} unmittelbar in der Story-Kino-Bühne öffnet`;
+		if (loc === 'cs') return `Zkopírovat přímý odkaz, který otevře ${t} rovnou v Příběhovém kině`;
+		if (loc === 'la') return `exscribe nexum rectum qui ${t} in Theatro Fabularum aperit`;
+	}
+	if ((m = /^Share\s+(.+)\s+on Bluesky, Facebook, or clipboard$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran')
+			return `Partatjar ${t} sus Bluesky, Facebook o dins lo quichapapièrs`;
+		if (loc === 'fr-ca' || loc === 'fr')
+			return `Partager ${t} sur Bluesky, Facebook ou dans le presse-papiers`;
+		if (loc === 'de') return `${t} auf Bluesky, Facebook oder per Zwischenablage teilen`;
+		if (loc === 'cs') return `Sdílet ${t} na Bluesky, Facebooku nebo do schránky`;
+		if (loc === 'la') return `Partire ${t} in Bluesky, Facebook vel tabula`;
+	}
+	if ((m = /^Preview\s+(.+)\s+\(128kbps stream\)$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Escotar un apercebut de ${t} (flux 128 kbps)`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Écouter un extrait de ${t} (flux 128 kbps)`;
+		if (loc === 'de') return `${t} anhören (128-kbps-Stream)`;
+		if (loc === 'cs') return `Přehrát ukázku ${t} (128kbps stream)`;
+		if (loc === 'la') return `Audi ${t} (128 kbps)`;
+	}
+	if ((m = /^Play\s+(.+)\s+by\s+(.+)$/.exec(text))) {
+		const [, t, a] = m;
+		if (loc === 'x-valdauran') return `Escotar ${t} per ${a}`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Écouter ${t} par ${a}`;
+		if (loc === 'de') return `${t} von ${a} abspielen`;
+		if (loc === 'cs') return `Přehrát ${t} od ${a}`;
+		if (loc === 'la') return `Cane ${t} ab ${a}`;
+	}
+	if ((m = /^Lyrics and lore for\s+(.+)$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Parolas e rècit per ${t}`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Paroles et récit pour ${t}`;
+		if (loc === 'de') return `Liedtext und Hintergrund zu ${t}`;
+		if (loc === 'cs') return `Text a příběh písně ${t}`;
+		if (loc === 'la') return `Verba et historia carminis ${t}`;
+	}
+	if ((m = /^Toggle repeat mode \(currently\s+(.+)\)$/.exec(text))) {
+		const mode = m[1];
+		if (loc === 'x-valdauran') return `Cambiar lo mòde de repeticion (actualament : ${mode})`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Changer le mode de répétition (actuel : ${mode})`;
+		if (loc === 'de') return `Wiederholungsmodus wechseln (aktuell: ${mode})`;
+		if (loc === 'cs') return `Přepnout režim opakování (nyní: ${mode})`;
+		if (loc === 'la') return `Muta modum iterationis (nunc: ${mode})`;
+	}
+	if ((m = /^Switch Sound Preset \((.+)\)$/.exec(text))) {
+		const p = m[1];
+		if (loc === 'x-valdauran') return `Cambiar lo perfil sonòr (${p})`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Changer le profil sonore (${p})`;
+		if (loc === 'de') return `Klangprofil wechseln (${p})`;
+		if (loc === 'cs') return `Přepnout zvukový profil (${p})`;
+		if (loc === 'la') return `Muta modum soni (${p})`;
+	}
+	if ((m = /^Share\s+(.+)$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Partatjar ${t}`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Partager ${t}`;
+		if (loc === 'de') return `${t} teilen`;
+		if (loc === 'cs') return `Sdílet ${t}`;
+		if (loc === 'la') return `Partire ${t}`;
+	}
+	if (
+		(m = /^Compare\s+(\d+)\s+other\s+versions?(?:\s+and\s+recordings)?\s+of\s+(.+)$/.exec(text))
+	) {
+		const [, n, t] = m;
+		if (loc === 'x-valdauran') return `Comparar ${n} autras versions de ${t}`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Comparer ${n} autres versions de ${t}`;
+		if (loc === 'de') return `${n} weitere Versionen von ${t} vergleichen`;
+		if (loc === 'cs') return `Porovnat ${n} další verze písně ${t}`;
+		if (loc === 'la') return `Confer ${n} alias formas carminis ${t}`;
+	}
+	if (
+		(m =
+			/^Inspect ISRC\s+([A-Z0-9]+)\s+in the Official Engine Room Records ISRC Registry(?:\s*&\s*Decoder)?$/.exec(
+				text
+			))
+	) {
+		const code = m[1];
+		if (loc === 'x-valdauran')
+			return `Consultar l’ISRC ${code} dins lo Registre oficial ISRC d’Engine Room Records`;
+		if (loc === 'fr-ca' || loc === 'fr')
+			return `Consulter l’ISRC ${code} dans le Registre officiel ISRC d’Engine Room Records`;
+		if (loc === 'de')
+			return `ISRC ${code} im offiziellen ISRC-Register von Engine Room Records prüfen`;
+		if (loc === 'cs') return `Zobrazit ISRC ${code} v oficiálním registru ISRC Engine Room Records`;
+		if (loc === 'la') return `Inspice ISRC ${code} in Tabulario Publico Engine Room Records`;
+	}
+	if ((m = /^Play\s+(.+)\s+(?:and open|with)\s+full-screen synced Sing-Along lyrics$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Escotar ${t} amb las parolas sincronizadas en ecran complet`;
+		if (loc === 'fr-ca' || loc === 'fr')
+			return `Écouter ${t} avec les paroles synchronisées plein écran`;
+		if (loc === 'de') return `${t} mit synchronisierten Liedtexten im Vollbild abspielen`;
+		if (loc === 'cs') return `Přehrát ${t} se synchronizovanými texty na celou obrazovku`;
+		if (loc === 'la') return `Cane ${t} cum verbis synchronis in plena specula`;
+	}
+	if ((m = /^Download raw 128kbps MP3 \((.+)\)\s*—\s*CC BY-SA 4\.0$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Telecargar lo MP3 128 kbps (${t}) — CC BY-SA 4.0`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Télécharger le MP3 128 kbps (${t}) — CC BY-SA 4.0`;
+		if (loc === 'de') return `128-kbps-MP3 herunterladen (${t}) — CC BY-SA 4.0`;
+		if (loc === 'cs') return `Stáhnout MP3 128 kbps (${t}) — CC BY-SA 4.0`;
+		if (loc === 'la') return `Demitte MP3 128 kbps (${t}) — CC BY-SA 4.0`;
+	}
+	if ((m = /^Open full song page for\s+(.+)$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Dobrir la pagina completa de la cançon ${t}`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Ouvrir la page complète de la chanson ${t}`;
+		if (loc === 'de') return `Vollständige Liedseite für ${t} öffnen`;
+		if (loc === 'cs') return `Otevřít samostatnou stránku písně ${t}`;
+		if (loc === 'la') return `Aperi paginam carminis ${t}`;
+	}
+	if (
+		(m = /^Copy a direct link that opens\s+(.+)\s+straight into full-screen Stage View$/.exec(text))
+	) {
+		const t = m[1];
+		if (loc === 'x-valdauran')
+			return `Copiar un ligam dirècte que dobrís ${t} dins la Vista Scèna plen ecran`;
+		if (loc === 'fr-ca' || loc === 'fr')
+			return `Copier un lien direct ouvrant ${t} en Mode Scène plein écran`;
+		if (loc === 'de') return `Direktlink kopieren, der ${t} in der Vollbild-Bühnenansicht öffnet`;
+		if (loc === 'cs') return `Zkopírovat přímý odkaz otevírající ${t} v Jevištním zobrazení`;
+		if (loc === 'la') return `Exscribe nexum rectum qui ${t} in Conspectu Scaenae aperit`;
+	}
+	if ((m = /^Add\s+(.+)\s+to a custom playlist$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Apondre ${t} a una lista personalizada`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Ajouter ${t} à une liste personnalisée`;
+		if (loc === 'de') return `${t} zu einer eigenen Wiedergabeliste hinzufügen`;
+		if (loc === 'cs') return `Přidat ${t} do vlastního seznamu skladeb`;
+		if (loc === 'la') return `Adde ${t} ad ordinem proprium`;
+	}
+	if ((m = /^Play\s+(.+)\s+\(320 kbps High Quality\)$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Escotar ${t} (Nauta Qualitat 320 kbps)`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Écouter ${t} (Haute Qualité 320 kbps)`;
+		if (loc === 'de') return `${t} abspielen (320 kbps Hohe Qualität)`;
+		if (loc === 'cs') return `Přehrát ${t} (Vysoká kvalita 320 kbps)`;
+		if (loc === 'la') return `Cane ${t} (Summa Qualitate 320 kbps)`;
+	}
+	if ((m = /^Play\s+(.+)$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Escotar ${t}`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Écouter ${t}`;
+		if (loc === 'de') return `${t} abspielen`;
+		if (loc === 'cs') return `Přehrát ${t}`;
+		if (loc === 'la') return `Cane ${t}`;
+	}
+	if ((m = /^View full album\s+(.+)\s+by\s+(.+)$/.exec(text))) {
+		const [, alb, art] = m;
+		if (loc === 'x-valdauran') return `Veire l’album complet ${alb} de ${art}`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Voir l’album complet ${alb} par ${art}`;
+		if (loc === 'de') return `Vollständiges Album ${alb} von ${art} ansehen`;
+		if (loc === 'cs') return `Zobrazit celé album ${alb} od ${art}`;
+		if (loc === 'la') return `Vide totum album ${alb} ab ${art}`;
+	}
+	if ((m = /^Download free MP3 of\s+(.+)\s+under CC BY-SA 4\.0$/.exec(text))) {
+		const t = m[1];
+		if (loc === 'x-valdauran') return `Telecargar lo MP3 gratuit de ${t} jos CC BY-SA 4.0`;
+		if (loc === 'fr-ca' || loc === 'fr')
+			return `Télécharger le MP3 gratuit de ${t} sous CC BY-SA 4.0`;
+		if (loc === 'de') return `Kostenloses MP3 von ${t} unter CC BY-SA 4.0 herunterladen`;
+		if (loc === 'cs') return `Stáhnout zdarma MP3 písně ${t} pod CC BY-SA 4.0`;
+		if (loc === 'la') return `Demitte gratis MP3 carminis ${t} sub CC BY-SA 4.0`;
+	}
+	if (
+		(m = /^Copy a direct link that opens\s+(.+)\s+straight into this Story Cinema slideshow$/.exec(
+			text
+		))
+	) {
+		const t = m[1];
+		if (loc === 'x-valdauran')
+			return `Copiar un ligam dirècte que dobrís ${t} dins aqueste diaporama de Cinèma Narratiu`;
+		if (loc === 'fr-ca' || loc === 'fr')
+			return `Copier un lien direct ouvrant ${t} dans ce diaporama de Cinéma Narratif`;
+		if (loc === 'de')
+			return `Direktlink kopieren, der ${t} unmittelbar in diesem Story-Kino öffnet`;
+		if (loc === 'cs')
+			return `Zkopírovat přímý odkaz otevírající ${t} přímo v tomto Příběhovém kině`;
+		if (loc === 'la') return `Exscribe nexum rectum qui ${t} in hoc Theatro Fabularum aperit`;
+	}
+	if ((m = /^Read\s+(.+)\s+on Ocean View Archives$/.exec(text))) {
+		const ch = m[1];
+		if (loc === 'x-valdauran') return `Legir ${ch} sus Ocean View Archives`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Lire ${ch} sur Ocean View Archives`;
+		if (loc === 'de') return `${ch} in den Ocean View Archives lesen`;
+		if (loc === 'cs') return `Číst ${ch} v Ocean View Archives`;
+		if (loc === 'la') return `Lege ${ch} in Ocean View Archives`;
 	}
 
 	return null;

@@ -23,7 +23,9 @@
 
 <svelte:head>
 	<title>
-		{musicI18n.locale === 'en-us' ? 'Page Not Found (404) | The Listening Room' : copy.tabTitle(404)}
+		{musicI18n.locale === 'en-us'
+			? 'Page Not Found (404) | The Listening Room'
+			: copy.tabTitle(404)}
 	</title>
 	<meta
 		name="description"

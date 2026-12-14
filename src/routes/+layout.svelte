@@ -1444,8 +1444,7 @@
 						href="https://raggiesoft.com/raggiesoft-media/licensing/commercial"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="text-blue-400 underline hover:text-blue-300"
-						>{bannerCopy.footerCommercialLink}</a
+						class="text-blue-400 underline hover:text-blue-300">{bannerCopy.footerCommercialLink}</a
 					>)
 				</p>
 				<p class="leading-relaxed text-slate-400">

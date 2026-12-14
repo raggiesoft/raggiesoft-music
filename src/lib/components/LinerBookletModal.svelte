@@ -20,6 +20,7 @@
 	import { player } from '#lib/player.svelte.js';
 	import { offlineAudioManager } from '#lib/offlineAudio.svelte.js';
 	import { getCompanionNovelInfo } from '#lib/listenerVault.svelte.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
 	import { formatAlbumQueue, formatStardustMarkdown } from '#lib/data/musicData.js';
 
 	let album = $derived(player.bookletAlbum);
@@ -93,11 +94,13 @@
 							<div class="flex flex-wrap gap-2 text-xs font-semibold">
 								{#if album.temporalCoverage || album.year}
 									<span class="rounded-full bg-slate-800 px-3 py-1 text-blue-300">
-										Story Era: {album.temporalCoverage || album.year}
+										{musicI18n.t(
+											`Story Era: ${musicI18n.formatDate(album.temporalCoverage, album.year)}`
+										)}
 									</span>
 								{/if}
 								<span class="rounded-full bg-slate-800 px-3 py-1 text-slate-300">
-									Published: {album.datePublished || '2026'}
+									{musicI18n.t(`Published: ${musicI18n.formatDate(album.datePublished, '2026')}`)}
 								</span>
 								<span class="rounded-full bg-slate-800 px-3 py-1 text-slate-300">
 									{(album.tracks || []).length} Songs
@@ -106,7 +109,7 @@
 
 							{#if album.description}
 								<p class="text-sm leading-relaxed text-slate-200">
-									{album.description}
+									{musicI18n.albumDescription(album)}
 								</p>
 							{/if}
 						</div>
@@ -159,7 +162,9 @@
 						</h3>
 						<div class="prose prose-sm max-w-none text-slate-200 prose-invert">
 							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-							{@html formatStardustMarkdown(album.linerNotes || album.description || '')}
+							{@html formatStardustMarkdown(
+								musicI18n.albumLinerNotes(album).join('\n\n') || musicI18n.albumDescription(album)
+							)}
 						</div>
 					</div>
 				{/if}
@@ -173,19 +178,20 @@
 						<article class="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
 							<div class="flex flex-wrap items-baseline justify-between gap-2">
 								<h4 class="text-base font-bold text-white">
-									{track.disc && album.discCount > 1 ? `Disc ${track.disc} • ` : ''}{track.track ||
-										idx + 1}. {track.title}
+									{track.disc && album.discCount > 1
+										? `${musicI18n.t(`Disc ${track.disc}`)} • `
+										: ''}{track.track || idx + 1}. {musicI18n.trackTitle(track)}
 								</h4>
 								<span class="text-xs text-slate-400">
 									{track.duration || ''}
-									{track.isrc ? ` • Recording ID: ${track.isrc}` : ''}
+									{track.isrc ? ` • ${musicI18n.t(`Recording ID: ${track.isrc}`)}` : ''}
 								</span>
 							</div>
 
 							{#if track.loreNote}
 								<div class="prose prose-sm mt-2 max-w-none text-slate-300 prose-invert">
 									<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-									{@html formatStardustMarkdown(track.loreNote)}
+									{@html musicI18n.trackLoreHtml(track)}
 								</div>
 							{/if}
 
@@ -197,7 +203,9 @@
 										Read Printed Lyrics
 									</summary>
 									<pre
-										class="mt-2.5 overflow-x-auto font-sans text-xs leading-relaxed whitespace-pre-wrap text-slate-200">{track.lyrics}</pre>
+										class="mt-2.5 overflow-x-auto font-sans text-xs leading-relaxed whitespace-pre-wrap text-slate-200">{musicI18n.trackLyricsText(
+											track
+										)}</pre>
 								</details>
 							{/if}
 						</article>

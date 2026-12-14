@@ -2343,10 +2343,10 @@ class MusicUiI18nStore {
 		const entry = this.trackEntry(track);
 		const hasTranslatedLyrics = Boolean(
 			entry &&
-				(entry.lyrics ||
-					entry.lyricsHtml ||
-					entry.vttUrl ||
-					(Array.isArray(entry.cueLines) && entry.cueLines.length > 0))
+			(entry.lyrics ||
+				entry.lyricsHtml ||
+				entry.vttUrl ||
+				(Array.isArray(entry.cueLines) && entry.cueLines.length > 0))
 		);
 		if (hasTranslatedLyrics && !loc.startsWith('en')) {
 			if (loc === 'x-valdauran') return 'Àudio original cantat en anglés • Parolas traduchas';
@@ -2562,7 +2562,11 @@ class MusicUiI18nStore {
 
 	/** @param {any} scene */
 	sceneAlt(scene) {
-		return this.c(scene?.alt || '');
+		const rawAlt = String(scene?.alt || '').trim();
+		if (!rawAlt || this.locale === 'en-us') return rawAlt;
+		const mapped = this.c(rawAlt);
+		if (mapped && mapped !== rawAlt) return mapped;
+		return this.sceneCaption(scene) || this.sceneKicker(scene) || rawAlt;
 	}
 
 	/**

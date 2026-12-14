@@ -28,6 +28,7 @@
 	 */
 	import { untrack } from 'svelte';
 	import { buildStageShareUrl, shareManager, toPublicMusicUrl } from '#lib/share.svelte.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
 
 	// Destructure component inputs via Svelte 5 `$props()` with sensible defaults
 	let {
@@ -227,8 +228,10 @@
 			</h2>
 
 			<p class="text-xs leading-relaxed text-slate-300 sm:text-sm">
-				{sharePrompt} Every link includes a widescreen social preview card for Facebook, Bluesky, Discord,
-				Slack, and iMessage.
+				{musicI18n.t(sharePrompt)}
+				{musicI18n.t(
+					'Every link includes a widescreen social preview card for Facebook, Bluesky, Discord, Slack, and iMessage.'
+				)}
 			</p>
 
 			<!-- Song Link Destination Switcher: Standard Song Page vs. Direct Full-Screen Stage View (`?stage=1`) -->
@@ -445,14 +448,16 @@
 				</div>
 				<div class="border-t border-slate-800/80 p-3.5">
 					<p class="font-mono text-[10px] tracking-wider text-slate-400 uppercase">
-						music.raggiesoft.com{useStageLink ? ' • Direct Stage View' : ''}
+						{useStageLink
+							? musicI18n.t('music.raggiesoft.com • Direct Stage View')
+							: 'music.raggiesoft.com'}
 					</p>
 					<h3 class="mt-0.5 truncate text-sm font-bold text-white">
-						{title} — {subtitle}
+						{title} — {musicI18n.t(subtitle)}
 					</h3>
 					{#if description}
 						<p class="mt-1 line-clamp-2 text-xs text-slate-400">
-							{description}
+							{musicI18n.c(description)}
 						</p>
 					{/if}
 				</div>

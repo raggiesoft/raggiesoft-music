@@ -40,6 +40,7 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { player } from '#lib/player.svelte.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
 	import {
 		allAlbums,
 		allArtists,
@@ -79,9 +80,16 @@
 		const hits = [];
 		for (const album of allAlbums) {
 			for (const t of album.tracks || []) {
-				const titleHit = t.title.toLowerCase().includes(q);
-				const lyricHit = Boolean(t.lyrics && t.lyrics.toLowerCase().includes(q));
-				const loreHit = Boolean(t.loreNote && t.loreNote.toLowerCase().includes(q));
+				const locTitle = musicI18n.trackTitle(t).toLowerCase();
+				const locLyrics = musicI18n.trackLyricsText(t).toLowerCase();
+				const locLore = musicI18n.trackLoreText(t).toLowerCase();
+				const titleHit = t.title.toLowerCase().includes(q) || locTitle.includes(q);
+				const lyricHit =
+					Boolean(t.lyrics && t.lyrics.toLowerCase().includes(q)) ||
+					Boolean(locLyrics && locLyrics.includes(q));
+				const loreHit =
+					Boolean(t.loreNote && t.loreNote.toLowerCase().includes(q)) ||
+					Boolean(locLore && locLore.includes(q));
 				const isrcHit = Boolean(t.isrc && t.isrc.toLowerCase().includes(q));
 				if (titleHit || lyricHit || loreHit || isrcHit) {
 					let score = 0;
@@ -125,18 +133,24 @@
 		return allAlbums
 			.filter((album) => {
 				const formattedDate = formatReleaseDate(album.temporalCoverage, album.year).toLowerCase();
+				const locDate = musicI18n.formatDate(album.temporalCoverage, album.year).toLowerCase();
 				const matchAlbum =
 					album.title.toLowerCase().includes(q) ||
 					album.artist.toLowerCase().includes(q) ||
 					album.genre.toLowerCase().includes(q) ||
+					musicI18n.albumGenre(album.genre).toLowerCase().includes(q) ||
 					album.year.includes(q) ||
 					(album.temporalCoverage && album.temporalCoverage.includes(q)) ||
-					formattedDate.includes(q);
+					formattedDate.includes(q) ||
+					locDate.includes(q);
 				const matchTrack = album.tracks.some(
 					(t) =>
 						t.title.toLowerCase().includes(q) ||
+						musicI18n.trackTitle(t).toLowerCase().includes(q) ||
 						(t.loreNote && t.loreNote.toLowerCase().includes(q)) ||
+						musicI18n.trackLoreText(t).toLowerCase().includes(q) ||
 						(t.lyrics && t.lyrics.toLowerCase().includes(q)) ||
+						musicI18n.trackLyricsText(t).toLowerCase().includes(q) ||
 						(t.isrc && t.isrc.toLowerCase().includes(q))
 				);
 				return matchAlbum || matchTrack;
@@ -308,7 +322,9 @@
 													onclick={() => onClose()}
 													class="block truncate text-xs font-bold text-white hover:text-blue-300 hover:underline"
 												>
-													{item.track.title}{item.track.version ? ` (${item.track.version})` : ''}
+													{musicI18n.trackTitle(item.track)}{item.track.version
+														? ` (${musicI18n.trackVersion(item.track.version, item.track)})`
+														: ''}
 												</a>
 												<div class="truncate text-[11px] text-slate-400">
 													{item.album.artist} &bull; {item.album.title}
@@ -376,7 +392,7 @@
 										<div class="min-w-0 flex-1">
 											<div class="truncate text-xs font-bold text-white">{match.title}</div>
 											<div class="truncate text-[11px] text-slate-400">
-												{match.artist} &bull; {formatReleaseDate(
+												{match.artist} &bull; {musicI18n.formatDate(
 													match.temporalCoverage,
 													match.year
 												)}

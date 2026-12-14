@@ -23,6 +23,7 @@
 	import { player } from '#lib/player.svelte.js';
 	import { offlineAudioManager, formatBytesFriendly } from '#lib/offlineAudio.svelte.js';
 	import { listenerVault } from '#lib/listenerVault.svelte.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
 	import { allAlbums, formatAlbumQueue } from '#lib/data/musicData.js';
 
 	let activeTab = $state(/** @type {'offline' | 'favorites' | 'backup' | 'addons'} */ ('offline'));
@@ -210,7 +211,7 @@
 							? 'border-rose-500/50 bg-rose-950/40 text-rose-200'
 							: 'border-emerald-500/40 bg-emerald-950/40 text-emerald-200'}"
 					>
-						{statusNotice}
+						{musicI18n.t(statusNotice)}
 					</div>
 				{/if}
 
@@ -220,12 +221,13 @@
 					>
 						<div class="flex flex-wrap items-center justify-between gap-2">
 							<span>
-								<strong>Saved Music Space:</strong>
+								<strong>{musicI18n.t('Saved Music Space:')}</strong>
 								{formatBytesFriendly(offlineAudioManager.savedMusicBytes)}
 								{#if offlineAudioManager.estimatedQuotaBytes > 0}
 									<span class="text-slate-400">
-										(Device browser storage available:
-										{formatBytesFriendly(offlineAudioManager.estimatedQuotaBytes)})
+										{musicI18n.t(
+											`(Device browser storage available: ${formatBytesFriendly(offlineAudioManager.estimatedQuotaBytes)})`
+										)}
 									</span>
 								{/if}
 							</span>
@@ -258,8 +260,9 @@
 
 					{#if offlineAudioManager.items.length === 0}
 						<p class="py-10 text-center text-sm text-slate-400">
-							No albums or playlists are saved offline yet. Open any Album or Playlist and tap
-							<strong>Save Offline</strong> for uninterrupted airplane and commute listening!
+							{musicI18n.t(
+								'No albums or playlists are saved offline yet. Open any Album or Playlist and tap Save Offline for uninterrupted airplane and commute listening!'
+							)}
 						</p>
 					{:else}
 						<div class="space-y-2.5">
@@ -284,9 +287,11 @@
 												{item.title}
 											</a>
 											<p class="truncate text-xs text-slate-400">
-												{item.subtitle} • {item.trackCount} songs •
+												{item.subtitle} • {musicI18n.t(`${item.trackCount} songs`)} •
 												{formatBytesFriendly(item.totalBytes)} •
-												{item.qualityTier === 'high' ? '320 kbps HQ' : '128 kbps Data Saver'}
+												{musicI18n.t(
+													item.qualityTier === 'high' ? '320 kbps HQ' : '128 kbps Data Saver'
+												)}
 											</p>
 										</div>
 									</div>
@@ -304,7 +309,9 @@
 				{:else if activeTab === 'favorites'}
 					{#if favoriteAlbumsResolved.length === 0 && favoriteTracksResolved.length === 0}
 						<p class="py-10 text-center text-sm text-slate-400">
-							Tap <strong>Favorite</strong> on any album or song to build your personal quick-access shelf.
+							{musicI18n.t(
+								'Tap Favorite on any album or song to build your personal quick-access shelf.'
+							)}
 						</p>
 					{:else}
 						{#if favoriteAlbumsResolved.length > 0}
@@ -361,7 +368,9 @@
 										class="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-2.5"
 									>
 										<div class="min-w-0">
-											<p class="truncate text-sm font-bold text-white">{track.title}</p>
+											<p class="truncate text-sm font-bold text-white">
+												{musicI18n.trackTitle(track)}
+											</p>
 											<p class="truncate text-xs text-slate-400">
 												{track.artist} • {track.album}
 											</p>
@@ -435,9 +444,9 @@
 										High-Quality &amp; Independent Album Add-Ons
 									</h3>
 									<p class="mt-1 text-xs text-slate-300">
-										Albums installed in your local Music folder or packaged with
-										<strong>RaggieSoft Audio Studio</strong> appear automatically here with their publisher
-										badge, liner notes, and synchronized lyrics.
+										{musicI18n.t(
+											'Albums installed in your local Music folder or packaged with RaggieSoft Audio Studio appear automatically here with their publisher badge, liner notes, and synchronized lyrics.'
+										)}
 									</p>
 								</div>
 								<label
@@ -493,7 +502,7 @@
 												</span>
 											</div>
 											<p class="mt-0.5 text-xs text-slate-400">
-												{indie.artist} • {(indie.tracks || []).length} songs
+												{indie.artist} • {musicI18n.t(`${(indie.tracks || []).length} songs`)}
 											</p>
 										</div>
 										<div class="flex items-center gap-2">

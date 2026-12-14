@@ -42,6 +42,7 @@
 	 */
 	import { resolve } from '$app/paths';
 	import { playlistManager } from '#lib/playlists.svelte.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
 
 	// Local reactive form fields (`$state`) scoped solely to this modal dialog
 	let newPlaylistName = $state('');
@@ -196,7 +197,7 @@
 						/>
 					{/if}
 					<div class="min-w-0 flex-1">
-						<p class="truncate text-sm font-bold text-white">{track.title}</p>
+						<p class="truncate text-sm font-bold text-white">{musicI18n.trackTitle(track)}</p>
 						<p class="truncate text-xs text-slate-400">
 							{track.artist} &bull; <span class="text-slate-300">{track.album}</span>
 						</p>
@@ -209,7 +210,7 @@
 						class="rounded-xl border border-emerald-500/40 bg-emerald-950/50 px-4 py-3 text-center text-sm font-semibold text-emerald-300"
 						role="status"
 					>
-						✓ {confirmationMsg}
+						✓ {musicI18n.t(confirmationMsg)}
 					</div>
 				{:else}
 					<!-- Existing User Playlists (rendered only if the user already has >= 1 custom playlist in localStorage) -->
@@ -229,8 +230,9 @@
 										<div class="min-w-0 pr-3">
 											<p class="truncate text-sm font-semibold text-white">{pl.name}</p>
 											<p class="text-xs text-slate-400">
-												{pl.trackSpecs.length}
-												{pl.trackSpecs.length === 1 ? 'track' : 'tracks'}
+												{musicI18n.t(
+													`${pl.trackSpecs.length} ${pl.trackSpecs.length === 1 ? 'track' : 'tracks'}`
+												)}
 											</p>
 										</div>
 										<span

@@ -36,8 +36,8 @@
 	import { page } from '$app/state';
 	import { player, SOUND_PRESETS, STREAMING_QUALITY_MODES } from '#lib/player.svelte.js';
 	import { listenerVault, getCompanionNovelInfo } from '#lib/listenerVault.svelte.js';
-	import { formatStardustMarkdown } from '#lib/data/musicData.js';
 	import { shareManager } from '#lib/share.svelte.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
 	import LanguageSwitcherPill from '#lib/components/LanguageSwitcherPill.svelte';
 	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
 
@@ -564,7 +564,14 @@
 					<span
 						class="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200"
 					>
-						{player.currentTrack.publisherBadge}
+						{musicI18n.c(player.currentTrack.publisherBadge)}
+					</span>
+				{/if}
+				{#if musicI18n.trackSungLanguageNotice(player.currentTrack)}
+					<span
+						class="hidden rounded-full border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200 xl:inline-block"
+					>
+						{musicI18n.trackSungLanguageNotice(player.currentTrack)}
 					</span>
 				{/if}
 			</div>
@@ -759,7 +766,7 @@
 								{:else}
 									<img
 										src={slide.src}
-										alt={isSlideVisible ? slide.alt : ''}
+										alt={isSlideVisible ? musicI18n.sceneAlt(slide) : ''}
 										aria-hidden={!isSlideVisible}
 										width="1280"
 										height="720"
@@ -870,7 +877,7 @@
 											: 'border border-slate-800 bg-slate-900/90 text-slate-400 hover:border-slate-600 hover:text-white'}"
 										title="Scene {sIdx + 1} ({player.formatTime(
 											cueItem.start || 0
-										)}) — {cueItem.kicker || cueItem.alt}"
+										)}) — {musicI18n.sceneKicker(cueItem) || musicI18n.sceneAlt(cueItem)}"
 									>
 										{sIdx + 1} &bull; {player.formatTime(cueItem.start || 0)}
 									</button>
@@ -885,7 +892,7 @@
 							<div class="flex flex-wrap items-center justify-between gap-2">
 								{#if activeSlide.kicker}
 									<span class="text-[11px] font-extrabold tracking-wider text-rose-300 uppercase">
-										{activeSlide.kicker}
+										{musicI18n.sceneKicker(activeSlide)}
 									</span>
 								{:else}
 									<span class="text-[11px] font-extrabold tracking-wider text-blue-300 uppercase">
@@ -912,7 +919,7 @@
 										? 'line-clamp-2'
 										: 'sm:text-[13px]'}"
 								>
-									{activeSlide.caption}
+									{musicI18n.sceneCaption(activeSlide)}
 								</p>
 							{/if}
 						</div>
@@ -968,8 +975,13 @@
 								id="listening-stage-heading"
 								class="truncate text-base font-extrabold tracking-tight text-white sm:text-xl"
 							>
-								{player.currentTrack.title || 'Choose a Song to Begin'}
+								{musicI18n.trackTitle(player.currentTrack) || musicI18n.t('Choose a Song to Begin')}
 							</h2>
+							{#if musicI18n.trackOriginalTitle(player.currentTrack)}
+								<p class="truncate text-[11px] text-slate-400 italic">
+									{musicI18n.trackOriginalTitle(player.currentTrack)}
+								</p>
+							{/if}
 							<p class="mt-0.5 truncate text-xs font-medium text-blue-300 sm:text-sm">
 								{player.currentTrack.artist || 'Engine Room Records'}
 								{#if player.currentTrack.album}
@@ -1199,13 +1211,15 @@
 							{/each}
 						{:else if player.currentTrack.lyrics}
 							<div class="prose max-w-none whitespace-pre-line text-slate-200 prose-invert">
-								{player.currentTrack.lyrics}
+								{musicI18n.trackLyricsText(player.currentTrack)}
 							</div>
 						{:else}
 							<p class="py-16 text-center text-sm text-slate-400">
 								{player.currentTrack.id
-									? 'Instrumental or lyrics sheet not available for this recording.'
-									: 'Pick any album, playlist, or radio broadcast to light up the Listening Stage.'}
+									? musicI18n.t('Instrumental or lyrics sheet not available for this recording.')
+									: musicI18n.t(
+											'Pick any album, playlist, or radio broadcast to light up the Listening Stage.'
+										)}
 							</p>
 						{/if}
 					</div>
@@ -1216,12 +1230,13 @@
 						{#if player.currentTrack.loreNote}
 							<div class="prose prose-sm max-w-none text-slate-200 prose-invert">
 								<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-								{@html formatStardustMarkdown(player.currentTrack.loreNote)}
+								{@html musicI18n.trackLoreHtml(player.currentTrack)}
 							</div>
 						{:else}
 							<p class="text-sm text-slate-300">
-								From <em>{player.currentTrack.album || 'Engine Room Records'}</em> by
-								<strong>{player.currentTrack.artist || 'Engine Room Records'}</strong>.
+								{musicI18n.t(
+									`From ${player.currentTrack.album || 'Engine Room Records'} by ${player.currentTrack.artist || 'Engine Room Records'}.`
+								)}
 							</p>
 						{/if}
 
@@ -1234,7 +1249,7 @@
 									{companionNovel.bookTitle}
 								</h4>
 								<p class="mt-1 text-xs text-slate-300">
-									{companionNovel.tagline}
+									{musicI18n.t(companionNovel.tagline)}
 								</p>
 								<div class="mt-3 flex flex-wrap gap-2">
 									<a

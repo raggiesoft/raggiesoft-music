@@ -295,9 +295,7 @@
 	// Build the Apple Music-style synced lyric timeline (including `. .. ...` vocal-pause rows)
 	// and overlay Phase-2 translated karaoke cues when a non-`en-us` language is active!
 	let effectivePageCues = $derived(
-		localizedPageVttCues.length > 0
-			? localizedPageVttCues
-			: musicI18n.localizeCues(track, pageCues)
+		localizedPageVttCues.length > 0 ? localizedPageVttCues : musicI18n.localizeCues(track, pageCues)
 	);
 	let pageTimeline = $derived(buildSyncedLyricTimeline(effectivePageCues));
 	let pageLyricState = $derived(

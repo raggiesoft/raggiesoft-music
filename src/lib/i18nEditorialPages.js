@@ -61,8 +61,7 @@ export function getNotFoundCopy(rawLocale) {
 
 	if (loc === 'x-valdauran') {
 		return {
-			tabTitle: (/** @type {number} */ code) =>
-				`Pagina Introbabla (${code}) | La Sala d’Escota`,
+			tabTitle: (/** @type {number} */ code) => `Pagina Introbabla (${code}) | La Sala d’Escota`,
 			eyebrow: (/** @type {number} */ code) => `Avís del Catalòg • ${code}`,
 			heading404: 'Enregistrament o Pagina Introbabla',
 			headingOther: 'Un Imprevist S’es Produch',
@@ -110,7 +109,8 @@ export function getNotFoundCopy(rawLocale) {
 
 	if (loc === 'cs') {
 		return {
-			tabTitle: (/** @type {number} */ code) => `Stránka nenalezena (${code}) | Poslechová místnost`,
+			tabTitle: (/** @type {number} */ code) =>
+				`Stránka nenalezena (${code}) | Poslechová místnost`,
 			eyebrow: (/** @type {number} */ code) => `Oznámení katalogu • ${code}`,
 			heading404: 'Nahrávka nebo stránka nebyla nalezena',
 			headingOther: 'Něco se pokazilo',
@@ -552,7 +552,8 @@ export function getBehindTheScenesCopy(rawLocale) {
 				}
 			],
 			fictionAria: 'Upozornění na fiktivní svět a fiktivní subjekty',
-			fictionHeading: 'Upozornění na fiktivní dílo (všechny osoby, kapely a instituce jsou smyšlené)',
+			fictionHeading:
+				'Upozornění na fiktivní dílo (všechny osoby, kapely a instituce jsou smyšlené)',
 			fictionHtml:
 				'Všechny kapely, hudebníci, postavy, biografie, univerzity (včetně <strong>Commonwealth Polytechnic Institute / CPI</strong>, <strong>The Forgers</strong>, <strong>The Ironheads</strong>, <strong>The Crucible</strong>, <strong>Virginia Dominion University / VDU</strong>, <strong>Piedmont Virginia University / PVU</strong> a <strong>Monongahela State University / MSU</strong>), společnosti (včetně <strong>OmniCorp</strong>, <strong>Apex Records</strong>, <strong>Prairie Coachworks</strong> a <strong>Sainte-Claire</strong>), dopravní podniky (<strong>Blue Ridge Transit</strong>), právní smlouvy, svěřenské fondy a historické události zobrazené v rámci Engine Room Records, Poslechové místnosti a světa RaggieSoft jsou zcela fiktivní. Jakákoli podobnost se skutečnými osobami (žijícími či zesnulými), firmami, vzdělávacími institucemi nebo událostmi je čistě náhodná.',
 			licBadge: 'Otevřená kultura • Komerční licence',
@@ -880,7 +881,8 @@ export function getPrivacyPageCopy(rawLocale, settingsHref = '/settings') {
 			cardDTitle: 'D. Mesures d’audience anonymes et agrégées (Google Analytics 4)',
 			cardDBodyHtml:
 				'Certaines pages du réseau RaggieSoft utilisent <strong class="text-white">Google Analytics 4</strong> (identifiant : <code class="font-mono text-slate-200">G-P9RG9JVYB6</code>) pour mesurer de façon agrégée les pages consultées, les sources de référence et les catégories d’appareils afin de comprendre quels albums, livres et articles sont les plus utiles. Google Analytics 4 ne conserve pas les adresses IP individuelles et la personnalisation publicitaire est désactivée. Vous pouvez le bloquer à tout moment sans altérer le fonctionnement de nos sites.',
-			cardETitle: 'E. Prise de rendez-vous et correspondance volontaire (Microsoft 365 et Bookings)',
+			cardETitle:
+				'E. Prise de rendez-vous et correspondance volontaire (Microsoft 365 et Bookings)',
 			cardEBodyHtml:
 				'Si vous envoyez volontairement un courriel à une adresse <code class="font-mono text-slate-200">@raggiesoft.com</code> ou <code class="font-mono text-slate-200">@engineroom-records.com</code>, ou si vous réservez une consultation par <strong class="text-white">Microsoft Bookings</strong> (hébergé sur <strong class="text-white">Microsoft 365</strong>), vos coordonnées et votre message sont traités via l’infrastructure infonuagique de Microsoft Corporation uniquement pour répondre à votre demande.',
 			cardFTitle: 'F. Boutique numérique et marchandises (Fourthwall Inc. — Marchand officiel)',
@@ -1179,7 +1181,8 @@ export function getTermsPageCopy(rawLocale, btsHref = '/behind-the-scenes') {
 				'Totes los logicials e aplicacions web que fan foncionar La Sala d’Escota son publicats jos la <strong class="text-white">Licéncia MIT</strong>. Sètz liure d’utilizar, copiar, modificar, fusionar, publicar, distribuir, soslicenciar e vendre de còpias del logicial, a condicion d’inclure la mencion originala (<code class="font-mono text-slate-200">Copyright &copy; Michael P. Ragsdale / RaggieSoft Media</code>).',
 			licBBadge: 'Licéncia Contengut : CC BY-SA 4.0 • DSP • Comerciala',
 			licBScope: 'Musica, Parolas, Illustracions e Rècits',
-			licBTitle: 'B. Contengut Creatiu : CC BY-SA 4.0 (o Licéncia Plataforma / Autorizacion Comerciala)',
+			licBTitle:
+				'B. Contengut Creatiu : CC BY-SA 4.0 (o Licéncia Plataforma / Autorizacion Comerciala)',
 			licBIntroHtml:
 				'Totes los tèxtes creatius, parolas, livrets, pochetas, univèrses fictius (<em>The Stardust Engine, Static &amp; Silence, Runebreaker, Knox, Aethel</em>) e musicas albergats sus aqueste site son disponibles segon una de las tres vias seguentas :',
 			licBItemsHtml: [
@@ -1189,7 +1192,8 @@ export function getTermsPageCopy(rawLocale, btsHref = '/behind-the-scenes') {
 			],
 			licCBadge: 'Interdiccion Estricta • Prefixe ISRC QTAHP',
 			licCScope: 'Anti-Content-ID e Anti-Emprenta Àudio',
-			licCTitle: 'C. Interdiccion d’Enregistrament Content ID, d’Emprenta Àudio e d’Usurpacion ISRC',
+			licCTitle:
+				'C. Interdiccion d’Enregistrament Content ID, d’Emprenta Àudio e d’Usurpacion ISRC',
 			licCIntroHtml:
 				'Conformament a la Seccion 3(a)(4) de la licéncia CC BY-SA 4.0 (« abséncia de restriccions aval »), vos es <strong class="text-white">estrictament enebit</strong> d’utilizar tot enregistrament sonòr, pista, composicion o tèxte dels Servicis per restrenher los dreches de Michael P. Ragsdale o dels autres utilizaires. En particular, <strong class="text-white">PODÈTZ PAS</strong> :',
 			licCBulletsHtml: [
@@ -1261,7 +1265,8 @@ export function getTermsPageCopy(rawLocale, btsHref = '/behind-the-scenes') {
 				'Tous les logiciels et applications Web propulsant La Salle d’écoute sont publiés sous <strong class="text-white">licence MIT</strong>. Vous êtes libre d’utiliser, copier, modifier, fusionner, publier, distribuer, accorder des sous-licences et vendre des copies du logiciel, à condition d’inclure l’avis de droit d’auteur original (<code class="font-mono text-slate-200">Copyright &copy; Michael P. Ragsdale / RaggieSoft Media</code>).',
 			licBBadge: 'Licence contenu : CC BY-SA 4.0 • DSP • Commerciale',
 			licBScope: 'Musique, paroles, illustrations et récits',
-			licBTitle: 'B. Contenu créatif : CC BY-SA 4.0 (ou licence de plateforme / licence commerciale)',
+			licBTitle:
+				'B. Contenu créatif : CC BY-SA 4.0 (ou licence de plateforme / licence commerciale)',
 			licBIntroHtml:
 				'Tous les écrits créatifs, paroles, notes de livret, pochettes d’albums, univers fictifs (<em>The Stardust Engine, Static &amp; Silence, Runebreaker, Knox, Aethel</em>) et musiques hébergés sur ce site sont offerts selon l’une des trois voies suivantes :',
 			licBItemsHtml: [
@@ -1271,7 +1276,8 @@ export function getTermsPageCopy(rawLocale, btsHref = '/behind-the-scenes') {
 			],
 			licCBadge: 'Interdiction stricte • Préfixe ISRC QTAHP',
 			licCScope: 'Anti-Content-ID et anti-empreinte audio',
-			licCTitle: 'C. Interdiction d’enregistrement Content ID, d’empreinte audio et de détournement ISRC',
+			licCTitle:
+				'C. Interdiction d’enregistrement Content ID, d’empreinte audio et de détournement ISRC',
 			licCIntroHtml:
 				'Conformément à l’article 3(a)(4) de la licence publique internationale CC BY-SA 4.0 (« absence de restrictions en aval »), il vous est <strong class="text-white">strictement interdit</strong> d’utiliser tout enregistrement sonore, piste séparée, composition, texte ou œuvre littéraire des Services pour restreindre ou entraver les droits de Michael P. Ragsdale ou des autres titulaires de licence. Plus précisément, vous <strong class="text-white">NE POUVEZ PAS</strong> :',
 			licCBulletsHtml: [
@@ -1284,7 +1290,8 @@ export function getTermsPageCopy(rawLocale, btsHref = '/behind-the-scenes') {
 			licDBodyHtml:
 				'Consultez le <strong class="text-white">Portail de licences commerciales RaggieSoft Media</strong> pour obtenir les détails sur nos autorisations écrites non exclusives à tarif forfaitaire pour le cinéma, la télévision, les médias interactifs et la diffusion.',
 			licDBtn: 'Portail de licences commerciales',
-			s3Title: '3. Aucune facturation directe aux consommateurs, boutique (Fourthwall) et licences B2B',
+			s3Title:
+				'3. Aucune facturation directe aux consommateurs, boutique (Fourthwall) et licences B2B',
 			s3BulletsHtml: [
 				'<strong class="text-white">Propriétés Web publiques 100 % gratuites (0,00 $ US) :</strong> La Salle d’écoute (<code class="font-mono text-slate-200">music.raggiesoft.com</code>) et toutes les applications Web <code class="font-mono text-slate-200">*.raggiesoft.com</code> sont fournies <strong class="text-white">100 % gratuitement (0,00 $)</strong> au public, sans abonnement payant ni collecte de cartes de paiement sur nos serveurs.',
 				'<strong class="text-white">Boutique numérique et articles dérivés (Fourthwall Inc.) :</strong> Tous les articles physiques et téléchargements numériques optionnels achetés sur <code class="font-mono text-slate-200">store.raggiesoft.com</code> sont vendus et expédiés directement par <strong class="text-white">Fourthwall Inc.</strong> en qualité de <strong class="text-white">marchand officiel (Merchant of Record)</strong> indépendant, selon les conditions et politiques de Fourthwall.',
@@ -1298,7 +1305,8 @@ export function getTermsPageCopy(rawLocale, btsHref = '/behind-the-scenes') {
 			s5Title: '5. Avis d’œuvre de fiction, entités fictives et double chronologie',
 			s5BodyHtml:
 				'Tous les personnages, groupes, biographies, universités (y compris <strong class="text-white">Commonwealth Polytechnic Institute / CPI</strong>, <strong class="text-white">The Forgers</strong>, <strong class="text-white">The Ironheads</strong>, <strong class="text-white">The Crucible</strong>, <strong class="text-white">Virginia Dominion University / VDU</strong>, <strong class="text-white">Piedmont Virginia University / PVU</strong> et <strong class="text-white">Monongahela State University / MSU</strong>), sociétés (y compris <strong class="text-white">Engine Room Records, LLC</strong>, <strong class="text-white">OmniCorp</strong>, <strong class="text-white">Apex Records</strong>, <strong class="text-white">Prairie Coachworks</strong> et <strong class="text-white">Sainte-Claire</strong>), sociétés de transport (<strong class="text-white">Blue Ridge Transit</strong>), actes juridiques internes, fiducies et événements présentés sur les Services sont des œuvres de fiction. Lorsque des dates historiques (p. ex. 1986–2023) figurent aux côtés de dates réelles de production (2026), les dates historiques représentent la chronologie interne du récit, tandis que les dates réelles représentent la création et la publication effectives par Michael P. Ragsdale.',
-			s6Title: '6. Exclusion de garanties, limitation de responsabilité personnelle (0,00 $) et indemnisation',
+			s6Title:
+				'6. Exclusion de garanties, limitation de responsabilité personnelle (0,00 $) et indemnisation',
 			s6P1Html:
 				'<strong class="text-white">A. FOURNI « EN L’ÉTAT » ET « SELON DISPONIBILITÉ » :</strong> LES SERVICES, LOGICIELS, FLUX AUDIO ET TOUS LES CONTENUS SONT FOURNIS <strong class="text-white">« EN L’ÉTAT »</strong> ET <strong class="text-white">« SELON DISPONIBILITÉ »</strong> SANS AUCUNE GARANTIE EXPRESSE OU IMPLICITE, Y COMPRIS LES GARANTIES IMPLICITES DE QUALITÉ MARCHANDE, D’ADÉQUATION À UN USAGE PARTICULIER ET D’ABSENCE DE CONTREFAÇON.',
 			s6P2Html:
@@ -1343,7 +1351,8 @@ export function getTermsPageCopy(rawLocale, btsHref = '/behind-the-scenes') {
 				'Die gesamte Software und alle Webanwendungen des Hörraums stehen unter der <strong class="text-white">MIT-Lizenz</strong>. Sie dürfen die Software kostenlos nutzen, kopieren, ändern, zusammenführen, veröffentlichen, verbreiten, unterlizenzieren und verkaufen, sofern der ursprüngliche Urheberrechtshinweis (<code class="font-mono text-slate-200">Copyright &copy; Michael P. Ragsdale / RaggieSoft Media</code>) erhalten bleibt.',
 			licBBadge: 'Inhaltslizenz: CC BY-SA 4.0 • DSP • Kommerziell',
 			licBScope: 'Musik, Liedtexte, Artwork & Erzählwelt',
-			licBTitle: 'B. Kreative Inhalte: CC BY-SA 4.0 (oder Plattform-Lizenz / Kommerzielle Freigabe)',
+			licBTitle:
+				'B. Kreative Inhalte: CC BY-SA 4.0 (oder Plattform-Lizenz / Kommerzielle Freigabe)',
 			licBIntroHtml:
 				'Alle auf dieser Website bereitgestellten Erzähltexte, Liedtexte, Begleittexte, Albumcover, fiktiven Universen (<em>The Stardust Engine, Static &amp; Silence, Runebreaker, Knox, Aethel</em>) und Musikstücke stehen über einen von drei Lizenzwegen zur Verfügung:',
 			licBItemsHtml: [
@@ -1362,11 +1371,13 @@ export function getTermsPageCopy(rawLocale, btsHref = '/behind-the-scenes') {
 				'<strong class="text-white">Keine Anmeldung bei Verwertungsgesellschaften:</strong> Aufnahmen oder Kompositionen aus den Diensten bei Verwertungsgesellschaften (ASCAP, BMI, SESAC, The MLC, SoundExchange, PRS, SOCAN, GEMA usw.) als eigenes Werk registrieren.',
 				'<strong class="text-white">Schutz des offiziellen US-ISRC-Präfixes (<code class="font-mono text-red-200">QTAHP</code>):</strong> Das Präfix <code class="font-mono text-red-200">QTAHP</code> (<code class="font-mono text-red-200">QTAHP2600001</code> ff.) wurde von der <strong class="text-white">US ISRC Agency</strong> (<code class="font-mono text-slate-200">usisrc.org</code>) exklusiv an <strong class="text-white">Michael Ragsdale</strong> (Registrant-ID: <code class="font-mono text-slate-200">185611</code>) vergeben. Jede unbefugte Nutzung, Verfälschung oder Neuregistrierung von <code class="font-mono text-red-200">QTAHP</code>-ISRCs wird der US ISRC Agency, der IFPI und den Betrugsabteilungen der Plattformen gemeldet.'
 			],
-			licDTitle: 'Benötigen Sie eine kommerzielle Synchronisations- oder IP-Lizenz von Michael Ragsdale?',
+			licDTitle:
+				'Benötigen Sie eine kommerzielle Synchronisations- oder IP-Lizenz von Michael Ragsdale?',
 			licDBodyHtml:
 				'Besuchen Sie das offizielle <strong class="text-white">RaggieSoft Media Commercial Licensing Portal</strong> für schriftliche, nicht-exklusive Pauschallizenzen für Film &amp; TV, interaktive Medien und Rundfunkkampagnen.',
 			licDBtn: 'Portal für kommerzielle Lizenzen',
-			s3Title: '3. Keine Verbraucherabrechnung, Online-Shop (Fourthwall) & schriftliche B2B-Verträge',
+			s3Title:
+				'3. Keine Verbraucherabrechnung, Online-Shop (Fourthwall) & schriftliche B2B-Verträge',
 			s3BulletsHtml: [
 				'<strong class="text-white">100 % kostenlose öffentliche Webangebote ($0,00 USD):</strong> Der Hörraum (<code class="font-mono text-slate-200">music.raggiesoft.com</code>) und alle <code class="font-mono text-slate-200">*.raggiesoft.com</code>-Webanwendungen stehen der Öffentlichkeit <strong class="text-white">100 % kostenlos ($0,00)</strong> zur Verfügung — ohne kostenpflichtige Konten, Abonnements oder Zahlungsdatenerfassung auf unseren Servern.',
 				'<strong class="text-white">Merchandise & digitaler Shop (Fourthwall Inc.):</strong> Alle physischen Artikel und optionalen digitalen Album-Downloads unter <code class="font-mono text-slate-200">store.raggiesoft.com</code> werden direkt von <strong class="text-white">Fourthwall Inc.</strong> als eigenständigem <strong class="text-white">Merchant of Record</strong> verkauft und abgewickelt; es gelten die Geschäfts-, Rückgabe- und Datenschutzbedingungen von Fourthwall.',

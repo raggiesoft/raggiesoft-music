@@ -73,7 +73,10 @@
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="Behind the Scenes: Creative Process — The Listening Room" />
+	<meta
+		property="og:image:alt"
+		content="Behind the Scenes: Creative Process — The Listening Room"
+	/>
 
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:site" content="@RaggieSoft" />
