@@ -1323,10 +1323,17 @@ export function getFeaturedTracksForArtist(artistSlug, catalog = allAlbums, maxC
 			let score = 0;
 			if (track.isPlayable) score += 50;
 			if (album.albumType === 'studio' || album.albumType === 'soundtrack') score += 20;
+			else if (album.albumType === 'live') score += 12;
+			if (Array.isArray(track.stageMedia) && track.stageMedia.length > 0) score += 22;
 			if (track.loreNote) score += 15;
 			if (track.lyrics) score += 10;
 			const tier = (track.legacyTier || '').toLowerCase();
-			if (tier.includes('smash') || tier.includes('masterpiece')) score += 25;
+			if (
+				tier.includes('smash') ||
+				tier.includes('masterpiece') ||
+				tier.includes('magnum opus')
+			)
+				score += 25;
 			else if (tier.includes('anthem') || tier.includes('classic') || tier.includes('favorite'))
 				score += 15;
 			if (track.track === 1) score += 5;
@@ -1466,4 +1473,98 @@ export function getRelatedArtists(currentArtistSlug, maxCount = 4) {
 		})
 		.slice(0, maxCount)
 		.map((x) => x.candidate);
+}
+
+/**
+ * Canonical flagship Story Cinema showcase slideshows for each Story Cinema band
+ * on Engine Room Records. Used across the Home centerpiece (`/`) and individual
+ * Artist Hub pages (`/[artist]`) so each band's signature widescreen slideshow
+ * is spotlighted consistently:
+ *   - Crimson Node        -> "The Illusion: Syntax Error" (2002-crimson-node)
+ *   - The Stardust Engine -> "Escape Velocity (Ad Astra)" (2016-live-at-the-crucible)
+ *   - The Paper Wall      -> "Airside Sanctuary" (2001-static-and-silence-book-2)
+ *   - Mana Canvas         -> "Ocea's Theme" (1992-runebreaker-ost)
+ *
+ * @type {Record<string, {
+ *   artistSlug: string,
+ *   albumSlug: string,
+ *   fileName: string,
+ *   defaultSceneIdx: number,
+ *   pillLabel: string,
+ *   bookLabel: string,
+ *   bookSlug: string
+ * }>}
+ */
+export const ARTIST_STORY_CINEMA_SHOWCASES = {
+	'crimson-node': {
+		artistSlug: 'crimson-node',
+		albumSlug: '2002-crimson-node',
+		fileName: '1-04-the-illusion-syntax-error',
+		defaultSceneIdx: 16,
+		pillLabel: 'Crimson Node • Syntax Error',
+		bookLabel: 'Crimson Node',
+		bookSlug: 'crimson-node'
+	},
+	'the-stardust-engine': {
+		artistSlug: 'the-stardust-engine',
+		albumSlug: '2016-live-at-the-crucible',
+		fileName: '2-01-escape-velocity-ad-astra',
+		defaultSceneIdx: 11,
+		pillLabel: 'The Stardust Engine • Escape Velocity (Live)',
+		bookLabel: 'Escape Velocity: Ad Astra',
+		bookSlug: 'ad-astra'
+	},
+	'the-paper-wall': {
+		artistSlug: 'the-paper-wall',
+		albumSlug: '2001-static-and-silence-book-2',
+		fileName: '1-05-airside-sanctuary',
+		defaultSceneIdx: 0,
+		pillLabel: 'The Paper Wall • Airside Sanctuary',
+		bookLabel: 'Static & Silence',
+		bookSlug: 'luna-leo'
+	},
+	'mana-canvas': {
+		artistSlug: 'mana-canvas',
+		albumSlug: '1992-runebreaker-ost',
+		fileName: '1-04-oceas-theme',
+		defaultSceneIdx: 0,
+		pillLabel: "Mana Canvas • Ocea's Theme",
+		bookLabel: 'Runebreaker',
+		bookSlug: 'runebreaker'
+	}
+};
+
+/**
+ * Resolves a band's flagship Story Cinema showcase album, track, and scene array
+ * for rendering on `/[artist]` profile pages (or returns `null` if the band does
+ * not yet have a Story Cinema showcase).
+ *
+ * @param {string} artistSlug
+ * @param {Album[]} [catalog=allAlbums]
+ * @returns {{
+ *   definition: typeof ARTIST_STORY_CINEMA_SHOWCASES[string],
+ *   album: Album,
+ *   track: Track,
+ *   defaultSceneIdx: number
+ * } | null}
+ */
+export function getArtistShowcaseSlideshow(artistSlug, catalog = allAlbums) {
+	const def = ARTIST_STORY_CINEMA_SHOWCASES[artistSlug];
+	if (!def) return null;
+	const album = catalog.find((a) => a.artistSlug === def.artistSlug && a.slug === def.albumSlug);
+	if (!album) return null;
+	const track = (album.tracks || []).find(
+		(t) =>
+			t.fileName === def.fileName && Array.isArray(t.stageMedia) && t.stageMedia.length > 0
+	);
+	if (!track) return null;
+	return {
+		definition: def,
+		album,
+		track,
+		defaultSceneIdx: Math.min(
+			Math.max(0, def.defaultSceneIdx || 0),
+			Math.max(0, (track.stageMedia || []).length - 1)
+		)
+	};
 }

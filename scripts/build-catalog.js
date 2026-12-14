@@ -1099,7 +1099,11 @@ function buildCatalog() {
 					? `${CDN_BASE}/${artistSlug}/${albumSlug}/hq-mp3/${fileName}.mp3`
 					: '';
 
-				// Detect WebVTT synchronized lyrics if available on disk & check HUMAN_VERIFIED status
+				// Detect WebVTT synchronized lyrics if available on disk & check HUMAN_VERIFIED status.
+				// We append a deterministic 8-character content fingerprint (`?v=<sha256_8>`) to `vttUrl`
+				// so browser HTTP disk caches, PWA sessions, and CDN edge caches immediately fetch fresh
+				// synchronized lyrics whenever any `.vtt` timing cue is updated, while `static/sw.js`
+				// continues matching offline cached tracks cleanly via `{ ignoreSearch: true }`.
 				let vttUrl = '';
 				let vttVerified = false;
 				const vttPath1 = fileName ? path.join(albumDir, 'lyrics', `${fileName}.vtt`) : null;
@@ -1108,18 +1112,22 @@ function buildCatalog() {
 					: null;
 
 				if (vttPath1 && fs.existsSync(vttPath1)) {
-					vttUrl = `${CDN_BASE}/${artistSlug}/${albumSlug}/lyrics/${fileName}.vtt`;
 					try {
-						vttVerified = fs.readFileSync(vttPath1, 'utf-8').includes('SYNC_TYPE: HUMAN_VERIFIED');
+						const vttRaw = fs.readFileSync(vttPath1, 'utf-8');
+						vttVerified = vttRaw.includes('SYNC_TYPE: HUMAN_VERIFIED');
+						const vttHash = crypto.createHash('sha256').update(vttRaw).digest('hex').slice(0, 8);
+						vttUrl = `${CDN_BASE}/${artistSlug}/${albumSlug}/lyrics/${fileName}.vtt?v=${vttHash}`;
 					} catch {
-						// Ignore read errors
+						vttUrl = `${CDN_BASE}/${artistSlug}/${albumSlug}/lyrics/${fileName}.vtt`;
 					}
 				} else if (vttPath2 && fs.existsSync(vttPath2)) {
-					vttUrl = `${CDN_BASE}/${artistSlug}/${albumSlug}/streaming-services/lyrics/${fileName}.vtt`;
 					try {
-						vttVerified = fs.readFileSync(vttPath2, 'utf-8').includes('SYNC_TYPE: HUMAN_VERIFIED');
+						const vttRaw = fs.readFileSync(vttPath2, 'utf-8');
+						vttVerified = vttRaw.includes('SYNC_TYPE: HUMAN_VERIFIED');
+						const vttHash = crypto.createHash('sha256').update(vttRaw).digest('hex').slice(0, 8);
+						vttUrl = `${CDN_BASE}/${artistSlug}/${albumSlug}/streaming-services/lyrics/${fileName}.vtt?v=${vttHash}`;
 					} catch {
-						// Ignore read errors
+						vttUrl = `${CDN_BASE}/${artistSlug}/${albumSlug}/streaming-services/lyrics/${fileName}.vtt`;
 					}
 				}
 

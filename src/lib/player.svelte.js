@@ -52,6 +52,7 @@
 import { dspManager } from './dspPreference.svelte.js';
 import { musicI18n } from './i18n.svelte.js';
 import { listenerVault } from './listenerVault.svelte.js';
+import { allAlbums, formatAlbumQueue } from './data/musicData.js';
 
 const AUDIO_PREFS_STORAGE_KEY = 'engine_room_audio_prefs_v1';
 
@@ -2009,6 +2010,46 @@ export class AudioPlayer {
 	}
 
 	/**
+	 * Rehydrates a track object saved in `localStorage` against the latest compiled
+	 * `allAlbums` catalog so updated `.vtt` cache-busting hashes (`?v=<sha8>`),
+	 * refreshed Story Cinema `stageMedia` timestamps, and updated lyric sheets take
+	 * effect immediately when a listener resumes a prior session.
+	 *
+	 * @param {any} savedTrack
+	 * @returns {any}
+	 */
+	_rehydrateSavedTrack(savedTrack) {
+		if (!savedTrack || typeof savedTrack !== 'object') return savedTrack;
+		const targetArtist = String(savedTrack.artistSlug || '').trim();
+		const targetAlbum = String(savedTrack.albumSlug || '').trim();
+		const targetFile = String(savedTrack.fileName || '').trim();
+		const targetId = String(savedTrack.id || '').trim();
+		const targetSlug = String(savedTrack.slug || '').trim();
+		const targetIsrc = String(savedTrack.isrc || '').trim().toUpperCase();
+
+		const matchedAlbum =
+			allAlbums.find((a) => a.artistSlug === targetArtist && a.slug === targetAlbum) ||
+			allAlbums.find((a) =>
+				(a.tracks || []).some(
+					(t) =>
+						(targetId && t.id === targetId) ||
+						(targetIsrc && (t.isrc || '').trim().toUpperCase() === targetIsrc)
+				)
+			);
+		if (!matchedAlbum) return savedTrack;
+
+		const freshQueue = formatAlbumQueue(matchedAlbum);
+		const freshTrack = freshQueue.find(
+			(t) =>
+				(targetFile && t.fileName === targetFile) ||
+				(targetId && t.id === targetId) ||
+				(targetSlug && t.slug === targetSlug) ||
+				(targetIsrc && (t.isrc || '').trim().toUpperCase() === targetIsrc)
+		);
+		return freshTrack ? { ...savedTrack, ...freshTrack } : savedTrack;
+	}
+
+	/**
 	 * Resumes playback from the saved session ("Continue Listening").
 	 * @param {boolean} [autoStart=true]
 	 * @returns {boolean}
@@ -2016,11 +2057,12 @@ export class AudioPlayer {
 	resumeLastSession(autoStart = true) {
 		const session = this.getSavedSession();
 		if (!session || !session.track || !session.track.audioUrl) return false;
+		const freshTrack = this._rehydrateSavedTrack(session.track);
 		if (Array.isArray(session.queue) && session.queue.length > 0) {
-			this.queue = session.queue;
+			this.queue = session.queue.map((/** @type {any} */ item) => this._rehydrateSavedTrack(item));
 			this.currentIndex = session.currentIndex >= 0 ? session.currentIndex : 0;
 		}
-		this.loadTrack(session.track, autoStart);
+		this.loadTrack(freshTrack, autoStart);
 		if (session.time > 0) {
 			setTimeout(() => this.seek(session.time), 80);
 		}
@@ -2029,6 +2071,9 @@ export class AudioPlayer {
 
 	checkSavedSession() {
 		const session = this.getSavedSession();
+		if (session && session.track) {
+			session.track = this._rehydrateSavedTrack(session.track);
+		}
 		this.hasSavedSession = Boolean(session && session.track && session.track.audioUrl);
 		return session;
 	}

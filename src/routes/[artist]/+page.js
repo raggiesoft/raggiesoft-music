@@ -42,6 +42,7 @@ import {
 	allAlbums,
 	allArtists,
 	getArtistBySlug,
+	getArtistShowcaseSlideshow,
 	getFeaturedTracksForArtist,
 	getRelatedArtists
 } from '#lib/data/musicData.js';
@@ -102,15 +103,19 @@ export function load({ params }) {
 	// Pick up to 8 signature/fan-favorite songs for the "Featured Songs" grid.
 	const featuredTracks = getFeaturedTracksForArtist(params.artist, allAlbums, 8);
 
+	// Resolve this band's flagship Story Cinema showcase slideshow (if the band has one).
+	const showcaseSlideshow = getArtistShowcaseSlideshow(params.artist, allAlbums);
+
 	// Pick up to 4 fellow Engine Room Records bands for cross-catalog discovery at the bottom.
 	const relatedArtists = getRelatedArtists(params.artist, 4);
 
-	// Return all four pieces of data. In `[artist]/+page.svelte`, these arrive as:
-	// `data.artist`, `data.artistAlbums`, `data.featuredTracks`, and `data.relatedArtists`.
+	// Return all pieces of data. In `[artist]/+page.svelte`, these arrive as:
+	// `data.artist`, `data.artistAlbums`, `data.featuredTracks`, `data.showcaseSlideshow`, and `data.relatedArtists`.
 	return {
 		artist,
 		artistAlbums,
 		featuredTracks,
+		showcaseSlideshow,
 		relatedArtists
 	};
 }

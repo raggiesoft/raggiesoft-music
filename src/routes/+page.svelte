@@ -37,6 +37,7 @@
 	import { resolve } from '$app/paths';
 	import { player } from '#lib/player.svelte.js';
 	import {
+		ARTIST_STORY_CINEMA_SHOWCASES,
 		allAlbums,
 		allArtists,
 		catalogStats,
@@ -69,18 +70,12 @@
 	let homeSongQuery = $state('');
 
 	// Featured Story Cinema spotlight picks across all four Story Cinema bands on the roster!
-	// Default index `0` ("The Illusion: Syntax Error") preserves our flagship Crimson Node debut
-	// while letting listeners switch to The Stardust Engine, The Paper Wall, or Mana Canvas in 1 click.
+	// Slot 0 ("The Illusion: Syntax Error") is Crimson Node's flagship showcase, and Slot 1
+	// ("Escape Velocity (Ad Astra)" from Live at the Crucible) is The Stardust Engine's
+	// flagship showcase—letting listeners switch between every band's centerpiece in 1 click.
 	const STORY_CINEMA_SPOTLIGHTS = [
-		{
-			artistSlug: 'crimson-node',
-			albumSlug: '2002-crimson-node',
-			fileName: '1-04-the-illusion-syntax-error',
-			defaultSceneIdx: 16,
-			pillLabel: 'Crimson Node • Syntax Error',
-			bookLabel: 'Crimson Node',
-			bookSlug: 'crimson-node'
-		},
+		ARTIST_STORY_CINEMA_SHOWCASES['crimson-node'],
+		ARTIST_STORY_CINEMA_SHOWCASES['the-stardust-engine'],
 		{
 			artistSlug: 'crimson-node',
 			albumSlug: '2002-crimson-node',
@@ -92,15 +87,6 @@
 		},
 		{
 			artistSlug: 'the-stardust-engine',
-			albumSlug: '1996-ad-astra-single',
-			fileName: '1-01-escape-velocity-ad-astra',
-			defaultSceneIdx: 5,
-			pillLabel: 'The Stardust Engine • Ad Astra (15:33)',
-			bookLabel: 'Escape Velocity: Ad Astra',
-			bookSlug: 'ad-astra'
-		},
-		{
-			artistSlug: 'the-stardust-engine',
 			albumSlug: '2015-reignition',
 			fileName: '1-08-neon-on-the-huckleberry-trail',
 			defaultSceneIdx: 2,
@@ -108,15 +94,7 @@
 			bookLabel: 'The Stardust Engine',
 			bookSlug: 'stardust-engine'
 		},
-		{
-			artistSlug: 'the-paper-wall',
-			albumSlug: '2001-static-and-silence-book-2',
-			fileName: '1-05-airside-sanctuary',
-			defaultSceneIdx: 0,
-			pillLabel: 'The Paper Wall • Airside Sanctuary',
-			bookLabel: 'Static & Silence',
-			bookSlug: 'luna-leo'
-		},
+		ARTIST_STORY_CINEMA_SHOWCASES['the-paper-wall'],
 		{
 			artistSlug: 'the-paper-wall',
 			albumSlug: '2003-eleventh-child-book-1',
@@ -126,15 +104,7 @@
 			bookLabel: 'The Eleventh Child',
 			bookSlug: 'aubrie'
 		},
-		{
-			artistSlug: 'mana-canvas',
-			albumSlug: '1992-runebreaker-ost',
-			fileName: '1-04-oceas-theme',
-			defaultSceneIdx: 0,
-			pillLabel: "Mana Canvas • Ocea's Theme",
-			bookLabel: 'Runebreaker',
-			bookSlug: 'runebreaker'
-		}
+		ARTIST_STORY_CINEMA_SHOWCASES['mana-canvas']
 	];
 
 	let activeSpotlightIdx = $state(0);
@@ -316,7 +286,7 @@
 	onMount(() => {
 		savedSession = player.checkSavedSession();
 
-		fetch('https://assets.raggiesoft.com/engine-room-records/catalog.json')
+		fetch('https://assets.raggiesoft.com/engine-room-records/catalog.json', { cache: 'no-cache' })
 			.then((res) => (res.ok ? res.json() : null))
 			.then((remoteData) => {
 				if (Array.isArray(remoteData) && remoteData.length > 0) {
