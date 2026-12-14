@@ -1340,6 +1340,31 @@
 														In Studio
 													</span>
 												{/if}
+												{#if Array.isArray(track.stageShows) && track.stageShows.length > 1}
+													<a
+														href="{resolve('/[artist]/[album]/[track]', {
+															artist: album.artistSlug,
+															album: album.slug,
+															track: track.slug
+														})}#slideshow-picker"
+														class="rounded border border-indigo-500/55 bg-indigo-950/70 px-2 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200 uppercase transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
+														title="Open the Slideshow Picker page for {track.title} ({track.stageShows.length} Story Cinema versions)"
+													>
+														{track.stageShows.length} Slideshows (Pick)
+													</a>
+												{:else if Array.isArray(track.stageMedia) && track.stageMedia.length > 0}
+													<a
+														href="{resolve('/[artist]/[album]/[track]', {
+															artist: album.artistSlug,
+															album: album.slug,
+															track: track.slug
+														})}#slideshow-picker"
+														class="rounded border border-rose-500/50 bg-rose-950/65 px-2 py-0.5 text-[10px] font-bold tracking-wider text-rose-200 uppercase transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white"
+														title="Watch the {track.stageMedia.length}-scene Story Cinema slideshow for {track.title}"
+													>
+														Story Cinema ({track.stageMedia.length} Pages)
+													</a>
+												{/if}
 												{#if relatedSongs.length > 0}
 													<button
 														type="button"
@@ -1397,6 +1422,25 @@
 													<span class="text-blue-400/80">• Synced Lyrics</span>
 												{/if}
 											</div>
+											{#if Array.isArray(track.stageShows) && track.stageShows.length > 1}
+												<div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+													<span class="font-bold text-indigo-300">Direct Slideshows:</span>
+													{#each track.stageShows as showOpt (showOpt.id)}
+														<a
+															href={resolve('/[artist]/[album]/[track]/[show]', {
+																artist: album.artistSlug,
+																album: album.slug,
+																track: track.slug,
+																show: showOpt.id
+															})}
+															class="rounded-md border border-indigo-500/45 bg-indigo-950/55 px-2 py-0.5 font-semibold text-indigo-200 transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
+															title="Open direct shareable URL for {showOpt.label}"
+														>
+															▶ {showOpt.shortLabel || showOpt.label}
+														</a>
+													{/each}
+												</div>
+											{/if}
 										</div>
 									</div>
 
@@ -1827,20 +1871,62 @@
 			</div>
 			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 				{#each connectedPlaylists.map((p) => musicI18n.playlist(p)) as pl (pl.slug)}
-					<a
-						href={resolve('/playlists/[slug]', { slug: pl.slug })}
-						class="group rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition-all hover:border-indigo-500/60 hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+					<div
+						class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition-all hover:border-indigo-500/60 hover:bg-slate-900"
 					>
-						<div class="text-xs font-bold tracking-wider text-indigo-300 uppercase">
-							{pl.subtitle}
+						<a
+							href={resolve('/playlists/[slug]', { slug: pl.slug })}
+							class="group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+						>
+							<div class="text-xs font-bold tracking-wider text-indigo-300 uppercase">
+								{pl.subtitle}
+							</div>
+							<h3 class="mt-1 text-base font-bold text-white group-hover:text-indigo-300 sm:text-lg">
+								{pl.title}
+							</h3>
+							<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400 sm:text-sm">
+								{pl.description}
+							</p>
+						</a>
+						<div class="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3">
+							<a
+								href={resolve('/playlists/[slug]', { slug: pl.slug })}
+								class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:border-indigo-400 hover:text-white"
+							>
+								Open Playlist &rarr;
+							</a>
+							{#if pl.isStoryCinemaMovie}
+								<button
+									type="button"
+									onclick={() =>
+										shareManager.copyPlaylistStageUrl(pl.slug, `alb-pl-movie:${pl.slug}`)}
+									class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {shareManager.quickCopiedKey ===
+									`alb-pl-movie:${pl.slug}`
+										? 'border-emerald-500 bg-emerald-600 text-white'
+										: 'border-rose-500/50 bg-rose-950/50 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+								>
+									{shareManager.quickCopiedKey === `alb-pl-movie:${pl.slug}`
+										? '✓ Movie Link Copied!'
+										: 'Copy Story Cinema Movie Link'}
+								</button>
+							{:else}
+								<button
+									type="button"
+									onclick={() =>
+										shareManager.copyUrl(
+											`https://music.raggiesoft.com/playlists/${pl.slug}`,
+											`alb-pl-url:${pl.slug}`,
+											'Playlist link copied!'
+										)}
+									class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:border-blue-400 hover:text-white"
+								>
+									{shareManager.quickCopiedKey === `alb-pl-url:${pl.slug}`
+										? '✓ Link Copied!'
+										: 'Copy Playlist Link'}
+								</button>
+							{/if}
 						</div>
-						<h3 class="mt-1 text-base font-bold text-white group-hover:text-indigo-300 sm:text-lg">
-							{pl.title}
-						</h3>
-						<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400 sm:text-sm">
-							{pl.description}
-						</p>
-					</a>
+					</div>
 				{/each}
 			</div>
 		</section>

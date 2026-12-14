@@ -180,6 +180,28 @@ export function buildStageShareUrl(canonicalOrStageSongUrl, options = {}) {
 }
 
 /**
+ * Builds a Direct Story Cinema Movie Stage link for a curated playlist
+ * (`https://music.raggiesoft.com/playlists/[slug]?stage=1`, plus optional `&chapter=N`).
+ *
+ * @param {string} playlistSlug
+ * @param {number | null | undefined} [chapterNumber]
+ * @returns {string}
+ */
+export function buildPlaylistStageShareUrl(playlistSlug, chapterNumber = null) {
+	const slug = String(playlistSlug || '')
+		.trim()
+		.replace(/^\/+|\/+$/g, '');
+	if (!slug) return `${PUBLIC_MUSIC_ORIGIN}/playlists`;
+	const url = new SvelteURL(`${PUBLIC_MUSIC_ORIGIN}/playlists/${slug}`);
+	url.searchParams.set('stage', '1');
+	const ch = Number(chapterNumber || 0);
+	if (Number.isFinite(ch) && ch > 1) {
+		url.searchParams.set('chapter', String(Math.floor(ch)));
+	}
+	return url.toString();
+}
+
+/**
  * Parses a human-friendly URL timestamp token (`"45"`, `"1:18"`, `"1m18s"`) into seconds.
  * Returns `null` when absent or invalid.
  *
@@ -307,7 +329,9 @@ class ShareController {
 	 *   sceneCount: number,
 	 *   activeSceneNumber: number | null,
 	 *   activeTimestampSeconds: number | null,
-	 *   defaultUseStage: boolean
+	 *   defaultUseStage: boolean,
+	 *   stageShows: Array<{ id: string, label: string, shortLabel?: string, description?: string, socialPreview?: string, sceneCount: number, url: string }>,
+	 *   selectedShowId: string
 	 * }}
 	 */
 	modalData = $state({
@@ -324,7 +348,9 @@ class ShareController {
 		sceneCount: 0,
 		activeSceneNumber: null,
 		activeTimestampSeconds: null,
-		defaultUseStage: false
+		defaultUseStage: false,
+		stageShows: [],
+		selectedShowId: ''
 	});
 
 	/** Key of the most recently quick-copied button (flips to `"✓ Copied!"` for 2.5s). */
@@ -359,7 +385,9 @@ class ShareController {
 			sceneCount: Number(config.sceneCount || 0),
 			activeSceneNumber: config.activeSceneNumber ?? null,
 			activeTimestampSeconds: config.activeTimestampSeconds ?? null,
-			defaultUseStage: Boolean(config.defaultUseStage && config.stageUrl)
+			defaultUseStage: Boolean(config.defaultUseStage && config.stageUrl),
+			stageShows: Array.isArray(config.stageShows) ? config.stageShows : [],
+			selectedShowId: String(config.selectedShowId || '')
 		};
 		this.isOpen = true;
 	}
@@ -426,6 +454,19 @@ class ShareController {
 				: `Watch the ${scenes.length}-scene Story Cinema slideshow and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
 			: `Listen to a free preview and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`;
 
+		const stageShowOptions =
+			Array.isArray(track.stageShows) && track.stageShows.length > 1
+				? track.stageShows.map((/** @type {any} */ s) => ({
+						id: String(s.id || ''),
+						label: String(s.label || 'Story Cinema'),
+						shortLabel: String(s.shortLabel || s.label || 'Story Cinema'),
+						description: String(s.description || ''),
+						socialPreview: String(s.socialPreview || previewImg),
+						sceneCount: Array.isArray(s.media) ? s.media.length : 0,
+						url: `${songUrl}/${s.id}`
+					}))
+				: [];
+
 		this.openModal({
 			title: displayTitle,
 			subtitle: cleanShowName
@@ -438,13 +479,56 @@ class ShareController {
 			stageSocialPreview: stagePreviewImg,
 			sharePrompt: hasStoryCinema
 				? activeShow
-					? `Choose "Song Page" to let friends pick which slideshow to watch, or "Direct Stage View" to open straight into "${cleanShowName}"!`
+					? `Choose "Slideshow Picker Page" so friends can pick either version, or choose a specific slideshow below to open straight into that version with its own preview card!`
 					: 'Choose "Direct Stage View" to open straight into the widescreen Story Cinema slideshow & sing-along lyrics!'
 				: 'Choose "Direct Stage View" to open straight into the full-screen Sing-Along Stage!',
 			hasStoryCinema,
 			sceneCount: scenes.length,
 			activeSceneNumber: options.activeSceneNumber ?? null,
 			activeTimestampSeconds: options.activeTimestampSeconds ?? null,
+			defaultUseStage: options.preferStage ?? hasStoryCinema,
+			stageShows: stageShowOptions,
+			selectedShowId: activeShow?.id || ''
+		});
+	}
+
+	/**
+	 * Opens the global Share Modal configured for a Curated Story Playlist or
+	 * Multi-Chapter Story Cinema Movie (`/playlists/[slug]` and `/playlists/[slug]?stage=1`).
+	 *
+	 * @param {Record<string, any>} playlist
+	 * @param {{ preferStage?: boolean, chapterNumber?: number | null }} [options]
+	 */
+	openForPlaylist(playlist, options = {}) {
+		if (!playlist || !playlist.slug) return;
+		const playlistUrl = `${PUBLIC_MUSIC_ORIGIN}/playlists/${playlist.slug}`;
+		const cinemaTracks = (playlist.tracks || []).filter(
+			(/** @type {any} */ t) => Array.isArray(t?.stageMedia) && t.stageMedia.length > 0
+		);
+		const totalPages = cinemaTracks.reduce(
+			(/** @type {number} */ sum, /** @type {any} */ t) => sum + t.stageMedia.length,
+			0
+		);
+		const hasStoryCinema = cinemaTracks.length > 0;
+		const stageUrl = hasStoryCinema
+			? buildPlaylistStageShareUrl(playlist.slug, options.chapterNumber)
+			: '';
+		const previewImg =
+			playlist.socialPreview || playlist.artwork || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`;
+
+		this.openModal({
+			title: playlist.title || 'Story Playlist',
+			subtitle: playlist.subtitle || playlist.curator || 'Curated Story Playlist',
+			description: playlist.description || '',
+			url: playlistUrl,
+			stageUrl,
+			socialPreview: previewImg,
+			stageSocialPreview: previewImg,
+			sharePrompt: hasStoryCinema
+				? `Choose "Playlist Page" for the full ${cinemaTracks.length}-chapter breakdown, or "Direct Stage View" to launch straight into the continuous ${totalPages}-page Story Cinema Movie!`
+				: 'Share this story playlist with friends and readers.',
+			hasStoryCinema,
+			sceneCount: totalPages,
 			defaultUseStage: options.preferStage ?? hasStoryCinema
 		});
 	}
@@ -523,17 +607,7 @@ class ShareController {
 
 		// 5. Curated Story Playlist route (`/playlists/[slug]`)
 		if (data.playlist) {
-			this.openModal({
-				title: data.playlist.title,
-				subtitle: data.playlist.subtitle || 'Curated Story Playlist',
-				description: data.playlist.description || '',
-				url: `${PUBLIC_MUSIC_ORIGIN}/playlists/${data.playlist.slug}`,
-				socialPreview:
-					data.playlist.socialPreview ||
-					data.playlist.artwork ||
-					`${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
-				sharePrompt: 'Share this story playlist with friends and readers.'
-			});
+			this.openForPlaylist(data.playlist);
 			return;
 		}
 
@@ -643,6 +717,26 @@ class ShareController {
 					? `"${activeShow.shortLabel || activeShow.label}" Stage link copied!`
 					: 'Story Cinema Stage link copied to clipboard!'
 				: 'Direct Stage View link copied to clipboard!'
+		);
+	}
+
+	/**
+	 * Copies a Curated Story Cinema Movie playlist's Direct Stage View link
+	 * (`https://music.raggiesoft.com/playlists/[slug]?stage=1`, plus optional `&chapter=N`).
+	 *
+	 * @param {string} playlistSlug
+	 * @param {string} [copyKey='']
+	 * @param {number | null} [chapterNumber=null]
+	 * @returns {Promise<boolean>}
+	 */
+	async copyPlaylistStageUrl(playlistSlug, copyKey = '', chapterNumber = null) {
+		const stageUrl = buildPlaylistStageShareUrl(playlistSlug, chapterNumber);
+		return this.copyUrl(
+			stageUrl,
+			copyKey || `playlist-stage:${playlistSlug}:${chapterNumber || 1}`,
+			chapterNumber && chapterNumber > 1
+				? `Story Cinema Movie (Chapter ${chapterNumber}) link copied!`
+				: 'Story Cinema Movie link copied to clipboard!'
 		);
 	}
 

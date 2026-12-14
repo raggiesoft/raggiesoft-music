@@ -831,22 +831,48 @@
 						<button
 							type="button"
 							onclick={() =>
-								shareManager.copyTrackStageUrl(
-									scTrack,
-									scAlbum,
-									`artist-showcase-stage:${artist.slug}`
-								)}
+								artistShowcasePlaylist
+									? shareManager.copyPlaylistStageUrl(
+											artistShowcasePlaylist.slug,
+											`artist-showcase-stage:${artist.slug}`
+										)
+									: shareManager.copyTrackStageUrl(
+											scTrack,
+											scAlbum,
+											`artist-showcase-stage:${artist.slug}`
+										)}
 							class="inline-flex items-center gap-1.5 rounded-xl border px-4 py-3 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:text-sm {shareManager.quickCopiedKey ===
 							`artist-showcase-stage:${artist.slug}`
 								? 'border-emerald-500 bg-emerald-600 text-white'
 								: 'border-rose-500/50 bg-rose-950/60 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
-							title="Copy a direct link that opens {scTrack.title} straight into the Story Cinema Stage"
+							title={artistShowcasePlaylist
+								? `Copy a direct link to the ${artistShowcasePlaylist.title} Story Cinema Movie`
+								: `Copy a direct link that opens ${scTrack.title} straight into the Story Cinema Stage`}
 						>
 							<span>
 								{shareManager.quickCopiedKey === `artist-showcase-stage:${artist.slug}`
-									? '✓ Stage Link Copied!'
-									: 'Copy Stage Link'}
+									? artistShowcasePlaylist
+										? '✓ Movie Link Copied!'
+										: '✓ Stage Link Copied!'
+									: artistShowcasePlaylist
+										? 'Copy Movie Link'
+										: 'Copy Stage Link'}
 							</span>
+						</button>
+
+						<button
+							type="button"
+							onclick={() =>
+								artistShowcasePlaylist
+									? shareManager.openForPlaylist(artistShowcasePlaylist, {
+											preferStage: true
+										})
+									: shareManager.openForTrack(scTrack, scAlbum, {
+											preferStage: true
+										})}
+							class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-blue-400 hover:bg-slate-800 hover:text-white sm:text-sm"
+						>
+							<span>Share</span>
 						</button>
 					</div>
 				</div>

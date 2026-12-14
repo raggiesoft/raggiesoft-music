@@ -44,12 +44,15 @@
 		sceneCount = 0,
 		activeSceneNumber = null,
 		activeTimestampSeconds = null,
-		defaultUseStage = false
+		defaultUseStage = false,
+		stageShows = [],
+		selectedShowId = ''
 	} = $props();
 
 	// Reactive toggle choosing between the standard Song Page URL (`false`) vs. Direct Stage View (`true`).
 	// `untrack(...)` reads the initial prop value cleanly on mount, and `$effect` re-syncs when switching songs!
 	let useStageLink = $state(untrack(() => Boolean(defaultUseStage && stageUrl)));
+	let pickedShowId = $state(untrack(() => String(selectedShowId || stageShows?.[0]?.id || '')));
 	let includeCurrentMoment = $state(false);
 	let copied = $state(false);
 	let copiedStageDirect = $state(false);
@@ -58,13 +61,23 @@
 	/** @type {any} */
 	let stageCopyTimer = null;
 
-	// Reset link-mode selection whenever the target `url` or `defaultUseStage` changes
+	// Reset link-mode selection whenever the target `url`, `selectedShowId`, or `defaultUseStage` changes
 	$effect(() => {
 		const hasStage = Boolean(stageUrl);
 		const preferStage = Boolean(defaultUseStage && hasStage);
 		useStageLink = preferStage;
+		pickedShowId = String(selectedShowId || stageShows?.[0]?.id || '');
 		includeCurrentMoment = false;
 	});
+
+	let activePickedShow = $derived(
+		Array.isArray(stageShows) && stageShows.length > 1
+			? stageShows.find((s) => s && s.id === pickedShowId) || stageShows[0]
+			: null
+	);
+	let effectiveSceneCount = $derived(
+		activePickedShow ? Number(activePickedShow.sceneCount || sceneCount) : sceneCount
+	);
 
 	// Determine whether the caller passed a meaningful scene (> 1) or timestamp (>= 3s)
 	let canPinCurrentMoment = $derived(
@@ -80,22 +93,26 @@
 	// 4-segment dedicated per-slideshow URLs (`/.../[track]/[showId]`) stay intact!
 	let resolvedStandardUrl = $derived(toPublicMusicUrl(url));
 	let resolvedStageUrl = $derived.by(() => {
-		if (!stageUrl) return '';
+		const baseStageTarget = activePickedShow?.url || stageUrl;
+		if (!baseStageTarget) return '';
 		if (includeCurrentMoment && canPinCurrentMoment) {
-			return buildStageShareUrl(stageUrl, {
+			return buildStageShareUrl(baseStageTarget, {
 				sceneNumber: activeSceneNumber,
 				timestampSeconds: activeTimestampSeconds
 			});
 		}
-		return buildStageShareUrl(stageUrl);
+		return buildStageShareUrl(baseStageTarget);
 	});
 
 	let activeShareUrl = $derived(
 		useStageLink && resolvedStageUrl ? resolvedStageUrl : resolvedStandardUrl
 	);
 	let activePreviewImage = $derived(
-		useStageLink && stageSocialPreview ? stageSocialPreview : socialPreview
+		useStageLink
+			? activePickedShow?.socialPreview || stageSocialPreview || socialPreview
+			: socialPreview
 	);
+	let isPlaylistUrl = $derived(resolvedStandardUrl.includes('/playlists/'));
 
 	// `$derived(...)` automatically recomputes social share URLs whenever `activeShareUrl` changes!
 	let facebookShareUrl = $derived(
@@ -240,61 +257,123 @@
 				)}
 			</p>
 
-			<!-- Song Link Destination Switcher: Standard Song Page vs. Direct Full-Screen Stage View (`?stage=1`) -->
+			<!-- Song / Playlist Link Destination Switcher: Standard Page vs. Direct Full-Screen Stage View -->
 			{#if resolvedStageUrl}
 				<div class="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-950/75 p-3">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<span class="text-[11px] font-bold tracking-wider text-slate-300 uppercase">
-							Where should this song link open?
+							{Array.isArray(stageShows) && stageShows.length > 1
+								? 'Choose which link to share:'
+								: isPlaylistUrl
+									? 'Where should this playlist link open?'
+									: 'Where should this song link open?'}
 						</span>
-						{#if hasStoryCinema && sceneCount > 0}
+						{#if hasStoryCinema && effectiveSceneCount > 0}
 							<span
 								class="rounded-full border border-rose-500/45 bg-rose-950/70 px-2.5 py-0.5 text-[10px] font-bold text-rose-200"
 							>
-								Story Cinema &bull; {sceneCount} Synchronized Scenes
+								Story Cinema &bull; {effectiveSceneCount} Synchronized {isPlaylistUrl ? 'Pages' : 'Scenes'}
 							</span>
 						{/if}
 					</div>
 
-					<div
-						class="grid grid-cols-1 gap-2 sm:grid-cols-2"
-						role="radiogroup"
-						aria-label="Choose song link destination"
-					>
-						<button
-							type="button"
-							role="radio"
-							aria-checked={!useStageLink}
-							onclick={() => (useStageLink = false)}
-							class="flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {!useStageLink
-								? 'border-blue-500/70 bg-blue-950/50 text-white shadow-sm'
-								: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
+					{#if Array.isArray(stageShows) && stageShows.length > 1}
+						<div
+							class="grid grid-cols-1 gap-2"
+							role="radiogroup"
+							aria-label="Choose slideshow picker or direct slideshow link"
 						>
-							<span class="text-xs font-extrabold">Song Page</span>
-							<span class="mt-0.5 text-[11px] text-slate-400">
-								Lyrics, story notes, credits &amp; streaming apps
-							</span>
-						</button>
+							<button
+								type="button"
+								role="radio"
+								aria-checked={!useStageLink}
+								onclick={() => (useStageLink = false)}
+								class="flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {!useStageLink
+									? 'border-blue-500/70 bg-blue-950/50 text-white shadow-sm'
+									: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
+							>
+								<span class="text-xs font-extrabold">
+									Slideshow Picker Page (Lets Viewer Pick Either Slideshow)
+								</span>
+								<span class="mt-0.5 font-mono text-[11px] text-slate-400">
+									{resolvedStandardUrl.replace('https://', '')}
+								</span>
+							</button>
 
-						<button
-							type="button"
-							role="radio"
-							aria-checked={useStageLink}
-							onclick={() => (useStageLink = true)}
-							class="flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {useStageLink
-								? 'border-rose-500/75 bg-rose-950/50 text-white shadow-sm'
-								: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
+							{#each stageShows as showOpt (showOpt.id)}
+								{@const isThisShowSelected = useStageLink && pickedShowId === showOpt.id}
+								<button
+									type="button"
+									role="radio"
+									aria-checked={isThisShowSelected}
+									onclick={() => {
+										pickedShowId = showOpt.id;
+										useStageLink = true;
+									}}
+									class="flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {isThisShowSelected
+										? 'border-rose-500/75 bg-rose-950/50 text-white shadow-sm'
+										: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
+								>
+									<span class="text-xs font-extrabold">
+										Direct Slideshow: {showOpt.label} ({showOpt.sceneCount} Pages)
+									</span>
+									<span class="mt-0.5 font-mono text-[11px] text-slate-400">
+										{toPublicMusicUrl(showOpt.url).replace('https://', '')}
+									</span>
+								</button>
+							{/each}
+						</div>
+					{:else}
+						<div
+							class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+							role="radiogroup"
+							aria-label="Choose link destination"
 						>
-							<span class="text-xs font-extrabold">
-								{hasStoryCinema ? 'Direct Stage View (Story Cinema)' : 'Direct Stage View'}
-							</span>
-							<span class="mt-0.5 text-[11px] text-slate-400">
-								{hasStoryCinema
-									? 'Opens straight into the full-screen slideshow & lyrics'
-									: 'Opens straight into full-screen sing-along lyrics'}
-							</span>
-						</button>
-					</div>
+							<button
+								type="button"
+								role="radio"
+								aria-checked={!useStageLink}
+								onclick={() => (useStageLink = false)}
+								class="flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {!useStageLink
+									? 'border-blue-500/70 bg-blue-950/50 text-white shadow-sm'
+									: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
+							>
+								<span class="text-xs font-extrabold">
+									{isPlaylistUrl ? 'Playlist Page (All Chapters)' : 'Song Page'}
+								</span>
+								<span class="mt-0.5 text-[11px] text-slate-400">
+									{isPlaylistUrl
+										? 'Chapter breakdown, companion novels & lyrics'
+										: 'Lyrics, story notes, credits & streaming apps'}
+								</span>
+							</button>
+
+							<button
+								type="button"
+								role="radio"
+								aria-checked={useStageLink}
+								onclick={() => (useStageLink = true)}
+								class="flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {useStageLink
+									? 'border-rose-500/75 bg-rose-950/50 text-white shadow-sm'
+									: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
+							>
+								<span class="text-xs font-extrabold">
+									{isPlaylistUrl
+										? 'Direct Story Cinema Movie'
+										: hasStoryCinema
+											? 'Direct Stage View (Story Cinema)'
+											: 'Direct Stage View'}
+								</span>
+								<span class="mt-0.5 text-[11px] text-slate-400">
+									{isPlaylistUrl
+										? 'Opens straight into the continuous multi-chapter slideshow movie'
+										: hasStoryCinema
+											? 'Opens straight into the full-screen slideshow & lyrics'
+											: 'Opens straight into full-screen sing-along lyrics'}
+								</span>
+							</button>
+						</div>
+					{/if}
 
 					{#if useStageLink && canPinCurrentMoment}
 						<label

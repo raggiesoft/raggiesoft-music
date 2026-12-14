@@ -30,6 +30,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { player } from '#lib/player.svelte.js';
+	import { shareManager } from '#lib/share.svelte.js';
 	import { allAlbums, catalogStats, formatAlbumQueue } from '#lib/data/musicData.js';
 	import { buildBreadcrumbJsonLdScript } from '#lib/seo.js';
 	import {
@@ -287,6 +288,13 @@
 		</div>
 
 		{#each officialPlaylists as playlist (playlist.slug)}
+			{@const cinemaTracks = (playlist.tracks || []).filter(
+				(/** @type {any} */ t) => Array.isArray(t?.stageMedia) && t.stageMedia.length > 0
+			)}
+			{@const cinemaTotalPages = cinemaTracks.reduce(
+				(/** @type {number} */ sum, /** @type {any} */ t) => sum + t.stageMedia.length,
+				0
+			)}
 			<article
 				class="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/90 shadow-2xl transition-colors hover:border-slate-700"
 			>
@@ -318,6 +326,21 @@
 						</a>
 
 						<div class="w-full max-w-xs space-y-2.5">
+							{#if cinemaTracks.length > 0}
+								<button
+									type="button"
+									onclick={() => player.launchStoryCinemaQueue(playlist.tracks, 0, 0, true)}
+									class="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-rose-600/30 transition-all hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+								>
+									<svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+										<path d="M8 5v14l11-7z" />
+									</svg>
+									<span>
+										Watch Story Cinema ({cinemaTracks.length} Ch. &bull; {cinemaTotalPages} Pages)
+									</span>
+								</button>
+							{/if}
+
 							<button
 								type="button"
 								onclick={() => playTrackList(playlist.tracks, 0)}
@@ -336,6 +359,56 @@
 								<span>View Chapter-by-Chapter Breakdown</span>
 								<span>&rarr;</span>
 							</a>
+
+							<div class="grid grid-cols-2 gap-2">
+								{#if cinemaTracks.length > 0}
+									<button
+										type="button"
+										onclick={() =>
+											shareManager.copyPlaylistStageUrl(
+												playlist.slug,
+												`hub-pl-movie:${playlist.slug}`
+											)}
+										class="flex items-center justify-center rounded-xl border px-3 py-2 text-xs font-bold transition-colors {shareManager.quickCopiedKey ===
+										`hub-pl-movie:${playlist.slug}`
+											? 'border-emerald-500 bg-emerald-600 text-white'
+											: 'border-rose-500/50 bg-rose-950/50 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+									>
+										{shareManager.quickCopiedKey === `hub-pl-movie:${playlist.slug}`
+											? '✓ Movie Link'
+											: 'Copy Movie Link'}
+									</button>
+								{:else}
+									<button
+										type="button"
+										onclick={() =>
+											shareManager.copyUrl(
+												`https://music.raggiesoft.com/playlists/${playlist.slug}`,
+												`hub-pl-url:${playlist.slug}`,
+												'Playlist link copied!'
+											)}
+										class="flex items-center justify-center rounded-xl border px-3 py-2 text-xs font-bold transition-colors {shareManager.quickCopiedKey ===
+										`hub-pl-url:${playlist.slug}`
+											? 'border-emerald-500 bg-emerald-600 text-white'
+											: 'border-slate-700 bg-slate-800/80 text-slate-200 hover:border-blue-400 hover:text-white'}"
+									>
+										{shareManager.quickCopiedKey === `hub-pl-url:${playlist.slug}`
+											? '✓ Link Copied'
+											: 'Copy URL'}
+									</button>
+								{/if}
+
+								<button
+									type="button"
+									onclick={() =>
+										shareManager.openForPlaylist(playlist, {
+											preferStage: cinemaTracks.length > 0
+										})}
+									class="flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-bold text-slate-200 transition-colors hover:border-blue-400 hover:text-white"
+								>
+									Share…
+								</button>
+							</div>
 						</div>
 					</div>
 

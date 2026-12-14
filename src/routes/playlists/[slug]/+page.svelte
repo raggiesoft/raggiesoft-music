@@ -31,9 +31,10 @@
 	import { offlineAudioManager } from '#lib/offlineAudio.svelte.js';
 	import { formatStardustMarkdown } from '#lib/data/musicData.js';
 	import { buildPlaylistJsonLdScript, truncateMeta } from '#lib/seo.js';
+	import { buildPlaylistStageShareUrl, shareManager } from '#lib/share.svelte.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
 	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
-	import ShareModal from '#lib/components/ShareModal.svelte';
+	import ShareSection from '#lib/components/ShareSection.svelte';
 
 	// Receive `{ playlist }` returned from `playlists/[slug]/+page.js` -> `load()`.
 	let { data } = $props();
@@ -45,9 +46,6 @@
 
 	// Tracks which song card's "Lyrics & Lore" accordion is currently open (`null` = all closed).
 	let expandedTrackId = $state(/** @type {string | null} */ (null));
-
-	// Controls the `<ShareModal />` popup (`null` when closed, metadata object when open).
-	let shareModalData = $state(/** @type {any} */ (null));
 
 	/**
 	 * Loads the full story playlist into the persistent bottom `<Player />` queue
@@ -85,6 +83,10 @@
 			0
 		)
 	);
+	let canonicalPlaylistUrl = $derived(`https://music.raggiesoft.com/playlists/${playlist.slug}`);
+	let directPlaylistMovieUrl = $derived(
+		playlistStoryCinemaChapterCount > 0 ? buildPlaylistStageShareUrl(playlist.slug) : ''
+	);
 
 	onMount(() => {
 		if (typeof window === 'undefined') return;
@@ -112,16 +114,13 @@
 	}
 
 	/**
-	 * Opens `<ShareModal />` pre-populated with this story playlist's canonical URL and artwork.
+	 * Opens the global `<ShareModal />` pre-populated with both the Playlist Page URL
+	 * and (when Story Cinema chapters exist) the Direct Story Cinema Movie Stage URL!
 	 */
 	function openShare() {
-		shareModalData = {
-			title: playlist.title,
-			subtitle: playlist.curator,
-			description: playlist.description,
-			url: `https://music.raggiesoft.com/playlists/${playlist.slug}`,
-			socialPreview: playlist.socialPreview
-		};
+		shareManager.openForPlaylist(playlist, {
+			preferStage: playlistStoryCinemaChapterCount > 0
+		});
 	}
 
 	// Build Schema.org MusicPlaylist + BreadcrumbList @graph JSON-LD with ISO 8601 durations,
@@ -264,6 +263,25 @@
 								Launch Story Cinema ({playlistStoryCinemaChapterCount} Chapters &bull; {playlistStoryCinemaTotalPages} Pages)
 							</span>
 						</button>
+
+						<button
+							type="button"
+							onclick={() =>
+								shareManager.copyPlaylistStageUrl(
+									playlist.slug,
+									`pl-hero-movie:${playlist.slug}`
+								)}
+							class="flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-extrabold transition-colors {shareManager.quickCopiedKey ===
+							`pl-hero-movie:${playlist.slug}`
+								? 'border-emerald-500 bg-emerald-600 text-white'
+								: 'border-rose-500/55 bg-rose-950/60 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+						>
+							<span>
+								{shareManager.quickCopiedKey === `pl-hero-movie:${playlist.slug}`
+									? '✓ Story Cinema Movie Link Copied!'
+									: 'Copy Story Cinema Movie Link'}
+							</span>
+						</button>
 					{/if}
 
 					<button
@@ -373,6 +391,65 @@
 					{#each playlist.storyParagraphs || [] as paragraph, i (i)}
 						<p>{musicI18n.c(paragraph)}</p>
 					{/each}
+				</div>
+
+				<!-- Discoverable Shareable Playlist & Story Cinema Movie URLs -->
+				<div class="space-y-2.5 rounded-2xl border border-indigo-500/35 bg-slate-950/80 p-4">
+					<h2 class="text-xs font-extrabold tracking-wider text-indigo-300 uppercase">
+						Shareable Links for This {playlistStoryCinemaChapterCount > 0
+							? 'Story Cinema Movie & Playlist'
+							: 'Story Playlist'}
+					</h2>
+					<div class="space-y-2 text-xs">
+						<div class="flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-900/75 p-2.5 sm:flex-row sm:items-center sm:justify-between">
+							<div class="min-w-0">
+								<div class="font-bold text-white">Playlist Page (All Chapters, Lyrics &amp; Lore)</div>
+								<div class="truncate font-mono text-[11px] text-slate-300 select-all">
+									{canonicalPlaylistUrl}
+								</div>
+							</div>
+							<button
+								type="button"
+								onclick={() =>
+									shareManager.copyUrl(
+										canonicalPlaylistUrl,
+										`pl-page:${playlist.slug}`,
+										'Playlist page link copied!'
+									)}
+								class="shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:border-blue-400 hover:text-white"
+							>
+								{shareManager.quickCopiedKey === `pl-page:${playlist.slug}`
+									? '✓ Link Copied!'
+									: 'Copy Playlist URL'}
+							</button>
+						</div>
+
+						{#if directPlaylistMovieUrl}
+							<div class="flex flex-col gap-2 rounded-xl border border-rose-500/35 bg-rose-950/25 p-2.5 sm:flex-row sm:items-center sm:justify-between">
+								<div class="min-w-0">
+									<div class="font-bold text-rose-200">
+										Direct Full-Screen Story Cinema Movie ({playlistStoryCinemaChapterCount} Chapters &bull; {playlistStoryCinemaTotalPages} Pages)
+									</div>
+									<div class="truncate font-mono text-[11px] text-slate-200 select-all">
+										{directPlaylistMovieUrl}
+									</div>
+								</div>
+								<button
+									type="button"
+									onclick={() =>
+										shareManager.copyPlaylistStageUrl(
+											playlist.slug,
+											`pl-direct-movie:${playlist.slug}`
+										)}
+									class="shrink-0 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-rose-500"
+								>
+									{shareManager.quickCopiedKey === `pl-direct-movie:${playlist.slug}`
+										? '✓ Movie Link Copied!'
+										: 'Copy Movie Stage URL'}
+								</button>
+							</div>
+						{/if}
+					</div>
 				</div>
 			</div>
 		</div>
@@ -493,6 +570,38 @@
 								>
 									▶ Watch Chapter {idx + 1} ({track.stageMedia.length} Pages)
 								</button>
+								<button
+									type="button"
+									onclick={() =>
+										shareManager.copyPlaylistStageUrl(
+											playlist.slug,
+											`pl-ch-link:${playlist.slug}:${idx}`,
+											idx + 1
+										)}
+									class="rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors {shareManager.quickCopiedKey ===
+									`pl-ch-link:${playlist.slug}:${idx}`
+										? 'border-emerald-500 bg-emerald-600 text-white'
+										: 'border-rose-500/45 bg-rose-950/45 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+									title="Copy a direct link starting the Story Cinema Movie at Chapter {idx + 1}"
+								>
+									{shareManager.quickCopiedKey === `pl-ch-link:${playlist.slug}:${idx}`
+										? `✓ Ch. ${idx + 1} Link Copied!`
+										: `Copy Ch. ${idx + 1} Link`}
+								</button>
+							{/if}
+							{#if Array.isArray(track.stageShows) && track.stageShows.length > 1 && track.activeStageShowId}
+								<a
+									href={resolve('/[artist]/[album]/[track]/[show]', {
+										artist: track.artistSlug,
+										album: track.albumSlug,
+										track: track.slug,
+										show: track.activeStageShowId
+									})}
+									class="rounded-xl border border-indigo-500/45 bg-indigo-950/50 px-3 py-1.5 text-xs font-bold text-indigo-200 transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
+									title="Open the standalone shareable URL for this chapter's slideshow"
+								>
+									Standalone Slideshow
+								</a>
 							{/if}
 							<a
 								href={resolve('/[artist]/[album]/[track]', {
@@ -502,7 +611,9 @@
 								})}
 								class="rounded-xl border border-blue-500/40 bg-blue-950/50 px-3 py-1.5 text-xs font-bold text-blue-300 transition-colors hover:border-blue-400 hover:bg-blue-900/60 hover:text-white"
 							>
-								Song Page &rarr;
+								{Array.isArray(track.stageShows) && track.stageShows.length > 1
+									? 'Slideshow Picker'
+									: 'Song Page'} &rarr;
 							</a>
 							{#if track.audioUrl}
 								<!-- eslint-disable svelte/no-navigation-without-resolve -->
@@ -641,16 +752,23 @@
 			</div>
 		</section>
 	{/if}
-</div>
 
-{#if shareModalData}
-	<ShareModal
-		isOpen={Boolean(shareModalData)}
-		onClose={() => (shareModalData = null)}
-		title={shareModalData.title}
-		subtitle={shareModalData.subtitle}
-		description={shareModalData.description}
-		url={shareModalData.url}
-		socialPreview={shareModalData.socialPreview}
-	/>
-{/if}
+	<!-- Bottom Inline Social Share & Direct Story Cinema Movie Link Card -->
+	<div id="share-playlist-section" class="pt-2">
+		<ShareSection
+			title={playlist.title}
+			subtitle={playlist.subtitle || playlist.curator}
+			description={playlist.description}
+			url={canonicalPlaylistUrl}
+			stageUrl={directPlaylistMovieUrl}
+			socialPreview={playlist.socialPreview || playlist.artwork}
+			stageSocialPreview={playlist.socialPreview || playlist.artwork}
+			hasStoryCinema={playlistStoryCinemaChapterCount > 0}
+			sceneCount={playlistStoryCinemaTotalPages}
+			defaultUseStage={playlistStoryCinemaChapterCount > 0}
+			sharePrompt={playlistStoryCinemaChapterCount > 0
+				? `Share this ${playlistStoryCinemaChapterCount}-chapter Story Playlist page, or send a Direct Story Cinema Movie link that opens straight into the continuous ${playlistStoryCinemaTotalPages}-page slideshow!`
+				: 'Share this curated story playlist with friends and fellow listeners.'}
+		/>
+	</div>
+</div>

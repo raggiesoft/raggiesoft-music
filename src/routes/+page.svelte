@@ -1047,36 +1047,51 @@
 							<button
 								type="button"
 								onclick={() =>
-									shareManager.copyTrackStageUrl(
-										showcaseTrack,
-										showcaseAlbum,
-										'home-showcase-stage'
-									)}
+									activeShowcasePlaylist
+										? shareManager.copyPlaylistStageUrl(
+												activeShowcasePlaylist.slug,
+												'home-showcase-stage'
+											)
+										: shareManager.copyTrackStageUrl(
+												showcaseTrack,
+												showcaseAlbum,
+												'home-showcase-stage'
+											)}
 								class="inline-flex items-center gap-1.5 rounded-xl border px-4 py-3 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:text-sm {shareManager.quickCopiedKey ===
 								'home-showcase-stage'
 									? 'border-emerald-500 bg-emerald-600 text-white'
 									: 'border-rose-500/50 bg-rose-950/60 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
-								title="Copy a direct link that opens {showcaseTrack.title} straight into the Story Cinema Stage"
+								title={activeShowcasePlaylist
+									? `Copy a direct link to the ${activeShowcasePlaylist.title} 5-chapter Story Cinema Movie`
+									: `Copy a direct link that opens ${showcaseTrack.title} straight into the Story Cinema Stage`}
 							>
 								<span>
 									{shareManager.quickCopiedKey === 'home-showcase-stage'
-										? '✓ Stage Link Copied!'
-										: 'Copy Stage Link'}
+										? activeShowcasePlaylist
+											? '✓ Movie Link Copied!'
+											: '✓ Stage Link Copied!'
+										: activeShowcasePlaylist
+											? 'Copy Movie Link'
+											: 'Copy Stage Link'}
 								</span>
 							</button>
 
 							<button
 								type="button"
 								onclick={() =>
-									shareManager.openForTrack(showcaseTrack, showcaseAlbum, {
-										preferStage: true,
-										activeSceneNumber:
-											showcaseScenes.length > 0
-												? Math.min(showcasePreviewIdx + 1, showcaseScenes.length)
-												: null
-									})}
+									activeShowcasePlaylist
+										? shareManager.openForPlaylist(activeShowcasePlaylist, {
+												preferStage: true
+											})
+										: shareManager.openForTrack(showcaseTrack, showcaseAlbum, {
+												preferStage: true,
+												activeSceneNumber:
+													showcaseScenes.length > 0
+														? Math.min(showcasePreviewIdx + 1, showcaseScenes.length)
+														: null
+											})}
 								class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-blue-400 hover:bg-slate-800 hover:text-white sm:text-sm"
-								title="Share {showcaseTrack.title} on Bluesky, Facebook, or clipboard"
+								title="Share on Bluesky, Facebook, or clipboard"
 							>
 								<span>Share</span>
 							</button>

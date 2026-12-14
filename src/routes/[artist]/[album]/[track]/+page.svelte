@@ -1099,24 +1099,30 @@
 					</div>
 
 					{#if activePageStageShow}
-						<div
-							class="flex flex-col gap-2 border-t border-slate-800/90 pt-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
-						>
-							<div class="flex min-w-0 items-center gap-2 text-slate-300">
-								<span class="shrink-0 font-bold text-indigo-300">Direct Slideshow Link:</span>
-								<a
-									href={resolve('/[artist]/[album]/[track]/[show]', {
-										artist: album.artistSlug,
-										album: album.slug,
-										track: track.slug,
-										show: activePageStageShow.id
-									})}
-									class="truncate font-mono text-slate-200 underline decoration-indigo-500/60 underline-offset-4 hover:text-white"
-								>
-									music.raggiesoft.com/{album.artistSlug}/{album.slug}/{track.slug}/{activePageStageShow.id}
-								</a>
+						<div class="space-y-2 border-t border-slate-800/90 pt-3 text-xs">
+							<div class="text-[11px] font-extrabold tracking-wider text-slate-300 uppercase">
+								Shareable Links for This Song (Each Opens With Its Own Preview Card):
 							</div>
-							<div class="flex flex-wrap items-center gap-2">
+
+							<!-- 1. Picker Page URL -->
+							<div
+								class="flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-900/75 p-2.5 sm:flex-row sm:items-center sm:justify-between"
+							>
+								<div class="min-w-0">
+									<div class="font-bold text-white">
+										Slideshow Picker Page (Lets Viewer Pick Which Version to Watch)
+									</div>
+									<a
+										href={resolve('/[artist]/[album]/[track]', {
+											artist: album.artistSlug,
+											album: album.slug,
+											track: track.slug
+										})}
+										class="block truncate font-mono text-[11px] text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white"
+									>
+										{canonicalSongPageUrl}
+									</a>
+								</div>
 								<button
 									type="button"
 									onclick={() =>
@@ -1125,29 +1131,72 @@
 											`picker-page:${track.id}`,
 											'Slideshow picker page link copied!'
 										)}
-									class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+									class="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 								>
 									{shareManager.quickCopiedKey === `picker-page:${track.id}`
 										? '✓ Picker Link Copied!'
-										: 'Copy Picker Page Link'}
-								</button>
-								<button
-									type="button"
-									onclick={() =>
-										shareManager.copyTrackStageUrl(
-											track,
-											album,
-											`direct-show:${track.id}:${activePageStageShow.id}`,
-											{ showId: activePageStageShow.id }
-										)}
-									class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
-								>
-									{shareManager.quickCopiedKey ===
-									`direct-show:${track.id}:${activePageStageShow.id}`
-										? '✓ Slideshow Link Copied!'
-										: `Copy "${activePageStageShow.shortLabel || activePageStageShow.label}" Link`}
+										: 'Copy Picker Link'}
 								</button>
 							</div>
+
+							<!-- 2. Every Individual Slideshow's Direct Share URL -->
+							{#each trackStageShows as showLinkOpt (showLinkOpt.id)}
+								{@const isActiveLink = activePageStageShow.id === showLinkOpt.id}
+								<div
+									class="flex flex-col gap-2 rounded-xl border p-2.5 sm:flex-row sm:items-center sm:justify-between {isActiveLink
+										? 'border-indigo-500/55 bg-indigo-950/35'
+										: 'border-slate-800 bg-slate-900/55'}"
+								>
+									<div class="min-w-0">
+										<div class="flex flex-wrap items-center gap-1.5 font-bold text-indigo-200">
+											<span>Direct Slideshow: {showLinkOpt.label}</span>
+											<span class="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+												{showLinkOpt.media.length} Pages
+											</span>
+										</div>
+										<a
+											href={resolve('/[artist]/[album]/[track]/[show]', {
+												artist: album.artistSlug,
+												album: album.slug,
+												track: track.slug,
+												show: showLinkOpt.id
+											})}
+											class="block truncate font-mono text-[11px] text-slate-200 underline decoration-indigo-500/60 underline-offset-4 hover:text-white"
+										>
+											{canonicalSongPageUrl}/{showLinkOpt.id}
+										</a>
+									</div>
+									<div class="flex shrink-0 flex-wrap items-center gap-1.5">
+										<a
+											href={resolve('/[artist]/[album]/[track]/[show]', {
+												artist: album.artistSlug,
+												album: album.slug,
+												track: track.slug,
+												show: showLinkOpt.id
+											})}
+											class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-slate-200 transition hover:border-indigo-400 hover:text-white"
+										>
+											Open
+										</a>
+										<button
+											type="button"
+											onclick={() =>
+												shareManager.copyTrackStageUrl(
+													track,
+													album,
+													`direct-show:${track.id}:${showLinkOpt.id}`,
+													{ showId: showLinkOpt.id }
+												)}
+											class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+										>
+											{shareManager.quickCopiedKey ===
+											`direct-show:${track.id}:${showLinkOpt.id}`
+												? '✓ Link Copied!'
+												: 'Copy Slideshow Link'}
+										</button>
+									</div>
+								</div>
+							{/each}
 						</div>
 					{/if}
 				</div>
@@ -1273,18 +1322,64 @@
 					</h2>
 					<div class="mt-3 space-y-3">
 						{#each connectedPlaylists.map((p) => musicI18n.playlist(p)) as pl (pl.slug)}
-							<a
-								href={resolve('/playlists/[slug]', { slug: pl.slug })}
-								class="block rounded-xl border border-slate-800 bg-slate-900/80 p-3.5 transition-colors hover:border-emerald-500/50 hover:bg-slate-900"
+							<div
+								class="space-y-2.5 rounded-xl border border-slate-800 bg-slate-900/80 p-3.5 transition-colors hover:border-emerald-500/50"
 							>
-								<div class="text-sm font-bold text-white">{pl.title}</div>
-								{#if pl.actLabel || pl.chapterTitle}
-									<div class="mt-0.5 text-xs font-medium text-emerald-300">
-										{pl.actLabel}{pl.chapterTitle ? ` — ${pl.chapterTitle}` : ''}
-									</div>
-								{/if}
-								<div class="mt-1 text-xs text-slate-400">{pl.subtitle}</div>
-							</a>
+								<a
+									href={resolve('/playlists/[slug]', { slug: pl.slug })}
+									class="block hover:underline"
+								>
+									<div class="text-sm font-bold text-white">{pl.title}</div>
+									{#if pl.actLabel || pl.chapterTitle}
+										<div class="mt-0.5 text-xs font-medium text-emerald-300">
+											{pl.actLabel}{pl.chapterTitle ? ` — ${pl.chapterTitle}` : ''}
+										</div>
+									{/if}
+									<div class="mt-1 text-xs text-slate-400">{pl.subtitle}</div>
+								</a>
+
+								<div class="flex flex-wrap items-center gap-2 border-t border-slate-800/90 pt-2">
+									<a
+										href={resolve('/playlists/[slug]', { slug: pl.slug })}
+										class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-bold text-slate-200 transition hover:border-emerald-400 hover:text-white"
+									>
+										Open Playlist &rarr;
+									</a>
+									{#if pl.isStoryCinemaMovie}
+										<button
+											type="button"
+											onclick={() =>
+												shareManager.copyPlaylistStageUrl(
+													pl.slug,
+													`song-pl-movie:${pl.slug}`
+												)}
+											class="rounded-lg border px-2.5 py-1 text-xs font-bold transition {shareManager.quickCopiedKey ===
+											`song-pl-movie:${pl.slug}`
+												? 'border-emerald-500 bg-emerald-600 text-white'
+												: 'border-rose-500/50 bg-rose-950/50 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+										>
+											{shareManager.quickCopiedKey === `song-pl-movie:${pl.slug}`
+												? '✓ Movie Link Copied!'
+												: 'Copy 5-Chapter Movie Link'}
+										</button>
+									{:else}
+										<button
+											type="button"
+											onclick={() =>
+												shareManager.copyUrl(
+													`https://music.raggiesoft.com/playlists/${pl.slug}`,
+													`song-pl-url:${pl.slug}`,
+													'Playlist link copied!'
+												)}
+											class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-bold text-slate-300 transition hover:border-blue-400 hover:text-white"
+										>
+											{shareManager.quickCopiedKey === `song-pl-url:${pl.slug}`
+												? '✓ Link Copied!'
+												: 'Copy Playlist Link'}
+										</button>
+									{/if}
+								</div>
+							</div>
 						{/each}
 					</div>
 				</div>
@@ -1745,6 +1840,16 @@
 			hasStoryCinema={stageMediaCues.length > 0}
 			sceneCount={stageMediaCues.length}
 			defaultUseStage={stageMediaCues.length > 0}
+			stageShows={trackStageShows.map((/** @type {any} */ s) => ({
+				id: s.id,
+				label: s.label,
+				shortLabel: s.shortLabel || s.label,
+				description: s.description || '',
+				socialPreview: s.socialPreview || seo.socialPreview,
+				sceneCount: Array.isArray(s.media) ? s.media.length : 0,
+				url: `${canonicalSongPageUrl}/${s.id}`
+			}))}
+			selectedShowId={selectedPageShowId}
 			sharePrompt={musicI18n.t(
 				"Share this song's page or send a Direct Stage View link that opens straight into the full-screen Story Cinema slideshow & sing-along lyrics."
 			)}

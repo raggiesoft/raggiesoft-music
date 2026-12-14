@@ -44,6 +44,7 @@
 	import { page } from '$app/state';
 	import { player, SOUND_PRESETS, STREAMING_QUALITY_MODES } from '#lib/player.svelte.js';
 	import { listenerVault, getCompanionNovelInfo } from '#lib/listenerVault.svelte.js';
+	import { getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
 	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
@@ -896,6 +897,12 @@
 		}
 	}
 
+	let activeStagePlaylist = $derived(
+		player.currentTrack?.playlistSlug
+			? getCuratedPlaylistBySlug(player.currentTrack.playlistSlug)
+			: null
+	);
+
 	/**
 	 * Opens the Share dialog for the current song/scene (exiting native OS fullscreen first
 	 * if active so the app-level Share modal renders cleanly above Stage View).
@@ -911,8 +918,29 @@
 		}
 		shareManager.openForTrack(player.currentTrack, undefined, {
 			preferStage: true,
+			showId: player.currentTrack?.activeStageShowId || null,
 			activeSceneNumber: hasStoryCinema && activeSlideIdx >= 0 ? activeSlideIdx + 1 : null,
 			activeTimestampSeconds: player.currentTime >= 3 ? Math.floor(player.currentTime) : null
+		});
+	}
+
+	/**
+	 * Opens the Share dialog for the active multi-chapter Story Cinema Movie playlist
+	 * (`/playlists/[slug]` and `/playlists/[slug]?stage=1`).
+	 */
+	async function openStagePlaylistShareDialog() {
+		if (!activeStagePlaylist) return;
+		isStageMenuOpen = false;
+		if (typeof document !== 'undefined' && document.fullscreenElement) {
+			try {
+				await document.exitFullscreen();
+			} catch {
+				// Ignore fullscreen exit errors
+			}
+		}
+		shareManager.openForPlaylist(activeStagePlaylist, {
+			preferStage: true,
+			chapterNumber: activeCinemaChapter?.chapterNum || null
 		});
 	}
 
@@ -1851,6 +1879,26 @@
 											{showItem.shortLabel || showItem.label}
 										</button>
 									{/each}
+									<button
+										type="button"
+										onclick={() =>
+											shareManager.copyTrackStageUrl(
+												player.currentTrack,
+												undefined,
+												`stage-bar-show:${player.currentTrack.id}:${player.currentTrack.activeStageShowId || ''}`,
+												{ showId: player.currentTrack.activeStageShowId || null }
+											)}
+										class="ml-auto min-h-8 rounded-full border px-3 py-1 text-[11px] font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
+										`stage-bar-show:${player.currentTrack.id}:${player.currentTrack.activeStageShowId || ''}`
+											? 'border-emerald-400 bg-emerald-600 text-white'
+											: 'border-rose-500/50 bg-rose-950/60 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+										title="Copy the direct shareable URL for this slideshow version (with its own dedicated social preview card)"
+									>
+										{shareManager.quickCopiedKey ===
+										`stage-bar-show:${player.currentTrack.id}:${player.currentTrack.activeStageShowId || ''}`
+											? '✓ Slideshow Link Copied'
+											: 'Copy Slideshow Link'}
+									</button>
 								</div>
 							{/if}
 
@@ -1879,6 +1927,25 @@
 											Ch. {chItem.chapterNum} &bull; {chItem.shortTitle}
 										</button>
 									{/each}
+									{#if activeStagePlaylist}
+										<button
+											type="button"
+											onclick={() =>
+												shareManager.copyPlaylistStageUrl(
+													activeStagePlaylist.slug,
+													`stage-bar-movie:${activeStagePlaylist.slug}`
+												)}
+											class="ml-auto min-h-8 shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
+											`stage-bar-movie:${activeStagePlaylist.slug}`
+												? 'border-emerald-400 bg-emerald-600 text-white'
+												: 'border-rose-500/50 bg-rose-950/60 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+											title="Copy the direct shareable URL for this complete {storyCinemaChapters.length}-chapter Story Cinema Movie"
+										>
+											{shareManager.quickCopiedKey === `stage-bar-movie:${activeStagePlaylist.slug}`
+												? '✓ Movie Link Copied'
+												: 'Copy Movie Link'}
+										</button>
+									{/if}
 								</div>
 							{/if}
 
@@ -2133,6 +2200,22 @@
 											{showItem.shortLabel || showItem.label}
 										</button>
 									{/each}
+									<button
+										type="button"
+										onclick={() =>
+											shareManager.copyTrackStageUrl(
+												player.currentTrack,
+												undefined,
+												`stage-mob-show:${player.currentTrack.id}:${player.currentTrack.activeStageShowId || ''}`,
+												{ showId: player.currentTrack.activeStageShowId || null }
+											)}
+										class="min-h-9 rounded-full border border-rose-500/55 bg-rose-950/60 px-3.5 py-1.5 text-xs font-bold text-rose-100 transition hover:bg-rose-600 hover:text-white"
+									>
+										{shareManager.quickCopiedKey ===
+										`stage-mob-show:${player.currentTrack.id}:${player.currentTrack.activeStageShowId || ''}`
+											? '✓ Slideshow Link Copied'
+											: 'Copy Slideshow Link'}
+									</button>
 								</div>
 							{/if}
 
@@ -2693,13 +2776,45 @@
 									Share &amp; Story Links
 								</p>
 
+								{#if activeStagePlaylist}
+									<button
+										type="button"
+										onclick={() =>
+											shareManager.copyPlaylistStageUrl(
+												activeStagePlaylist.slug,
+												'stage-menu-copy-movie'
+											)}
+										class="flex min-h-11 w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 {shareManager.quickCopiedKey ===
+										'stage-menu-copy-movie'
+											? 'border-emerald-400 bg-emerald-600 text-white'
+											: 'border-amber-400/60 bg-amber-950/55 text-amber-100 hover:border-amber-300 hover:bg-amber-600 hover:text-white'}"
+									>
+										<span>
+											{shareManager.quickCopiedKey === 'stage-menu-copy-movie'
+												? '✓ Full Movie Stage Link Copied'
+												: `Copy Full ${storyCinemaChapters.length}-Chapter Movie Link`}
+										</span>
+										<span aria-hidden="true">↗</span>
+									</button>
+
+									<button
+										type="button"
+										onclick={() => void openStagePlaylistShareDialog()}
+										class="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-left text-xs font-bold text-slate-100 transition hover:border-amber-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+									>
+										<span>Share Full Story Cinema Movie…</span>
+										<span aria-hidden="true">→</span>
+									</button>
+								{/if}
+
 								<button
 									type="button"
 									onclick={() =>
 										shareManager.copyTrackStageUrl(
 											player.currentTrack,
 											undefined,
-											'stage-menu-copy'
+											'stage-menu-copy',
+											{ showId: player.currentTrack.activeStageShowId || null }
 										)}
 									class="flex min-h-11 w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
 									'stage-menu-copy'
@@ -2709,7 +2824,11 @@
 									<span>
 										{shareManager.quickCopiedKey === 'stage-menu-copy'
 											? '✓ Direct Stage Link Copied'
-											: 'Copy Direct Stage Link'}
+											: showStageVersionPicker
+												? 'Copy Current Slideshow Link'
+												: activeStagePlaylist
+													? 'Copy Current Chapter Song Link'
+													: 'Copy Direct Stage Link'}
 									</span>
 									<span aria-hidden="true">↗</span>
 								</button>
@@ -2719,7 +2838,11 @@
 									onclick={() => void openStageShareDialog()}
 									class="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-left text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 								>
-									<span>Share Song or Story Scene…</span>
+									<span>
+										{showStageVersionPicker
+											? 'Pick or Share Song Slideshows…'
+											: 'Share Song or Story Scene…'}
+									</span>
 									<span aria-hidden="true">→</span>
 								</button>
 

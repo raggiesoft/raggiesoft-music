@@ -1044,7 +1044,8 @@ export function getConnectedPlaylistsForAlbum(artistSlug, albumSlug) {
 			subtitle: pl.subtitle,
 			description: pl.description,
 			badge: pl.badge,
-			trackCount: pl.trackSpecs.length
+			trackCount: pl.trackSpecs.length,
+			isStoryCinemaMovie: Boolean(pl.isStoryCinemaMovie)
 		}));
 }
 
@@ -1055,13 +1056,14 @@ export function getConnectedPlaylistsForAlbum(artistSlug, albumSlug) {
  * @param {string} albumSlug
  * @param {import('#lib/data/musicData.js').Track} track
  * @param {import('#lib/data/musicData.js').Album} album
- * @returns {Array<{ slug: string, title: string, subtitle: string, actLabel: string, chapterTitle: string }>}
+ * @returns {Array<{ slug: string, title: string, subtitle: string, actLabel: string, chapterTitle: string, isStoryCinemaMovie: boolean, chapterNumber: number }>}
  */
 export function getConnectedPlaylistsForTrack(artistSlug, albumSlug, track, album) {
-	/** @type {Array<{ slug: string, title: string, subtitle: string, actLabel: string, chapterTitle: string }>} */
+	/** @type {Array<{ slug: string, title: string, subtitle: string, actLabel: string, chapterTitle: string, isStoryCinemaMovie: boolean, chapterNumber: number }>} */
 	const matches = [];
 	for (const pl of curatedPlaylists) {
-		for (const spec of pl.trackSpecs) {
+		for (let sIdx = 0; sIdx < pl.trackSpecs.length; sIdx++) {
+			const spec = pl.trackSpecs[sIdx];
 			if (
 				(spec.artistSlug ? spec.artistSlug === artistSlug : true) &&
 				spec.albumSlug === albumSlug &&
@@ -1072,7 +1074,9 @@ export function getConnectedPlaylistsForTrack(artistSlug, albumSlug, track, albu
 					title: pl.title,
 					subtitle: pl.subtitle,
 					actLabel: spec.actLabel || '',
-					chapterTitle: spec.chapterTitle || ''
+					chapterTitle: spec.chapterTitle || '',
+					isStoryCinemaMovie: Boolean(pl.isStoryCinemaMovie),
+					chapterNumber: sIdx + 1
 				});
 				break;
 			}

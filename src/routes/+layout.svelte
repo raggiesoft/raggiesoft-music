@@ -1507,6 +1507,8 @@
 	activeSceneNumber={shareManager.modalData.activeSceneNumber}
 	activeTimestampSeconds={shareManager.modalData.activeTimestampSeconds}
 	defaultUseStage={shareManager.modalData.defaultUseStage}
+	stageShows={shareManager.modalData.stageShows}
+	selectedShowId={shareManager.modalData.selectedShowId}
 />
 
 <!-- Polite Clipboard / Share Confirmation Toast -->

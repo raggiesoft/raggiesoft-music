@@ -36,7 +36,9 @@
 		sceneCount = 0,
 		activeSceneNumber = null,
 		activeTimestampSeconds = null,
-		defaultUseStage = false
+		defaultUseStage = false,
+		stageShows = [],
+		selectedShowId = ''
 	} = $props();
 
 	/**
@@ -107,6 +109,8 @@
 				{activeSceneNumber}
 				{activeTimestampSeconds}
 				{defaultUseStage}
+				{stageShows}
+				{selectedShowId}
 			/>
 		</div>
 	</div>
