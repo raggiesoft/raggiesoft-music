@@ -116,18 +116,27 @@
 	<meta property="og:image:secure_url" content={playlist.socialPreview || playlist.artwork} />
 	<meta
 		property="og:image:type"
-		content={String(playlist.socialPreview || playlist.artwork).toLowerCase().endsWith('.png')
+		content={String(playlist.socialPreview || playlist.artwork)
+			.split('?')[0]
+			.toLowerCase()
+			.endsWith('.png')
 			? 'image/png'
 			: 'image/jpeg'}
 	/>
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="{playlist.title} — Curated Story Playlist on The Listening Room" />
+	<meta
+		property="og:image:alt"
+		content="{playlist.title} — Curated Story Playlist on The Listening Room"
+	/>
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={seoOgTitle} />
 	<meta name="twitter:description" content={seoDescription} />
 	<meta name="twitter:image" content={playlist.socialPreview || playlist.artwork} />
-	<meta name="twitter:image:alt" content="{playlist.title} — Curated Story Playlist on The Listening Room" />
+	<meta
+		name="twitter:image:alt"
+		content="{playlist.title} — Curated Story Playlist on The Listening Room"
+	/>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html playlistJsonLdScript}
 </svelte:head>
@@ -332,7 +341,9 @@
 				</h2>
 			</div>
 			<p class="text-xs text-slate-400">
-				Click any track to stream in {player.preferredQualityTier === 'high' ? '320 kbps High Quality' : '128 kbps Data Saver'} or expand full lyrics &amp; liner notes
+				Click any track to stream in {player.preferredQualityTier === 'high'
+					? '320 kbps High Quality'
+					: '128 kbps Data Saver'} or expand full lyrics &amp; liner notes
 			</p>
 		</div>
 

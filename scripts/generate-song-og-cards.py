@@ -65,7 +65,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 # Bump `TEMPLATE_VERSION` whenever visual layout geometry or typography changes
 # so the incremental cache knows to re-render existing cards cleanly.
-TEMPLATE_VERSION = "style-a-v1.0"
+TEMPLATE_VERSION = "style-a-v1.1"
 
 # Standard OpenGraph / Twitter `summary_large_image` dimensions (1.905:1 widescreen).
 CARD_W = 1200
@@ -646,6 +646,15 @@ def select_track_hero_scene(
     default_focus = float(raw_track.get("ogFocusY", track.get("ogFocusY", 0.20)))
     stage_media: list[dict[str, Any]] = list(track.get("stageMedia") or [])
     raw_stage_media: list[dict[str, Any]] = list(raw_track.get("stageMedia") or [])
+
+    # STRICT STORY CINEMA APPROVAL GATE:
+    # Only songs with an approved, hand-built Story Cinema slideshow (`stage_media`
+    # populated by `build-catalog.js` after checking `APPROVED_STORY_CINEMA_TRACKS`
+    # or `storyCinemaApproved === true`)—or an explicit `"ogApproved": true` flag—
+    # may use a character/story scene backdrop. Every other song MUST render the
+    # Album-Sleeve card (`render_fallback_sleeve_card`) using its album artwork!
+    if len(stage_media) == 0 and raw_track.get("ogApproved") is not True:
+        return None, "", default_focus
 
     has_video = any(str(c.get("kind") or "").lower() == "video" for c in stage_media)
     scene_count = len(stage_media)

@@ -54,6 +54,7 @@
 // - `fs`: Reads/writes files and inspects file modification timestamps (`statSync`)
 // - `path` & `fileURLToPath`: Computes cross-platform folder paths in ES Modules (`import.meta.url`)
 import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1138,8 +1139,7 @@ function buildCatalog() {
 				// Never auto-populate slideshows on songs that have not had a slideshow built yet!
 				const directTrackSceneKey = `${artistSlug}/${albumSlug}/${fileName}`;
 				const isApprovedSlideshow =
-					APPROVED_STORY_CINEMA_TRACKS.has(directTrackSceneKey) ||
-					t.storyCinemaApproved === true;
+					APPROVED_STORY_CINEMA_TRACKS.has(directTrackSceneKey) || t.storyCinemaApproved === true;
 				const hasExplicitStageMedia =
 					isApprovedSlideshow && Array.isArray(t.stageMedia) && t.stageMedia.length > 0;
 				const rawStageMedia = hasExplicitStageMedia ? t.stageMedia : [];
@@ -1409,8 +1409,21 @@ function buildCatalog() {
 	};
 	normalizeRaggieSoftUrls(catalog);
 
-	// Write output file in raggiesoft-music
+	// Write initial catalog so `generate-song-og-cards.py` can read compiled `stageMedia` & titles
 	fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+	fs.writeFileSync(outputPath, JSON.stringify(catalog, null, 2), 'utf-8');
+
+	// Render / incrementally verify deterministic 1200x630 Style A/B Song OpenGraph cards
+	// (`artists/<artist>/<album>/og/<trackSlug>-og.jpg`) using zero AI tokens!
+	runSongOgCardGenerator();
+
+	// Stamp deterministic 8-char SHA-256 content-hash `?v=<hash>` cache-busters onto
+	// every physical `socialPreview` file (`og/<trackSlug>-og.jpg` & album `social-preview.*`)
+	// so browsers, PWA caches, Cloudflare edge nodes, and social link unfurlers
+	// immediately fetch updated Album-Sleeve / Story Cinema cards instead of stale cached URLs!
+	stampSocialPreviewContentHashes(catalog, assetsDir);
+
+	// Write final hash-versioned catalog to `src/lib/data/musicCatalog.json`
 	fs.writeFileSync(outputPath, JSON.stringify(catalog, null, 2), 'utf-8');
 	console.log(`✅ Saved ${catalog.length} albums (${totalTracks} tracks) to: ${outputPath}`);
 
@@ -1423,12 +1436,72 @@ function buildCatalog() {
 		console.warn('⚠️  Could not write to assets catalog.json:', err);
 	}
 
-	// Render / incrementally verify deterministic 1200x630 Style A Song OpenGraph cards
-	// (`artists/<artist>/<album>/og/<trackSlug>-og.jpg`) using zero AI tokens!
-	runSongOgCardGenerator();
-
 	// Generate XML sitemap index + category sitemaps with truthful <lastmod> dates
 	writeXmlSitemaps(catalog);
+}
+
+/**
+ * Computes an 8-character SHA-256 content digest for any `https://assets.raggiesoft.com/...`
+ * image URL backed by a physical file on disk inside `raggiesoft-assets/`, appending
+ * `?v=<8-hex>` so updated OpenGraph cards bust browser, CDN, and social scraper caches!
+ *
+ * @param {string} rawUrl
+ * @param {string} assetsRootDir
+ * @param {Map<string, string>} digestMemo
+ * @returns {string}
+ */
+function withAssetContentHash(rawUrl, assetsRootDir, digestMemo) {
+	const clean = String(rawUrl || '').trim();
+	if (!clean) return clean;
+	const baseUrl = clean.split('?')[0];
+	const cdnOrigin = 'https://assets.raggiesoft.com/';
+	if (!baseUrl.startsWith(cdnOrigin)) return clean;
+
+	const relAssetPath = baseUrl.slice(cdnOrigin.length);
+	const localAssetPath = path.join(assetsRootDir, relAssetPath);
+	if (!fs.existsSync(localAssetPath)) return baseUrl;
+
+	let hash8 = digestMemo.get(localAssetPath);
+	if (!hash8) {
+		hash8 = crypto
+			.createHash('sha256')
+			.update(fs.readFileSync(localAssetPath))
+			.digest('hex')
+			.slice(0, 8);
+		digestMemo.set(localAssetPath, hash8);
+	}
+	return `${baseUrl}?v=${hash8}`;
+}
+
+/**
+ * Walks all albums and tracks in `catalog` after `generate-song-og-cards.py` runs
+ * and stamps `?v=<sha256_8>` onto every `album.socialPreview` and `track.socialPreview`.
+ *
+ * @param {Array<Record<string, any>>} catalog
+ * @param {string} assetsArtistsDir
+ */
+function stampSocialPreviewContentHashes(catalog, assetsArtistsDir) {
+	const assetsRootDir = path.resolve(assetsArtistsDir, '../..');
+	/** @type {Map<string, string>} */
+	const digestMemo = new Map();
+	let versionedTracks = 0;
+
+	for (const album of catalog) {
+		if (album.socialPreview) {
+			album.socialPreview = withAssetContentHash(album.socialPreview, assetsRootDir, digestMemo);
+		}
+		for (const track of album.tracks || []) {
+			if (track.socialPreview) {
+				track.socialPreview = withAssetContentHash(track.socialPreview, assetsRootDir, digestMemo);
+				if (track.socialPreview.includes('?v=')) {
+					versionedTracks += 1;
+				}
+			}
+		}
+	}
+	console.log(
+		`🔖 Stamped SHA-256 ?v= cache-busters onto ${versionedTracks} song OpenGraph card URLs.`
+	);
 }
 
 /**

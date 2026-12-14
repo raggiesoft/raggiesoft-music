@@ -34,9 +34,7 @@
 	import {
 		albumTypeDefinitions,
 		formatAlbumQueue,
-		formatReleaseDate,
-		hasAnyDsp,
-		hasFourthwallStore
+		formatReleaseDate
 	} from '#lib/data/musicData.js';
 	import { buildArtistJsonLdScript, buildArtistSeoMeta, ensureRealWorldDate } from '#lib/seo.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
@@ -52,7 +50,6 @@
 	let artistAlbums = $derived(data.artistAlbums);
 	let featuredTracks = $derived(data.featuredTracks || []);
 	let relatedArtists = $derived(data.relatedArtists || []);
-	let artistHasDspOrStore = $derived(hasAnyDsp(artist) || Boolean(artist.storefrontUrl));
 	let seo = $derived(buildArtistSeoMeta(artist));
 
 	// Optional local filter `$state` within this artist's catalog (two-way bound to `SearchFilterModal`)
@@ -188,7 +185,9 @@
 	<meta property="og:image:secure_url" content={artist.socialPreview} />
 	<meta
 		property="og:image:type"
-		content={String(artist.socialPreview).toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg'}
+		content={String(artist.socialPreview).split('?')[0].toLowerCase().endsWith('.png')
+			? 'image/png'
+			: 'image/jpeg'}
 	/>
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -650,7 +649,6 @@
 
 					<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 						{#each section.albums as album (album.id)}
-							{@const albumHasDspOrStore = hasAnyDsp(album) || hasFourthwallStore(album)}
 							<div
 								id={album.id}
 								class="relative flex flex-col rounded-2xl border border-slate-800/80 bg-slate-900/60 shadow-xl transition-all focus-within:z-30 hover:z-20 hover:border-slate-700"

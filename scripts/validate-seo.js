@@ -311,9 +311,20 @@ function main() {
 		let ogTitle = '';
 		let ogDescription = '';
 		let ogUrl = '';
+		let ogType = '';
+		let ogSiteName = '';
 		let ogImage = '';
+		let ogImageSecure = '';
+		let ogImageType = '';
+		let ogImageWidth = '';
+		let ogImageHeight = '';
+		let ogImageAlt = '';
 		let ogLogo = '';
 		let twitterCard = '';
+		let twitterTitle = '';
+		let twitterDescription = '';
+		let twitterImage = '';
+		let twitterImageAlt = '';
 		let hasMobileWebAppCapable = false;
 
 		for (const tag of metaTags) {
@@ -332,9 +343,20 @@ function main() {
 			if (prop === 'og:title') ogTitle = content;
 			if (prop === 'og:description') ogDescription = content;
 			if (prop === 'og:url') ogUrl = content;
+			if (prop === 'og:type') ogType = content;
+			if (prop === 'og:site_name') ogSiteName = content;
 			if (prop === 'og:image') ogImage = content;
+			if (prop === 'og:image:secure_url') ogImageSecure = content;
+			if (prop === 'og:image:type') ogImageType = content;
+			if (prop === 'og:image:width') ogImageWidth = content;
+			if (prop === 'og:image:height') ogImageHeight = content;
+			if (prop === 'og:image:alt') ogImageAlt = content;
 			if (prop === 'og:logo') ogLogo = content;
 			if (name === 'twitter:card') twitterCard = content;
+			if (name === 'twitter:title') twitterTitle = content;
+			if (name === 'twitter:description') twitterDescription = content;
+			if (name === 'twitter:image') twitterImage = content;
+			if (name === 'twitter:image:alt') twitterImageAlt = content;
 
 			if (prop === 'music:release_date') {
 				const yrMatch = content.match(/^(\d{4})/);
@@ -546,15 +568,44 @@ function main() {
 			}
 		}
 
-		// OpenGraph & Twitter card completeness
-		if (!ogTitle || !ogDescription || !ogUrl || !ogImage || !ogLogo || !twitterCard) {
+		// OpenGraph & Twitter card completeness across all 16 social tags
+		if (
+			!ogType ||
+			!ogSiteName ||
+			!ogTitle ||
+			!ogDescription ||
+			!ogUrl ||
+			!ogImage ||
+			!ogImageSecure ||
+			!ogImageType ||
+			!ogImageWidth ||
+			!ogImageHeight ||
+			!ogImageAlt ||
+			!ogLogo ||
+			!twitterCard ||
+			!twitterTitle ||
+			!twitterDescription ||
+			!twitterImage ||
+			!twitterImageAlt
+		) {
 			errors.push(
-				`[${routePath}] Incomplete OpenGraph/Twitter tags (ogTitle=${Boolean(ogTitle)}, ogDescription=${Boolean(ogDescription)}, ogUrl=${Boolean(ogUrl)}, ogImage=${Boolean(ogImage)}, ogLogo=${Boolean(ogLogo)}, twitterCard=${Boolean(twitterCard)})`
+				`[${routePath}] Incomplete OpenGraph/Twitter tags (ogType=${Boolean(ogType)}, ogSiteName=${Boolean(ogSiteName)}, ogTitle=${Boolean(ogTitle)}, ogDescription=${Boolean(ogDescription)}, ogUrl=${Boolean(ogUrl)}, ogImage=${Boolean(ogImage)}, ogImageSecure=${Boolean(ogImageSecure)}, ogImageType=${Boolean(ogImageType)}, ogImageWidth=${Boolean(ogImageWidth)}, ogImageHeight=${Boolean(ogImageHeight)}, ogImageAlt=${Boolean(ogImageAlt)}, ogLogo=${Boolean(ogLogo)}, twitterCard=${Boolean(twitterCard)}, twitterTitle=${Boolean(twitterTitle)}, twitterDescription=${Boolean(twitterDescription)}, twitterImage=${Boolean(twitterImage)}, twitterImageAlt=${Boolean(twitterImageAlt)})`
 			);
 		} else if (ogUrl !== expectedCanonical) {
 			errors.push(
 				`[${routePath}] og:url mismatch: expected "${expectedCanonical}", got "${ogUrl}"`
 			);
+		} else if (ogImage !== twitterImage || ogImage !== ogImageSecure) {
+			errors.push(`[${routePath}] og:image / og:image:secure_url / twitter:image mismatch`);
+		}
+
+		// Song route OG image physical file & ?v=<sha256_8> cache-buster verification
+		if (isCatalogRoute && pathSegments.length === 3) {
+			if (!/\/og\/[a-z0-9-]+-og\.jpg\?v=[0-9a-f]{8}$/.test(ogImage)) {
+				errors.push(
+					`[${routePath}] Song og:image missing deterministic ?v=<8-hex> cache-buster: "${ogImage}"`
+				);
+			}
 		}
 
 		// Internal `<a href>` link graph & broken-link check

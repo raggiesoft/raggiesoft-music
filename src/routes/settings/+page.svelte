@@ -204,6 +204,28 @@
 		content="Customize your preferred streaming service, visual theme palette, OS color scheme behavior, and audio preferences in The Listening Room."
 	/>
 	<link rel="canonical" href="https://music.raggiesoft.com/settings" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:url" content="https://music.raggiesoft.com/settings" />
+	<meta property="og:title" content="Preferences &amp; Theme Settings | The Listening Room" />
+	<meta
+		property="og:description"
+		content="Customize your preferred streaming service, visual theme palette, OS color scheme behavior, and audio preferences in The Listening Room."
+	/>
+	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta property="og:image:type" content="image/jpeg" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="Preferences &amp; Theme Settings — The Listening Room" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Preferences &amp; Theme Settings | The Listening Room" />
+	<meta
+		name="twitter:description"
+		content="Customize your preferred streaming service, visual theme palette, OS color scheme behavior, and audio preferences in The Listening Room."
+	/>
+	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta name="twitter:image:alt" content="Preferences &amp; Theme Settings — The Listening Room" />
 </svelte:head>
 
 <div class="mx-auto max-w-4xl space-y-10">
@@ -562,9 +584,9 @@
 		</h2>
 		<p class="mt-1 text-xs text-slate-400 sm:text-sm">
 			Stream in full <strong class="text-slate-200">High Quality (320 kbps)</strong> by default on
-			Wi-Fi and desktop, or choose <strong class="text-slate-200">Data Saver (128 kbps)</strong> for
-			mobile data plans. Shape the studio tone below—multi-song Rock Operas and sequential album tracks
-			always flow with pure gapless transitions.
+			Wi-Fi and desktop, or choose <strong class="text-slate-200">Data Saver (128 kbps)</strong> for mobile
+			data plans. Shape the studio tone below—multi-song Rock Operas and sequential album tracks always
+			flow with pure gapless transitions.
 		</p>
 
 		<!-- Streaming Audio Quality Selector (`auto` 320k Default / `high` Always 320k / `saver` 128k) -->
@@ -593,9 +615,7 @@
 					<button
 						type="button"
 						onclick={() => {
-							player.setStreamingQuality(
-								/** @type {'auto' | 'high' | 'saver'} */ (qMode.id)
-							);
+							player.setStreamingQuality(/** @type {'auto' | 'high' | 'saver'} */ (qMode.id));
 							notifyChange(`Streaming audio quality set to "${qMode.label}".`);
 						}}
 						aria-pressed={isSelectedQuality}
@@ -688,8 +708,8 @@
 		</h2>
 		<p class="mt-1 text-xs text-slate-400 sm:text-sm">
 			Manage albums saved for offline listening ({offlineAudioManager.items.length} saved &bull;
-			{formatBytesFriendly(offlineAudioManager.savedMusicBytes)}), export or restore a personal backup
-			file across Web, Mac, and Windows, or manage independent Album Add-Ons.
+			{formatBytesFriendly(offlineAudioManager.savedMusicBytes)}), export or restore a personal
+			backup file across Web, Mac, and Windows, or manage independent Album Add-Ons.
 		</p>
 
 		<div class="mt-5 flex flex-wrap items-center gap-3">

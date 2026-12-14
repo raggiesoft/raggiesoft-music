@@ -41,9 +41,7 @@
 		albumTypeDefinitions,
 		catalogStats,
 		formatAlbumQueue,
-		formatReleaseDate,
-		hasAnyDsp,
-		hasFourthwallStore
+		formatReleaseDate
 	} from '#lib/data/musicData.js';
 	import { buildBreadcrumbJsonLdScript, ensureRealWorldDate } from '#lib/seo.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
@@ -458,7 +456,6 @@
 
 					<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 						{#each section.albums as album (album.id)}
-							{@const albumHasDspOrStore = hasAnyDsp(album) || hasFourthwallStore(album)}
 							<div
 								id={album.id}
 								class="relative flex flex-col rounded-2xl border border-slate-800/80 bg-slate-900/60 shadow-xl transition-all focus-within:z-30 hover:z-20 hover:border-slate-700"

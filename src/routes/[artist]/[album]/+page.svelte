@@ -44,9 +44,7 @@
 		formatAlbumQueue,
 		formatReleaseDate,
 		formatStardustMarkdown,
-		getRelatedSongs,
-		hasAnyDsp,
-		hasFourthwallStore
+		getRelatedSongs
 	} from '#lib/data/musicData.js';
 	import { buildAlbumJsonLdScript, buildAlbumSeoMeta } from '#lib/seo.js';
 	import { parseStageDeepLink, shareManager } from '#lib/share.svelte.js';
@@ -453,7 +451,9 @@
 	<meta property="og:image:secure_url" content={album.socialPreview} />
 	<meta
 		property="og:image:type"
-		content={String(album.socialPreview).toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg'}
+		content={String(album.socialPreview).split('?')[0].toLowerCase().endsWith('.png')
+			? 'image/png'
+			: 'image/jpeg'}
 	/>
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -532,7 +532,9 @@
 					<button
 						onclick={playAlbum}
 						class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500"
-						aria-label="Play {album.title} ({player.preferredQualityTier === 'high' ? '320 kbps High Quality' : '128 kbps Data Saver'})"
+						aria-label="Play {album.title} ({player.preferredQualityTier === 'high'
+							? '320 kbps High Quality'
+							: '128 kbps Data Saver'})"
 					>
 						<span
 							class="flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 text-white shadow-xl shadow-blue-600/50 transition-transform hover:scale-110"
@@ -762,7 +764,10 @@
 							<button
 								onclick={playAlbum}
 								class="flex items-center gap-2.5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-								title="Stream full album free in The Listening Room ({player.preferredQualityTier === 'high' ? 'High Quality' : 'Data Saver'}) while reading lyrics & lore"
+								title="Stream full album free in The Listening Room ({player.preferredQualityTier ===
+								'high'
+									? 'High Quality'
+									: 'Data Saver'}) while reading lyrics & lore"
 							>
 								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
 									<path d="M8 5v14l11-7z" />
@@ -856,7 +861,12 @@
 							onclick={() => shareManager.openForAlbum(album)}
 							class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 						>
-							<svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+							<svg
+								class="h-4 w-4 text-blue-400"
+								fill="none"
+								viewBox="0 0 24 24"
+								stroke="currentColor"
+							>
 								<path
 									stroke-linecap="round"
 									stroke-linejoin="round"
@@ -976,7 +986,8 @@
 							<p>
 								<strong class="text-white">CC BY-SA 4.0 Free Streaming &amp; Downloads:</strong>
 								The built-in player streams free in <strong>High Quality</strong> (with an automatic
-								<strong>Data Saver</strong> mode for mobile connections), and you can freely download
+								<strong>Data Saver</strong> mode for mobile connections), and you can freely
+								download
 								{#if album.freeArchiveUrl}
 									the
 									<!-- eslint-disable svelte/no-navigation-without-resolve -->
@@ -1486,7 +1497,8 @@
 											type="button"
 											onclick={() =>
 												shareManager.openForTrack(track, album, {
-													preferStage: Array.isArray(track.stageMedia) && track.stageMedia.length > 0
+													preferStage:
+														Array.isArray(track.stageMedia) && track.stageMedia.length > 0
 												})}
 											class="rounded-lg border border-slate-700/60 bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-blue-500/50 hover:bg-slate-700 hover:text-blue-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 											title="Share {track.title} (Song Page or Direct Stage View link)"

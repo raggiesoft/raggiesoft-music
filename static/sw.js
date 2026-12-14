@@ -32,8 +32,8 @@
  */
 
 // Versioned app-shell & static bundle caches (rotated automatically on app updates).
-const CACHE_NAME = 'err-pwa-v11';
-const STATIC_CACHE = 'err-static-v11';
+const CACHE_NAME = 'err-pwa-v12';
+const STATIC_CACHE = 'err-static-v12';
 
 // Persistent user-saved offline music, cover artwork, and synchronized lyric cache.
 // CRITICAL: Kept in `PROTECTED_CACHES` so app updates never delete saved albums!

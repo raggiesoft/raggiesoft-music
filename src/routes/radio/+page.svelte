@@ -47,12 +47,7 @@
 	 */
 	import { resolve } from '$app/paths';
 	import { player } from '#lib/player.svelte.js';
-	import {
-		allAlbums,
-		buildRadioBroadcast,
-		hasAnyDsp,
-		hasFourthwallStore
-	} from '#lib/data/musicData.js';
+	import { allAlbums, buildRadioBroadcast, hasAnyDsp } from '#lib/data/musicData.js';
 	import { buildBreadcrumbJsonLdScript } from '#lib/seo.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 	import ShareModal from '#lib/components/ShareModal.svelte';
@@ -204,6 +199,10 @@
 	<meta name="twitter:title" content="The Listening Room Radio | Engine Room Records" />
 	<meta name="twitter:description" content={radioDescription} />
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-radio.jpg" />
+	<meta
+		name="twitter:image:alt"
+		content="The Listening Room Radio — Engine Room Records Broadcast Booth"
+	/>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html radioBreadcrumbJsonLd}
 </svelte:head>
@@ -255,7 +254,9 @@
 						The Listening Room Radio
 					</h1>
 					<p class="mt-3 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-						A continuous, commercial-free {player.preferredQualityTier === 'high' ? '320 kbps High-Quality' : '128 kbps Data-Saver'} broadcast spanning the entire
+						A continuous, commercial-free {player.preferredQualityTier === 'high'
+							? '320 kbps High-Quality'
+							: '128 kbps Data-Saver'} broadcast spanning the entire
 						<strong class="text-white">Engine Room Records</strong> vault. Standalone studio and
 						live tracks are shuffled freely, while
 						<strong class="text-amber-300">Rock Operas</strong>
@@ -509,10 +510,12 @@
 					</div>
 
 					<p class="mb-4 text-xs leading-relaxed text-slate-300">
-						The Listening Room Radio streams continuously in <strong>{player.preferredQualityTier === 'high' ? 'High Quality' : 'Data Saver'}</strong>
+						The Listening Room Radio streams continuously in <strong
+							>{player.preferredQualityTier === 'high' ? 'High Quality' : 'Data Saver'}</strong
+						>
 						without interruptions. Explore the lyrics and backstory for
-						<strong class="text-white">{activeCompanionTrack.album}</strong> right here while the
-						broadcast keeps playing.
+						<strong class="text-white">{activeCompanionTrack.album}</strong> right here while the broadcast
+						keeps playing.
 					</p>
 
 					<div class="flex flex-wrap items-center gap-3">

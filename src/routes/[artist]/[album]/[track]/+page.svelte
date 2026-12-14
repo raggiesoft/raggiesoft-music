@@ -39,9 +39,7 @@
 		buildSongFamilyComparisonQueue,
 		formatAlbumQueue,
 		formatReleaseDate,
-		formatStardustMarkdown,
-		hasAnyDsp,
-		hasFourthwallStore
+		formatStardustMarkdown
 	} from '#lib/data/musicData.js';
 	import {
 		buildTrackJsonLdScript,
@@ -293,9 +291,7 @@
 		if (!activeBtn) return;
 		const targetTop = Math.max(
 			0,
-			activeBtn.offsetTop -
-				lyricsScrollContainer.clientHeight / 2 +
-				activeBtn.clientHeight / 2
+			activeBtn.offsetTop - lyricsScrollContainer.clientHeight / 2 + activeBtn.clientHeight / 2
 		);
 		const reducedMotion =
 			typeof window !== 'undefined' &&
@@ -376,7 +372,9 @@
 	<meta property="og:image:secure_url" content={seo.socialPreview} />
 	<meta
 		property="og:image:type"
-		content={String(seo.socialPreview).toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg'}
+		content={String(seo.socialPreview).split('?')[0].toLowerCase().endsWith('.png')
+			? 'image/png'
+			: 'image/jpeg'}
 	/>
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -485,7 +483,9 @@
 						class="absolute right-3 bottom-3 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-xl shadow-blue-600/50 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400"
 						aria-label="{isActiveInPlayer && player.isPlaying
 							? 'Pause'
-							: 'Play'} {seo.displayTitle} ({player.preferredQualityTier === 'high' ? '320 kbps' : '128 kbps'})"
+							: 'Play'} {seo.displayTitle} ({player.preferredQualityTier === 'high'
+							? '320 kbps'
+							: '128 kbps'})"
 					>
 						{#if isActiveInPlayer && player.isPlaying}
 							<span class="text-base font-black">❚❚</span>
@@ -684,7 +684,9 @@
 
 							<!-- eslint-disable svelte/no-navigation-without-resolve -->
 							<a
-								href={player.preferredQualityTier === 'high' && track.hqAudioUrl ? track.hqAudioUrl : track.audioUrl}
+								href={player.preferredQualityTier === 'high' && track.hqAudioUrl
+									? track.hqAudioUrl
+									: track.audioUrl}
 								download="{track.fileName || track.id}.mp3"
 								target="_blank"
 								rel="noopener noreferrer"
@@ -746,7 +748,12 @@
 								})}
 							class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 						>
-							<svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+							<svg
+								class="h-4 w-4 text-blue-400"
+								fill="none"
+								viewBox="0 0 24 24"
+								stroke="currentColor"
+							>
 								<path
 									stroke-linecap="round"
 									stroke-linejoin="round"
@@ -1198,8 +1205,7 @@
 						>
 							{#each pageCues as cue, cIdx (cIdx)}
 								{@const isCueActive = cIdx === pageActiveCueIdx}
-								{@const isCuePrev =
-									pageActiveCueIdx >= 0 && cIdx === pageActiveCueIdx - 1}
+								{@const isCuePrev = pageActiveCueIdx >= 0 && cIdx === pageActiveCueIdx - 1}
 								{@const isCueNext = cIdx === pageUpcomingCueIdx}
 								<button
 									type="button"
@@ -1235,8 +1241,8 @@
 				{:else}
 					<p class="mt-5 text-sm leading-relaxed text-slate-400">
 						{#if track.duration === 'In Studio' || (!track.isPlayable && !track.isrc)}
-							Studio recording for <strong>{seo.displayTitle}</strong> is currently in production at Engine
-							Room Records.
+							Studio recording for <strong>{seo.displayTitle}</strong> is currently in production at
+							Engine Room Records.
 							{#if compositionMeta.composition && !compositionMeta.isPrimaryCompositionPage && compositionMeta.composition.isPlayable}
 								Listen to the free sample and read the official lyrics on the
 								<a
