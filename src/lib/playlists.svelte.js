@@ -95,11 +95,11 @@ export const curatedPlaylists = [
 		title: 'From Blueprints to the Stars: The U.S.S. Ad Astra Story Cinema',
 		ogTitle: 'U.S.S. Ad Astra Story Cinema Movie — The Stardust Engine',
 		ogDescription:
-			'Watch the 5-chapter, 63-page Story Cinema movie tracing U.S.S. Ad Astra from 1986 basement blueprints to Caelum-IV.',
-		subtitle: 'A Five-Chapter Continuous Story Cinema Movie (63 Synchronized Pages • 1986–2016)',
+			'Watch the 5-chapter, 75-page Story Cinema movie tracing U.S.S. Ad Astra from 1986 basement blueprints to Caelum-IV.',
+		subtitle: 'A Five-Chapter Continuous Story Cinema Movie (75 Synchronized Pages • 1986–2016)',
 		curator: "The Stardust Engine (Ryan, Cassidy, Holly, Evan & Tyler)",
 		artistSlug: 'the-stardust-engine',
-		year: '1986–2016 (5 Chapters • 63 Pages • 42 min 9 sec)',
+		year: '1986–2016 (5 Chapters • 75 Pages • 42 min 9 sec)',
 		badge: 'Official 5-Chapter Story Cinema Movie',
 		isStoryCinemaMovie: true,
 		artwork:
@@ -138,7 +138,7 @@ export const curatedPlaylists = [
 				albumSlug: '2007-lost-sounds',
 				trackId: '1-01',
 				chapterShortTitle: 'Blueprints (1986)',
-				actLabel: 'Chapter 1 of 5 • Draft Blueprint (1986 Progress Street Basement • 5 Pages)',
+				actLabel: 'Chapter 1 of 5 • Draft Blueprint (1986 Progress Street Basement • 9 Pages)',
 				chapterTitle: 'Cyanotype Blueprints, Copper Coils & The $1.00 Family Pact',
 				chapterUrl:
 					'https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989',
@@ -151,7 +151,7 @@ export const curatedPlaylists = [
 				albumSlug: '1987-electric-color',
 				trackId: '1-13',
 				chapterShortTitle: 'Draft 1 (X-1 Stardust)',
-				actLabel: 'Chapter 2 of 5 • Draft 1 Sub-Orbital Prototype (X-1 Stardust • 5 Pages)',
+				actLabel: 'Chapter 2 of 5 • Draft 1 Sub-Orbital Prototype (X-1 Stardust • 9 Pages)',
 				chapterTitle: 'Riveted Aluminum, Analog CRTs & Crossing the 100 km Kármán Line',
 				chapterUrl:
 					'https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989',
@@ -164,7 +164,7 @@ export const curatedPlaylists = [
 				albumSlug: '2011-starfield-calibration',
 				trackId: '1-01',
 				chapterShortTitle: 'Draft 2 (X-2 Stardust)',
-				actLabel: 'Chapter 3 of 5 • Draft 2 Orbital & Zero-G Calibration (X-2 Stardust • 5 Pages)',
+				actLabel: 'Chapter 3 of 5 • Draft 2 Orbital & Zero-G Calibration (X-2 Stardust • 9 Pages)',
 				chapterTitle: 'Two-Tone Hull, First 0.00G Cabin Test & Locking Onto Caelum-IV',
 				chapterUrl:
 					'https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions',

@@ -1516,7 +1516,7 @@ export const ARTIST_STORY_CINEMA_SHOWCASES = {
 		defaultSceneIdx: 0,
 		playlistSlug: 'ad-astra-evolution',
 		showcaseTitle: 'From Blueprints to the Stars: The U.S.S. Ad Astra Story Cinema',
-		showcaseBadge: '5-Chapter Story Cinema Movie • 63 Pages • 42:09',
+		showcaseBadge: '5-Chapter Story Cinema Movie • 75 Pages • 42:09',
 		showcaseDescription:
 			"Experience the complete five-chapter starship evolution as one continuous slideshow movie—starting at the very beginning in autumn 1986 around Aunt Martha's Progress Street basement blueprints, climbing through Draft 1 (X-1 Stardust) and Draft 2 (X-2 Stardust), retrofitting the final U.S.S. Ad Astra for Ryan's manual wheelchair in Escape Velocity, and welcoming 65,000 Forger Nation fans aboard the stadium flagship U.S.S. Aethelgard.",
 		pillLabel: 'The Stardust Engine • U.S.S. Ad Astra (5 Chapters)',
