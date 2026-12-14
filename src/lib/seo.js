@@ -650,7 +650,7 @@ export function buildTrackSeoMeta(track, album) {
 	const description = isIndexableRecording
 		? track.hasCustomStageProduction && sceneCount > 1
 			? truncateMeta(
-					`Watch the ${sceneCount}-scene Story Cinema slideshow & play a free sample of ${displayTitle} by ${album.artist}, sing along with lyrics, and stream HD.`,
+					`Watch the ${sceneCount}-scene Story Cinema & play a free sample of ${displayTitle} (${posLabel} on ${album.title}) by ${album.artist}, with synced lyrics.`,
 					155
 				)
 			: truncateMeta(

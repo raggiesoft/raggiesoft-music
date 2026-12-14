@@ -1874,6 +1874,22 @@ function translateDynamicMusicPattern(loc, text) {
 		if (loc === 'cs') return `Ukázka příběhového kina • ${n} scén`;
 		if (loc === 'la') return `Specimen Fabulae Pictae • ${n} scaenae`;
 	}
+	if ((m = /^(\d+)\s+Story Cinema Songs Live$/.exec(text))) {
+		const n = m[1];
+		if (loc === 'x-valdauran') return `${n} cançons en Cinèma del Rècit`;
+		if (loc === 'fr-ca' || loc === 'fr') return `${n} chansons en Cinéma narratif`;
+		if (loc === 'de') return `${n} Story-Kino-Lieder verfügbar`;
+		if (loc === 'cs') return `${n} skladeb v příběhovém kině`;
+		if (loc === 'la') return `${n} carmina Fabulae Pictae`;
+	}
+	if ((m = /^Read\s+(.+)\s+in Book Reader\s*↗$/.exec(text))) {
+		const bk = m[1];
+		if (loc === 'x-valdauran') return `Legir ${bk} dins Book Reader ↗`;
+		if (loc === 'fr-ca' || loc === 'fr') return `Lire ${bk} dans Book Reader ↗`;
+		if (loc === 'de') return `${bk} im Book Reader lesen ↗`;
+		if (loc === 'cs') return `Číst ${bk} v Book Readeru ↗`;
+		if (loc === 'la') return `Lege ${bk} in Book Reader ↗`;
+	}
 
 	// 5. `Quality: <badge>`, `Sound: <preset>`, `Sleep: <N>m`
 	if ((m = /^Quality:\s*(.+)$/.exec(text))) {

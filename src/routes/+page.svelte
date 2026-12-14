@@ -60,21 +60,122 @@
 	let shareModalData = $state(/** @type {any} */ (null));
 	let homeSongQuery = $state('');
 
-	// Default the Home Story Cinema preview to the full-band Albemarle Kids House garage chorus
-	// (`3:52` — Courtney Evans belting into the studio mic alongside Matt, Shiloh, Jessica, and Rachel!).
+	// Featured Story Cinema spotlight picks across all four Story Cinema bands on the roster!
+	// Default index `0` ("The Illusion: Syntax Error") preserves our flagship Crimson Node debut
+	// while letting listeners switch to The Stardust Engine, The Paper Wall, or Mana Canvas in 1 click.
+	const STORY_CINEMA_SPOTLIGHTS = [
+		{
+			artistSlug: 'crimson-node',
+			albumSlug: '2002-crimson-node',
+			fileName: '1-04-the-illusion-syntax-error',
+			defaultSceneIdx: 16,
+			pillLabel: 'Crimson Node • Syntax Error',
+			bookLabel: 'Crimson Node',
+			bookSlug: 'crimson-node'
+		},
+		{
+			artistSlug: 'crimson-node',
+			albumSlug: '2002-crimson-node',
+			fileName: '1-14-the-clearance-protocol',
+			defaultSceneIdx: 2,
+			pillLabel: 'Crimson Node • Clearance Protocol',
+			bookLabel: 'Crimson Node',
+			bookSlug: 'crimson-node'
+		},
+		{
+			artistSlug: 'the-stardust-engine',
+			albumSlug: '1996-ad-astra-single',
+			fileName: '1-01-escape-velocity-ad-astra',
+			defaultSceneIdx: 5,
+			pillLabel: 'The Stardust Engine • Ad Astra (15:33)',
+			bookLabel: 'Escape Velocity: Ad Astra',
+			bookSlug: 'ad-astra'
+		},
+		{
+			artistSlug: 'the-stardust-engine',
+			albumSlug: '2015-reignition',
+			fileName: '1-08-neon-on-the-huckleberry-trail',
+			defaultSceneIdx: 2,
+			pillLabel: 'The Stardust Engine • Huckleberry Trail',
+			bookLabel: 'The Stardust Engine',
+			bookSlug: 'stardust-engine'
+		},
+		{
+			artistSlug: 'the-paper-wall',
+			albumSlug: '2001-static-and-silence-book-2',
+			fileName: '1-05-airside-sanctuary',
+			defaultSceneIdx: 0,
+			pillLabel: 'The Paper Wall • Airside Sanctuary',
+			bookLabel: 'Static & Silence',
+			bookSlug: 'luna-leo'
+		},
+		{
+			artistSlug: 'the-paper-wall',
+			albumSlug: '2003-eleventh-child-book-1',
+			fileName: '1-09-the-anchor-holds-aubries-theme',
+			defaultSceneIdx: 0,
+			pillLabel: "The Paper Wall • Aubrie's Theme",
+			bookLabel: 'The Eleventh Child',
+			bookSlug: 'aubrie'
+		},
+		{
+			artistSlug: 'mana-canvas',
+			albumSlug: '1992-runebreaker-ost',
+			fileName: '1-04-oceas-theme',
+			defaultSceneIdx: 0,
+			pillLabel: "Mana Canvas • Ocea's Theme",
+			bookLabel: 'Runebreaker',
+			bookSlug: 'runebreaker'
+		}
+	];
+
+	let activeSpotlightIdx = $state(0);
 	let showcasePreviewIdx = $state(16);
 
-	// Resolve the Story Cinema Showcase album & track ("The Illusion: Syntax Error" by Crimson Node)
+	let activeSpotlightDef = $derived(
+		STORY_CINEMA_SPOTLIGHTS[activeSpotlightIdx] || STORY_CINEMA_SPOTLIGHTS[0]
+	);
+
+	// Count all playable Story Cinema tracks across the entire catalog for the live showcase badge
+	let totalStoryCinemaTracks = $derived.by(() => {
+		let count = 0;
+		for (const alb of currentCatalog) {
+			for (const tr of alb.tracks || []) {
+				if (Array.isArray(tr.stageMedia) && tr.stageMedia.length > 0) count++;
+			}
+		}
+		return count;
+	});
+
+	/**
+	 * Switches the Home Story Cinema centerpiece to another band's featured slideshow
+	 * and jumps to its signature preview frame.
+	 *
+	 * @param {number} idx
+	 */
+	function selectStoryCinemaSpotlight(idx) {
+		const def = STORY_CINEMA_SPOTLIGHTS[idx];
+		if (!def) return;
+		activeSpotlightIdx = idx;
+		showcasePreviewIdx = def.defaultSceneIdx || 0;
+	}
+
+	// Resolve the active Story Cinema Showcase album & track
 	let showcaseAlbum = $derived(
-		currentCatalog.find((a) => a.artistSlug === 'crimson-node' && a.slug === '2002-crimson-node') ||
+		currentCatalog.find(
+			(a) =>
+				a.artistSlug === activeSpotlightDef.artistSlug && a.slug === activeSpotlightDef.albumSlug
+		) ||
+			currentCatalog.find(
+				(a) => a.artistSlug === 'crimson-node' && a.slug === '2002-crimson-node'
+			) ||
 			currentCatalog[0]
 	);
 
 	let showcaseTrack = $derived(
-		showcaseAlbum?.tracks?.find(
-			(t) =>
-				t.slug === 'the-illusion-syntax-error' || t.fileName === '1-04-the-illusion-syntax-error'
-		) || showcaseAlbum?.tracks?.[0]
+		showcaseAlbum?.tracks?.find((t) => t.fileName === activeSpotlightDef.fileName) ||
+			showcaseAlbum?.tracks?.find((t) => Array.isArray(t.stageMedia) && t.stageMedia.length > 0) ||
+			showcaseAlbum?.tracks?.[0]
 	);
 
 	let showcaseScenes = $derived(
@@ -565,13 +666,46 @@
 	</section>
 
 	<!-- =================================================================== -->
-	<!-- 2. CENTERPIECE HERO: THE ILLUSION: SYNTAX ERROR STORY CINEMA        -->
+	<!-- 2. CENTERPIECE HERO: MULTI-BAND STORY CINEMA SHOWCASE               -->
 	<!-- =================================================================== -->
 	{#if showcaseAlbum && showcaseTrack}
 		<section
 			aria-labelledby="home-story-cinema-showcase-heading"
 			class="relative overflow-hidden rounded-3xl border border-rose-500/35 bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-rose-950/30 p-5 shadow-2xl sm:p-8"
 		>
+			<!-- Multi-Band Story Cinema Switcher Bar -->
+			<div
+				class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4"
+			>
+				<div
+					class="flex flex-wrap items-center gap-1.5"
+					role="tablist"
+					aria-label="Featured Story Cinema Songs"
+				>
+					{#each STORY_CINEMA_SPOTLIGHTS as spot, sIdx (spot.artistSlug + '/' + spot.fileName)}
+						<button
+							type="button"
+							role="tab"
+							aria-selected={activeSpotlightIdx === sIdx}
+							onclick={() => selectStoryCinemaSpotlight(sIdx)}
+							class="rounded-full border px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {activeSpotlightIdx ===
+							sIdx
+								? 'border-rose-400 bg-rose-600 text-white shadow-sm shadow-rose-600/30'
+								: 'border-slate-700/80 bg-slate-950/70 text-slate-300 hover:border-rose-400/50 hover:text-white'}"
+						>
+							{spot.pillLabel}
+						</button>
+					{/each}
+				</div>
+				{#if totalStoryCinemaTracks > 1}
+					<span
+						class="rounded-full border border-rose-500/35 bg-rose-950/50 px-3 py-1 text-[11px] font-bold text-rose-200"
+					>
+						{totalStoryCinemaTracks} Story Cinema Songs Live
+					</span>
+				{/if}
+			</div>
+
 			<div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
 				<!-- Left 7 Columns: Widescreen 16:9 Interactive Story Cinema Frame + 7-Scene Strip -->
 				<div class="space-y-3 lg:col-span-7">
@@ -762,13 +896,20 @@
 							</p>
 						</div>
 
-						<p class="text-sm leading-relaxed text-slate-300">
-							Experience a full widescreen Story Cinema slideshow synchronized beat-for-beat with
-							sing-along lyrics and a live song spectrum meter—pitched and sung on lead vocals by
-							Courtney Evans herself inside the Albemarle County Kids House garage, capturing a raw
-							snapshot of high school from the morning hallway bubble and printed chat logs to Sarah
-							and Shiloh's unbreakable guardian firewall and the redemption that brought Courtney
-							home into the band.
+						<p class="line-clamp-4 text-sm leading-relaxed text-slate-300">
+							{#if activeSpotlightDef.fileName === '1-04-the-illusion-syntax-error'}
+								Experience a full widescreen Story Cinema slideshow synchronized beat-for-beat with
+								sing-along lyrics and a live song spectrum meter—pitched and sung on lead vocals by
+								Courtney Evans herself inside the Albemarle County Kids House garage, capturing a
+								raw snapshot of high school from the morning hallway bubble and printed chat logs to
+								Sarah and Shiloh's unbreakable guardian firewall and the redemption that brought
+								Courtney home into the band.
+							{:else if showcaseTrack.loreNote}
+								{showcaseTrack.loreNote}
+							{:else}
+								Experience a widescreen Story Cinema slideshow synchronized beat-for-beat with
+								sing-along lyrics and direct scene links into RaggieSoft Book Reader.
+							{/if}
 						</p>
 					</div>
 
@@ -836,13 +977,19 @@
 
 						<div class="flex flex-wrap items-center gap-2.5">
 							<a
-								href="https://books.raggiesoft.com/crimson-node"
+								href={activePreviewScene?.bookUrl ||
+									`https://books.raggiesoft.com/${activeSpotlightDef.bookSlug}`}
 								target="_blank"
 								rel="noopener noreferrer"
-								onclick={(e) => handleCompanionPropertyClick(e, 'books', 'crimson-node')}
+								onclick={(e) =>
+									handleCompanionPropertyClick(
+										e,
+										'books',
+										activePreviewScene?.bookSlug || activeSpotlightDef.bookSlug
+									)}
 								class="inline-flex items-center gap-1.5 rounded-xl border border-teal-500/40 bg-teal-950/45 px-3.5 py-2 text-xs font-bold text-teal-200 transition-colors hover:border-teal-400 hover:bg-teal-900/60 hover:text-white"
 							>
-								<span>Read Crimson Node in Book Reader &nearr;</span>
+								<span>Read {activeSpotlightDef.bookLabel} in Book Reader &nearr;</span>
 							</a>
 
 							<StoreButton
