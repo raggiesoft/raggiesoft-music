@@ -20,7 +20,7 @@
 	    the page in Light Mode or Sepia Mode!
 	============================================================================
 -->
-<html lang="en" data-theme="studio" data-color-scheme="dark" data-color-mode="auto">
+<html lang="en-US" data-theme="studio" data-color-scheme="dark" data-color-mode="auto">
 	<head>
 		<!-- UTF-8 character encoding ensures curly quotes, em-dashes, and musical symbols render cleanly -->
 		<meta charset="utf-8" />
@@ -116,41 +116,14 @@
 						root.classList.add('is-pwa-standalone');
 					}
 
-					// 4. Zero-FOUC 9-language `lang` & Valdauràn `notranslate` protection before first paint
-					var locCookie = '';
-					var cParts = (document.cookie || '').split(';');
-					for (var ci = 0; ci < cParts.length; ci++) {
-						var kv = cParts[ci].trim();
-						if (kv.indexOf('rs_valdaura_locale=') === 0) {
-							locCookie = decodeURIComponent(kv.slice(19)).toLowerCase();
-							break;
-						}
-					}
-					var activeLoc =
-						locCookie || (localStorage.getItem('rs_valdaura_locale') || 'en-us').toLowerCase();
-					var langMap = {
-						'en-us': 'en-US',
-						'x-valdauran': 'x-valdauran',
-						'fr-ca': 'fr-CA',
-						'en-gb': 'en-GB',
-						'en-ca': 'en-CA',
-						de: 'de-DE',
-						fr: 'fr-FR',
-						cs: 'cs-CZ',
-						la: 'la'
-					};
-					if (langMap[activeLoc]) {
-						root.setAttribute('lang', langMap[activeLoc]);
-						root.setAttribute('data-site-locale', activeLoc);
-						if (activeLoc === 'x-valdauran') {
-							root.setAttribute('translate', 'no');
-							root.classList.add('notranslate');
-							var nt = document.createElement('meta');
-							nt.setAttribute('name', 'google');
-							nt.setAttribute('content', 'notranslate');
-							document.head.appendChild(nt);
-						}
-					}
+					// 4. Enforce canonical `en-US` document language & expire any legacy `rs_valdaura_locale` cookie
+					root.setAttribute('lang', 'en-US');
+					root.setAttribute('data-site-locale', 'en-us');
+					localStorage.removeItem('rs_valdaura_locale');
+					document.cookie =
+						'rs_valdaura_locale=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+					document.cookie =
+						'rs_valdaura_locale=; Domain=.raggiesoft.com; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure';
 				} catch (e) {}
 			})();
 		</script>
@@ -179,25 +152,26 @@
 		<link href="/_app/immutable/chunks/CXdiNXUl.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DxgbMuMP.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/y1R-HHTJ.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.CQOS3vxr.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.BNzJUVAS.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.BvdxPqqf.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.vYZFxB-K.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/D-gtTDB1.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/ER478PV2.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/kaO1f1GC.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/wHyKocfu.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Dh4rhP2r.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/SDhuZkqL.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Do0B8G5-.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/BS2-Sc7O.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B33anmqa.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/D-GeXQtS.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/Dx6nLhKD.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/DSpch26u.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CLtRgkBq.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/3jdeRmyK.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DXBIyeH6.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/apZ6aNz9.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/hQYJ6f_r.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/4.C7fQClR8.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DX-py0dT.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CT2v3w2Q.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/4.C9xqHlJZ.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CLD3L2jP.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/Dr2-jW9n.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Demwz8Cw.js" rel="modulepreload">
 		<link href="/_app/immutable/assets/VocalPauseDots.B2ggknAn.css" rel="stylesheet">
-		<link href="/_app/immutable/assets/0.ujtLG509.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/0.dGR2X2sC.css" rel="stylesheet">
 
 		<!-- PWA Manifest, Standards-Compliant Web App Meta & Dynamic OS Theme Colors -->
 		<link rel="manifest" href="/manifest.json" />
@@ -1329,16 +1303,16 @@
 			
 			<script>
 				{
-					__sveltekit_69js57 = {
+					__sveltekit_1j69k34 = {
 						base: "",
-						version: "1797268460954"
+						version: "1797270854320"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.D0Wym5zd.js").then(async (kit) => {
-						kit.init(__sveltekit_69js57);
-						const app = await import("/_app/immutable/entry/app.CQOS3vxr.js");
+						kit.init(__sveltekit_1j69k34);
+						const app = await import("/_app/immutable/entry/app.BvdxPqqf.js");
 						kit.start(app, element, {
 							node_ids: [0, 4],
 							data: [null,null],

@@ -2,31 +2,39 @@
 	/**
 	 * @license MIT
 	 * ============================================================================
-	 * src/lib/components/ListeningStageModal.svelte — Full-Screen Story Cinema &
-	 * Sing-Along Listening Stage
+	 * src/lib/components/ListeningStageModal.svelte — Full-Screen Story Cinema,
+	 * True Fullscreen Theater, Screen Wake Lock & Sing-Along Listening Stage
 	 * ============================================================================
-	 * Plain-English Overview (100-Level Svelte 5, Canvas & Multimedia Guide):
+	 * Plain-English Overview (100-Level Svelte 5, Accessibility & Media Guide):
 	 *   What is the Listening Stage?
-	 *     When you press "Sing Along" or "Stage" anywhere in The Listening Room,
-	 *     this component opens a widescreen theater experience uniting music,
-	 *     story artwork (and future video clips!), live audio metering, and lyrics:
-	 *       1. Story Cinema 16:9 Multimedia Slideshow (`stageMedia`):
-	 *          Whenever a song includes timestamped `stageMedia` cues (`kind: 'image'`
-	 *          today, or `kind: 'video'` `<video muted playsinline>` tomorrow!), the
-	 *          left stage automatically morphs into a widescreen 16:9 Story Cinema
-	 *          frame synchronized to `player.currentTime`—showing each scene's date,
-	 *          location kicker, dramatic caption, manual scene stepper, and a 1-click
-	 *          "Read This Scene in Book Reader" link (with a quick toggle to switch
-	 *          between `Story Cinema` and classic `Album Cover` view anytime).
-	 *       2. Live 24-Band Song Spectrum Meter (`<canvas>`):
-	 *          Reads real logarithmic musical frequency bands (`~55 Hz` bass through
-	 *          `~15 kHz` air) from `player.sampleVisualizerBins(...)` at 60 fps.
-	 *          Automatically rests as a calm static arch when paused or when the OS
-	 *          `prefers-reduced-motion: reduce` accessibility setting is active.
-	 *       3. Full Transport Controls (Including Shuffle, Repeat & Favorites) +
-	 *          Auto-Centered Sing-Along Lyrics:
-	 *          Click any lyric line to jump straight to that verse, or cycle Repeat
-	 *          (`Off` -> `Repeat Queue` -> `Repeat 1 Song`) without leaving the Stage!
+	 *     When a listener taps "Story Cinema" or "Sing Along" anywhere in The
+	 *     Listening Room, this component opens an immersive theater uniting music,
+	 *     16:9 synchronized story illustrations (or video clips), live frequency
+	 *     metering, and auto-centered karaoke lyrics:
+	 *
+	 *   Key Capabilities & Accessibility Architecture:
+	 *     1. Background Page Scroll Lock (Desktop & Mobile):
+	 *        Locks `overflow: hidden` on `<html>` and `<body>` while Stage View is
+	 *        open and restores prior scroll settings automatically on close, so
+	 *        tall catalog pages underneath never show a phantom scrollbar.
+	 *     2. Screen Sleep Prevention (Screen Wake Lock API):
+	 *        Requests `navigator.wakeLock.request('screen')` ONLY while Stage View
+	 *        is open AND music is actively playing (`player.isPlaying === true`).
+	 *        The moment playback pauses, finishes, or Stage View closes, the lock
+	 *        is released so phones and laptops sleep normally to save battery.
+	 *     3. True Fullscreen Cinema Mode (`requestFullscreen` + iPhone Theater Mode):
+	 *        Uses the browser Fullscreen API on Desktop, iPad, and Android, and
+	 *        gracefully falls back to an edge-to-edge dark cinema theater canvas
+	 *        on iPhone Safari / Home Screen PWAs—complete with optional live 2-line
+	 *        sing-along subtitles over the bottom of the widescreen frame.
+	 *     4. Video-Player Auto-Hiding Header, Hamburger Menu & Controls (3 Seconds):
+	 *        Shows a clean single-row top header (clear of the iPhone Dynamic
+	 *        Island) with Fullscreen, Hamburger Menu, and Exit buttons plus a
+	 *        sleek bottom playback bar. After 3 seconds of active playback with no
+	 *        pointer or keyboard activity, both bars slide smoothly out of view so
+	 *        the slideshow and lyrics shine—reappearing immediately on any tap,
+	 *        mouse movement, click, or keypress (with an optional "Keep Controls
+	 *        on Screen" toggle in the menu and full keyboard/screen-reader access).
 	 * ============================================================================
 	 */
 
@@ -40,31 +48,253 @@
 	import { musicI18n } from '#lib/i18n.svelte.js';
 	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
 
-	// Active right-hand pane mode inside the stage (`'lyrics'` or `'story'`)
+	// How long (in milliseconds) active playback waits without input before sliding
+	// the top header and bottom playback bars smoothly out of view.
+	const AUTO_HIDE_DELAY_MS = 3000;
+
+	// Active content tab inside the lyrics/story pane (`'lyrics'` or `'story'`)
 	let stagePane = $state(/** @type {'lyrics' | 'story'} */ ('lyrics'));
-	// Stage visual layout mode:
-	// - `'theater'`: Cinema Focus (16:9 image/video front & center, compact side lyrics rail — music-video ready!)
-	// - `'cinema'`: Split Stage (50/50 balanced 16:9 Story Cinema + large sing-along lyrics)
-	// - `'cover'`: Classic 1:1 Album Cover + large sing-along lyrics
+
+	// Desktop/Stage visual mode:
+	// - `'theater'`: Cinema Focus (16:9 front & center, side lyrics on desktop)
+	// - `'cinema'`: Split Stage (balanced 50/50 16:9 Story Cinema + large lyrics on desktop)
+	// - `'cover'`: Classic 1:1 Album Cover + large lyrics
 	let visualMode = $state(/** @type {'theater' | 'cinema' | 'cover'} */ ('theater'));
-	// Optional manual scene override (`null` = auto-follow song playback timestamps!)
+
+	// Optional manual scene preview index (`null` = follow song timestamps automatically)
 	let manualSlideOverrideIdx = $state(/** @type {number | null} */ (null));
 	let lastTrackIdForSlides = '';
 
+	// Fullscreen, Hamburger Menu, Subtitle Overlay & Auto-Hide Chrome State
+	let isNativeFullscreen = $state(false);
+	let isPseudoFullscreen = $state(false);
+	let isFullscreenMode = $derived(isNativeFullscreen || isPseudoFullscreen);
+	let showFullscreenSubtitles = $state(true);
+	let isStageMenuOpen = $state(false);
+	let controlsVisible = $state(true);
+	let pinControlsVisible = $state(false);
+	let isChromeFocused = $state(false);
+	let isPointerHoveringChrome = $state(false);
+	let isScrubbingStage = $state(false);
+	let isScreenWakeLocked = $state(false);
+	let isCompactLandscape = $state(false);
+
+	// DOM element references for focus management, fullscreen, scrolling, and spectrum canvas
+	let stageRootEl = $state(/** @type {HTMLElement | null} */ (null));
+	let stageMenuBtnEl = $state(/** @type {HTMLButtonElement | null} */ (null));
+	let stageExitBtnEl = $state(/** @type {HTMLButtonElement | null} */ (null));
+	let stageMenuDrawerEl = $state(/** @type {HTMLElement | null} */ (null));
+	let stageMenuCloseBtnEl = $state(/** @type {HTMLButtonElement | null} */ (null));
 	let stageLyricsEl = $state(/** @type {HTMLElement | null} */ (null));
 	let sceneTimelineStripEl = $state(/** @type {HTMLElement | null} */ (null));
 	let visualizerCanvas = $state(/** @type {HTMLCanvasElement | null} */ (null));
+
 	let prefersReducedMotion = $state(false);
 	let lastScrolledTimelineId = '';
 
-	// Non-reactive browser History / Address-Bar sync trackers so opening Stage View from
-	// `/` (Home), `/discography`, `/playlists`, or `/radio` immediately reflects the active
-	// song's canonical `?stage=1` URL in the browser address bar (and restores the underlying
-	// page URL cleanly on "Exit Stage", `Escape`, or the browser Back button!).
+	// Internal timers & non-reactive lifecycle trackers
+	/** @type {ReturnType<typeof setTimeout> | null} */
+	let autoHideTimer = null;
+	let lastMouseX = -1;
+	let lastMouseY = -1;
+	/** @type {HTMLElement | null} */
+	let previousFocusedElement = null;
+	let wasStageOpenForFocus = false;
+
+	// Browser URL address-bar synchronization trackers (`?stage=1`)
 	let wasStageOpenForUrl = false;
 	let preStageReturnUrl = '';
 	let didPushStageHistoryEntry = false;
 	let closingStageFromPopstate = false;
+
+	// Controls remain visible whenever paused, menu is open, pinned by user,
+	// hovered by mouse, focused via keyboard, or actively scrubbing.
+	let effectiveControlsVisible = $derived(
+		controlsVisible ||
+			pinControlsVisible ||
+			!player.isPlaying ||
+			isStageMenuOpen ||
+			isChromeFocused ||
+			isPointerHoveringChrome ||
+			isScrubbingStage
+	);
+
+	/**
+	 * Clears any pending 3-second auto-hide timer.
+	 */
+	function clearAutoHideTimer() {
+		if (autoHideTimer !== null) {
+			clearTimeout(autoHideTimer);
+			autoHideTimer = null;
+		}
+	}
+
+	/**
+	 * Schedules the top header and bottom playback bar to slide out of view after
+	 * 3 seconds of uninterrupted playback.
+	 */
+	function scheduleAutoHide() {
+		clearAutoHideTimer();
+		if (
+			!player.isStageOpen ||
+			!player.isPlaying ||
+			pinControlsVisible ||
+			isStageMenuOpen ||
+			isChromeFocused ||
+			isPointerHoveringChrome ||
+			isScrubbingStage
+		) {
+			return;
+		}
+		autoHideTimer = setTimeout(() => {
+			if (
+				player.isStageOpen &&
+				player.isPlaying &&
+				!pinControlsVisible &&
+				!isStageMenuOpen &&
+				!isChromeFocused &&
+				!isPointerHoveringChrome &&
+				!isScrubbingStage
+			) {
+				controlsVisible = false;
+			}
+		}, AUTO_HIDE_DELAY_MS);
+	}
+
+	/**
+	 * Reveals the top header and bottom playback bar immediately and restarts
+	 * the 3-second inactivity countdown.
+	 */
+	function wakeStageControls() {
+		controlsVisible = true;
+		scheduleAutoHide();
+	}
+
+	/**
+	 * Toggles the "Keep Controls on Screen" preference and saves it privately in the browser.
+	 */
+	function togglePinControlsVisible() {
+		pinControlsVisible = !pinControlsVisible;
+		if (pinControlsVisible) {
+			controlsVisible = true;
+			clearAutoHideTimer();
+		} else {
+			scheduleAutoHide();
+		}
+		if (typeof window !== 'undefined') {
+			try {
+				localStorage.setItem('rs_music_stage_pin_controls', pinControlsVisible ? '1' : '0');
+			} catch {
+				// Ignore storage quota errors
+			}
+		}
+	}
+
+	/**
+	 * Toggles live karaoke subtitles in Fullscreen Cinema Mode and persists preference.
+	 */
+	function toggleFullscreenSubtitles() {
+		showFullscreenSubtitles = !showFullscreenSubtitles;
+		wakeStageControls();
+		if (typeof window !== 'undefined') {
+			try {
+				localStorage.setItem('rs_music_stage_subtitles', showFullscreenSubtitles ? '1' : '0');
+			} catch {
+				// Ignore storage quota errors
+			}
+		}
+	}
+
+	/**
+	 * Opens or closes the Stage Hamburger Menu with accessible focus handoff.
+	 * @param {boolean} [forceState]
+	 */
+	function toggleStageMenu(forceState) {
+		const next = typeof forceState === 'boolean' ? forceState : !isStageMenuOpen;
+		isStageMenuOpen = next;
+		if (next) {
+			controlsVisible = true;
+			clearAutoHideTimer();
+			tick().then(() => {
+				stageMenuCloseBtnEl?.focus({ preventScroll: true });
+			});
+		} else {
+			scheduleAutoHide();
+			tick().then(() => {
+				stageMenuBtnEl?.focus({ preventScroll: true });
+			});
+		}
+	}
+
+	/**
+	 * Enters or exits Fullscreen Cinema Mode:
+	 *   - Uses the native browser Fullscreen API (`requestFullscreen`) on Desktop, iPad, and Android.
+	 *   - Falls back cleanly to edge-to-edge dark Cinema Theater mode on iPhone Safari / Home Screen PWAs
+	 *     where iOS restricts `div.requestFullscreen()`.
+	 */
+	async function toggleStageFullscreen() {
+		if (typeof document === 'undefined') return;
+		wakeStageControls();
+
+		const docAny = /** @type {any} */ (document);
+		const activeFsEl = document.fullscreenElement || docAny.webkitFullscreenElement || null;
+
+		if (activeFsEl || isPseudoFullscreen) {
+			isPseudoFullscreen = false;
+			if (activeFsEl) {
+				try {
+					if (document.exitFullscreen) {
+						await document.exitFullscreen();
+					} else if (typeof docAny.webkitExitFullscreen === 'function') {
+						docAny.webkitExitFullscreen();
+					}
+				} catch {
+					// Ignore fullscreen exit errors
+				}
+			}
+			return;
+		}
+
+		const elAny = /** @type {any} */ (stageRootEl);
+		if (elAny && (elAny.requestFullscreen || elAny.webkitRequestFullscreen)) {
+			try {
+				if (elAny.requestFullscreen) {
+					await elAny.requestFullscreen();
+				} else {
+					elAny.webkitRequestFullscreen();
+				}
+				return;
+			} catch {
+				// Fall through to iPhone / restricted-WebView immersive theater fullscreen
+			}
+		}
+
+		isPseudoFullscreen = true;
+	}
+
+	/**
+	 * Exits Stage View cleanly (dropping native Fullscreen first if active).
+	 */
+	function closeListeningStage() {
+		isStageMenuOpen = false;
+		isPseudoFullscreen = false;
+		if (typeof document !== 'undefined') {
+			const docAny = /** @type {any} */ (document);
+			const activeFsEl = document.fullscreenElement || docAny.webkitFullscreenElement || null;
+			if (activeFsEl) {
+				try {
+					if (document.exitFullscreen) {
+						void document.exitFullscreen().catch(() => {});
+					} else if (typeof docAny.webkitExitFullscreen === 'function') {
+						docAny.webkitExitFullscreen();
+					}
+				} catch {
+					// Ignore exit error
+				}
+			}
+		}
+		player.toggleStage(false);
+	}
 
 	/**
 	 * Resolves the active song's canonical path (`/[artist]/[album]/[track]`), or `''` if unavailable.
@@ -87,10 +317,7 @@
 	}
 
 	/**
-	 * Safely updates the browser address bar via SvelteKit's router history helpers
-	 * (falling back to `window.history` if called before client router hydration completes)
-	 * with zero full-page reload and zero audio playback interruption.
-	 *
+	 * Updates the browser address bar without triggering a page reload or interrupting audio.
 	 * @param {'push' | 'replace'} mode
 	 * @param {string} targetUrl
 	 */
@@ -119,7 +346,7 @@
 		});
 	}
 
-	// Keep the browser's URL address bar synchronized with Stage View open/close and Next/Prev track changes!
+	// EFFECT A: Synchronize browser URL address bar (`?stage=1`) on open, close, and track change
 	$effect(() => {
 		if (typeof window === 'undefined') return;
 		const isOpen = player.isStageOpen;
@@ -136,8 +363,6 @@
 			if (!wasStageOpenForUrl) {
 				wasStageOpenForUrl = true;
 				if (curPath === normTrackPath && hasStageParam) {
-					// Visitor arrived directly via a `?stage=1` (or `&scene=N`) link: preserve query params,
-					// and strip `?stage=1` to the clean Song Page URL if they later click "Exit Stage".
 					preStageReturnUrl = canonicalTrackPath;
 					didPushStageHistoryEntry = false;
 				} else {
@@ -147,7 +372,6 @@
 					syncBrowserAddressBar('push', `${canonicalTrackPath}?stage=1`);
 				}
 			} else if (curPath !== normTrackPath || !hasStageParam) {
-				// Listener skipped to Next / Prev song while inside Stage View: update URL in place!
 				syncBrowserAddressBar('replace', `${canonicalTrackPath}?stage=1`);
 			}
 		} else if (!isOpen && wasStageOpenForUrl) {
@@ -167,7 +391,7 @@
 		}
 	});
 
-	// Close Stage View cleanly when the listener presses the browser's Back button after opening Stage View
+	// EFFECT B: Close Stage View cleanly when the listener presses the browser Back button
 	$effect(() => {
 		if (typeof window === 'undefined') return;
 		const onPopState = () => {
@@ -177,11 +401,165 @@
 				window.location.hash.toLowerCase() === '#stage';
 			if (!hasStageParam) {
 				closingStageFromPopstate = true;
-				player.toggleStage(false);
+				closeListeningStage();
 			}
 		};
 		window.addEventListener('popstate', onPopState);
 		return () => window.removeEventListener('popstate', onPopState);
+	});
+
+	// EFFECT C: Lock background `<html>` and `<body>` scrolling whenever Stage View is open
+	// so tall catalog pages behind the Stage never display or scroll a phantom scrollbar!
+	$effect(() => {
+		if (typeof document === 'undefined' || !player.isStageOpen) return;
+		const htmlEl = document.documentElement;
+		const bodyEl = document.body;
+		const prevHtmlOverflow = htmlEl.style.overflow;
+		const prevHtmlOverscroll = htmlEl.style.overscrollBehavior;
+		const prevBodyOverflow = bodyEl.style.overflow;
+
+		htmlEl.style.overflow = 'hidden';
+		htmlEl.style.overscrollBehavior = 'none';
+		bodyEl.style.overflow = 'hidden';
+
+		return () => {
+			htmlEl.style.overflow = prevHtmlOverflow;
+			htmlEl.style.overscrollBehavior = prevHtmlOverscroll;
+			bodyEl.style.overflow = prevBodyOverflow;
+		};
+	});
+
+	// EFFECT D: Modal Focus Handoff & Restoration + Auto-Hide Reset on Open/Close
+	$effect(() => {
+		if (typeof document === 'undefined') return;
+		if (player.isStageOpen && !wasStageOpenForFocus) {
+			wasStageOpenForFocus = true;
+			previousFocusedElement =
+				document.activeElement instanceof HTMLElement ? document.activeElement : null;
+			controlsVisible = true;
+			isStageMenuOpen = false;
+			tick().then(() => {
+				stageExitBtnEl?.focus({ preventScroll: true });
+				scheduleAutoHide();
+			});
+		} else if (!player.isStageOpen && wasStageOpenForFocus) {
+			wasStageOpenForFocus = false;
+			isStageMenuOpen = false;
+			isPseudoFullscreen = false;
+			isChromeFocused = false;
+			isPointerHoveringChrome = false;
+			clearAutoHideTimer();
+			const toRestore = previousFocusedElement;
+			previousFocusedElement = null;
+			if (toRestore && typeof toRestore.focus === 'function') {
+				tick().then(() => {
+					try {
+						toRestore.focus({ preventScroll: true });
+					} catch {
+						// Ignore detached node focus errors
+					}
+				});
+			}
+		}
+	});
+
+	// EFFECT E: Restart or pause the 3-second auto-hide timer whenever play/pause or menu states change
+	$effect(() => {
+		const isOpen = player.isStageOpen;
+		const playing = player.isPlaying;
+		const menuOpen = isStageMenuOpen;
+		const pinned = pinControlsVisible;
+		const focused = isChromeFocused;
+		const hovered = isPointerHoveringChrome;
+		const scrubbing = isScrubbingStage;
+
+		if (!isOpen) {
+			clearAutoHideTimer();
+			return;
+		}
+		if (!playing || menuOpen || pinned || focused || hovered || scrubbing) {
+			controlsVisible = true;
+			clearAutoHideTimer();
+		} else {
+			scheduleAutoHide();
+		}
+		return () => clearAutoHideTimer();
+	});
+
+	// EFFECT F: Track native OS Fullscreen state (`fullscreenchange` / `webkitfullscreenchange`)
+	$effect(() => {
+		if (typeof document === 'undefined') return;
+		const syncFs = () => {
+			const docAny = /** @type {any} */ (document);
+			const activeFsEl = document.fullscreenElement || docAny.webkitFullscreenElement || null;
+			isNativeFullscreen = Boolean(activeFsEl);
+			wakeStageControls();
+		};
+		document.addEventListener('fullscreenchange', syncFs);
+		document.addEventListener('webkitfullscreenchange', syncFs);
+		return () => {
+			document.removeEventListener('fullscreenchange', syncFs);
+			document.removeEventListener('webkitfullscreenchange', syncFs);
+		};
+	});
+
+	// EFFECT G: Screen Wake Lock API (`navigator.wakeLock.request('screen')`)
+	// Keeps the phone, tablet, or computer screen from dimming or locking ONLY while
+	// Stage View is open AND playback is actively running—just like YouTube video playback!
+	$effect(() => {
+		if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
+		const shouldHoldWakeLock = player.isStageOpen && player.isPlaying;
+		const navAny = /** @type {any} */ (navigator);
+		if (!shouldHoldWakeLock || !navAny.wakeLock?.request) {
+			isScreenWakeLocked = false;
+			return;
+		}
+
+		let cancelled = false;
+		/** @type {any} */
+		let sentinel = null;
+
+		const acquireWakeLock = async () => {
+			if (cancelled || sentinel || document.visibilityState !== 'visible') return;
+			try {
+				const lock = await navAny.wakeLock.request('screen');
+				if (cancelled) {
+					await lock.release().catch(() => {});
+					return;
+				}
+				sentinel = lock;
+				isScreenWakeLocked = true;
+				lock.addEventListener('release', () => {
+					if (sentinel === lock) {
+						sentinel = null;
+						isScreenWakeLocked = false;
+					}
+				});
+			} catch {
+				// Gracefully ignore when browser denies wake lock (e.g. Low Power Mode on battery-saver OS)
+				isScreenWakeLocked = false;
+			}
+		};
+
+		const handleVisibilityChange = () => {
+			if (!cancelled && document.visibilityState === 'visible') {
+				void acquireWakeLock();
+			}
+		};
+
+		void acquireWakeLock();
+		document.addEventListener('visibilitychange', handleVisibilityChange);
+
+		return () => {
+			cancelled = true;
+			document.removeEventListener('visibilitychange', handleVisibilityChange);
+			isScreenWakeLocked = false;
+			if (sentinel) {
+				const toRelease = sentinel;
+				sentinel = null;
+				void toRelease.release().catch(() => {});
+			}
+		};
 	});
 
 	/**
@@ -190,6 +568,7 @@
 	 */
 	function setStageVisualMode(mode) {
 		visualMode = mode;
+		wakeStageControls();
 		if (typeof window !== 'undefined') {
 			try {
 				localStorage.setItem('rs_music_stage_visual_mode', mode);
@@ -199,16 +578,19 @@
 		}
 	}
 
-	// Restore saved Stage layout preference once in browser
+	// Restore saved Stage preferences (`visualMode`, `pinControlsVisible`, `showFullscreenSubtitles`)
 	$effect(() => {
 		if (typeof window === 'undefined') return;
 		try {
-			const saved = localStorage.getItem('rs_music_stage_visual_mode');
-			if (saved === 'theater' || saved === 'cinema' || saved === 'cover') {
-				visualMode = saved;
+			const savedMode = localStorage.getItem('rs_music_stage_visual_mode');
+			if (savedMode === 'theater' || savedMode === 'cinema' || savedMode === 'cover') {
+				visualMode = savedMode;
 			}
+			pinControlsVisible = localStorage.getItem('rs_music_stage_pin_controls') === '1';
+			const savedSubs = localStorage.getItem('rs_music_stage_subtitles');
+			if (savedSubs === '0') showFullscreenSubtitles = false;
 		} catch {
-			// Default remains 'theater' (Cinema Focus)
+			// Defaults remain active
 		}
 	});
 
@@ -240,7 +622,7 @@
 		Array.isArray(player.currentTrack?.stageMedia) ? player.currentTrack.stageMedia : []
 	);
 
-	// Eagerly warm and decode every Story Cinema plate as soon as a song loads or Stage opens
+	// Eagerly preload and decode Story Cinema plates when Stage opens or song changes
 	$effect(() => {
 		if (stageMediaCues.length > 0) {
 			player.precacheStageMedia(stageMediaCues);
@@ -282,11 +664,6 @@
 	);
 	let isCinemaFocusMode = $derived(hasStoryCinema && visualMode === 'theater');
 
-	/**
-	 * Alternating default camera movements used when a Story Cinema cue does not specify
-	 * an explicit `slide.motion` preset—ensuring consecutive scenes naturally vary their
-	 * camera direction instead of drifting along the exact same vector every time.
-	 */
 	const FALLBACK_STAGE_MOTION_CYCLE = [
 		'push-in',
 		'pan-right',
@@ -297,10 +674,7 @@
 	];
 
 	/**
-	 * Maps a Story Cinema cue's optional `motion` field (such as `'climb'` during rocket
-	 * liftoff, `'float'` in zero gravity, or `'descend'` on planetary re-entry) to its
-	 * GPU-accelerated CSS `@keyframes` class defined at the bottom of this component.
-	 *
+	 * Maps a Story Cinema cue's `motion` field to its GPU-accelerated CSS `@keyframes` class.
 	 * @param {Record<string, any> | null | undefined} slide
 	 * @param {number} sIdx
 	 * @returns {string}
@@ -323,10 +697,10 @@
 		return `er-stage-motion-${preset}`;
 	}
 
-	// Keep the active timestamp pill centered in the horizontal scene strip during 15+ scene showcases
+	// Keep the active timestamp pill centered in the horizontal scene strip
 	$effect(() => {
 		const idx = activeSlideIdx;
-		if (idx < 0 || !sceneTimelineStripEl) return;
+		if (idx < 0 || !sceneTimelineStripEl || isFullscreenMode) return;
 		const pill = /** @type {HTMLElement | null} */ (
 			sceneTimelineStripEl.querySelector(`[data-stage-scene-pill="${idx}"]`)
 		);
@@ -349,6 +723,7 @@
 		if (stageMediaCues.length <= 1) return;
 		const base = activeSlideIdx >= 0 ? activeSlideIdx : 0;
 		manualSlideOverrideIdx = (base + delta + stageMediaCues.length) % stageMediaCues.length;
+		wakeStageControls();
 	}
 
 	/**
@@ -363,9 +738,9 @@
 		if (!player.isPlaying) {
 			player.play();
 		}
+		wakeStageControls();
 	}
 
-	// Resolve companion Ocean View Archives novel for the active track
 	let companionNovel = $derived(
 		player.currentTrack?.id ? getCompanionNovelInfo(player.currentTrack) : null
 	);
@@ -384,10 +759,8 @@
 	);
 
 	/**
-	 * Hands off a chapter scene link natively to Windows `BookReader.exe` via WebView2
-	 * Named Pipes when running inside `ListeningRoom.exe`, or opens `books.raggiesoft.com`
-	 * cleanly in a browser tab.
-	 *
+	 * Hands off a chapter scene link natively to desktop `BookReader` when running inside
+	 * WebView2, or opens `books.raggiesoft.com` cleanly in a browser tab.
 	 * @param {MouseEvent} event
 	 * @param {string} [bookSlug]
 	 */
@@ -400,22 +773,52 @@
 		}
 	}
 
-	// EFFECT 1: Observe OS `prefers-reduced-motion` accessibility preference
+	/**
+	 * Opens the Share dialog for the current song/scene (exiting native OS fullscreen first
+	 * if active so the app-level Share modal renders cleanly above Stage View).
+	 */
+	async function openStageShareDialog() {
+		isStageMenuOpen = false;
+		if (typeof document !== 'undefined' && document.fullscreenElement) {
+			try {
+				await document.exitFullscreen();
+			} catch {
+				// Ignore fullscreen exit errors
+			}
+		}
+		shareManager.openForTrack(player.currentTrack, undefined, {
+			preferStage: true,
+			activeSceneNumber: hasStoryCinema && activeSlideIdx >= 0 ? activeSlideIdx + 1 : null,
+			activeTimestampSeconds: player.currentTime >= 3 ? Math.floor(player.currentTime) : null
+		});
+	}
+
+	// EFFECT 1: Observe OS `prefers-reduced-motion` and compact landscape phone orientation
 	$effect(() => {
 		if (typeof window === 'undefined' || !window.matchMedia) return;
-		const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-		prefersReducedMotion = mq.matches;
-		const onChange = (/** @type {MediaQueryListEvent} */ e) => {
+		const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const landscapeMq = window.matchMedia('(max-height: 520px) and (orientation: landscape)');
+		prefersReducedMotion = motionMq.matches;
+		isCompactLandscape = landscapeMq.matches;
+
+		const onMotion = (/** @type {MediaQueryListEvent} */ e) => {
 			prefersReducedMotion = e.matches;
 		};
-		mq.addEventListener('change', onChange);
-		return () => mq.removeEventListener('change', onChange);
+		const onLandscape = (/** @type {MediaQueryListEvent} */ e) => {
+			isCompactLandscape = e.matches;
+		};
+
+		motionMq.addEventListener('change', onMotion);
+		landscapeMq.addEventListener('change', onLandscape);
+		return () => {
+			motionMq.removeEventListener('change', onMotion);
+			landscapeMq.removeEventListener('change', onLandscape);
+		};
 	});
 
-	// EFFECT 2: Smoothly center the active karaoke lyric line (or Apple Music `. .. ...`
-	// vocal-pause row during instrumental sections!) inside `stageLyricsEl`.
+	// EFFECT 2: Auto-center the active sing-along lyric line inside `stageLyricsEl`
 	$effect(() => {
-		if (!player.isStageOpen || stagePane !== 'lyrics' || !stageLyricsEl) {
+		if (!player.isStageOpen || isFullscreenMode || stagePane !== 'lyrics' || !stageLyricsEl) {
 			lastScrolledTimelineId = '';
 			return;
 		}
@@ -443,7 +846,7 @@
 		}
 	});
 
-	// EFFECT 3: Draw real 24-band song spectrum visualizer when Stage is open
+	// EFFECT 3: Draw real 24-band song spectrum visualizer when Stage transport bar is mounted
 	$effect(() => {
 		if (!player.isStageOpen || !visualizerCanvas || typeof window === 'undefined') {
 			return;
@@ -462,35 +865,33 @@
 			const h = canvas.height;
 			ctx.clearRect(0, 0, w, h);
 
-			const gap = 4;
-			const barWidth = Math.max(3, (w - gap * (barCount - 1)) / barCount);
+			const gap = 3;
+			const barWidth = Math.max(2.5, (w - gap * (barCount - 1)) / barCount);
 			const hasLiveBins = !prefersReducedMotion && player.sampleVisualizerBins(bins);
 			phase += 0.045;
 
 			for (let i = 0; i < barCount; i++) {
 				let ratio;
 				if (prefersReducedMotion || !player.isPlaying) {
-					// Calm static studio horizon arch when paused or Reduce Motion is enabled
 					const centerDist = Math.abs(i - (barCount - 1) / 2) / (barCount / 2);
-					ratio = 0.16 + (1 - centerDist) * 0.24;
+					ratio = 0.18 + (1 - centerDist) * 0.24;
 				} else if (hasLiveBins) {
-					ratio = Math.max(0.1, (bins[i] || 0) / 255);
+					ratio = Math.max(0.12, (bins[i] || 0) / 255);
 				} else {
-					// Fallback only for external third-party streams without CORS headers
 					ratio =
 						0.22 + 0.32 * Math.sin(phase + i * 0.42) * Math.cos(phase * 0.65 - i * 0.19) + 0.18;
 				}
 
-				const barHeight = Math.max(5, Math.min(h - 4, ratio * (h - 6)));
+				const barHeight = Math.max(4, Math.min(h - 2, ratio * (h - 4)));
 				const x = i * (barWidth + gap);
 				const y = h - barHeight;
 
 				const grad = ctx.createLinearGradient(0, y, 0, h);
-				grad.addColorStop(0, 'rgba(96, 165, 250, 0.94)');
-				grad.addColorStop(1, 'rgba(59, 130, 246, 0.28)');
+				grad.addColorStop(0, 'rgba(96, 165, 250, 0.96)');
+				grad.addColorStop(1, 'rgba(59, 130, 246, 0.34)');
 				ctx.fillStyle = grad;
 				ctx.beginPath();
-				ctx.roundRect(x, y, barWidth, barHeight, 3);
+				ctx.roundRect(x, y, barWidth, barHeight, 2.5);
 				ctx.fill();
 			}
 
@@ -506,480 +907,1131 @@
 	});
 
 	/**
-	 * Closes the Listening Stage on `Escape`, or steps Story Cinema scenes with `[` / `]`.
+	 * Returns visible, enabled focusable elements within `container` for modal focus trapping.
+	 * @param {HTMLElement | null} container
+	 * @returns {HTMLElement[]}
+	 */
+	function collectFocusableElements(container) {
+		if (!container) return [];
+		const nodes = container.querySelectorAll(
+			'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+		);
+		/** @type {HTMLElement[]} */
+		const list = [];
+		for (const node of nodes) {
+			if (!(node instanceof HTMLElement)) continue;
+			if (node.closest('[inert]')) continue;
+			const style = window.getComputedStyle(node);
+			if (style.display === 'none' || style.visibility === 'hidden') continue;
+			list.push(node);
+		}
+		return list;
+	}
+
+	/**
+	 * Handles keyboard accessibility across Stage View:
+	 *   - Wakes auto-hidden controls immediately on any keypress so focus is always visible.
+	 *   - Traps `Tab` / `Shift+Tab` inside the Stage modal (or open Hamburger drawer).
+	 *   - `Escape` closes the Hamburger menu first, exits Fullscreen second, or closes Stage View.
+	 *   - `F` toggles Fullscreen, `C` toggles Fullscreen Subtitles, `[` / `]` step scenes.
+	 *
 	 * @param {KeyboardEvent} e
 	 */
 	function handleStageKeydown(e) {
 		if (!player.isStageOpen) return;
+
+		// Wake controls immediately before focus moves so keyboard users never see invisible focus
+		if (!controlsVisible) {
+			controlsVisible = true;
+		}
+		scheduleAutoHide();
+
 		if (e.key === 'Escape') {
 			e.preventDefault();
-			player.toggleStage(false);
+			if (isStageMenuOpen) {
+				toggleStageMenu(false);
+				return;
+			}
+			if (isPseudoFullscreen) {
+				isPseudoFullscreen = false;
+				return;
+			}
+			closeListeningStage();
+			return;
 		}
+
+		if (e.key === 'Tab') {
+			const trapScope = isStageMenuOpen && stageMenuDrawerEl ? stageMenuDrawerEl : stageRootEl;
+			const focusables = collectFocusableElements(trapScope);
+			if (focusables.length > 0) {
+				const first = focusables[0];
+				const last = focusables[focusables.length - 1];
+				const active = document.activeElement;
+				if (e.shiftKey) {
+					if (active === first || !trapScope?.contains(active)) {
+						e.preventDefault();
+						last.focus();
+					}
+				} else if (active === last || !trapScope?.contains(active)) {
+					e.preventDefault();
+					first.focus();
+				}
+			}
+			return;
+		}
+
+		// Ignore single-letter shortcuts if typing inside a form input
+		const targetTag = e.target instanceof HTMLElement ? e.target.tagName.toLowerCase() : '';
+		if (targetTag === 'input' || targetTag === 'textarea' || targetTag === 'select') {
+			return;
+		}
+		if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+		if (e.key === 'f' || e.key === 'F') {
+			e.preventDefault();
+			void toggleStageFullscreen();
+		} else if ((e.key === 'c' || e.key === 'C') && isFullscreenMode) {
+			e.preventDefault();
+			toggleFullscreenSubtitles();
+		} else if (e.key === '[' && stageMediaCues.length > 1) {
+			e.preventDefault();
+			stepCinemaSlide(-1);
+		} else if (e.key === ']' && stageMediaCues.length > 1) {
+			e.preventDefault();
+			stepCinemaSlide(1);
+		}
+	}
+
+	/**
+	 * Wakes controls on genuine desktop mouse movement (> 4px delta so micro-jitter never blocks auto-hide).
+	 * Touch devices toggle/wake via explicit tap (`handleStageSurfaceClick`) so touch events never conflict!
+	 * @param {PointerEvent} e
+	 */
+	function handleStagePointerMove(e) {
+		if (e.pointerType !== 'mouse') return;
+		const dx = e.clientX - lastMouseX;
+		const dy = e.clientY - lastMouseY;
+		if (lastMouseX >= 0 && Math.hypot(dx, dy) < 4) return;
+		lastMouseX = e.clientX;
+		lastMouseY = e.clientY;
+		wakeStageControls();
+	}
+
+	/**
+	 * Video-player tap/click handler on non-button Stage surfaces (e.g., the 16:9 artwork frame):
+	 *   - If controls are hidden, tapping wakes them immediately for 3 seconds.
+	 *   - If controls are visible and music is actively playing, tapping empty artwork dismisses
+	 *     the overlay bars right away (just like YouTube & Apple TV).
+	 * @param {MouseEvent} e
+	 */
+	function handleCinemaFrameSurfaceClick(e) {
+		const target = /** @type {HTMLElement | null} */ (e.target);
+		if (target?.closest('button, a, input, [role="tab"]')) {
+			wakeStageControls();
+			return;
+		}
+		if (!effectiveControlsVisible) {
+			wakeStageControls();
+		} else if (player.isPlaying && !pinControlsVisible && !isStageMenuOpen) {
+			clearAutoHideTimer();
+			controlsVisible = false;
+		}
+	}
+
+	/**
+	 * Wakes controls if the listener taps anywhere on the Stage container while controls are hidden.
+	 * @param {MouseEvent} e
+	 */
+	function handleStageBackgroundClick(e) {
+		if (!effectiveControlsVisible) {
+			const target = /** @type {HTMLElement | null} */ (e.target);
+			if (!target?.closest('[data-cinema-tap-toggle]')) {
+				wakeStageControls();
+			}
+		}
+	}
+
+	/**
+	 * Tracks whether keyboard focus currently sits inside the top header or bottom transport bar
+	 * so auto-hide NEVER slides a bar away from under an active keyboard focus ring!
+	 * @param {FocusEvent} e
+	 */
+	function handleChromeFocusIn(e) {
+		if (e.currentTarget instanceof HTMLElement) {
+			isChromeFocused = true;
+			controlsVisible = true;
+			clearAutoHideTimer();
+		}
+	}
+
+	/**
+	 * Clears `isChromeFocused` when focus leaves the floating chrome bars.
+	 * @param {FocusEvent} e
+	 */
+	function handleChromeFocusOut(e) {
+		const bar = e.currentTarget;
+		const next = e.relatedTarget;
+		if (bar instanceof HTMLElement && next instanceof Node && bar.contains(next)) {
+			return;
+		}
+		isChromeFocused = false;
+		scheduleAutoHide();
 	}
 </script>
 
 <svelte:window onkeydown={handleStageKeydown} />
 
 {#if player.isStageOpen}
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<div
-		class="fixed inset-0 z-[1100] flex flex-col overflow-hidden bg-slate-950/98 text-slate-100 backdrop-blur-xl"
+		bind:this={stageRootEl}
+		tabindex="-1"
+		onpointermove={handleStagePointerMove}
+		onclick={handleStageBackgroundClick}
+		class="fixed inset-0 z-[1100] flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-950 text-slate-100 select-none focus:outline-none {isFullscreenMode
+			? 'er-cinema-dark-scope'
+			: ''} {isFullscreenMode && !effectiveControlsVisible ? 'cursor-none' : ''}"
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="listening-stage-heading"
 	>
-		<!-- Top Stage Control Ribbon -->
+		<!--
+			Screen-Reader & Switch-Control Wake Button (Visible on Focus when Controls are Auto-Hidden):
+			Ensures iOS VoiceOver / Android TalkBack swipe navigation (which does not fire `keydown`)
+			can always reveal the playback header and transport controls with a single activation.
+		-->
+		{#if !effectiveControlsVisible}
+			<button
+				type="button"
+				onclick={wakeStageControls}
+				class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:min-h-11 focus:rounded-xl focus:border focus:border-blue-400 focus:bg-slate-900 focus:px-4 focus:py-2.5 focus:text-xs focus:font-bold focus:text-white focus:shadow-2xl"
+			>
+				Show Stage Controls
+			</button>
+		{/if}
+
+		<!-- =====================================================================
+		     1. FLOATING AUTO-HIDING TOP HEADER + HAMBURGER BAR (3-Second Slide-Out)
+		     =====================================================================
+		     Single sleek row offset safely below the iPhone Dynamic Island via
+		     `.er-stage-safe-top-bar`. Slides smoothly upward (`-translate-y-full`)
+		     after 3 seconds of active playback and glides back in on tap/mouse/key.
+		-->
 		<div
-			class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-900/75 px-4 py-3 sm:px-6"
+			role="toolbar"
+			aria-label="Stage header controls"
+			tabindex="-1"
+			inert={!effectiveControlsVisible ? true : undefined}
+			onpointerenter={(e) => {
+				if (e.pointerType === 'mouse') isPointerHoveringChrome = true;
+			}}
+			onpointerleave={(e) => {
+				if (e.pointerType === 'mouse') {
+					isPointerHoveringChrome = false;
+					scheduleAutoHide();
+				}
+			}}
+			onfocusin={handleChromeFocusIn}
+			onfocusout={handleChromeFocusOut}
+			class="er-stage-safe-top-bar absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-900/92 pb-2.5 shadow-lg backdrop-blur-xl transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none sm:px-6 {effectiveControlsVisible
+				? 'translate-y-0 opacity-100'
+				: 'pointer-events-none -translate-y-full opacity-0'}"
 		>
-			<div class="flex items-center gap-2.5">
+			<!-- Left Identity & Active Scene Counter -->
+			<div class="flex min-w-0 items-center gap-2">
 				<span
-					class="inline-flex h-2.5 w-2.5 rounded-full {player.isPlaying
+					class="inline-flex h-2.5 w-2.5 shrink-0 rounded-full {player.isPlaying
 						? 'bg-emerald-400'
 						: 'bg-slate-500'}"
 					aria-hidden="true"
 				></span>
-				<span class="text-xs font-bold tracking-wider text-blue-300 uppercase">
-					{isCinemaFocusMode
-						? 'Cinema Focus Stage'
-						: isShowingCinemaFrame
-							? 'Story Cinema Stage'
-							: 'Listening Stage'}
+				<span class="truncate text-xs font-extrabold tracking-wider text-blue-300 uppercase">
+					{#if isFullscreenMode}
+						{musicI18n.trackTitle(player.currentTrack) || 'Story Cinema'}
+					{:else if hasStoryCinema && activeSlideIdx >= 0}
+						Scene {activeSlideIdx + 1} of {stageMediaCues.length}
+					{:else}
+						Listening Stage
+					{/if}
 				</span>
-				{#if hasStoryCinema}
+				{#if hasStoryCinema && isFullscreenMode && activeSlideIdx >= 0}
 					<span
-						class="hidden rounded-full border border-rose-500/40 bg-rose-950/60 px-2.5 py-0.5 text-[11px] font-semibold text-rose-200 sm:inline-block"
+						class="hidden shrink-0 rounded-full border border-rose-500/50 bg-rose-950/80 px-2.5 py-0.5 font-mono text-[11px] font-bold text-rose-200 sm:inline-block"
 					>
-						{stageMediaCues.length} Synchronized Story Scenes
+						Scene {activeSlideIdx + 1} / {stageMediaCues.length}
 					</span>
 				{/if}
-				{#if isHqAlbum}
+				{#if isHqAlbum && !isFullscreenMode}
 					<span
-						class="rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200"
+						class="hidden shrink-0 rounded-full border border-amber-500/50 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200 xl:inline-block"
 					>
 						High-Quality Studio Audio
 					</span>
 				{/if}
-				{#if player.currentTrack.publisherBadge}
+				{#if musicI18n.trackSungLanguageNotice(player.currentTrack) && !isFullscreenMode}
 					<span
-						class="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200"
-					>
-						{musicI18n.c(player.currentTrack.publisherBadge)}
-					</span>
-				{/if}
-				{#if musicI18n.trackSungLanguageNotice(player.currentTrack)}
-					<span
-						class="hidden rounded-full border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200 xl:inline-block"
+						class="hidden shrink-0 rounded-full border border-indigo-400/50 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200 xl:inline-block"
 					>
 						{musicI18n.trackSungLanguageNotice(player.currentTrack)}
 					</span>
 				{/if}
 			</div>
 
-			<div class="flex flex-wrap items-center gap-2">
-				{#if hasStoryCinema}
+			<!-- Right Controls: Desktop Widescreen Layout Switcher + Fullscreen + Hamburger Menu + Exit -->
+			<div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+				{#if hasStoryCinema && !isFullscreenMode}
+					<!-- Desktop-only 3-way column ratio switcher (hidden on single-column phones!) -->
 					<div
-						class="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5"
-						role="tablist"
-						aria-label="Stage visual layout"
+						class="hidden rounded-xl border border-slate-600 bg-slate-950/80 p-0.5 lg:inline-flex"
+						role="group"
+						aria-label="Desktop stage layout"
 					>
 						<button
 							type="button"
-							role="tab"
-							aria-selected={visualMode === 'theater'}
+							aria-pressed={visualMode === 'theater'}
 							onclick={() => setStageVisualMode('theater')}
-							class="rounded-md px-2.5 py-1 text-xs font-semibold transition {visualMode ===
+							class="min-h-9 rounded-lg px-3 py-1.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {visualMode ===
 							'theater'
 								? 'bg-rose-600 text-white shadow-sm'
-								: 'text-slate-300 hover:text-white'}"
-							title="Front-and-center widescreen Story Cinema & future Music Video view with side lyrics"
+								: 'text-slate-200 hover:text-white'}"
 						>
 							Cinema Focus
 						</button>
 						<button
 							type="button"
-							role="tab"
-							aria-selected={visualMode === 'cinema'}
+							aria-pressed={visualMode === 'cinema'}
 							onclick={() => setStageVisualMode('cinema')}
-							class="rounded-md px-2.5 py-1 text-xs font-semibold transition {visualMode ===
+							class="min-h-9 rounded-lg px-3 py-1.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {visualMode ===
 							'cinema'
 								? 'bg-rose-600 text-white shadow-sm'
-								: 'text-slate-300 hover:text-white'}"
-							title="Balanced 50/50 split between Story Cinema and large Sing-Along Lyrics"
+								: 'text-slate-200 hover:text-white'}"
 						>
 							Split Stage
 						</button>
 						<button
 							type="button"
-							role="tab"
-							aria-selected={visualMode === 'cover'}
+							aria-pressed={visualMode === 'cover'}
 							onclick={() => setStageVisualMode('cover')}
-							class="rounded-md px-2.5 py-1 text-xs font-semibold transition {visualMode === 'cover'
+							class="min-h-9 rounded-lg px-3 py-1.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {visualMode ===
+							'cover'
 								? 'bg-blue-600 text-white shadow-sm'
-								: 'text-slate-300 hover:text-white'}"
-							title="Classic square album cover with large Sing-Along Lyrics"
+								: 'text-slate-200 hover:text-white'}"
 						>
 							Album Cover
 						</button>
 					</div>
 				{/if}
 
-				<!-- Audio Quality Quick Selector -->
-				<button
-					type="button"
-					onclick={() => player.cycleStreamingQuality()}
-					class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {player.isPlayingHighQuality
-						? 'border-emerald-500/50 bg-emerald-950/70 text-emerald-200 hover:border-emerald-400 hover:text-white'
-						: 'border-slate-700 bg-slate-800/90 text-slate-200 hover:border-blue-400 hover:text-white'}"
-					title="Switch Streaming Audio Quality ({STREAMING_QUALITY_MODES.map((m) => m.label).join(
-						', '
-					)})"
-				>
-					Quality: {player.activeStreamQualityBadge}
-				</button>
-
-				<!-- Sound Preset Quick Selector -->
-				<button
-					type="button"
-					onclick={() => player.cycleSoundPreset()}
-					class="rounded-lg border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-					title="Switch Sound Preset ({SOUND_PRESETS.map((p) => p.label).join(', ')})"
-				>
-					Sound: {player.activeSoundPresetMeta.shortLabel}
-				</button>
-
-				<!-- Sleep Timer Pill -->
-				<button
-					type="button"
-					onclick={() => player.cycleSleepTimer()}
-					class="rounded-lg border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-					title="Set or change Sleep Timer"
-				>
-					{player.sleepTimerMinutes ? `Sleep: ${player.sleepTimerMinutes}m` : 'Sleep Timer'}
-				</button>
-
-				<!-- Right-Pane Switcher: Sing-Along Lyrics vs Song Story -->
-				<div class="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5">
+				{#if isFullscreenMode && player.lyricTimeline.length > 0}
 					<button
 						type="button"
-						onclick={() => (stagePane = 'lyrics')}
-						class="rounded-md px-3 py-1 text-xs font-semibold transition {stagePane === 'lyrics'
-							? 'bg-blue-600 text-white'
-							: 'text-slate-300 hover:text-white'}"
+						onclick={toggleFullscreenSubtitles}
+						aria-pressed={showFullscreenSubtitles}
+						class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {showFullscreenSubtitles
+							? 'border-blue-400 bg-blue-600 text-white'
+							: 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white'}"
+						aria-label={showFullscreenSubtitles
+							? 'Hide fullscreen lyric subtitles'
+							: 'Show fullscreen lyric subtitles'}
+						title="Toggle Lyric Subtitles (C)"
 					>
-						Sing-Along Lyrics
-					</button>
-					<button
-						type="button"
-						onclick={() => (stagePane = 'story')}
-						class="rounded-md px-3 py-1 text-xs font-semibold transition {stagePane === 'story'
-							? 'bg-blue-600 text-white'
-							: 'text-slate-300 hover:text-white'}"
-					>
-						Story &amp; Booklet
-					</button>
-				</div>
-
-				<!-- Direct Stage Link Quick Copy + Full Share Options -->
-				{#if player.currentTrack.id && player.currentTrack.artistSlug && player.currentTrack.albumSlug}
-					<button
-						type="button"
-						onclick={() =>
-							shareManager.copyTrackStageUrl(player.currentTrack, undefined, 'stage-ribbon-copy')}
-						class="rounded-lg border px-3 py-1.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
-						'stage-ribbon-copy'
-							? 'border-emerald-400 bg-emerald-600 text-white'
-							: 'border-rose-500/60 bg-rose-950/70 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
-						title="Copy a direct link that opens this exact song straight into Stage View"
-					>
-						{shareManager.quickCopiedKey === 'stage-ribbon-copy'
-							? '✓ Stage Link Copied'
-							: 'Copy Stage Link'}
-					</button>
-
-					<button
-						type="button"
-						onclick={() =>
-							shareManager.openForTrack(player.currentTrack, undefined, {
-								preferStage: true,
-								activeSceneNumber:
-									hasStoryCinema && activeSlideIdx >= 0 ? activeSlideIdx + 1 : null,
-								activeTimestampSeconds:
-									player.currentTime >= 3 ? Math.floor(player.currentTime) : null
-							})}
-						class="rounded-lg border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-						title="Share this song or Story Cinema Stage View on Bluesky, Facebook, or clipboard"
-					>
-						Share
+						<svg
+							class="h-4 w-4 shrink-0"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							aria-hidden="true"
+						>
+							<rect x="2" y="5" width="20" height="14" rx="2.5" />
+							<path d="M6 12h4M14 12h4M6 15.5h7M15.5 15.5H18" stroke-linecap="round" />
+						</svg>
+						<span class="hidden sm:inline">Subtitles</span>
 					</button>
 				{/if}
 
+				<!-- Fullscreen Toggle Button (>= 44x44px touch target) -->
 				<button
 					type="button"
-					onclick={() => player.toggleStage(false)}
-					class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-100 transition hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-					aria-label="Exit Listening Stage"
+					onclick={() => void toggleStageFullscreen()}
+					aria-pressed={isFullscreenMode}
+					class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isFullscreenMode
+						? 'border-rose-400 bg-rose-600 text-white'
+						: 'border-slate-600 bg-slate-800 text-slate-100 hover:border-blue-400 hover:bg-slate-700 hover:text-white'}"
+					aria-label={isFullscreenMode ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+					title={isFullscreenMode ? 'Exit Fullscreen (F)' : 'Enter Fullscreen (F)'}
 				>
-					Exit Stage
+					{#if isFullscreenMode}
+						<svg
+							class="h-4 w-4 shrink-0"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.2"
+							aria-hidden="true"
+						>
+							<path
+								d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+						<span class="hidden sm:inline">Exit Fullscreen</span>
+					{:else}
+						<svg
+							class="h-4 w-4 shrink-0"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.2"
+							aria-hidden="true"
+						>
+							<path
+								d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+						<span class="hidden sm:inline">Fullscreen</span>
+					{/if}
+				</button>
+
+				<!-- Hamburger Options Menu Button (>= 44x44px touch target) -->
+				<button
+					bind:this={stageMenuBtnEl}
+					type="button"
+					onclick={() => toggleStageMenu()}
+					aria-expanded={isStageMenuOpen}
+					aria-controls="stage-options-drawer"
+					aria-label="Open Stage menu"
+					title="Stage options, audio quality, sleep timer & sharing"
+					class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+				>
+					<svg
+						class="h-5 w-5 shrink-0"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.2"
+						aria-hidden="true"
+					>
+						<path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+					</svg>
+					<span class="hidden md:inline">Menu</span>
+				</button>
+
+				<!-- Exit Stage Button (>= 44x44px touch target) -->
+				<button
+					bind:this={stageExitBtnEl}
+					type="button"
+					onclick={closeListeningStage}
+					aria-label="Exit Listening Stage"
+					title="Exit Listening Stage (Esc)"
+					class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-100 transition hover:border-rose-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+				>
+					<svg
+						class="h-4 w-4 shrink-0"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.4"
+						aria-hidden="true"
+					>
+						<path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+					</svg>
+					<span>Exit</span>
 				</button>
 			</div>
 		</div>
 
-		<!-- Main Split / Cinema-Focus Theater Canvas -->
-		<div
-			class="mx-auto grid w-full flex-1 grid-cols-1 gap-5 overflow-y-auto px-4 py-4 lg:grid-cols-12 lg:overflow-hidden lg:px-7 {isCinemaFocusMode
-				? 'max-w-[94rem]'
-				: 'max-w-7xl'}"
-		>
-			<!-- Primary Visual Column: Front-and-Center 16:9 Theater (col-span-8), 50/50 Split (col-span-6), or Sleeve (col-span-5) -->
+		<!-- =====================================================================
+		     2. MAIN THEATER CANVAS (FULLSCREEN CINEMA VS. RESPONSIVE SPLIT STAGE)
+		     ===================================================================== -->
+		{#if isFullscreenMode}
+			<!--
+				TRUE FULLSCREEN CINEMA MODE (Desktop, iPad, Android & iPhone Portrait/Landscape):
+				Centers the 16:9 Story Cinema slideshow edge-to-edge on a pure dark theater canvas
+				with optional 2-line live sing-along subtitles docked cleanly near the bottom.
+			-->
+			<!-- svelte-ignore a11y_click_events_have_key_events -->
+			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
-				class="flex flex-col items-center justify-center {isCinemaFocusMode
-					? 'gap-2.5 lg:col-span-8'
-					: isShowingCinemaFrame
-						? 'gap-3.5 lg:col-span-6'
-						: 'gap-3.5 lg:col-span-5'}"
+				data-cinema-tap-toggle="true"
+				onclick={handleCinemaFrameSurfaceClick}
+				class="relative flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden bg-slate-950"
 			>
-				{#if isShowingCinemaFrame && activeSlide}
-					<!-- WIDESCREEN 16:9 STORY CINEMA & MUSIC VIDEO STAGE (Images Today + Synced Video Tomorrow!) -->
-					<div class="flex w-full flex-col items-center space-y-2">
-						<div
-							class="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/90 bg-slate-950 shadow-2xl {isCinemaFocusMode
-								? 'max-h-[54vh] max-w-5xl'
-								: ''}"
-						>
-							{#each stageMediaCues as slide, sIdx (sIdx)}
-								{@const isSlideVisible = sIdx === activeSlideIdx}
-								{#if slide.kind === 'video'}
-									{#if isSlideVisible}
-										<video
-											src={slide.src}
-											poster={slide.poster || player.currentTrack.artwork || undefined}
-											autoplay={player.isPlaying && !prefersReducedMotion}
-											muted
-											loop
-											playsinline
-											class="absolute inset-0 z-[2] h-full w-full object-cover"
-										></video>
-									{/if}
-								{:else}
-									<img
+				{#if hasStoryCinema && activeSlide}
+					<div
+						class="relative aspect-video max-h-full w-full max-w-full overflow-hidden bg-slate-950 shadow-2xl"
+					>
+						{#each stageMediaCues as slide, sIdx (sIdx)}
+							{@const isSlideVisible = sIdx === activeSlideIdx}
+							{#if slide.kind === 'video'}
+								{#if isSlideVisible}
+									<video
 										src={slide.src}
-										alt={isSlideVisible ? musicI18n.sceneAlt(slide) : ''}
-										aria-hidden={!isSlideVisible}
-										width="1280"
-										height="720"
-										loading="eager"
-										decoding="async"
-										fetchpriority={sIdx === 0 || isSlideVisible ? 'high' : 'auto'}
-										class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none {isSlideVisible
-											? 'z-[2] opacity-100'
-											: 'pointer-events-none z-[1] opacity-0'} {isSlideVisible &&
-										!prefersReducedMotion
-											? resolveSlideMotionClass(slide, sIdx)
-											: ''} {isSlideVisible && !prefersReducedMotion && !player.isPlaying
-											? 'er-stage-motion-paused'
-											: ''}"
-									/>
+										poster={slide.poster || player.currentTrack.artwork || undefined}
+										autoplay={player.isPlaying && !prefersReducedMotion}
+										muted
+										loop
+										playsinline
+										class="absolute inset-0 z-[2] h-full w-full object-cover"
+									></video>
 								{/if}
-							{/each}
-
-							<!-- Subtle bottom vignette + corner album badge & scene counter -->
-							<div
-								class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent"
-							></div>
-
-							<!-- One-Click Play Overlay when arriving from a shared `?stage=1` link (`autoplay = false` until user clicks!) -->
-							{#if !player.isPlaying && player.currentTrack.audioUrl}
-								<div
-									class="absolute inset-0 z-[3] flex items-center justify-center bg-slate-950/25"
-								>
-									<button
-										type="button"
-										onclick={() => player.play()}
-										class="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-rose-600/95 px-6 py-3 text-sm font-extrabold text-white shadow-2xl shadow-rose-950/70 backdrop-blur-md transition-transform hover:scale-105 hover:bg-rose-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-300 sm:text-base"
-										aria-label="Play {player.currentTrack.title} in Story Cinema Stage"
-									>
-										<svg
-											class="h-5 w-5 translate-x-0.5 fill-current"
-											viewBox="0 0 24 24"
-											aria-hidden="true"
-										>
-											<path d="M8 5v14l11-7z" />
-										</svg>
-										<span>
-											{player.currentTime > 1
-												? 'Resume Story Cinema'
-												: `Play Story Cinema (${stageMediaCues.length} ${stageMediaCues.length === 1 ? 'Scene' : 'Scenes'})`}
-										</span>
-									</button>
-								</div>
+							{:else}
+								<img
+									src={slide.src}
+									alt={isSlideVisible ? musicI18n.sceneAlt(slide) : ''}
+									aria-hidden={!isSlideVisible}
+									width="1280"
+									height="720"
+									loading="eager"
+									decoding="async"
+									fetchpriority={sIdx === 0 || isSlideVisible ? 'high' : 'auto'}
+									class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none {isSlideVisible
+										? 'z-[2] opacity-100'
+										: 'pointer-events-none z-[1] opacity-0'} {isSlideVisible &&
+									!prefersReducedMotion
+										? resolveSlideMotionClass(slide, sIdx)
+										: ''} {isSlideVisible && !prefersReducedMotion && !player.isPlaying
+										? 'er-stage-motion-paused'
+										: ''}"
+								/>
 							{/if}
+						{/each}
 
-							<div class="absolute top-3 left-3 z-[4] flex items-center gap-2">
-								<span
-									class="rounded-full border border-white/15 bg-slate-950/80 px-2.5 py-1 font-mono text-[11px] font-bold text-white backdrop-blur-md"
+						{#if !player.isPlaying && player.currentTrack.audioUrl}
+							<div class="absolute inset-0 z-[4] flex items-center justify-center bg-black/35">
+								<button
+									type="button"
+									onclick={() => player.play()}
+									class="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/30 bg-rose-600 px-6 py-3 text-sm font-extrabold text-white shadow-2xl transition-transform hover:scale-105 hover:bg-rose-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-300 sm:text-base"
+									aria-label="Play {player.currentTrack.title} in Fullscreen Story Cinema"
 								>
-									Scene {activeSlideIdx + 1} of {stageMediaCues.length}
-								</span>
-								{#if manualSlideOverrideIdx !== null}
-									<button
-										type="button"
-										onclick={() => (manualSlideOverrideIdx = null)}
-										class="rounded-full border border-emerald-400/60 bg-emerald-950/90 px-2.5 py-1 text-[11px] font-bold text-emerald-200 backdrop-blur-md transition hover:bg-emerald-600 hover:text-white"
+									<svg
+										class="h-5 w-5 translate-x-0.5 fill-current"
+										viewBox="0 0 24 24"
+										aria-hidden="true"
 									>
-										Resume Auto-Sync
-									</button>
-								{/if}
-							</div>
-
-							{#if stageMediaCues.length > 1}
-								<div class="absolute right-3 bottom-3 z-[4] flex items-center gap-1.5">
-									<button
-										type="button"
-										onclick={() => stepCinemaSlide(-1)}
-										class="rounded-lg border border-white/15 bg-slate-950/80 px-2.5 py-1 text-xs font-bold text-slate-200 backdrop-blur-md transition hover:bg-slate-800 hover:text-white"
-										aria-label="Preview previous story scene"
-										title="Preview previous story scene"
-									>
-										&larr;
-									</button>
-									<button
-										type="button"
-										onclick={() => stepCinemaSlide(1)}
-										class="rounded-lg border border-white/15 bg-slate-950/80 px-2.5 py-1 text-xs font-bold text-slate-200 backdrop-blur-md transition hover:bg-slate-800 hover:text-white"
-										aria-label="Preview next story scene"
-										title="Preview next story scene"
-									>
-										&rarr;
-									</button>
-								</div>
-							{/if}
-						</div>
-
-						<!-- Interactive Scene Timeline Strip (horizontally scrollable so 15+ scenes fit on one sleek row!) -->
-						{#if stageMediaCues.length > 1}
-							<div
-								bind:this={sceneTimelineStripEl}
-								class="flex w-full max-w-5xl scrollbar-thin items-center gap-1.5 overflow-x-auto pb-0.5"
-								role="group"
-								aria-label="Jump to story scene in song"
-							>
-								{#each stageMediaCues as cueItem, sIdx (sIdx)}
-									<button
-										type="button"
-										data-stage-scene-pill={sIdx}
-										onclick={() => jumpSongToSlide(sIdx)}
-										class="shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold transition {sIdx ===
-										activeSlideIdx
-											? 'bg-rose-600 text-white shadow-sm'
-											: 'border border-slate-800 bg-slate-900/90 text-slate-400 hover:border-slate-600 hover:text-white'}"
-										title="Scene {sIdx + 1} ({player.formatTime(
-											cueItem.start || 0
-										)}) — {musicI18n.sceneKicker(cueItem) || musicI18n.sceneAlt(cueItem)}"
-									>
-										{sIdx + 1} &bull; {player.formatTime(cueItem.start || 0)}
-									</button>
-								{/each}
+										<path d="M8 5v14l11-7z" />
+									</svg>
+									<span>
+										{player.currentTime > 1
+											? 'Resume Story Cinema'
+											: `Play Story Cinema (${stageMediaCues.length} ${stageMediaCues.length === 1 ? 'Scene' : 'Scenes'})`}
+									</span>
+								</button>
 							</div>
 						{/if}
 
-						<!-- Story Beat Metadata Caption Card -->
-						<div
-							class="w-full max-w-5xl rounded-xl border border-slate-800/90 bg-slate-900/85 px-3.5 py-2 text-left shadow-md"
-						>
-							<div class="flex flex-wrap items-center justify-between gap-2">
-								{#if activeSlide.kicker}
-									<span class="text-[11px] font-extrabold tracking-wider text-rose-300 uppercase">
-										{musicI18n.sceneKicker(activeSlide)}
-									</span>
-								{:else}
-									<span class="text-[11px] font-extrabold tracking-wider text-blue-300 uppercase">
-										Story Scene
-									</span>
-								{/if}
-								{#if activeSlide.bookUrl}
-									<!-- eslint-disable svelte/no-navigation-without-resolve -->
-									<a
-										href={activeSlide.bookUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										onclick={(e) => handleSceneBookClick(e, activeSlide.bookSlug || '')}
-										class="text-[11px] font-bold text-teal-300 underline decoration-teal-500/50 underline-offset-2 transition hover:text-white"
-									>
-										Read Scene in Book Reader &nearr;
-									</a>
-									<!-- eslint-enable svelte/no-navigation-without-resolve -->
-								{/if}
-							</div>
-							{#if activeSlide.caption}
-								<p
-									class="mt-0.5 text-xs leading-relaxed text-slate-200 {isCinemaFocusMode
-										? 'line-clamp-2'
-										: 'sm:text-[13px]'}"
+						{#if stageMediaCues.length > 1}
+							<div
+								inert={!effectiveControlsVisible ? true : undefined}
+								class="pointer-events-none absolute top-1/2 right-3 left-3 z-[4] flex -translate-y-1/2 items-center justify-between transition-opacity duration-300 motion-reduce:transition-none {effectiveControlsVisible
+									? 'opacity-100'
+									: 'opacity-0'}"
+							>
+								<button
+									type="button"
+									onclick={() => stepCinemaSlide(-1)}
+									class="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-black/75 text-sm font-bold text-white shadow-lg backdrop-blur-md transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+									aria-label="Preview previous story scene"
+									title="Previous Scene ([)"
 								>
-									{musicI18n.sceneCaption(activeSlide)}
-								</p>
-							{/if}
-						</div>
+									&larr;
+								</button>
+								<button
+									type="button"
+									onclick={() => stepCinemaSlide(1)}
+									class="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-black/75 text-sm font-bold text-white shadow-lg backdrop-blur-md transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+									aria-label="Preview next story scene"
+									title="Next Scene (])"
+								>
+									&rarr;
+								</button>
+							</div>
+						{/if}
 					</div>
 				{:else}
-					<!-- Classic 1:1 Album Sleeve Artwork -->
+					<!-- Centered Album Artwork when Fullscreen is used on a song without Story Cinema -->
 					<div
-						class="relative aspect-square w-56 overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900 shadow-2xl sm:w-72 lg:w-80"
+						class="relative aspect-square w-64 overflow-hidden rounded-3xl border border-slate-700 bg-slate-900 shadow-2xl sm:w-80 md:w-96"
 					>
-						{#if player.currentTrack.artwork}
+						<img
+							src={player.currentTrack.artwork || '/icons/icon-512.png?v=3'}
+							alt="{player.currentTrack.album || 'Album'} Cover Artwork"
+							width="384"
+							height="384"
+							class="h-full w-full object-cover"
+						/>
+					</div>
+				{/if}
+
+				<!-- Live 2-Line Karaoke Subtitle Overlay in Fullscreen Cinema Mode -->
+				{#if showFullscreenSubtitles && player.lyricTimeline.length > 0}
+					{@const fsLyricState = player.lyricPlaybackState}
+					{@const fsActiveItem = fsLyricState.activeItem}
+					{@const fsUpcomingItem = fsLyricState.upcomingVocalItem}
+					<div
+						class="pointer-events-none absolute inset-x-4 z-20 flex justify-center transition-[bottom] duration-300 ease-out motion-reduce:transition-none {effectiveControlsVisible
+							? 'bottom-40 sm:bottom-36'
+							: 'bottom-8 sm:bottom-10'}"
+					>
+						{#if fsLyricState.isVocalPause}
+							<div
+								class="inline-flex flex-col items-center gap-1 rounded-2xl border border-white/15 bg-black/80 px-5 py-2.5 text-center shadow-2xl backdrop-blur-md"
+							>
+								<VocalPauseDots
+									dotFills={fsLyricState.dotFills}
+									activeDotIndex={fsLyricState.activeDotIndex}
+									isActive={true}
+									isPlaying={player.isPlaying}
+									imminent={fsLyricState.isImminentVocalEntry}
+									{prefersReducedMotion}
+									size="md"
+									accent="rose"
+								/>
+								{#if fsUpcomingItem?.text}
+									<p class="max-w-2xl text-xs font-semibold text-slate-300 sm:text-sm">
+										{fsUpcomingItem.text}
+									</p>
+								{/if}
+							</div>
+						{:else if fsActiveItem?.kind === 'lyric' && fsActiveItem.text}
+							<div
+								class="max-w-3xl rounded-2xl border border-white/15 bg-black/82 px-5 py-2.5 text-center shadow-2xl backdrop-blur-md"
+							>
+								<p class="text-base leading-snug font-extrabold text-white sm:text-xl md:text-2xl">
+									{fsActiveItem.text}
+								</p>
+							</div>
+						{/if}
+					</div>
+				{/if}
+			</div>
+		{:else}
+			<!--
+				STANDARD RESPONSIVE STAGE VIEW (Mobile Portrait, Mobile Landscape & Desktop):
+				  - Mobile Portrait (< 1024px): Pinned 16:9 Story Cinema on top + spacious
+				    flex-1 tabbed Lyrics / Scene & Story pane filling the middle of the screen!
+				  - Mobile Landscape (`isCompactLandscape`) & Desktop (`lg:`): Side-by-side
+				    widescreen theater grid with zero outer scrollbar!
+			-->
+			<div
+				class="er-stage-safe-canvas-top mx-auto flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-hidden px-3 pt-2 pb-2 lg:grid lg:grid-cols-12 lg:gap-5 lg:px-7 lg:pt-16 lg:pb-36 {isCompactLandscape
+					? 'grid grid-cols-12 gap-3'
+					: ''} {isCinemaFocusMode ? 'max-w-[94rem]' : 'max-w-7xl'}"
+			>
+				<!-- Visual Column: Pinned Top on Portrait Phone, Left Column on Landscape/Desktop -->
+				<div
+					class="flex shrink-0 flex-col items-center justify-center gap-2 {isCompactLandscape
+						? 'col-span-7 min-h-0'
+						: ''} {isCinemaFocusMode
+						? 'lg:col-span-8'
+						: isShowingCinemaFrame
+							? 'lg:col-span-6'
+							: 'lg:col-span-5'}"
+				>
+					{#if isShowingCinemaFrame && activeSlide}
+						<div class="flex w-full flex-col items-center gap-1.5 lg:gap-2">
+							<!-- 16:9 Story Cinema Frame (Dark Cinema Scope keeps photo badges crisp in Light & Dark modes) -->
+							<!-- svelte-ignore a11y_click_events_have_key_events -->
+							<!-- svelte-ignore a11y_no_static_element_interactions -->
+							<div
+								data-cinema-tap-toggle="true"
+								onclick={handleCinemaFrameSurfaceClick}
+								class="er-cinema-dark-scope relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/90 bg-slate-950 shadow-2xl {isCompactLandscape
+									? 'max-h-[72dvh]'
+									: isCinemaFocusMode
+										? 'max-w-5xl lg:max-h-[54dvh]'
+										: ''}"
+							>
+								{#each stageMediaCues as slide, sIdx (sIdx)}
+									{@const isSlideVisible = sIdx === activeSlideIdx}
+									{#if slide.kind === 'video'}
+										{#if isSlideVisible}
+											<video
+												src={slide.src}
+												poster={slide.poster || player.currentTrack.artwork || undefined}
+												autoplay={player.isPlaying && !prefersReducedMotion}
+												muted
+												loop
+												playsinline
+												class="absolute inset-0 z-[2] h-full w-full object-cover"
+											></video>
+										{/if}
+									{:else}
+										<img
+											src={slide.src}
+											alt={isSlideVisible ? musicI18n.sceneAlt(slide) : ''}
+											aria-hidden={!isSlideVisible}
+											width="1280"
+											height="720"
+											loading="eager"
+											decoding="async"
+											fetchpriority={sIdx === 0 || isSlideVisible ? 'high' : 'auto'}
+											class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none {isSlideVisible
+												? 'z-[2] opacity-100'
+												: 'pointer-events-none z-[1] opacity-0'} {isSlideVisible &&
+											!prefersReducedMotion
+												? resolveSlideMotionClass(slide, sIdx)
+												: ''} {isSlideVisible && !prefersReducedMotion && !player.isPlaying
+												? 'er-stage-motion-paused'
+												: ''}"
+										/>
+									{/if}
+								{/each}
+
+								<!-- One-Click Play Overlay on shared `?stage=1` arrival (WCAG 1.4.2 Audio Control) -->
+								{#if !player.isPlaying && player.currentTrack.audioUrl}
+									<div class="absolute inset-0 z-[3] flex items-center justify-center bg-black/35">
+										<button
+											type="button"
+											onclick={() => player.play()}
+											class="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/30 bg-rose-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-2xl transition-transform hover:scale-105 hover:bg-rose-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-300 sm:px-6 sm:py-3 sm:text-base"
+											aria-label="Play {player.currentTrack.title} in Story Cinema Stage"
+										>
+											<svg
+												class="h-5 w-5 translate-x-0.5 fill-current"
+												viewBox="0 0 24 24"
+												aria-hidden="true"
+											>
+												<path d="M8 5v14l11-7z" />
+											</svg>
+											<span>
+												{player.currentTime > 1
+													? 'Resume Story Cinema'
+													: `Play Story Cinema (${stageMediaCues.length} ${stageMediaCues.length === 1 ? 'Scene' : 'Scenes'})`}
+											</span>
+										</button>
+									</div>
+								{/if}
+
+								<!-- Auto-fading Bottom Action Controls inside the 16:9 Frame (Never occluded by top header!) -->
+								<div
+									inert={!effectiveControlsVisible ? true : undefined}
+									class="pointer-events-none absolute inset-x-0 bottom-0 z-[4] flex items-end justify-between gap-2 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-2.5 pt-8 transition-opacity duration-300 motion-reduce:transition-none sm:p-3 {effectiveControlsVisible
+										? 'opacity-100'
+										: 'opacity-0'}"
+								>
+									<div class="flex items-center gap-2">
+										<span
+											class="hidden rounded-full border border-white/20 bg-black/80 px-2.5 py-1 font-mono text-[11px] font-bold text-white backdrop-blur-md lg:inline-block"
+										>
+											Scene {activeSlideIdx + 1} of {stageMediaCues.length}
+										</span>
+										{#if manualSlideOverrideIdx !== null}
+											<button
+												type="button"
+												onclick={() => {
+													manualSlideOverrideIdx = null;
+													wakeStageControls();
+												}}
+												class="pointer-events-auto min-h-11 rounded-full border border-emerald-400/70 bg-emerald-950/90 px-3.5 py-1.5 text-xs font-bold text-emerald-200 backdrop-blur-md transition hover:bg-emerald-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+											>
+												Resume Auto-Sync
+											</button>
+										{/if}
+									</div>
+
+									<div class="flex items-center justify-end gap-1.5">
+										{#if stageMediaCues.length > 1}
+											<button
+												type="button"
+												onclick={() => stepCinemaSlide(-1)}
+												class="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/25 bg-black/80 text-sm font-bold text-white backdrop-blur-md transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+												aria-label="Preview previous story scene"
+												title="Preview previous story scene ([)"
+											>
+												&larr;
+											</button>
+											<button
+												type="button"
+												onclick={() => stepCinemaSlide(1)}
+												class="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/25 bg-black/80 text-sm font-bold text-white backdrop-blur-md transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+												aria-label="Preview next story scene"
+												title="Preview next story scene (])"
+											>
+												&rarr;
+											</button>
+										{/if}
+										<button
+											type="button"
+											onclick={() => void toggleStageFullscreen()}
+											class="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/25 bg-black/80 text-white backdrop-blur-md transition hover:bg-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+											aria-label="Enter Fullscreen Cinema"
+											title="Fullscreen Cinema (F)"
+										>
+											<svg
+												class="h-4 w-4"
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												stroke-width="2.2"
+												aria-hidden="true"
+											>
+												<path
+													d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+												/>
+											</svg>
+										</button>
+									</div>
+								</div>
+							</div>
+
+							<!-- Single-Row Horizontally Scrollable Scene Jump Strip -->
+							{#if stageMediaCues.length > 1 && !isCompactLandscape}
+								<div
+									bind:this={sceneTimelineStripEl}
+									class="flex w-full max-w-5xl scrollbar-thin items-center gap-1.5 overflow-x-auto py-0.5"
+									role="group"
+									aria-label="Jump to story scene in song"
+								>
+									{#each stageMediaCues as cueItem, sIdx (sIdx)}
+										<button
+											type="button"
+											data-stage-scene-pill={sIdx}
+											onclick={() => jumpSongToSlide(sIdx)}
+											class="min-h-8 shrink-0 rounded-full px-3 py-1 font-mono text-[11px] font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {sIdx ===
+											activeSlideIdx
+												? 'bg-rose-600 text-white shadow-sm'
+												: 'border border-slate-600 bg-slate-900 text-slate-200 hover:border-blue-400 hover:text-white'}"
+											title="Scene {sIdx + 1} ({player.formatTime(
+												cueItem.start || 0
+											)}) — {musicI18n.sceneKicker(cueItem) || musicI18n.sceneAlt(cueItem)}"
+										>
+											{sIdx + 1} &bull; {player.formatTime(cueItem.start || 0)}
+										</button>
+									{/each}
+								</div>
+							{/if}
+
+							<!-- Desktop Story Beat Card (Shown below 16:9 on Desktop `lg:`; inside `Scene & Story` tab on Mobile so Lyrics stay spacious!) -->
+							<div
+								class="hidden w-full max-w-5xl rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-left shadow-md lg:block"
+							>
+								<div class="flex flex-wrap items-center justify-between gap-2">
+									<span class="text-[11px] font-extrabold tracking-wider text-rose-300 uppercase">
+										{musicI18n.sceneKicker(activeSlide) || 'Story Scene'}
+									</span>
+									{#if activeSlide.bookUrl}
+										<a
+											href={activeSlide.bookUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											onclick={(e) => handleSceneBookClick(e, activeSlide.bookSlug || '')}
+											class="text-xs font-bold text-teal-300 underline decoration-teal-500/60 underline-offset-2 transition hover:text-white"
+										>
+											Read Scene in Book Reader &nearr;
+										</a>
+									{/if}
+								</div>
+								{#if activeSlide.caption}
+									<p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-200">
+										{musicI18n.sceneCaption(activeSlide)}
+									</p>
+								{/if}
+							</div>
+						</div>
+					{:else}
+						<!-- Classic 1:1 Album Sleeve Artwork (Compact on Portrait Mobile so Lyrics still get ample height) -->
+						<!-- svelte-ignore a11y_click_events_have_key_events -->
+						<!-- svelte-ignore a11y_no_static_element_interactions -->
+						<div
+							data-cinema-tap-toggle="true"
+							onclick={handleCinemaFrameSurfaceClick}
+							class="relative aspect-square w-36 overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl sm:w-56 lg:w-80"
+						>
 							<img
-								src={player.currentTrack.artwork}
+								src={player.currentTrack.artwork || '/icons/icon-512.png?v=3'}
 								alt="{player.currentTrack.album || 'Album'} Cover Artwork"
 								width="320"
 								height="320"
 								class="h-full w-full object-cover"
 							/>
-						{:else}
-							<img
-								src="/icons/icon-512.png?v=3"
-								alt="The Listening Room Artwork"
-								width="320"
-								height="320"
-								class="h-full w-full object-cover opacity-80"
-							/>
+						</div>
+					{/if}
+				</div>
+
+				<!-- Lyrics & Story Column: Fills All Remaining Screen Height on Mobile (`flex-1 min-h-0`) and Right Column on Desktop -->
+				<div
+					class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-700/90 bg-slate-900/75 {isCompactLandscape
+						? 'col-span-5'
+						: ''} {isCinemaFocusMode
+						? 'lg:col-span-4'
+						: isShowingCinemaFrame
+							? 'lg:col-span-6'
+							: 'lg:col-span-7'}"
+				>
+					<!-- Clean 2-Tab Switcher (`Sing-Along Lyrics` vs `Scene & Story`) -->
+					<div
+						class="flex shrink-0 items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-3 py-1.5"
+						role="tablist"
+						aria-label="Lyrics and story view"
+					>
+						<div class="grid w-full grid-cols-2 gap-1.5 sm:inline-flex sm:w-auto">
+							<button
+								id="stage-tab-lyrics"
+								type="button"
+								role="tab"
+								aria-selected={stagePane === 'lyrics'}
+								aria-controls="stage-panel-lyrics"
+								onclick={() => (stagePane = 'lyrics')}
+								class="min-h-11 rounded-xl px-3.5 py-1.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {stagePane ===
+								'lyrics'
+									? 'bg-blue-600 text-white shadow-sm'
+									: 'bg-slate-800/80 text-slate-200 hover:bg-slate-800 hover:text-white'}"
+							>
+								Sing-Along Lyrics
+							</button>
+							<button
+								id="stage-tab-story"
+								type="button"
+								role="tab"
+								aria-selected={stagePane === 'story'}
+								aria-controls="stage-panel-story"
+								onclick={() => (stagePane = 'story')}
+								class="min-h-11 rounded-xl px-3.5 py-1.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {stagePane ===
+								'story'
+									? 'bg-blue-600 text-white shadow-sm'
+									: 'bg-slate-800/80 text-slate-200 hover:bg-slate-800 hover:text-white'}"
+							>
+								{hasStoryCinema ? 'Scene & Story' : 'Story & Booklet'}
+							</button>
+						</div>
+
+						{#if hasStoryCinema && activeSlide?.bookUrl}
+							<a
+								href={activeSlide.bookUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								onclick={(e) => handleSceneBookClick(e, activeSlide.bookSlug || '')}
+								class="hidden shrink-0 text-xs font-bold text-teal-300 underline decoration-teal-500/60 underline-offset-2 hover:text-white sm:inline-block lg:hidden"
+							>
+								Read Scene &nearr;
+							</a>
 						{/if}
 					</div>
-				{/if}
 
-				<!-- Song Title + Band Identity + Real 24-Band Song Audio Spectrum Meter -->
-				<div
-					class="flex w-full items-center gap-4 {isCinemaFocusMode
-						? 'max-w-5xl flex-wrap justify-between'
-						: 'max-w-lg flex-col justify-center text-center'}"
-				>
-					<div
-						class="flex min-w-0 items-center gap-3 {isCinemaFocusMode
-							? 'text-left'
-							: 'justify-center text-center'}"
-					>
-						{#if isShowingCinemaFrame && player.currentTrack.artwork}
+					{#if stagePane === 'lyrics'}
+						{@const lyricState = player.lyricPlaybackState}
+						<div
+							id="stage-panel-lyrics"
+							role="tabpanel"
+							aria-labelledby="stage-tab-lyrics"
+							bind:this={stageLyricsEl}
+							onscroll={() => {
+								if (effectiveControlsVisible) scheduleAutoHide();
+							}}
+							class="min-h-0 flex-1 overflow-y-auto px-3.5 pt-4 pb-36 sm:px-6 sm:pt-6 lg:pb-12"
+						>
+							{#if player.lyricTimeline.length > 0}
+								{#each player.lyricTimeline as item, tIdx (item.id)}
+									{@const isCurrent = tIdx === lyricState.activeIndex}
+									{@const isUpNextAfterPause =
+										lyricState.isVocalPause && tIdx === lyricState.upcomingVocalIndex}
+
+									{#if item.kind === 'pause'}
+										<div
+											id="stage-timeline-{item.id}"
+											aria-hidden={!isCurrent}
+											class="grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out motion-reduce:transition-none {isCurrent
+												? 'my-1 grid-rows-[1fr] opacity-100'
+												: 'pointer-events-none my-0 grid-rows-[0fr] opacity-0'}"
+										>
+											<div class="overflow-hidden">
+												<button
+													type="button"
+													tabindex={isCurrent ? 0 : -1}
+													aria-label="Short instrumental break before next lyrics"
+													onclick={() => {
+														player.seek(item.seekTime);
+														if (!player.isPlaying) player.play();
+													}}
+													class="flex min-h-11 w-full items-center rounded-xl bg-rose-600/15 px-3.5 py-2.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+												>
+													<VocalPauseDots
+														dotFills={lyricState.dotFills}
+														activeDotIndex={lyricState.activeDotIndex}
+														isActive={isCurrent}
+														isPlaying={player.isPlaying}
+														imminent={lyricState.isImminentVocalEntry}
+														{prefersReducedMotion}
+														size={isCinemaFocusMode ? 'md' : 'lg'}
+														accent={isCinemaFocusMode ? 'rose' : 'blue'}
+													/>
+												</button>
+											</div>
+										</div>
+									{:else}
+										<button
+											type="button"
+											id="stage-timeline-{item.id}"
+											aria-current={isCurrent ? 'true' : undefined}
+											onclick={() => {
+												player.seek(item.seekTime);
+												if (!player.isPlaying) player.play();
+											}}
+											class="block min-h-11 w-full rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
+												? isCurrent
+													? 'my-1 border border-rose-500/40 bg-rose-600/20 px-3.5 py-2.5 text-base leading-snug font-extrabold text-white shadow-sm sm:text-lg'
+													: isUpNextAfterPause
+														? 'my-1 bg-slate-800/60 px-3.5 py-2 text-sm leading-snug font-semibold text-slate-100 hover:bg-slate-800 hover:text-white'
+														: 'my-1 px-3.5 py-2 text-sm leading-snug font-medium text-slate-300 hover:bg-slate-800/60 hover:text-slate-100'
+												: isCurrent
+													? 'my-1.5 border border-blue-500/40 bg-blue-600/20 px-4 py-2.5 text-lg font-extrabold text-white shadow-sm sm:text-2xl'
+													: isUpNextAfterPause
+														? 'my-1.5 bg-slate-800/60 px-4 py-2.5 text-base font-semibold text-slate-100 hover:bg-slate-800 hover:text-white sm:text-lg'
+														: 'my-1.5 px-4 py-2.5 text-base font-medium text-slate-300 hover:bg-slate-800/60 hover:text-slate-100 sm:text-lg'}"
+										>
+											{item.text}
+										</button>
+									{/if}
+								{/each}
+							{:else if player.currentTrack.lyrics}
+								<div class="prose max-w-none whitespace-pre-line text-slate-200 prose-invert">
+									{musicI18n.trackLyricsText(player.currentTrack)}
+								</div>
+							{:else}
+								<p class="py-12 text-center text-sm text-slate-300">
+									{player.currentTrack.id
+										? 'Instrumental or lyrics sheet not available for this recording.'
+										: 'Pick any album, playlist, or radio broadcast to light up the Listening Stage.'}
+								</p>
+							{/if}
+						</div>
+					{:else}
+						<!-- Scene Beat, Book Reader Link, Song Lore & Companion Novel Pane -->
+						<div
+							id="stage-panel-story"
+							role="tabpanel"
+							aria-labelledby="stage-tab-story"
+							class="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-36 sm:px-6 lg:pb-12"
+						>
+							{#if hasStoryCinema && activeSlide}
+								<div class="rounded-xl border border-rose-500/40 bg-slate-950/75 p-4 shadow-md">
+									<div class="flex flex-wrap items-center justify-between gap-2">
+										<span class="text-xs font-extrabold tracking-wider text-rose-300 uppercase">
+											Scene {activeSlideIdx + 1} of {stageMediaCues.length}
+											{#if activeSlide.kicker}
+												&bull; {musicI18n.sceneKicker(activeSlide)}
+											{/if}
+										</span>
+										{#if activeSlide.bookUrl}
+											<a
+												href={activeSlide.bookUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												onclick={(e) => handleSceneBookClick(e, activeSlide.bookSlug || '')}
+												class="inline-flex min-h-10 items-center rounded-lg border border-teal-500/50 bg-teal-950/50 px-3 py-1.5 text-xs font-bold text-teal-200 transition hover:bg-teal-600 hover:text-white"
+											>
+												Read Scene in Book Reader &nearr;
+											</a>
+										{/if}
+									</div>
+									{#if activeSlide.caption}
+										<p class="mt-2 text-sm leading-relaxed text-slate-200">
+											{musicI18n.sceneCaption(activeSlide)}
+										</p>
+									{/if}
+								</div>
+							{/if}
+
+							<h3 class="text-base font-bold text-white sm:text-lg">
+								Behind the Song &amp; Story Connection
+							</h3>
+
+							{#if player.currentTrack.loreNote}
+								<div class="prose prose-sm max-w-none text-slate-200 prose-invert">
+									<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+									{@html musicI18n.trackLoreHtml(player.currentTrack)}
+								</div>
+							{:else}
+								<p class="text-sm text-slate-200">
+									From {player.currentTrack.album || 'Engine Room Records'} by {player.currentTrack
+										.artist || 'Engine Room Records'}.
+								</p>
+							{/if}
+
+							{#if companionNovel}
+								<div class="rounded-xl border border-blue-500/40 bg-blue-950/40 p-4">
+									<span class="text-[11px] font-bold tracking-wider text-blue-300 uppercase">
+										Companion Novel • Ocean View Archives
+									</span>
+									<h4 class="mt-1 text-base font-bold text-white">
+										{companionNovel.bookTitle}
+									</h4>
+									<p class="mt-1 text-xs text-slate-200">
+										{companionNovel.tagline}
+									</p>
+									<div class="mt-3 flex flex-wrap gap-2">
+										<a
+											href={companionNovel.webUrl}
+											target="_blank"
+											rel="noopener"
+											class="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-500"
+										>
+											Read in RaggieSoft Book Reader &rarr;
+										</a>
+									</div>
+								</div>
+							{/if}
+						</div>
+					{/if}
+				</div>
+			</div>
+		{/if}
+
+		<!-- =====================================================================
+		     3. FLOATING AUTO-HIDING BOTTOM PLAYBACK & TRANSPORT DECK (3-Second Slide-Out)
+		     =====================================================================
+		     Offset safely above the iPhone Home Indicator via `.er-stage-safe-bottom-bar`.
+		     Slides smoothly downward (`translate-y-full`) after 3 seconds of active
+		     playback and reappears immediately on tap, mouse move, click, or keypress!
+		-->
+		<div
+			role="toolbar"
+			aria-label="Stage playback controls"
+			tabindex="-1"
+			inert={!effectiveControlsVisible ? true : undefined}
+			onpointerenter={(e) => {
+				if (e.pointerType === 'mouse') isPointerHoveringChrome = true;
+			}}
+			onpointerleave={(e) => {
+				if (e.pointerType === 'mouse') {
+					isPointerHoveringChrome = false;
+					scheduleAutoHide();
+				}
+			}}
+			onfocusin={handleChromeFocusIn}
+			onfocusout={handleChromeFocusOut}
+			class="er-stage-safe-bottom-bar absolute inset-x-0 bottom-0 z-30 border-t border-slate-800/90 bg-slate-900/94 pt-2.5 shadow-2xl backdrop-blur-xl transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none sm:px-6 {effectiveControlsVisible
+				? 'translate-y-0 opacity-100'
+				: 'pointer-events-none translate-y-full opacity-0'}"
+		>
+			<div class="mx-auto flex w-full max-w-5xl flex-col gap-1.5">
+				<!-- Row 1: Song Title, Artist/Album Link, Live 24-Band Spectrum & Favorite Heart -->
+				<div class="flex items-center justify-between gap-3">
+					<div class="flex min-w-0 items-center gap-2.5">
+						{#if player.currentTrack.artwork}
 							<img
 								src={player.currentTrack.artwork}
-								alt=""
-								aria-hidden="true"
-								width="40"
-								height="40"
-								class="hidden h-10 w-10 shrink-0 rounded-lg border border-slate-700 object-cover sm:block"
+								alt="{player.currentTrack.album || 'Album'} thumbnail"
+								width="36"
+								height="36"
+								class="hidden h-9 w-9 shrink-0 rounded-lg border border-slate-700 object-cover sm:block"
 							/>
 						{/if}
 						<div class="min-w-0">
 							<h2
 								id="listening-stage-heading"
-								class="truncate text-base font-extrabold tracking-tight text-white sm:text-xl"
+								class="truncate text-sm font-extrabold tracking-tight text-white sm:text-base"
 							>
-								{musicI18n.trackTitle(player.currentTrack) || musicI18n.t('Choose a Song to Begin')}
+								{musicI18n.trackTitle(player.currentTrack) || 'Choose a Song to Begin'}
 							</h2>
-							{#if musicI18n.trackOriginalTitle(player.currentTrack)}
-								<p class="truncate text-[11px] text-slate-400 italic">
-									{musicI18n.trackOriginalTitle(player.currentTrack)}
-								</p>
-							{/if}
-							<p class="mt-0.5 truncate text-xs font-medium text-blue-300 sm:text-sm">
+							<p class="truncate text-xs font-medium text-blue-300">
 								{player.currentTrack.artist || 'Engine Room Records'}
 								{#if player.currentTrack.album}
 									<span class="text-slate-400"> • </span>
@@ -989,8 +2041,8 @@
 												artist: player.currentTrack.artistSlug,
 												album: player.currentTrack.albumSlug
 											})}
-											onclick={() => player.toggleStage(false)}
-											class="underline decoration-blue-400/50 underline-offset-2 hover:text-white"
+											onclick={closeListeningStage}
+											class="underline decoration-blue-400/60 underline-offset-2 hover:text-white"
 										>
 											{player.currentTrack.album}
 										</a>
@@ -1002,268 +2054,462 @@
 						</div>
 					</div>
 
-					<!-- Real 24-Band Song Audio Spectrum Visualizer Canvas -->
-					<div class="w-full {isCinemaFocusMode ? 'max-w-[240px]' : 'max-w-xs'}">
-						<canvas
-							bind:this={visualizerCanvas}
-							width="280"
-							height="38"
-							class="mx-auto block h-8 w-full"
-							aria-hidden="true"
-						></canvas>
+					<div class="flex shrink-0 items-center gap-2">
+						<div class="hidden w-36 sm:block md:w-48">
+							<canvas
+								bind:this={visualizerCanvas}
+								width="240"
+								height="30"
+								class="block h-7 w-full"
+								aria-hidden="true"
+							></canvas>
+						</div>
+
+						{#if player.currentTrack.id}
+							<button
+								type="button"
+								onclick={() => {
+									listenerVault.toggleFavoriteTrack(player.currentTrack.id);
+									wakeStageControls();
+								}}
+								aria-pressed={isFavorite}
+								aria-label={isFavorite ? 'Remove song from Favorites' : 'Save song to Favorites'}
+								title={isFavorite ? 'Saved in Favorites' : 'Save to Favorites'}
+								class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isFavorite
+									? 'border-rose-400 bg-rose-600 text-white'
+									: 'border-slate-600 bg-slate-800 text-slate-200 hover:border-rose-400 hover:text-white'}"
+							>
+								<svg
+									class="h-5 w-5"
+									viewBox="0 0 24 24"
+									fill={isFavorite ? 'currentColor' : 'none'}
+									stroke="currentColor"
+									stroke-width="2"
+									aria-hidden="true"
+								>
+									<path
+										d="M12 20.5s-7.5-4.6-9.5-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.5 5.5c-2 4.4-9.5 9-9.5 9z"
+										stroke-linejoin="round"
+									/>
+								</svg>
+							</button>
+						{/if}
 					</div>
 				</div>
 
-				<!-- Scrubber & Full Transport Controls (Shuffle • Prev • Play/Pause • Next • Repeat • Favorite) -->
-				<div class="w-full space-y-1 {isCinemaFocusMode ? 'max-w-5xl' : 'max-w-lg'}">
+				<!-- Row 2: Accessible Playback Scrubber + Timestamps -->
+				<div class="flex items-center gap-2.5">
+					<span class="w-10 shrink-0 text-right font-mono text-[11px] font-semibold text-slate-200">
+						{player.formattedCurrentTime}
+					</span>
 					<input
 						type="range"
 						min="0"
 						max={player.duration > 0 ? player.duration : 100}
 						step="0.25"
 						value={player.currentTime}
-						oninput={(e) =>
-							player.seek(parseFloat(/** @type {HTMLInputElement} */ (e.currentTarget).value))}
+						onpointerdown={() => {
+							isScrubbingStage = true;
+							clearAutoHideTimer();
+						}}
+						onpointerup={() => {
+							isScrubbingStage = false;
+							scheduleAutoHide();
+						}}
+						onpointercancel={() => {
+							isScrubbingStage = false;
+							scheduleAutoHide();
+						}}
+						oninput={(e) => {
+							player.seek(parseFloat(/** @type {HTMLInputElement} */ (e.currentTarget).value));
+							wakeStageControls();
+						}}
 						aria-label="Song playback position"
-						class="w-full accent-blue-500"
+						aria-valuetext="{player.formattedCurrentTime} of {player.formattedDuration}"
+						class="h-2 min-w-0 flex-1 cursor-pointer accent-blue-500"
 					/>
-					<div class="flex justify-between font-mono text-xs font-medium text-slate-400">
-						<span>{player.formattedCurrentTime}</span>
-						<span>{player.formattedDuration}</span>
-					</div>
+					<span class="w-10 shrink-0 font-mono text-[11px] font-semibold text-slate-200">
+						{player.formattedDuration}
+					</span>
+				</div>
 
-					<div class="flex flex-wrap items-center justify-center gap-2 pt-0.5 sm:gap-2.5">
-						<button
-							type="button"
-							onclick={() => player.toggleShuffle()}
-							aria-pressed={player.isShuffle}
-							title={player.isShuffle ? 'Shuffle is On (click to turn off)' : 'Turn Shuffle On'}
-							class="rounded-full border px-3 py-1.5 text-xs font-semibold transition {player.isShuffle
-								? 'border-blue-400 bg-blue-600/25 text-blue-200'
-								: 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white'}"
+				<!-- Row 3: Single Non-Wrapping Ergonomic Transport Row (All >= 44x44px Touch Targets, Fits 320px Screens!) -->
+				<div class="flex items-center justify-center gap-2 sm:gap-3">
+					<!-- Shuffle -->
+					<button
+						type="button"
+						onclick={() => {
+							player.toggleShuffle();
+							wakeStageControls();
+						}}
+						aria-pressed={player.isShuffle}
+						aria-label={player.isShuffle ? 'Turn Shuffle off' : 'Turn Shuffle on'}
+						title={player.isShuffle ? 'Shuffle is On' : 'Turn Shuffle On'}
+						class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {player.isShuffle
+							? 'border-blue-400 bg-blue-600 text-white'
+							: 'border-slate-600 bg-slate-800 text-slate-200 hover:border-blue-400 hover:text-white'}"
+					>
+						<svg
+							class="h-4 w-4 shrink-0"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.1"
+							aria-hidden="true"
 						>
-							{player.isShuffle ? 'Shuffle: On' : 'Shuffle'}
-						</button>
+							<path
+								d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+						<span class="hidden sm:inline">{player.isShuffle ? 'Shuffle: On' : 'Shuffle'}</span>
+					</button>
 
-						<button
-							type="button"
-							onclick={() => player.prev()}
-							disabled={!player.currentTrack.audioUrl}
-							class="rounded-full border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-700 disabled:opacity-40 sm:text-sm"
-							aria-label="Previous Song"
-						>
-							&laquo; Prev
-						</button>
+					<!-- Previous Song -->
+					<button
+						type="button"
+						onclick={() => {
+							player.prev();
+							wakeStageControls();
+						}}
+						disabled={!player.currentTrack.audioUrl}
+						aria-label="Previous Song"
+						title="Previous Song"
+						class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-slate-600 bg-slate-800 px-3.5 text-xs font-bold text-slate-100 transition hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-40"
+					>
+						<svg class="h-4 w-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+						</svg>
+						<span class="hidden sm:inline">Prev</span>
+					</button>
 
-						<button
-							type="button"
-							onclick={() => player.togglePlay()}
-							disabled={!player.currentTrack.audioUrl}
-							class="rounded-full bg-blue-600 px-6 py-2 text-sm font-extrabold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 disabled:opacity-40"
-						>
-							{player.isPlaying ? 'Pause' : 'Play'}
-						</button>
+					<!-- Play / Pause Primary Button -->
+					<button
+						type="button"
+						onclick={() => {
+							player.togglePlay();
+							wakeStageControls();
+						}}
+						disabled={!player.currentTrack.audioUrl}
+						aria-label={player.isPlaying ? 'Pause song' : 'Play song'}
+						class="inline-flex min-h-12 min-w-24 items-center justify-center gap-2 rounded-full bg-blue-600 px-6 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-40"
+					>
+						{#if player.isPlaying}
+							<svg class="h-4 w-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+							</svg>
+							<span>Pause</span>
+						{:else}
+							<svg
+								class="h-4 w-4 shrink-0 translate-x-0.5 fill-current"
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+							>
+								<path d="M8 5v14l11-7z" />
+							</svg>
+							<span>Play</span>
+						{/if}
+					</button>
 
-						<button
-							type="button"
-							onclick={() => player.next()}
-							disabled={!player.currentTrack.audioUrl}
-							class="rounded-full border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-700 disabled:opacity-40 sm:text-sm"
-							aria-label="Next Song"
-						>
-							Next &raquo;
-						</button>
+					<!-- Next Song -->
+					<button
+						type="button"
+						onclick={() => {
+							player.next();
+							wakeStageControls();
+						}}
+						disabled={!player.currentTrack.audioUrl}
+						aria-label="Next Song"
+						title="Next Song"
+						class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-slate-600 bg-slate-800 px-3.5 text-xs font-bold text-slate-100 transition hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-40"
+					>
+						<span class="hidden sm:inline">Next</span>
+						<svg class="h-4 w-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+						</svg>
+					</button>
 
-						<!-- 3-Way Repeat Cycle (`Off` -> `Repeat: Queue` -> `Repeat: 1 Song`) -->
-						<button
-							type="button"
-							onclick={() => player.toggleRepeat()}
-							aria-label="Toggle repeat mode (currently {player.repeatMode})"
-							title={player.repeatMode === 'none'
-								? 'Repeat is Off — click to Repeat Queue'
-								: player.repeatMode === 'all'
-									? 'Repeating Queue — click to Repeat 1 Song'
-									: 'Repeating 1 Song — click to turn Repeat Off'}
-							class="rounded-full border px-3 py-1.5 text-xs font-semibold transition {player.repeatMode !==
-							'none'
-								? 'border-blue-400 bg-blue-600/25 text-blue-200'
-								: 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white'}"
+					<!-- 3-Way Repeat (`Off` -> `Repeat Queue` -> `Repeat 1 Song`) -->
+					<button
+						type="button"
+						onclick={() => {
+							player.toggleRepeat();
+							wakeStageControls();
+						}}
+						aria-label="Repeat mode: {player.repeatMode === 'none'
+							? 'Off'
+							: player.repeatMode === 'all'
+								? 'Repeat Queue'
+								: 'Repeat One Song'}"
+						title={player.repeatMode === 'none'
+							? 'Repeat is Off — tap to Repeat Queue'
+							: player.repeatMode === 'all'
+								? 'Repeating Queue — tap to Repeat 1 Song'
+								: 'Repeating 1 Song — tap to turn Repeat Off'}
+						class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {player.repeatMode !==
+						'none'
+							? 'border-blue-400 bg-blue-600 text-white'
+							: 'border-slate-600 bg-slate-800 text-slate-200 hover:border-blue-400 hover:text-white'}"
+					>
+						<svg
+							class="h-4 w-4 shrink-0"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.1"
+							aria-hidden="true"
 						>
+							<path d="M17 2l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+							<path d="M3 11V9a3 3 0 0 1 3-3h15" stroke-linecap="round" />
+							<path d="M7 22l-4-4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+							<path d="M21 13v2a3 3 0 0 1-3 3H3" stroke-linecap="round" />
+						</svg>
+						{#if player.repeatMode === 'one'}
+							<span class="font-mono text-[11px] font-extrabold">1</span>
+						{/if}
+						<span class="hidden sm:inline">
 							{player.repeatMode === 'none'
-								? 'Repeat: Off'
+								? 'Repeat'
 								: player.repeatMode === 'all'
 									? 'Repeat: Queue'
 									: 'Repeat: 1 Song'}
-						</button>
-
-						{#if player.currentTrack.id}
-							<button
-								type="button"
-								onclick={() => listenerVault.toggleFavoriteTrack(player.currentTrack.id)}
-								aria-pressed={isFavorite}
-								class="rounded-full border px-3 py-1.5 text-xs font-semibold transition {isFavorite
-									? 'border-rose-400 bg-rose-600/25 text-rose-200'
-									: 'border-slate-700 bg-slate-900 text-slate-300 hover:text-white'}"
-								aria-label={isFavorite ? 'Remove from Favorites' : 'Save to Favorites'}
-							>
-								{isFavorite ? '♥ Saved' : '♡ Favorite'}
-							</button>
-						{/if}
-					</div>
+						</span>
+					</button>
 				</div>
 			</div>
-
-			<!-- Right Column: Side Lyric Rail in Cinema Focus (col-span-4), Balanced Split (col-span-6), or Classic (col-span-7) -->
-			<div
-				class="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/65 {isCinemaFocusMode
-					? 'lg:col-span-4'
-					: isShowingCinemaFrame
-						? 'lg:col-span-6'
-						: 'lg:col-span-7'}"
-			>
-				{#if stagePane === 'lyrics'}
-					{@const lyricState = player.lyricPlaybackState}
-					<div
-						bind:this={stageLyricsEl}
-						data-no-ui-i18n="true"
-						class="flex-1 overflow-y-auto {isCinemaFocusMode
-							? 'px-3.5 py-5 sm:px-5'
-							: 'px-5 py-8 sm:px-8'}"
-						aria-label="Synchronized Sing-Along Lyrics"
-					>
-						{#if player.lyricTimeline.length > 0}
-							{#each player.lyricTimeline as item, tIdx (item.id)}
-								{@const isCurrent = tIdx === lyricState.activeIndex}
-								{@const isUpNextAfterPause =
-									lyricState.isVocalPause && tIdx === lyricState.upcomingVocalIndex}
-
-								{#if item.kind === 'pause'}
-									<!--
-										Pure Apple Music `. .. ...` Vocal-Pause Row:
-										Appears ONLY while playback is actively inside an instrumental intro,
-										turnaround, or solo before upcoming vocals (`grid-rows-[0fr]` -> `grid-rows-[1fr]`),
-										with ZERO text labels (`Intro`, `Guitar Solo`, `Outro`, etc.), and disappears
-										cleanly the instant the singer starts singing again!
-									-->
-									<div
-										id="stage-timeline-{item.id}"
-										aria-hidden={!isCurrent}
-										class="grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out motion-reduce:transition-none {isCurrent
-											? isCinemaFocusMode
-												? 'my-1 grid-rows-[1fr] opacity-100'
-												: 'my-1.5 grid-rows-[1fr] opacity-100'
-											: 'pointer-events-none my-0 grid-rows-[0fr] opacity-0'}"
-									>
-										<div class="overflow-hidden">
-											<button
-												type="button"
-												tabindex={isCurrent ? 0 : -1}
-												aria-label="Short instrumental break before next lyrics"
-												onclick={() => {
-													player.seek(item.seekTime);
-													if (!player.isPlaying) player.play();
-												}}
-												class="flex w-full items-center rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
-													? 'bg-rose-600/15 px-3 py-2.5'
-													: 'bg-blue-600/15 px-4 py-3'}"
-											>
-												<VocalPauseDots
-													dotFills={lyricState.dotFills}
-													activeDotIndex={lyricState.activeDotIndex}
-													isActive={isCurrent}
-													isPlaying={player.isPlaying}
-													imminent={lyricState.isImminentVocalEntry}
-													{prefersReducedMotion}
-													size={isCinemaFocusMode ? 'md' : 'lg'}
-													accent={isCinemaFocusMode ? 'rose' : 'blue'}
-												/>
-											</button>
-										</div>
-									</div>
-								{:else}
-									<!-- Standard Sung / Spoken Lyric Line -->
-									<button
-										type="button"
-										id="stage-timeline-{item.id}"
-										aria-current={isCurrent ? 'true' : undefined}
-										onclick={() => {
-											player.seek(item.seekTime);
-											if (!player.isPlaying) player.play();
-										}}
-										class="block w-full rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
-											? isCurrent
-												? 'my-1 bg-rose-600/20 px-3 py-2 text-base leading-snug font-extrabold text-white shadow-sm sm:text-lg'
-												: isUpNextAfterPause
-													? 'my-1 bg-slate-800/45 px-3 py-1.5 text-sm leading-snug font-semibold text-slate-200 hover:bg-slate-800/70 hover:text-white'
-													: 'my-1 px-3 py-1.5 text-sm leading-snug font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-											: isCurrent
-												? 'my-1.5 bg-blue-600/20 px-4 py-2.5 text-xl font-extrabold text-white shadow-sm sm:text-2xl'
-												: isUpNextAfterPause
-													? 'my-1.5 bg-slate-800/45 px-4 py-2.5 text-base font-semibold text-slate-200 hover:bg-slate-800/70 hover:text-white sm:text-lg'
-													: 'my-1.5 px-4 py-2.5 text-base font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 sm:text-lg'}"
-									>
-										{item.text}
-									</button>
-								{/if}
-							{/each}
-						{:else if player.currentTrack.lyrics}
-							<div class="prose max-w-none whitespace-pre-line text-slate-200 prose-invert">
-								{musicI18n.trackLyricsText(player.currentTrack)}
-							</div>
-						{:else}
-							<p class="py-16 text-center text-sm text-slate-400">
-								{player.currentTrack.id
-									? musicI18n.t('Instrumental or lyrics sheet not available for this recording.')
-									: musicI18n.t(
-											'Pick any album, playlist, or radio broadcast to light up the Listening Stage.'
-										)}
-							</p>
-						{/if}
-					</div>
-				{:else}
-					<div class="flex-1 space-y-5 overflow-y-auto p-6">
-						<h3 class="text-lg font-bold text-white">Behind the Song &amp; Story Connection</h3>
-
-						{#if player.currentTrack.loreNote}
-							<div class="prose prose-sm max-w-none text-slate-200 prose-invert">
-								<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-								{@html musicI18n.trackLoreHtml(player.currentTrack)}
-							</div>
-						{:else}
-							<p class="text-sm text-slate-300">
-								{musicI18n.t(
-									`From ${player.currentTrack.album || 'Engine Room Records'} by ${player.currentTrack.artist || 'Engine Room Records'}.`
-								)}
-							</p>
-						{/if}
-
-						{#if companionNovel}
-							<div class="rounded-xl border border-blue-500/35 bg-blue-950/35 p-4">
-								<span class="text-[11px] font-bold tracking-wider text-blue-300 uppercase">
-									Companion Novel • Ocean View Archives
-								</span>
-								<h4 class="mt-1 text-base font-bold text-white">
-									{companionNovel.bookTitle}
-								</h4>
-								<p class="mt-1 text-xs text-slate-300">
-									{musicI18n.t(companionNovel.tagline)}
-								</p>
-								<div class="mt-3 flex flex-wrap gap-2">
-									<a
-										href={companionNovel.webUrl}
-										target="_blank"
-										rel="noopener"
-										class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-blue-500"
-									>
-										Read in RaggieSoft Book Reader &rarr;
-									</a>
-								</div>
-							</div>
-						{/if}
-					</div>
-				{/if}
-			</div>
 		</div>
+
+		<!-- =====================================================================
+		     4. STAGE HAMBURGER MENU DRAWER (`#stage-options-drawer`)
+		     =====================================================================
+		     Houses all secondary audio, display, sleep-timer, and share controls so
+		     mobile and fullscreen headers stay 100% uncluttered!
+		-->
+		{#if isStageMenuOpen}
+			<div class="fixed inset-0 z-40 flex justify-end">
+				<!-- Dismiss Backdrop -->
+				<button
+					type="button"
+					tabindex="-1"
+					aria-label="Close Stage menu"
+					onclick={() => toggleStageMenu(false)}
+					class="absolute inset-0 bg-black/60 backdrop-blur-xs"
+				></button>
+
+				<aside
+					bind:this={stageMenuDrawerEl}
+					id="stage-options-drawer"
+					aria-label="Stage Options and Audio Controls"
+					class="er-stage-safe-top-bar er-stage-safe-bottom-bar relative z-10 flex h-full w-full max-w-sm flex-col overflow-y-auto border-l border-slate-700 bg-slate-900 px-5 shadow-2xl"
+				>
+					<div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
+						<div>
+							<p class="text-[11px] font-extrabold tracking-wider text-blue-300 uppercase">
+								Listening Stage
+							</p>
+							<h3 class="text-base font-extrabold text-white">Stage &amp; Audio Options</h3>
+						</div>
+						<button
+							bind:this={stageMenuCloseBtnEl}
+							type="button"
+							onclick={() => toggleStageMenu(false)}
+							aria-label="Close Stage menu"
+							class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-600 bg-slate-800 text-xs font-bold text-slate-100 transition hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+						>
+							✕
+						</button>
+					</div>
+
+					<div class="mt-4 space-y-5 pb-4">
+						<!-- Screen Awake Status Notice -->
+						<div
+							class="rounded-xl border border-slate-700 bg-slate-950/75 px-3.5 py-2.5 text-xs text-slate-200"
+						>
+							<div class="flex items-center gap-2 font-bold text-emerald-300">
+								<span
+									class="inline-block h-2 w-2 rounded-full {isScreenWakeLocked
+										? 'bg-emerald-400'
+										: 'bg-slate-500'}"
+									aria-hidden="true"
+								></span>
+								<span>
+									{isScreenWakeLocked
+										? 'Screen stays awake while playing'
+										: 'Screen sleeps normally when paused'}
+								</span>
+							</div>
+							<p class="mt-1 text-[11px] leading-relaxed text-slate-300">
+								While Stage View is actively playing, The Listening Room keeps your display awake so
+								your slideshow and lyrics never dim mid-song.
+							</p>
+						</div>
+
+						<!-- Display & Accessibility Controls -->
+						<div class="space-y-2">
+							<p class="text-[11px] font-extrabold tracking-wider text-slate-300 uppercase">
+								Display &amp; Controls
+							</p>
+
+							<button
+								type="button"
+								onclick={() => {
+									toggleStageMenu(false);
+									void toggleStageFullscreen();
+								}}
+								class="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-left text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+							>
+								<span>Fullscreen Theater Mode</span>
+								<span class="rounded-md bg-slate-950 px-2 py-0.5 text-[11px] text-blue-300">
+									{isFullscreenMode ? 'Active' : 'Enter'}
+								</span>
+							</button>
+
+							{#if hasStoryCinema}
+								<button
+									type="button"
+									onclick={() => setStageVisualMode(visualMode === 'cover' ? 'theater' : 'cover')}
+									class="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-left text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+								>
+									<span>Stage Artwork</span>
+									<span class="rounded-md bg-slate-950 px-2 py-0.5 text-[11px] text-rose-300">
+										{visualMode === 'cover' ? 'Album Cover' : 'Story Cinema'}
+									</span>
+								</button>
+							{/if}
+
+							{#if player.lyricTimeline.length > 0}
+								<button
+									type="button"
+									onclick={toggleFullscreenSubtitles}
+									aria-pressed={showFullscreenSubtitles}
+									class="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-left text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+								>
+									<span>Fullscreen Lyric Subtitles</span>
+									<span
+										class="rounded-md px-2 py-0.5 text-[11px] {showFullscreenSubtitles
+											? 'bg-blue-600 text-white'
+											: 'bg-slate-950 text-slate-300'}"
+									>
+										{showFullscreenSubtitles ? 'On' : 'Off'}
+									</span>
+								</button>
+							{/if}
+
+							<button
+								type="button"
+								onclick={togglePinControlsVisible}
+								aria-pressed={pinControlsVisible}
+								class="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-left text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+							>
+								<span>Keep Controls on Screen</span>
+								<span
+									class="rounded-md px-2 py-0.5 text-[11px] {pinControlsVisible
+										? 'bg-blue-600 text-white'
+										: 'bg-slate-950 text-slate-300'}"
+								>
+									{pinControlsVisible ? 'Always On' : 'Auto-Hide (3s)'}
+								</span>
+							</button>
+						</div>
+
+						<!-- Audio Quality, Sound Shaping & Sleep Timer -->
+						<div class="space-y-2">
+							<p class="text-[11px] font-extrabold tracking-wider text-slate-300 uppercase">
+								Audio &amp; Sleep Timer
+							</p>
+
+							<button
+								type="button"
+								onclick={() => player.cycleStreamingQuality()}
+								title="Available modes: {STREAMING_QUALITY_MODES.map((m) => m.label).join(', ')}"
+								class="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-left text-xs font-bold text-slate-100 transition hover:border-emerald-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+							>
+								<span>Streaming Quality</span>
+								<span class="rounded-md bg-slate-950 px-2 py-0.5 text-[11px] text-emerald-300">
+									{player.activeStreamQualityBadge}
+								</span>
+							</button>
+
+							<button
+								type="button"
+								onclick={() => player.cycleSoundPreset()}
+								title="Available presets: {SOUND_PRESETS.map((p) => p.label).join(', ')}"
+								class="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-left text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+							>
+								<span>Sound Shaping</span>
+								<span class="rounded-md bg-slate-950 px-2 py-0.5 text-[11px] text-blue-300">
+									{player.activeSoundPresetMeta.shortLabel}
+								</span>
+							</button>
+
+							<button
+								type="button"
+								onclick={() => player.cycleSleepTimer()}
+								class="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-left text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+							>
+								<span>Sleep Timer</span>
+								<span class="rounded-md bg-slate-950 px-2 py-0.5 text-[11px] text-slate-200">
+									{player.sleepTimerMinutes ? `${player.sleepTimerMinutes} min` : 'Off'}
+								</span>
+							</button>
+						</div>
+
+						<!-- Share & Companion Reading -->
+						{#if player.currentTrack.id && player.currentTrack.artistSlug && player.currentTrack.albumSlug}
+							<div class="space-y-2">
+								<p class="text-[11px] font-extrabold tracking-wider text-slate-300 uppercase">
+									Share &amp; Story Links
+								</p>
+
+								<button
+									type="button"
+									onclick={() =>
+										shareManager.copyTrackStageUrl(
+											player.currentTrack,
+											undefined,
+											'stage-menu-copy'
+										)}
+									class="flex min-h-11 w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
+									'stage-menu-copy'
+										? 'border-emerald-400 bg-emerald-600 text-white'
+										: 'border-rose-500/60 bg-rose-950/60 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+								>
+									<span>
+										{shareManager.quickCopiedKey === 'stage-menu-copy'
+											? '✓ Direct Stage Link Copied'
+											: 'Copy Direct Stage Link'}
+									</span>
+									<span aria-hidden="true">↗</span>
+								</button>
+
+								<button
+									type="button"
+									onclick={() => void openStageShareDialog()}
+									class="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2.5 text-left text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+								>
+									<span>Share Song or Story Scene…</span>
+									<span aria-hidden="true">→</span>
+								</button>
+
+								{#if activeSlide?.bookUrl}
+									<a
+										href={activeSlide.bookUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										onclick={(e) => handleSceneBookClick(e, activeSlide.bookSlug || '')}
+										class="flex min-h-11 w-full items-center justify-between rounded-xl border border-teal-500/50 bg-teal-950/40 px-3.5 py-2.5 text-left text-xs font-bold text-teal-200 transition hover:bg-teal-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+									>
+										<span>Read Current Scene in Book Reader</span>
+										<span aria-hidden="true">↗</span>
+									</a>
+								{/if}
+							</div>
+						{/if}
+					</div>
+				</aside>
+			</div>
+		{/if}
 	</div>
 {/if}
 
@@ -1272,19 +2518,14 @@
 	 * SCENE-AWARE KEN BURNS CAMERA MOTION ENGINE (GPU `transform: scale + translate3d`)
 	 * ============================================================================
 	 * Plain-English CSS Animation Guide:
-	 *   - Why animate `transform` (`scale` + `translate3d`) instead of `top`/`left`/`width`?
-	 *     Animating `top`, `left`, or `width` forces the browser to recalculate layout on
-	 *     every frame. `transform: scale(...) translate3d(...)` runs directly on the GPU
-	 *     compositor at 60/120 fps with zero layout thrashing!
-	 *   - Why use `.er-stage-motion-paused { animation-play-state: paused; }` when paused?
-	 *     Instead of stripping the animation class on Pause (which would abruptly snap the
-	 *     image back to `scale(1)`), `animation-play-state: paused` freezes the camera
-	 *     smoothly on its exact current frame and resumes seamlessly when Play is pressed!
-	 *   - Accessibility: When OS `prefers-reduced-motion: reduce` is enabled, Svelte omits
-	 *     these classes completely so still images remain 100% stationary.
+	 *   - Animating `transform` (`scale` + `translate3d`) runs directly on the GPU
+	 *     compositor at 60/120 fps with zero layout reflow.
+	 *   - `.er-stage-motion-paused` freezes the camera smoothly on its exact frame
+	 *     when paused and resumes seamlessly when Play is pressed.
+	 *   - Accessibility: When OS `prefers-reduced-motion: reduce` is enabled, Svelte
+	 *     omits these classes completely so still images remain 100% stationary.
 	 * ============================================================================ */
 
-	/* 1. `push-in`: Steady theatrical dolly-in toward the scene's focal point */
 	@keyframes erStageMotionPushIn {
 		0% {
 			transform: scale(1) translate3d(0, 0, 0);
@@ -1294,7 +2535,6 @@
 		}
 	}
 
-	/* 2. `pull-out`: Wide reveal pullback expanding the cosmic or stadium horizon */
 	@keyframes erStageMotionPullOut {
 		0% {
 			transform: scale(1.075) translate3d(0.5%, -0.4%, 0);
@@ -1304,7 +2544,6 @@
 		}
 	}
 
-	/* 3. `climb`: Vertical rocket-ascent camera climb (Ignition & orbital liftoff) */
 	@keyframes erStageMotionClimb {
 		0% {
 			transform: scale(1.075) translate3d(0, 2.2%, 0);
@@ -1314,7 +2553,6 @@
 		}
 	}
 
-	/* 4. `descend`: Atmospheric entry & planetary glide downward (Re-entry & landing) */
 	@keyframes erStageMotionDescend {
 		0% {
 			transform: scale(1.02) translate3d(0, -2.1%, 0);
@@ -1324,7 +2562,6 @@
 		}
 	}
 
-	/* 5. `float`: Weightless `0.00G` orbital sway (Sanctuary Zero-G & deep-space solos) */
 	@keyframes erStageMotionFloat {
 		0% {
 			transform: scale(1.045) translate3d(-1.3%, 0.8%, 0);
@@ -1337,7 +2574,6 @@
 		}
 	}
 
-	/* 6. `pan-left`: Smooth widescreen lateral pan right-to-left across the frame */
 	@keyframes erStageMotionPanLeft {
 		0% {
 			transform: scale(1.07) translate3d(1.9%, -0.3%, 0);
@@ -1347,7 +2583,6 @@
 		}
 	}
 
-	/* 7. `pan-right`: Smooth widescreen lateral pan left-to-right across the frame */
 	@keyframes erStageMotionPanRight {
 		0% {
 			transform: scale(1.07) translate3d(-1.9%, 0.3%, 0);
@@ -1357,7 +2592,6 @@
 		}
 	}
 
-	/* 8. `drift-up-right`: Sweeping diagonal starfield & nebula glide */
 	@keyframes erStageMotionDriftUpRight {
 		0% {
 			transform: scale(1.02) translate3d(-1.5%, 1.4%, 0);

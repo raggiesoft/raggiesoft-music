@@ -224,7 +224,7 @@
 				const locLyrics = musicI18n.trackLyricsText(tr);
 				const lyricHit = Boolean(
 					(tr.lyrics && tr.lyrics.toLowerCase().includes(q)) ||
-						(locLyrics && locLyrics.toLowerCase().includes(q))
+					(locLyrics && locLyrics.toLowerCase().includes(q))
 				);
 				if (titleHit || artistHit || albumHit || lyricHit) {
 					let score = 0;
@@ -438,9 +438,11 @@
 					The Listening Room
 				</h1>
 				<p class="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">
-					{musicI18n.t(
-						'Stream full albums in High Quality, sing along with synchronized lyrics, and watch illustrated Story Cinema scenes across 40 Engine Room Records albums.'
-					).replace('40', String(catalogStats.albumCount))}
+					{musicI18n
+						.t(
+							'Stream full albums in High Quality, sing along with synchronized lyrics, and watch illustrated Story Cinema scenes across 40 Engine Room Records albums.'
+						)
+						.replace('40', String(catalogStats.albumCount))}
 				</p>
 			</div>
 

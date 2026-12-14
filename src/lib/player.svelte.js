@@ -550,21 +550,9 @@ export class AudioPlayer {
 	queue = $state(/** @type {Array<any>} */ ([]));
 	currentIndex = $state(-1);
 
-	// Synchronized WebVTT cues:
-	// - `baseCues`: Canonical `HUMAN_VERIFIED` vocal timing cues parsed from `track.vttUrl`
-	// - `localizedVttCues`: Optional standalone per-locale `.vtt` cues if `track.i18n[loc].vttUrl` differs
-	// - `cues`: Reactive `$derived` list overlaying Phase-2 translated `cueLines` onto `baseCues`
-	//   so 1-click language switches update Stage View & Drawer karaoke mid-song!
+	// Synchronized lyric timing cues parsed from `track.vttUrl`
 	baseCues = $state(/** @type {Array<{ start: number, end: number, text: string }>} */ ([]));
-	localizedVttCues = $state(
-		/** @type {Array<{ start: number, end: number, text: string }>} */ ([])
-	);
-	_loadedLocalizedVttUrl = '';
-	cues = $derived(
-		this.localizedVttCues.length > 0
-			? this.localizedVttCues
-			: musicI18n.localizeCues(this.currentTrack, this.baseCues)
-	);
+	cues = $derived(this.baseCues);
 
 	// Reactive derived values
 	hasPrevious = $derived(this.currentIndex > 0);
@@ -1463,22 +1451,9 @@ export class AudioPlayer {
 		if (this._isrcNoticeTimeout) {
 			clearTimeout(this._isrcNoticeTimeout);
 		}
-		const loc = musicI18n.locale;
 		const alb = track.album || 'Engine Room Records';
-		const msg =
-			loc === 'x-valdauran'
-				? `Meteis enregistrament • Lectura continua sus « ${alb} »`
-				: loc === 'fr-ca' || loc === 'fr'
-					? `Même enregistrement • Lecture continue sur « ${alb} »`
-					: loc === 'de'
-						? `Gleiche Aufnahme • Wiedergabe läuft weiter auf „${alb}“`
-						: loc === 'cs'
-							? `Stejná nahrávka • Přehrávání pokračuje na albu „${alb}“`
-							: loc === 'la'
-								? `Idem sonus • Auditio pergit in « ${alb} »`
-								: `Same recording • Continuing playback on "${alb}"`;
 		this.isrcNotice = {
-			message: msg,
+			message: `Same recording • Continuing playback on "${alb}"`,
 			title: musicI18n.trackTitle(track) || track.title,
 			album: track.album || '',
 			isrc: track.isrc
@@ -1700,8 +1675,6 @@ export class AudioPlayer {
 		}
 		this.error = null;
 		this.baseCues = [];
-		this.localizedVttCues = [];
-		this._loadedLocalizedVttUrl = '';
 
 		if (this._audioElement && isSameAudioUrl) {
 			this._audioElement.currentTime = 0;
@@ -2072,36 +2045,6 @@ export class AudioPlayer {
 			this.baseCues = this.parseVtt(text);
 		} catch (e) {
 			console.warn('Could not load synchronized lyrics:', e);
-		}
-	}
-
-	/**
-	 * Fetches an optional standalone localized `.vtt` file when a Phase-2 track provides
-	 * `track.i18n[locale].vttUrl` distinct from the canonical `track.vttUrl`.
-	 *
-	 * @param {string} localizedUrl
-	 */
-	async syncLocalizedVttUrl(localizedUrl) {
-		const baseUrl = this.currentTrack?.vttUrl || '';
-		if (!localizedUrl || localizedUrl === baseUrl || musicI18n.locale === 'en-us') {
-			this.localizedVttCues = [];
-			this._loadedLocalizedVttUrl = '';
-			return;
-		}
-		if (this._loadedLocalizedVttUrl === localizedUrl) return;
-		this._loadedLocalizedVttUrl = localizedUrl;
-		try {
-			const res = await fetch(localizedUrl);
-			if (!res.ok) {
-				if (this._loadedLocalizedVttUrl === localizedUrl) this.localizedVttCues = [];
-				return;
-			}
-			const text = await res.text();
-			if (this._loadedLocalizedVttUrl === localizedUrl) {
-				this.localizedVttCues = this.parseVtt(text);
-			}
-		} catch {
-			if (this._loadedLocalizedVttUrl === localizedUrl) this.localizedVttCues = [];
 		}
 	}
 

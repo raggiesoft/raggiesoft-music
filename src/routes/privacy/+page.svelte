@@ -6,14 +6,12 @@
 	 * URL SERVED: https://music.raggiesoft.com/privacy
 	 * ============================================================================
 	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS:
-	 * Renders the complete Privacy Policy for The Listening Room across all 9
-	 * supported languages via `getPrivacyPageCopy(musicI18n.locale, resolve('/settings'))`
-	 * while keeping build-time `<svelte:head>` metadata in canonical `en-US`.
+	 * Renders the complete Privacy Policy for The Listening Room in canonical `en-US`
+	 * via `getPrivacyPageCopy('en-us', resolve('/settings'))`.
 	 * ============================================================================
 	 */
 	import { resolve } from '$app/paths';
 	import { buildBreadcrumbJsonLdScript } from '#lib/seo.js';
-	import { musicI18n } from '#lib/i18n.svelte.js';
 	import { getPrivacyPageCopy } from '#lib/i18nEditorialPages.js';
 
 	const privacyDescription =
@@ -24,13 +22,11 @@
 		{ name: 'Privacy Policy', url: 'https://music.raggiesoft.com/privacy' }
 	]);
 
-	let copy = $derived(getPrivacyPageCopy(musicI18n.locale, resolve('/settings')));
+	let copy = getPrivacyPageCopy('en-us', resolve('/settings'));
 </script>
 
 <svelte:head>
-	<title>
-		{musicI18n.locale === 'en-us' ? 'Privacy Policy | The Listening Room' : copy.tabTitle}
-	</title>
+	<title>Privacy Policy | The Listening Room</title>
 	<meta name="description" content={privacyDescription} />
 	<link rel="canonical" href="https://music.raggiesoft.com/privacy" />
 

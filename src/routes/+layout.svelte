@@ -352,9 +352,6 @@
 					player.setHostNetworkMetered(Boolean(msg.metered));
 					break;
 				case 'rs-settings:prefs-updated':
-					if (msg.prefs?.general?.locale) {
-						musicI18n.setLocale(String(msg.prefs.general.locale), { notifyNativeHost: false });
-					}
 					break;
 				case 'NAVIGATE_MUSIC':
 					if (typeof msg.path === 'string' && msg.path.startsWith('/')) {

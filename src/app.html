@@ -20,7 +20,7 @@
 	    the page in Light Mode or Sepia Mode!
 	============================================================================
 -->
-<html lang="en" data-theme="studio" data-color-scheme="dark" data-color-mode="auto">
+<html lang="en-US" data-theme="studio" data-color-scheme="dark" data-color-mode="auto">
 	<head>
 		<!-- UTF-8 character encoding ensures curly quotes, em-dashes, and musical symbols render cleanly -->
 		<meta charset="utf-8" />
@@ -116,41 +116,14 @@
 						root.classList.add('is-pwa-standalone');
 					}
 
-					// 4. Zero-FOUC 9-language `lang` & Valdauràn `notranslate` protection before first paint
-					var locCookie = '';
-					var cParts = (document.cookie || '').split(';');
-					for (var ci = 0; ci < cParts.length; ci++) {
-						var kv = cParts[ci].trim();
-						if (kv.indexOf('rs_valdaura_locale=') === 0) {
-							locCookie = decodeURIComponent(kv.slice(19)).toLowerCase();
-							break;
-						}
-					}
-					var activeLoc =
-						locCookie || (localStorage.getItem('rs_valdaura_locale') || 'en-us').toLowerCase();
-					var langMap = {
-						'en-us': 'en-US',
-						'x-valdauran': 'x-valdauran',
-						'fr-ca': 'fr-CA',
-						'en-gb': 'en-GB',
-						'en-ca': 'en-CA',
-						de: 'de-DE',
-						fr: 'fr-FR',
-						cs: 'cs-CZ',
-						la: 'la'
-					};
-					if (langMap[activeLoc]) {
-						root.setAttribute('lang', langMap[activeLoc]);
-						root.setAttribute('data-site-locale', activeLoc);
-						if (activeLoc === 'x-valdauran') {
-							root.setAttribute('translate', 'no');
-							root.classList.add('notranslate');
-							var nt = document.createElement('meta');
-							nt.setAttribute('name', 'google');
-							nt.setAttribute('content', 'notranslate');
-							document.head.appendChild(nt);
-						}
-					}
+					// 4. Enforce canonical `en-US` document language & expire any legacy `rs_valdaura_locale` cookie
+					root.setAttribute('lang', 'en-US');
+					root.setAttribute('data-site-locale', 'en-us');
+					localStorage.removeItem('rs_valdaura_locale');
+					document.cookie =
+						'rs_valdaura_locale=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+					document.cookie =
+						'rs_valdaura_locale=; Domain=.raggiesoft.com; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure';
 				} catch (e) {}
 			})();
 		</script>

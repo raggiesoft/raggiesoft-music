@@ -233,9 +233,6 @@
 	// "Song in Listening Room" link!) immediately get interactive, clickable
 	// Sing-Along lyrics right on the page without hunting through menus!
 	let pageCues = $state(/** @type {Array<{ start: number, end: number, text: string }>} */ ([]));
-	let localizedPageVttCues = $state(
-		/** @type {Array<{ start: number, end: number, text: string }>} */ ([])
-	);
 	let lyricsViewMode = $state(/** @type {'synced' | 'sheet'} */ ('synced'));
 	let lyricsScrollContainer = $state(/** @type {HTMLElement | null} */ (null));
 
@@ -264,40 +261,8 @@
 		};
 	});
 
-	$effect(() => {
-		const locUrl = musicI18n.trackVttUrl(track);
-		const baseUrl = track?.vttUrl || '';
-		if (
-			typeof window === 'undefined' ||
-			!locUrl ||
-			locUrl === baseUrl ||
-			musicI18n.locale === 'en-us'
-		) {
-			localizedPageVttCues = [];
-			return;
-		}
-		let cancelled = false;
-		fetch(locUrl)
-			.then((res) => (res.ok ? res.text() : ''))
-			.then((txt) => {
-				if (!cancelled) {
-					localizedPageVttCues = txt ? player.parseVtt(txt) : [];
-				}
-			})
-			.catch(() => {
-				if (!cancelled) localizedPageVttCues = [];
-			});
-		return () => {
-			cancelled = true;
-		};
-	});
-
 	// Build the Apple Music-style synced lyric timeline (including `. .. ...` vocal-pause rows)
-	// and overlay Phase-2 translated karaoke cues when a non-`en-us` language is active!
-	let effectivePageCues = $derived(
-		localizedPageVttCues.length > 0 ? localizedPageVttCues : musicI18n.localizeCues(track, pageCues)
-	);
-	let pageTimeline = $derived(buildSyncedLyricTimeline(effectivePageCues));
+	let pageTimeline = $derived(buildSyncedLyricTimeline(pageCues));
 	let pageLyricState = $derived(
 		isActiveInPlayer
 			? resolveSyncedLyricState(pageTimeline, player.currentTime, player.isPlaying)
@@ -575,11 +540,6 @@
 					<h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
 						{localizedTrackTitle}
 					</h1>
-					{#if musicI18n.trackOriginalTitle(track)}
-						<p class="mt-1 text-xs font-medium text-slate-400 italic sm:text-sm">
-							{musicI18n.trackOriginalTitle(track)}
-						</p>
-					{/if}
 
 					<!-- Artist & Parent Album Links -->
 					<div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm sm:text-base">
@@ -1120,7 +1080,7 @@
 							Written by Michael P. Ragsdale &bull; Licensed under CC BY-SA 4.0
 						</p>
 					</div>
-					{#if effectivePageCues.length > 0}
+					{#if pageCues.length > 0}
 						<div class="flex flex-wrap items-center gap-2">
 							<div
 								class="inline-flex rounded-xl border border-slate-700/90 bg-slate-950/90 p-1"
@@ -1218,7 +1178,6 @@
 							class="rounded-xl border border-emerald-500/35 bg-slate-950/90 p-3.5 shadow-inner"
 							role="region"
 							aria-label="Three-line Sing-Along focus teleprompter"
-							data-no-ui-i18n="true"
 						>
 							<div class="mb-1 flex items-center justify-between text-[11px] text-slate-400">
 								<span class="font-bold tracking-wider text-emerald-400 uppercase">
@@ -1265,7 +1224,6 @@
 
 						<div
 							bind:this={lyricsScrollContainer}
-							data-no-ui-i18n="true"
 							class="relative max-h-[32rem] overflow-y-auto rounded-xl border border-slate-800/90 bg-slate-950/60 p-3 sm:p-4"
 						>
 							{#each pageTimeline as item, tIdx (item.id)}

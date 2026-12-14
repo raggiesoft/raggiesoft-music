@@ -1307,11 +1307,6 @@
 														{musicI18n.trackTitle(track)}
 													</a>
 												</h3>
-												{#if musicI18n.trackOriginalTitle(track)}
-													<span class="text-xs text-slate-400 italic">
-														({musicI18n.trackOriginalTitle(track)})
-													</span>
-												{/if}
 												{#if track.version}
 													<span
 														class="rounded border border-cyan-500/40 bg-cyan-950/60 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-cyan-200"

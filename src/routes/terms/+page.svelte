@@ -6,14 +6,12 @@
 	 * URL SERVED: https://music.raggiesoft.com/terms
 	 * ============================================================================
 	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS:
-	 * Renders the complete Terms of Service & Hybrid Licensing Matrix across all
-	 * 9 supported languages via `getTermsPageCopy(musicI18n.locale, resolve('/behind-the-scenes'))`
-	 * while preserving canonical `en-US` `<svelte:head>` metadata at static build time.
+	 * Renders the complete Terms of Service & Hybrid Licensing Matrix in canonical
+	 * `en-US` via `getTermsPageCopy('en-us', resolve('/behind-the-scenes'))`.
 	 * ============================================================================
 	 */
 	import { resolve } from '$app/paths';
 	import { buildBreadcrumbJsonLdScript } from '#lib/seo.js';
-	import { musicI18n } from '#lib/i18n.svelte.js';
 	import { getTermsPageCopy } from '#lib/i18nEditorialPages.js';
 
 	const termsBreadcrumbJsonLd = buildBreadcrumbJsonLdScript([
@@ -21,13 +19,11 @@
 		{ name: 'Terms & Licensing', url: 'https://music.raggiesoft.com/terms' }
 	]);
 
-	let copy = $derived(getTermsPageCopy(musicI18n.locale, resolve('/behind-the-scenes')));
+	let copy = getTermsPageCopy('en-us', resolve('/behind-the-scenes'));
 </script>
 
 <svelte:head>
-	<title>
-		{musicI18n.locale === 'en-us' ? 'Terms & Licensing | The Listening Room' : copy.tabTitle}
-	</title>
+	<title>Terms &amp; Licensing | The Listening Room</title>
 	<meta
 		name="description"
 		content="Terms of Service and Licensing for The Listening Room (music.raggiesoft.com), operated by Michael P. Ragsdale. Code: MIT; Music & Lore: CC BY-SA 4.0."

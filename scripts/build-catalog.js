@@ -58,7 +58,6 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileLocalePacks, NON_DEFAULT_LOCALES } from './compile-i18n-packs.js';
 
 // Recreate classic CommonJS `__filename` and `__dirname` constants inside an ES Module
 const __filename = fileURLToPath(import.meta.url);
@@ -764,8 +763,6 @@ function buildCatalog() {
 
 	/** @type {Array<any>} */
 	const catalog = [];
-	/** @type {Record<string, Record<string, any>>} */
-	const discoveredTrackI18n = Object.fromEntries(NON_DEFAULT_LOCALES.map((loc) => [loc, {}]));
 	let totalTracks = 0;
 
 	for (const artistSlug of artistSlugs) {
@@ -1165,93 +1162,10 @@ function buildCatalog() {
 					!/\binstrumental\b/i.test(`${trackTitle} ${trackVersion}`);
 				const hasJapaneseScriptInLyrics = /[\u3040-\u30ff\u4e00-\u9faf]/.test(lyrics || '');
 				const sungLanguage = String(
-					t.sungLanguage ||
-						(isJapaneseVocalDefault || hasJapaneseScriptInLyrics ? 'ja' : 'en-US')
+					t.sungLanguage || (isJapaneseVocalDefault || hasJapaneseScriptInLyrics ? 'ja' : 'en-US')
 				).trim();
 
 				const trackId = `${artistSlug}-${albumSlug}-${discNum}-${trackNum}`;
-
-				// Phase 2 Multilingual Song Title & Lyrics Discovery:
-				// Ingests optional `t.i18n[locale]` from `tracks.json` AND auto-discovers
-				// physical `lyrics/i18n/<locale>/<fileName>.{md,vtt}` or `lyrics/<fileName>.<locale>.{md,vtt}`
-				// sidecar files into `static/i18n/<locale>.json` (`tracks[trackId]`)!
-				for (const loc of NON_DEFAULT_LOCALES) {
-					const inlineLoc =
-						t.i18n && typeof t.i18n === 'object' && t.i18n[loc] && typeof t.i18n[loc] === 'object'
-							? t.i18n[loc]
-							: null;
-					/** @type {Record<string, any>} */
-					const locEntry = {};
-					if (inlineLoc?.title && String(inlineLoc.title).trim()) {
-						locEntry.title = String(inlineLoc.title).trim();
-					}
-					if (inlineLoc?.version && String(inlineLoc.version).trim()) {
-						locEntry.version = String(inlineLoc.version).trim();
-					}
-					if (inlineLoc?.lyrics && String(inlineLoc.lyrics).trim()) {
-						locEntry.lyrics = String(inlineLoc.lyrics).trim();
-					}
-					if (Array.isArray(inlineLoc?.cueLines) && inlineLoc.cueLines.length > 0) {
-						locEntry.cueLines = inlineLoc.cueLines.map((c) => String(c || ''));
-					}
-
-					if (fileName) {
-						const mdCand1 = path.join(albumDir, 'lyrics', 'i18n', loc, `${fileName}.md`);
-						const mdCand2 = path.join(albumDir, 'lyrics', `${fileName}.${loc}.md`);
-						const mdFound = fs.existsSync(mdCand1)
-							? mdCand1
-							: fs.existsSync(mdCand2)
-								? mdCand2
-								: null;
-						if (mdFound && !locEntry.lyrics) {
-							try {
-								let rawLocMd = fs.readFileSync(mdFound, 'utf-8').replace(/\r\n/g, '\n');
-								if (rawLocMd.includes('**LYRICS:**')) {
-									rawLocMd = rawLocMd.split('**LYRICS:**')[1];
-								}
-								rawLocMd = rawLocMd
-									.replace(/^WEBVTT\b.*$/gim, '')
-									.replace(/^NOTE\s+SYNC_TYPE:.*$/gim, '')
-									.trim();
-								if (rawLocMd) locEntry.lyrics = rawLocMd;
-							} catch {
-								// Ignore unreadable sidecar
-							}
-						}
-
-						const vttCand1 = path.join(albumDir, 'lyrics', 'i18n', loc, `${fileName}.vtt`);
-						const vttCand2 = path.join(albumDir, 'lyrics', `${fileName}.${loc}.vtt`);
-						const vttFound = fs.existsSync(vttCand1)
-							? {
-									disk: vttCand1,
-									url: `${CDN_BASE}/${artistSlug}/${albumSlug}/lyrics/i18n/${loc}/${fileName}.vtt`
-								}
-							: fs.existsSync(vttCand2)
-								? {
-										disk: vttCand2,
-										url: `${CDN_BASE}/${artistSlug}/${albumSlug}/lyrics/${fileName}.${loc}.vtt`
-									}
-								: null;
-						if (vttFound) {
-							locEntry.vttUrl = vttFound.url;
-							if (!locEntry.cueLines) {
-								try {
-									const vttText = fs.readFileSync(vttFound.disk, 'utf-8');
-									const parsedLines = parseVttCueLinesOnly(vttText);
-									if (parsedLines.length > 0) {
-										locEntry.cueLines = parsedLines;
-									}
-								} catch {
-									// Ignore unreadable localized vtt
-								}
-							}
-						}
-					}
-
-					if (Object.keys(locEntry).length > 0) {
-						discoveredTrackI18n[loc][trackId] = locEntry;
-					}
-				}
 
 				return {
 					id: trackId,
@@ -1538,40 +1452,6 @@ function buildCatalog() {
 
 	// Generate XML sitemap index + category sitemaps with truthful <lastmod> dates
 	writeXmlSitemaps(catalog);
-
-	// Persist discovered per-track Phase-2 translations and compile `static/i18n/<locale>.json` packs
-	const discoveredOutPath = path.resolve(__dirname, '../src/lib/data/i18n/discovered-tracks.json');
-	fs.mkdirSync(path.dirname(discoveredOutPath), { recursive: true });
-	fs.writeFileSync(discoveredOutPath, JSON.stringify(discoveredTrackI18n, null, 2), 'utf-8');
-	compileLocalePacks(catalog, discoveredTrackI18n);
-}
-
-/**
- * Extracts ordered cue text strings from a localized `.vtt` file at build time so
- * `static/i18n/<locale>.json` can overlay translated karaoke lines onto the
- * `HUMAN_VERIFIED` `en-US` vocal timestamps with zero extra network round-trips!
- *
- * @param {string} vttText
- * @returns {string[]}
- */
-function parseVttCueLinesOnly(vttText) {
-	const lines = String(vttText || '').split(/\r?\n/);
-	/** @type {string[]} */
-	const cueTexts = [];
-	const timeRegex =
-		/(?:(\d+):)?(\d{2}):(\d{2})\.(\d{3})\s*-->\s*(?:(\d+):)?(\d{2}):(\d{2})\.(\d{3})/;
-	for (let i = 0; i < lines.length; i++) {
-		if (timeRegex.test(lines[i])) {
-			let text = '';
-			i++;
-			while (i < lines.length && lines[i].trim() !== '') {
-				text += (text ? '\n' : '') + lines[i].trim();
-				i++;
-			}
-			cueTexts.push(text);
-		}
-	}
-	return cueTexts;
 }
 
 /**

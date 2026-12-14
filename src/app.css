@@ -132,6 +132,76 @@ html.is-pwa-standalone .rs-mobile-network-section {
 	padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1.25rem));
 }
 
+/* Safe-area helpers for the full-screen Story Cinema & Sing-Along Stage (`ListeningStageModal.svelte`)
+ * so the auto-hiding top header, pinned 16:9 slideshow, and bottom transport bar NEVER collide
+ * with the iPhone Dynamic Island, top status bar, or bottom Home Indicator swipe bar. */
+.er-stage-safe-top-bar {
+	padding-top: max(0.625rem, calc(env(safe-area-inset-top, 0px) + 0.375rem));
+	padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+	padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+.er-stage-safe-canvas-top {
+	padding-top: env(safe-area-inset-top, 0px);
+	padding-left: env(safe-area-inset-left, 0px);
+	padding-right: env(safe-area-inset-right, 0px);
+}
+
+.er-stage-safe-bottom-bar {
+	padding-bottom: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
+	padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+	padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+/* ============================================================================
+ * 0C. DEDICATED DARK CINEMA THEATER SCOPE (`.er-cinema-dark-scope`)
+ * ============================================================================
+ * When the listener enters Fullscreen Cinema Mode—or when badges/subtitles render
+ * directly over a dark 16:9 Story Cinema photograph—we keep dark obsidian theater
+ * tokens (`#020617` background, `#ffffff` crisp ink) even if the outer catalog
+ * is currently in Day Shift (`html[data-color-scheme='light']`). This guarantees
+ * >= 14:1 contrast ratios (exceeding WCAG 2.1 Level AA & AAA) over artwork!
+ */
+html[data-color-scheme='light'] .er-cinema-dark-scope {
+	color-scheme: dark;
+	--er-heading-color: #ffffff;
+	--color-slate-950: #020617;
+	--color-slate-900: #0f172a;
+	--color-slate-800: #1e293b;
+	--color-slate-700: #334155;
+	--color-slate-600: #475569;
+	--color-slate-500: #64748b;
+	--color-slate-400: #94a3b8;
+	--color-slate-300: #cbd5e1;
+	--color-slate-200: #e2e8f0;
+	--color-slate-100: #f8fafc;
+	--color-blue-950: #172554;
+	--color-blue-900: #1e3a8a;
+	--color-blue-600: #2563eb;
+	--color-blue-500: #3b82f6;
+	--color-blue-400: #60a5fa;
+	--color-blue-300: #93c5fd;
+	--color-blue-200: #bfdbfe;
+	--color-rose-950: #4c0519;
+	--color-rose-600: #e11d48;
+	--color-rose-500: #f43f5e;
+	--color-rose-400: #fb7185;
+	--color-rose-300: #fda4af;
+	--color-rose-200: #fecdd3;
+	--color-emerald-950: #022c22;
+	--color-emerald-400: #34d399;
+	--color-emerald-300: #6ee7b7;
+	--color-emerald-200: #a7f3d0;
+	--color-amber-500: #f59e0b;
+	--color-amber-200: #fde68a;
+	--color-teal-300: #5eead4;
+}
+
+html[data-color-scheme='light'] .er-cinema-dark-scope .text-white,
+html[data-color-scheme='light'] .er-cinema-dark-scope.text-white {
+	color: #ffffff;
+}
+
 /* ============================================================================
  * 1. LOGO VISIBILITY RULES (LIGHT VS. DARK MODE)
  *    Both logo `<img>` tags exist in the header HTML so switching Light/Dark

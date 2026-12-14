@@ -9,24 +9,18 @@
 	 * Prerendered static 404 document (`build/404.html`) served directly by Nginx
 	 * (`error_page 404 /404.html;`) with genuine HTTP 404 status when an unknown
 	 * catalog path is requested. Marked `noindex,follow` and excluded from sitemaps.
-	 * Uses `getNotFoundCopy(musicI18n.locale)` so the recovery screen speaks all 9
-	 * supported RaggieSoft languages!
+	 * Uses `getNotFoundCopy()` for canonical `en-US` recovery links.
 	 * ============================================================================
 	 */
 	import { resolve } from '$app/paths';
 	import { allArtists } from '#lib/data/musicData.js';
-	import { musicI18n } from '#lib/i18n.svelte.js';
 	import { getNotFoundCopy } from '#lib/i18nEditorialPages.js';
 
-	let copy = $derived(getNotFoundCopy(musicI18n.locale));
+	let copy = getNotFoundCopy();
 </script>
 
 <svelte:head>
-	<title>
-		{musicI18n.locale === 'en-us'
-			? 'Page Not Found (404) | The Listening Room'
-			: copy.tabTitle(404)}
-	</title>
+	<title>Page Not Found (404) | The Listening Room</title>
 	<meta
 		name="description"
 		content="The requested song, album, or artist page could not be found in The Listening Room catalog."

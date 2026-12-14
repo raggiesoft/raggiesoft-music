@@ -109,11 +109,7 @@
 
 <!-- Inject playlist-specific `<title>`, `og:type="music.playlist"`, social preview art, and JSON-LD -->
 <svelte:head>
-	<title>
-		{musicI18n.locale === 'en-us'
-			? rawPlaylist.ogTitle || `${rawPlaylist.title} | The Listening Room`
-			: `${playlist.title} | ${musicI18n.t('The Listening Room')}`}
-	</title>
+	<title>{rawPlaylist.ogTitle || `${rawPlaylist.title} | The Listening Room`}</title>
 	<meta name="description" content={seoDescription} />
 	<link rel="canonical" href="https://music.raggiesoft.com/playlists/{playlist.slug}" />
 	<meta property="og:type" content="music.playlist" />

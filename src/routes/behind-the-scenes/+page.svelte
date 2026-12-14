@@ -8,14 +8,11 @@
 	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS:
 	 * Renders `/behind-the-scenes` (Three Studio Pillars, Six Production & Prompt
 	 * Engineering Principles, Work of Fiction Disclaimer, and Hybrid Open/Commercial
-	 * Licensing Callout) across all 9 supported languages via
-	 * `getBehindTheScenesCopy(musicI18n.locale)` while preserving canonical `en-US`
-	 * `<svelte:head>` metadata at static build time.
+	 * Licensing Callout) via `getBehindTheScenesCopy()` in canonical `en-US`.
 	 * ============================================================================
 	 */
 	import { resolve } from '$app/paths';
 	import { buildBreadcrumbJsonLdScript } from '#lib/seo.js';
-	import { musicI18n } from '#lib/i18n.svelte.js';
 	import { getBehindTheScenesCopy } from '#lib/i18nEditorialPages.js';
 	import ShareSection from '#lib/components/ShareSection.svelte';
 
@@ -27,7 +24,7 @@
 		{ name: 'Behind the Scenes', url: 'https://music.raggiesoft.com/behind-the-scenes' }
 	]);
 
-	let copy = $derived(getBehindTheScenesCopy(musicI18n.locale));
+	let copy = getBehindTheScenesCopy();
 
 	const pillarStyles = [
 		{
@@ -55,11 +52,7 @@
 </script>
 
 <svelte:head>
-	<title>
-		{musicI18n.locale === 'en-us'
-			? 'Behind the Scenes: AI & The Creative Process | The Listening Room'
-			: copy.tabTitle}
-	</title>
+	<title>Behind the Scenes: AI &amp; The Creative Process | The Listening Room</title>
 	<meta name="description" content={btsDescription} />
 	<link rel="canonical" href="https://music.raggiesoft.com/behind-the-scenes" />
 

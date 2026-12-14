@@ -9,8 +9,7 @@
 	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS:
 	 * `+error.svelte` renders inside `+layout.svelte` whenever a client-side route
 	 * transition throws an HTTP status error (keeping the persistent audio player
-	 * uninterrupted) and translates cleanly across all 9 languages via
-	 * `getNotFoundCopy(musicI18n.locale)`.
+	 * uninterrupted) using canonical `en-US` recovery copy from `getNotFoundCopy()`.
 	 * ============================================================================
 	 */
 	import { resolve } from '$app/paths';
@@ -20,18 +19,14 @@
 	import { getNotFoundCopy } from '#lib/i18nEditorialPages.js';
 
 	let statusCode = $derived(page.status || 404);
-	let copy = $derived(getNotFoundCopy(musicI18n.locale));
+	let copy = getNotFoundCopy();
 	let errorMessage = $derived(
 		statusCode === 404 || !page.error?.message ? copy.body404 : musicI18n.t(page.error.message)
 	);
 </script>
 
 <svelte:head>
-	<title>
-		{musicI18n.locale === 'en-us'
-			? `Page Not Found (${statusCode}) | The Listening Room`
-			: copy.tabTitle(statusCode)}
-	</title>
+	<title>Page Not Found ({statusCode}) | The Listening Room</title>
 	<meta name="robots" content="noindex,follow" />
 </svelte:head>
 

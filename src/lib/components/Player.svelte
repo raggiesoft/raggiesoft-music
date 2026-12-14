@@ -52,12 +52,7 @@
 	import StoreButton from '#lib/components/StoreButton.svelte';
 	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
 
-	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
-
-	// Automatically synchronize any standalone Phase-2 localized `.vtt` file when language or song changes
-	$effect(() => {
-		void player.syncLocalizedVttUrl(musicI18n.trackVttUrl(player.currentTrack));
-	});
+	let bannerCopy = getGlobalBannerCopy();
 
 	// `bind:this={audioElement}` binds the invisible `<audio>` HTML tag below directly to this `$state` variable.
 	// `isScrubbing` + `scrubTime` hold temporary slider position while the user drags the progress bar
@@ -553,11 +548,6 @@
 						<h2 class="text-2xl font-bold tracking-tight text-white">
 							{musicI18n.trackTitle(player.currentTrack) || musicI18n.t('The Listening Room')}
 						</h2>
-						{#if musicI18n.trackOriginalTitle(player.currentTrack)}
-							<p class="mt-0.5 text-xs text-slate-400 italic">
-								{musicI18n.trackOriginalTitle(player.currentTrack)}
-							</p>
-						{/if}
 						<div class="mt-1 flex items-center justify-center gap-2 md:justify-start">
 							{#if player.currentTrack.artistLogo}
 								<img
@@ -898,7 +888,6 @@
 								</div>
 								<div
 									bind:this={lyricsContainer}
-									data-no-ui-i18n="true"
 									class="relative max-h-72 overflow-y-auto scroll-smooth pr-2"
 								>
 									{#each player.lyricTimeline as item, idx (item.id)}
@@ -1629,7 +1618,6 @@
 				{#if player.lyricPlaybackState.isVocalPause}
 					<button
 						type="button"
-						data-no-ui-i18n="true"
 						onclick={() => player.toggleStage(true)}
 						class="mt-0.5 hidden max-w-full items-center gap-2 truncate text-left text-[11px] font-medium text-emerald-300 transition-colors hover:text-emerald-200 md:inline-flex"
 						title="Open Full-Screen Sing-Along Stage"
@@ -1649,7 +1637,6 @@
 				{:else if player.activeCue?.text}
 					<button
 						type="button"
-						data-no-ui-i18n="true"
 						onclick={() => player.toggleStage(true)}
 						class="mt-0.5 hidden max-w-full truncate text-left text-[11px] font-medium text-emerald-300 italic transition-colors hover:text-emerald-200 hover:underline md:block"
 						title="Open Full-Screen Sing-Along Stage"
