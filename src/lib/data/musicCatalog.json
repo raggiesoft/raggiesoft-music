@@ -17123,38 +17123,328 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/hq-mp3/1-05-brother-s-keeper.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/lyrics/1-05-brother-s-keeper.vtt?v=b6b5a081",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/og/brother-s-keeper-og.jpg?v=bcf81a56",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/og/brother-s-keeper-og.jpg?v=bbb50b32",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
             "start": 0,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/aubrie/e008/c004/p005/brothers-keeper-acoustic-spotlight.jpg",
-            "alt": "Under two solitary warm golden spotlights at center stage inside the darkened 65,000-seat bowl of The Crucible, Ryan plays acoustic guitar in his manual wheelchair beside Cassidy at the grand piano",
-            "kicker": "Act V Acoustic Spotlight • No Pity Allowed",
-            "caption": "\"They whisper their pity whenever we speak / The quiet routines keeping us sane\" — Under two solitary golden spotlights, Ryan and Cassidy answer outsider pity with dignified, self-built routine.",
+            "alt": "Middle-aged Ryan O'Connell in his manual wheelchair with his acoustic guitar and middle-aged Cassidy O'Connell at the grand piano leaning in together at their microphones under warm golden light to introduce Brother's Keeper",
+            "kicker": "Introducing \"Brother's Keeper\" • Acoustic Guitar & Grand Piano",
+            "caption": "Seated side by side at acoustic guitar and piano years later, middle-aged Ryan and Cassidy quietly introduce the most candid, personal song their family ever wrote—opening the door back to the winter of 1990.",
             "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-6-reignition-live-at-the-crucible-2015-2016/chapter-1-live-at-the-crucible-may-21-2016/part-5-act-v-our-own-frequency-brother-s-keeper-the-summer-festival",
             "bookSlug": "stardust-engine"
           },
           {
-            "start": 108,
+            "start": 16,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/e007/c001/p001/valley-regional-scr-commuter-train.jpg",
-            "alt": "Ryan propelling his own wheelchair push-rims while Cassidy steadies her gait on his rear push-handles along a sunny station platform with Holly, Evan, and Tyler",
-            "kicker": "\"When the Body Won't Work, We Become Our Own Feet\"",
-            "caption": "\"Pushing the wheels wherever we go / When the body won't work, we become our own feet\" — Ryan's hands drive the push-rims while Cassidy balances her cerebral palsy limp on his rear push-handles like a rolling walker.",
-            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-7-the-nine-figure-refusal-the-jessica-miller-center-2018-2019/chapter-1-the-approach-vector-september-13-2018/the-approach-vector-september-13-2018",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-01-first-hospital-chair-outsider-pity.jpg",
+            "alt": "1990 35mm photograph in a snowy Star City General Hospital corridor showing exhausted twenty-six-year-old Ryan O'Connell in a chrome hospital wheelchair wearing a white plastic thoracic brace over a blue hospital shirt, gray sweatpants, compression stockings, and plaid lap blanket, shielded closely by Holly holding a medical folder and Cassidy in her Burnt Orange CPI sweatshirt as two distant visitors whisper down the hall",
+            "kicker": "December 1990 • Star City General Hospital & Outsider Pity",
+            "caption": "\"They look at the chair and they think it's weak / They whisper their pity whenever we speak\" — Upright for one of the first times in a heavy hospital wheelchair and rigid thoracic brace while hallway strangers whisper, twenty-six-year-old Ryan is flanked closely by Cassidy and Holly.",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
             "bookSlug": "stardust-engine"
           },
           {
-            "start": 201,
+            "start": 30,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c007-p001-warm-rain-and-family-stateroom.jpg",
-            "alt": "Warm shared Family Stateroom sanctuary looking out on gentle rain on Caelum-IV",
-            "kicker": "We Keep Each Other Safe • One Roof Across Every World",
-            "caption": "\"They don't understand the blood in our veins / We keep each other safe.\" — From Progress Street NE to the shared Family Stateroom on Caelum-IV, five people guard one unbroken circle.",
-            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-7-warm-ring-shadow-rain-sanctuary-hot-chocolate-the-family-stateroom-stardate-49602-6/warm-ring-shadow-rain-sanctuary-hot-chocolate-the-family-stateroom",
-            "bookSlug": "ad-astra"
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-02-morning-mat-stretches-protocol-t10.jpg",
+            "alt": "1990 35mm photograph in Star City General Hospital's rehab gym showing Ryan in a maroon CPI t-shirt and gray sweatpants breathing through morning spasticity on a padded mat table while Cassidy cradles his heel and knee for passive leg stretches beside a physical therapist and Holly writes in the open black PROTOCOL T-10 three-ring binder",
+            "kicker": "January 1991 • Morning Anti-Atrophy Stretches & Protocol T-10",
+            "caption": "\"But they don't see the mornings, the stretches and pain / The quiet routines keeping us sane\" — On the inpatient rehab mat table, Ryan breathes through morning spasticity while Cassidy learns his passive range-of-motion leg stretches and twenty-one-year-old Holly logs every step into the black Protocol T-10 binder.",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 44,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-03-sleeper-recliner-3am-hospital-vigil.jpg",
+            "alt": "1990 35mm nighttime photograph inside a snowy Star City General Hospital room showing Ryan lying in his narrow single hospital bed under soft amber wall-light while Cassidy sits in the brown vinyl overnight sleeper-recliner pulled flush beside the bed under a patchwork quilt in her Burnt Orange CPI sweatshirt, leaning over the lowered rail to hold Ryan's hands",
+            "kicker": "3:00 AM Bedside Sleeper-Recliner Vigil • Anchoring the Void",
+            "caption": "\"Catching the other whenever we fail / Moving the pieces the body forgot\" — Because Ryan's narrow thirty-six-inch hospital bed cannot hold two people, Cassidy spends every night wrapped in Aunt Martha's quilt in the brown vinyl sleeper-recliner pulled flush against his rail, holding his hands whenever proprioceptive panic wakes him in the dark.",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 74,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-04-slide-board-transfer-training.jpg",
+            "alt": "1990 35mm photograph in Star City General's rehab gym showing Ryan mid-transfer across a wooden slide-board from the therapy mat into his locked ultralight manual wheelchair with Cassidy steadying the front frame, twins Evan and Tyler spotting behind him in plaid flannels, and Holly in her olive vest checking the black PROTOCOL T-10 binder",
+            "kicker": "February 1991 • Slide-Board Transfers & Five-Cousin Teamwork",
+            "caption": "\"Being the strength when the daily tasks break / Giving up comfort for the other one's sake\" — Pressing down with every ounce of upper-body strength, Ryan works across a wooden transfer slide-board into his rigid ultralight chair while Cassidy braces the frame, twins Evan and Tyler spot closely, and Holly checks off Protocol T-10.",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 101,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-05-closing-basement-moving-first-floor.jpg",
+            "alt": "1990 35mm photograph inside Aunt Martha's wood-paneled Progress Street NE living room showing twins Evan and Tyler carrying an analog synthesizer and keyboard stand up from the open basement stairs while Holly holds coiled cables with her hand on the basement door and Ryan in his manual wheelchair and Cassidy watch warmly",
+            "kicker": "Home on Progress Street NE • Retiring the Basement Studio Forever",
+            "caption": "\"Are we each other's keeper? We'll take the blame / Standing in the fire, walking through the flame\" — Back at Aunt Martha's farmhouse, Evan and Tyler haul Cassidy's synthesizers and stands up out of the old 1985–1990 basement studio while Holly prepares to shut the basement door for good, rebuilding their entire musical world on the barrier-free first floor.",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 130,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-06-candid-protocol-t10-pressure-shift-home.jpg",
+            "alt": "1990 35mm photograph in the wood-paneled first-floor room on Progress Street NE showing a side table with the open PROTOCOL T-10 binder, four-hour timer clock, sealed supply boxes, hand mirror, and hot chocolate mugs while Cassidy checks her watch and taps Ryan's left shoulder as Ryan locks his arms to lift clear off his wheelchair cushion and Holly writes at the oak table",
+            "kicker": "The Quiet Daily Discipline • Fifteen-Minute Pressure-Relief Cue",
+            "caption": "\"We built our own world underneath all the stars ... When the pressure is heavy, we make it retreat\" — Beside the four-hour clock, sealed supply boxes, skin-check hand mirror, hot cocoa mugs, and open Protocol T-10 binder, Cassidy's silent two-finger shoulder tap cues Ryan's thirty-second wheelchair weight-shift lift while Holly guards their 10:00 AM morning schedule.",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 173,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-07-unbolted-armrest-acoustic-piano-duet.jpg",
+            "alt": "1990 35mm photograph in the wood-paneled Progress Street NE living room with the unbolted black right wheelchair armrest, chrome socket wrench, and bolts on the foreground oak table while Ryan plays his acoustic guitar strapped high against his ribs in his modified manual wheelchair across from Cassidy at the walnut upright piano",
+            "kicker": "Unbolting the Right Armrest • Feeling the Strings Above T10 Again",
+            "caption": "With the unbolted right wheelchair armrest and socket wrench resting on the oak table and his guitar strap shortened four inches so the mahogany body resonates directly against his ribs above the T10 line, Ryan plays face-to-face with Cassidy at Aunt Martha's upright piano.",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 187,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-08-porch-ramp-push-handle-walker-dusk.jpg",
+            "alt": "1990 35mm twilight photograph outside Aunt Martha's white clapboard farmhouse on Progress Street NE showing the newly built wooden wheelchair ramp glowing in porchlight while Ryan propels his own wheel push-rims down the front walk and Cassidy steadies her cerebral palsy gait on his rear push-handles as Holly, Evan, and Tyler watch from the porch",
+            "kicker": "The Porch Ramp at Dusk • \"We Become Our Own Feet\"",
+            "caption": "\"Pushing the wheels wherever we go ... When the body won't work, we become our own feet\" — At the foot of Evan and Tyler's new 1:12 wooden front-porch ramp under early evening stars, Ryan drives his own wheel push-rims while Cassidy discovers she can steady her cerebral palsy limp on his rear push-handles like a rolling walker.",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 246,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-09-first-floor-bedroom-wall-human-guardrail.jpg",
+            "alt": "1990 35mm low-lamplight nighttime photograph in the wood-paneled first-floor bedroom on Progress Street NE showing the wooden bed pushed completely flush against the left wall under Aunt Martha's patchwork quilt with Ryan sleeping safely on the inside against the wall, Cassidy sleeping along the open outside edge in her maroon CPI sweatshirt as his human guardrail, two folded pairs of glasses and a four-hour clock on the nightstand, and Ryan's ultralight manual wheelchair parked beside the bed",
+            "kicker": "The Downstairs Wall Bed & Human Guardrail • \"We Keep Each Other Safe\"",
+            "caption": "\"Sleeping on the edge, a human bed rail ... We keep each other safe. We keep each other grounded.\" — In the converted first-floor bedroom on Progress Street NE, the bed is pushed flush against the wood-paneled wall so the wall protects Ryan on the inside while Cassidy sleeps along the open outer edge as his human guardrail, with his wheelchair parked right beside them.",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "1990-35mm-film",
+            "label": "1990–1991 35mm Family Film Archive (10 Pages)",
+            "shortLabel": "1990s 35mm Film (10 Pages)",
+            "description": "Middle-aged Ryan and Cassidy introduce the song before stepping back into nine candid 1990–1991 Kodak Gold 35mm film scenes tracing Ryan's spinal cord rehab at Star City General Hospital and the family learning Protocol T-10 together at Aunt Martha's farmhouse on Progress Street NE.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/og/brother-s-keeper--1990-35mm-film-og.jpg?v=00071ead",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/aubrie/e008/c004/p005/brothers-keeper-acoustic-spotlight.jpg",
+                "alt": "Middle-aged Ryan O'Connell in his manual wheelchair with his acoustic guitar and middle-aged Cassidy O'Connell at the grand piano leaning in together at their microphones under warm golden light to introduce Brother's Keeper",
+                "kicker": "Introducing \"Brother's Keeper\" • Acoustic Guitar & Grand Piano",
+                "caption": "Seated side by side at acoustic guitar and piano years later, middle-aged Ryan and Cassidy quietly introduce the most candid, personal song their family ever wrote—opening the door back to the winter of 1990.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-6-reignition-live-at-the-crucible-2015-2016/chapter-1-live-at-the-crucible-may-21-2016/part-5-act-v-our-own-frequency-brother-s-keeper-the-summer-festival",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 16,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-01-first-hospital-chair-outsider-pity.jpg",
+                "alt": "1990 35mm photograph in a snowy Star City General Hospital corridor showing exhausted twenty-six-year-old Ryan O'Connell in a chrome hospital wheelchair wearing a white plastic thoracic brace over a blue hospital shirt, gray sweatpants, compression stockings, and plaid lap blanket, shielded closely by Holly holding a medical folder and Cassidy in her Burnt Orange CPI sweatshirt as two distant visitors whisper down the hall",
+                "kicker": "December 1990 • Star City General Hospital & Outsider Pity",
+                "caption": "\"They look at the chair and they think it's weak / They whisper their pity whenever we speak\" — Upright for one of the first times in a heavy hospital wheelchair and rigid thoracic brace while hallway strangers whisper, twenty-six-year-old Ryan is flanked closely by Cassidy and Holly.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 30,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-02-morning-mat-stretches-protocol-t10.jpg",
+                "alt": "1990 35mm photograph in Star City General Hospital's rehab gym showing Ryan in a maroon CPI t-shirt and gray sweatpants breathing through morning spasticity on a padded mat table while Cassidy cradles his heel and knee for passive leg stretches beside a physical therapist and Holly writes in the open black PROTOCOL T-10 three-ring binder",
+                "kicker": "January 1991 • Morning Anti-Atrophy Stretches & Protocol T-10",
+                "caption": "\"But they don't see the mornings, the stretches and pain / The quiet routines keeping us sane\" — On the inpatient rehab mat table, Ryan breathes through morning spasticity while Cassidy learns his passive range-of-motion leg stretches and twenty-one-year-old Holly logs every step into the black Protocol T-10 binder.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 44,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-03-sleeper-recliner-3am-hospital-vigil.jpg",
+                "alt": "1990 35mm nighttime photograph inside a snowy Star City General Hospital room showing Ryan lying in his narrow single hospital bed under soft amber wall-light while Cassidy sits in the brown vinyl overnight sleeper-recliner pulled flush beside the bed under a patchwork quilt in her Burnt Orange CPI sweatshirt, leaning over the lowered rail to hold Ryan's hands",
+                "kicker": "3:00 AM Bedside Sleeper-Recliner Vigil • Anchoring the Void",
+                "caption": "\"Catching the other whenever we fail / Moving the pieces the body forgot\" — Because Ryan's narrow thirty-six-inch hospital bed cannot hold two people, Cassidy spends every night wrapped in Aunt Martha's quilt in the brown vinyl sleeper-recliner pulled flush against his rail, holding his hands whenever proprioceptive panic wakes him in the dark.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 74,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-04-slide-board-transfer-training.jpg",
+                "alt": "1990 35mm photograph in Star City General's rehab gym showing Ryan mid-transfer across a wooden slide-board from the therapy mat into his locked ultralight manual wheelchair with Cassidy steadying the front frame, twins Evan and Tyler spotting behind him in plaid flannels, and Holly in her olive vest checking the black PROTOCOL T-10 binder",
+                "kicker": "February 1991 • Slide-Board Transfers & Five-Cousin Teamwork",
+                "caption": "\"Being the strength when the daily tasks break / Giving up comfort for the other one's sake\" — Pressing down with every ounce of upper-body strength, Ryan works across a wooden transfer slide-board into his rigid ultralight chair while Cassidy braces the frame, twins Evan and Tyler spot closely, and Holly checks off Protocol T-10.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 101,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-05-closing-basement-moving-first-floor.jpg",
+                "alt": "1990 35mm photograph inside Aunt Martha's wood-paneled Progress Street NE living room showing twins Evan and Tyler carrying an analog synthesizer and keyboard stand up from the open basement stairs while Holly holds coiled cables with her hand on the basement door and Ryan in his manual wheelchair and Cassidy watch warmly",
+                "kicker": "Home on Progress Street NE • Retiring the Basement Studio Forever",
+                "caption": "\"Are we each other's keeper? We'll take the blame / Standing in the fire, walking through the flame\" — Back at Aunt Martha's farmhouse, Evan and Tyler haul Cassidy's synthesizers and stands up out of the old 1985–1990 basement studio while Holly prepares to shut the basement door for good, rebuilding their entire musical world on the barrier-free first floor.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 130,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-06-candid-protocol-t10-pressure-shift-home.jpg",
+                "alt": "1990 35mm photograph in the wood-paneled first-floor room on Progress Street NE showing a side table with the open PROTOCOL T-10 binder, four-hour timer clock, sealed supply boxes, hand mirror, and hot chocolate mugs while Cassidy checks her watch and taps Ryan's left shoulder as Ryan locks his arms to lift clear off his wheelchair cushion and Holly writes at the oak table",
+                "kicker": "The Quiet Daily Discipline • Fifteen-Minute Pressure-Relief Cue",
+                "caption": "\"We built our own world underneath all the stars ... When the pressure is heavy, we make it retreat\" — Beside the four-hour clock, sealed supply boxes, skin-check hand mirror, hot cocoa mugs, and open Protocol T-10 binder, Cassidy's silent two-finger shoulder tap cues Ryan's thirty-second wheelchair weight-shift lift while Holly guards their 10:00 AM morning schedule.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 173,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-07-unbolted-armrest-acoustic-piano-duet.jpg",
+                "alt": "1990 35mm photograph in the wood-paneled Progress Street NE living room with the unbolted black right wheelchair armrest, chrome socket wrench, and bolts on the foreground oak table while Ryan plays his acoustic guitar strapped high against his ribs in his modified manual wheelchair across from Cassidy at the walnut upright piano",
+                "kicker": "Unbolting the Right Armrest • Feeling the Strings Above T10 Again",
+                "caption": "With the unbolted right wheelchair armrest and socket wrench resting on the oak table and his guitar strap shortened four inches so the mahogany body resonates directly against his ribs above the T10 line, Ryan plays face-to-face with Cassidy at Aunt Martha's upright piano.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 187,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-08-porch-ramp-push-handle-walker-dusk.jpg",
+                "alt": "1990 35mm twilight photograph outside Aunt Martha's white clapboard farmhouse on Progress Street NE showing the newly built wooden wheelchair ramp glowing in porchlight while Ryan propels his own wheel push-rims down the front walk and Cassidy steadies her cerebral palsy gait on his rear push-handles as Holly, Evan, and Tyler watch from the porch",
+                "kicker": "The Porch Ramp at Dusk • \"We Become Our Own Feet\"",
+                "caption": "\"Pushing the wheels wherever we go ... When the body won't work, we become our own feet\" — At the foot of Evan and Tyler's new 1:12 wooden front-porch ramp under early evening stars, Ryan drives his own wheel push-rims while Cassidy discovers she can steady her cerebral palsy limp on his rear push-handles like a rolling walker.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 246,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-09-first-floor-bedroom-wall-human-guardrail.jpg",
+                "alt": "1990 35mm low-lamplight nighttime photograph in the wood-paneled first-floor bedroom on Progress Street NE showing the wooden bed pushed completely flush against the left wall under Aunt Martha's patchwork quilt with Ryan sleeping safely on the inside against the wall, Cassidy sleeping along the open outside edge in her maroon CPI sweatshirt as his human guardrail, two folded pairs of glasses and a four-hour clock on the nightstand, and Ryan's ultralight manual wheelchair parked beside the bed",
+                "kicker": "The Downstairs Wall Bed & Human Guardrail • \"We Keep Each Other Safe\"",
+                "caption": "\"Sleeping on the edge, a human bed rail ... We keep each other safe. We keep each other grounded.\" — In the converted first-floor bedroom on Progress Street NE, the bed is pushed flush against the wood-paneled wall so the wall protects Ryan on the inside while Cassidy sleeps along the open outer edge as his human guardrail, with his wheelchair parked right beside them.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          },
+          {
+            "id": "1990-clean-cinema",
+            "label": "1990–1991 Clean Cinema Edition (10 Pages)",
+            "shortLabel": "Clean Cinema (10 Pages)",
+            "description": "Middle-aged Ryan and Cassidy introduce the song before unfolding the exact same nine 1990–1991 Star City General Hospital and Progress Street NE recovery scenes as crisp, unblemished full-bleed digital cinema masters.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/og/brother-s-keeper--1990-clean-cinema-og.jpg?v=02357190",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/aubrie/e008/c004/p005/brothers-keeper-acoustic-spotlight.jpg",
+                "alt": "Middle-aged Ryan O'Connell in his manual wheelchair with his acoustic guitar and middle-aged Cassidy O'Connell at the grand piano leaning in together at their microphones under warm golden light to introduce Brother's Keeper",
+                "kicker": "Introducing \"Brother's Keeper\" • Acoustic Guitar & Grand Piano",
+                "caption": "Seated side by side at acoustic guitar and piano years later, middle-aged Ryan and Cassidy quietly introduce the most candid, personal song their family ever wrote—opening the door back to the winter of 1990.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-6-reignition-live-at-the-crucible-2015-2016/chapter-1-live-at-the-crucible-may-21-2016/part-5-act-v-our-own-frequency-brother-s-keeper-the-summer-festival",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 16,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper/bk90-01-first-hospital-chair-outsider-pity.jpg",
+                "alt": "Candid natural-light photograph in a snowy Star City General Hospital corridor showing exhausted twenty-six-year-old Ryan O'Connell in a chrome hospital wheelchair wearing a white plastic thoracic brace over a blue hospital shirt, gray sweatpants, compression stockings, and plaid lap blanket, shielded closely by Holly holding a medical folder and Cassidy in her Burnt Orange CPI sweatshirt as two distant visitors whisper down the hall",
+                "kicker": "December 1990 • Star City General Hospital & Outsider Pity",
+                "caption": "\"They look at the chair and they think it's weak / They whisper their pity whenever we speak\" — Upright for one of the first times in a heavy hospital wheelchair and rigid thoracic brace while hallway strangers whisper, twenty-six-year-old Ryan is flanked closely by Cassidy and Holly.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 30,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper/bk90-02-morning-mat-stretches-protocol-t10.jpg",
+                "alt": "Candid natural-light photograph in Star City General Hospital's rehab gym showing Ryan in a maroon CPI t-shirt and gray sweatpants breathing through morning spasticity on a padded mat table while Cassidy cradles his heel and knee for passive leg stretches beside a physical therapist and Holly writes in the open black PROTOCOL T-10 three-ring binder",
+                "kicker": "January 1991 • Morning Anti-Atrophy Stretches & Protocol T-10",
+                "caption": "\"But they don't see the mornings, the stretches and pain / The quiet routines keeping us sane\" — On the inpatient rehab mat table, Ryan breathes through morning spasticity while Cassidy learns his passive range-of-motion leg stretches and twenty-one-year-old Holly logs every step into the black Protocol T-10 binder.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 44,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper/bk90-03-sleeper-recliner-3am-hospital-vigil.jpg",
+                "alt": "Candid nighttime photograph inside a snowy Star City General Hospital room showing Ryan lying in his narrow single hospital bed under soft amber wall-light while Cassidy sits in the brown vinyl overnight sleeper-recliner pulled flush beside the bed under a patchwork quilt in her Burnt Orange CPI sweatshirt, leaning over the lowered rail to hold Ryan's hands",
+                "kicker": "3:00 AM Bedside Sleeper-Recliner Vigil • Anchoring the Void",
+                "caption": "\"Catching the other whenever we fail / Moving the pieces the body forgot\" — Because Ryan's narrow thirty-six-inch hospital bed cannot hold two people, Cassidy spends every night wrapped in Aunt Martha's quilt in the brown vinyl sleeper-recliner pulled flush against his rail, holding his hands whenever proprioceptive panic wakes him in the dark.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 74,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper/bk90-04-slide-board-transfer-training.jpg",
+                "alt": "Candid natural-light photograph in Star City General's rehab gym showing Ryan mid-transfer across a wooden slide-board from the therapy mat into his locked ultralight manual wheelchair with Cassidy steadying the front frame, twins Evan and Tyler spotting behind him in plaid flannels, and Holly in her olive vest checking the black PROTOCOL T-10 binder",
+                "kicker": "February 1991 • Slide-Board Transfers & Five-Cousin Teamwork",
+                "caption": "\"Being the strength when the daily tasks break / Giving up comfort for the other one's sake\" — Pressing down with every ounce of upper-body strength, Ryan works across a wooden transfer slide-board into his rigid ultralight chair while Cassidy braces the frame, twins Evan and Tyler spot closely, and Holly checks off Protocol T-10.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 101,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper/bk90-05-closing-basement-moving-first-floor.jpg",
+                "alt": "Candid natural-light photograph inside Aunt Martha's wood-paneled Progress Street NE living room showing twins Evan and Tyler carrying an analog synthesizer and keyboard stand up from the open basement stairs while Holly holds coiled cables with her hand on the basement door and Ryan in his manual wheelchair and Cassidy watch warmly",
+                "kicker": "Home on Progress Street NE • Retiring the Basement Studio Forever",
+                "caption": "\"Are we each other's keeper? We'll take the blame / Standing in the fire, walking through the flame\" — Back at Aunt Martha's farmhouse, Evan and Tyler haul Cassidy's synthesizers and stands up out of the old 1985–1990 basement studio while Holly prepares to shut the basement door for good, rebuilding their entire musical world on the barrier-free first floor.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 130,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper/bk90-06-candid-protocol-t10-pressure-shift-home.jpg",
+                "alt": "Candid natural-light photograph in the wood-paneled first-floor room on Progress Street NE showing a side table with the open PROTOCOL T-10 binder, four-hour timer clock, sealed supply boxes, hand mirror, and hot chocolate mugs while Cassidy checks her watch and taps Ryan's left shoulder as Ryan locks his arms to lift clear off his wheelchair cushion and Holly writes at the oak table",
+                "kicker": "The Quiet Daily Discipline • Fifteen-Minute Pressure-Relief Cue",
+                "caption": "\"We built our own world underneath all the stars ... When the pressure is heavy, we make it retreat\" — Beside the four-hour clock, sealed supply boxes, skin-check hand mirror, hot cocoa mugs, and open Protocol T-10 binder, Cassidy's silent two-finger shoulder tap cues Ryan's thirty-second wheelchair weight-shift lift while Holly guards their 10:00 AM morning schedule.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 173,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper/bk90-07-unbolted-armrest-acoustic-piano-duet.jpg",
+                "alt": "Candid natural-light photograph in the wood-paneled Progress Street NE living room with the unbolted black right wheelchair armrest, chrome socket wrench, and bolts on the foreground oak table while Ryan plays his acoustic guitar strapped high against his ribs in his modified manual wheelchair across from Cassidy at the walnut upright piano",
+                "kicker": "Unbolting the Right Armrest • Feeling the Strings Above T10 Again",
+                "caption": "With the unbolted right wheelchair armrest and socket wrench resting on the oak table and his guitar strap shortened four inches so the mahogany body resonates directly against his ribs above the T10 line, Ryan plays face-to-face with Cassidy at Aunt Martha's upright piano.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 187,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper/bk90-08-porch-ramp-push-handle-walker-dusk.jpg",
+                "alt": "Candid twilight photograph outside Aunt Martha's white clapboard farmhouse on Progress Street NE showing the newly built wooden wheelchair ramp glowing in porchlight while Ryan propels his own wheel push-rims down the front walk and Cassidy steadies her cerebral palsy gait on his rear push-handles as Holly, Evan, and Tyler watch from the porch",
+                "kicker": "The Porch Ramp at Dusk • \"We Become Our Own Feet\"",
+                "caption": "\"Pushing the wheels wherever we go ... When the body won't work, we become our own feet\" — At the foot of Evan and Tyler's new 1:12 wooden front-porch ramp under early evening stars, Ryan drives his own wheel push-rims while Cassidy discovers she can steady her cerebral palsy limp on his rear push-handles like a rolling walker.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 246,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper/bk90-09-first-floor-bedroom-wall-human-guardrail.jpg",
+                "alt": "Candid low-lamplight nighttime photograph in the wood-paneled first-floor bedroom on Progress Street NE showing the wooden bed pushed completely flush against the left wall under Aunt Martha's patchwork quilt with Ryan sleeping safely on the inside against the wall, Cassidy sleeping along the open outside edge in her maroon CPI sweatshirt as his human guardrail, two folded pairs of glasses and a four-hour clock on the nightstand, and Ryan's ultralight manual wheelchair parked beside the bed",
+                "kicker": "The Downstairs Wall Bed & Human Guardrail • \"We Keep Each Other Safe\"",
+                "caption": "\"Sleeping on the edge, a human bed rail ... We keep each other safe. We keep each other grounded.\" — In the converted first-floor bedroom on Progress Street NE, the bed is pushed flush against the wood-paneled wall so the wall protects Ryan on the inside while Cassidy sleeps along the open outer edge as his human guardrail, with his wheelchair parked right beside them.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/mile-marker-98-protocol-t-10-1990",
+                "bookSlug": "stardust-engine"
+              }
+            ]
           }
         ],
         "isPlayable": true,
