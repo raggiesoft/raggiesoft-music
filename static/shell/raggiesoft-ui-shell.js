@@ -174,6 +174,26 @@
     { code: 'la', label: 'Latina (Romana)', shortBadge: 'LA', htmlLang: 'la' }
   ];
 
+  /* Decorative 18x12 (`3:2`) vector flag badges matching `.rs-network-bar` 1:1.
+   * Marked `aria-hidden="true" focusable="false"` per WCAG 2.2 SC 1.1.1 because
+   * every flag sits right beside a visible & accessible language text label! */
+  var CONSUMER_FLAG_SVGS = {
+    'en-us': '<svg class="rs-shell-flag-svg" viewBox="0 0 36 24" width="18" height="12" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#ffffff"/><g fill="#b22234"><rect width="36" height="1.85" y="0"/><rect width="36" height="1.85" y="3.7"/><rect width="36" height="1.85" y="7.4"/><rect width="36" height="1.85" y="11.1"/><rect width="36" height="1.85" y="14.8"/><rect width="36" height="1.85" y="18.5"/><rect width="36" height="1.85" y="22.15"/></g><rect width="15.5" height="12.95" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="3" cy="2.6" r="0.8"/><circle cx="7.6" cy="2.6" r="0.8"/><circle cx="12.2" cy="2.6" r="0.8"/><circle cx="5.3" cy="6.4" r="0.8"/><circle cx="9.9" cy="6.4" r="0.8"/><circle cx="3" cy="10.2" r="0.8"/><circle cx="7.6" cy="10.2" r="0.8"/><circle cx="12.2" cy="10.2" r="0.8"/></g></svg>',
+    'x-valdauran': '<svg class="rs-shell-flag-svg" viewBox="0 0 36 24" width="18" height="12" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#1d4f91"/><rect width="36" height="8" y="8" fill="#f0b429"/><rect width="36" height="8" y="16" fill="#b81d2a"/><path d="M14,8.5 H22 V13 C22,15.5 18,17.2 18,17.2 C18,17.2 14,15.5 14,13 Z" fill="#163c70" stroke="#ffffff" stroke-width="0.9"/><polygon points="15,13.2 16.8,10 18,12 19.3,9.8 21,13.2" fill="#ffffff"/></svg>',
+    'fr-ca': '<svg class="rs-shell-flag-svg" viewBox="0 0 36 24" width="18" height="12" aria-hidden="true" focusable="false"><rect width="9" height="24" x="0" fill="#d80621"/><rect width="18" height="24" x="9" fill="#ffffff"/><rect width="9" height="24" x="27" fill="#d80621"/><path d="M18,4.5 L19.4,8.2 L21.4,7.5 L20.5,10.6 L23.5,10.2 L22.6,12 L24.2,13.2 L20.4,14.5 L21,16.2 L18.5,15.8 L18.5,19.5 H17.5 V15.8 L15,16.2 L15.6,14.5 L11.8,13.2 L13.4,12 L12.5,10.2 L15.5,10.6 L14.6,7.5 L16.6,8.2 Z" fill="#d80621"/></svg>',
+    'en-gb': '<svg class="rs-shell-flag-svg" viewBox="0 0 36 24" width="18" height="12" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#012169"/><path d="M0,0 L36,24 M36,0 L0,24" stroke="#ffffff" stroke-width="4.5"/><path d="M0,0 L36,24 M36,0 L0,24" stroke="#c8102e" stroke-width="2.2"/><path d="M18,0 V24 M0,12 H36" stroke="#ffffff" stroke-width="7.5"/><path d="M18,0 V24 M0,12 H36" stroke="#c8102e" stroke-width="4.5"/></svg>',
+    'en-ca': '<svg class="rs-shell-flag-svg" viewBox="0 0 36 24" width="18" height="12" aria-hidden="true" focusable="false"><rect width="9" height="24" x="0" fill="#d80621"/><rect width="18" height="24" x="9" fill="#ffffff"/><rect width="9" height="24" x="27" fill="#d80621"/><path d="M18,4.5 L19.4,8.2 L21.4,7.5 L20.5,10.6 L23.5,10.2 L22.6,12 L24.2,13.2 L20.4,14.5 L21,16.2 L18.5,15.8 L18.5,19.5 H17.5 V15.8 L15,16.2 L15.6,14.5 L11.8,13.2 L13.4,12 L12.5,10.2 L15.5,10.6 L14.6,7.5 L16.6,8.2 Z" fill="#d80621"/></svg>',
+    'de': '<svg class="rs-shell-flag-svg" viewBox="0 0 36 24" width="18" height="12" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#111111"/><rect width="36" height="8" y="8" fill="#dd0000"/><rect width="36" height="8" y="16" fill="#ffce00"/></svg>',
+    'fr': '<svg class="rs-shell-flag-svg" viewBox="0 0 36 24" width="18" height="12" aria-hidden="true" focusable="false"><rect width="12" height="24" x="0" fill="#002395"/><rect width="12" height="24" x="12" fill="#ffffff"/><rect width="12" height="24" x="24" fill="#ed2939"/></svg>',
+    'cs': '<svg class="rs-shell-flag-svg" viewBox="0 0 36 24" width="18" height="12" aria-hidden="true" focusable="false"><rect width="36" height="12" y="0" fill="#ffffff"/><rect width="36" height="12" y="12" fill="#d7141a"/><polygon points="0,0 18,12 0,24" fill="#11457e"/></svg>',
+    'la': '<svg class="rs-shell-flag-svg" viewBox="0 0 36 24" width="18" height="12" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#8b1a20"/><rect x="1.5" y="1.5" width="33" height="21" rx="1" fill="none" stroke="#e5b53a" stroke-width="1.4"/><text x="18" y="15.2" text-anchor="middle" fill="#f7d56e" font-family="Georgia,serif" font-size="8.4" font-weight="700">SPQR</text></svg>'
+  };
+
+  function renderConsumerFlagSvg(code) {
+    var norm = normalizeConsumerLocale(code);
+    return CONSUMER_FLAG_SVGS[norm] || CONSUMER_FLAG_SVGS['en-us'];
+  }
+
   function findConsumerLocaleOption(code) {
     var norm = normalizeConsumerLocale(code);
     for (var i = 0; i < CONSUMER_LOCALE_OPTIONS.length; i++) {
@@ -1611,7 +1631,7 @@
 
         var html = '<div class="rs-shell-lang-wrap" data-no-ui-i18n="true">';
         html += '<button type="button" class="rs-shell-ui-pill" data-rs-toggle-lang="true" aria-haspopup="menu" aria-expanded="' + (this._langMenuOpen ? 'true' : 'false') + '" title="' + escapeHtml(tip) + '" aria-label="' + escapeHtml(tip) + '">';
-        html += renderIconSvg('globe', 14) + '<span>' + escapeHtml(activeOpt.shortBadge) + ' &#9662;</span></button>';
+        html += renderConsumerFlagSvg(activeOpt.code) + '<span>' + escapeHtml(activeOpt.shortBadge) + ' &#9662;</span></button>';
         html += '<div class="rs-shell-menu-popup rs-shell-menu-popup--right" role="menu" aria-label="' + escapeHtml(chooseWord) + '"' + (this._langMenuOpen ? '' : ' hidden') + '>';
         html += '<div class="rs-shell-menu-header" role="presentation">' + escapeHtml(chooseWord) + '</div>';
         for (var i = 0; i < CONSUMER_LOCALE_OPTIONS.length; i++) {
@@ -1620,8 +1640,8 @@
           var extraCls = opt.code === 'x-valdauran' ? ' notranslate' : '';
           var trAttr = opt.code === 'x-valdauran' ? ' translate="no"' : '';
           html += '<button type="button" class="rs-shell-menu-item' + extraCls + '" role="menuitemradio" aria-checked="' + (isSel ? 'true' : 'false') + '" lang="' + escapeHtml(opt.htmlLang) + '"' + trAttr + ' data-rs-cmd="__rs_lang__:' + escapeHtml(opt.code) + '">';
-          html += '<span class="rs-shell-menu-item-left"><span>' + (isSel ? '&#10003; ' : '') + escapeHtml(opt.label) + '</span></span>';
-          html += '<span class="rs-shell-lang-badge">' + escapeHtml(opt.shortBadge) + '</span></button>';
+          html += '<span class="rs-shell-menu-item-left">' + renderConsumerFlagSvg(opt.code) + '<span>' + escapeHtml(opt.label) + '</span></span>';
+          html += '<span class="rs-shell-lang-badge">' + (isSel ? '&#10003;' : escapeHtml(opt.shortBadge)) + '</span></button>';
         }
         html += '</div></div>';
         return html;
@@ -1820,8 +1840,8 @@
                 var lNoTr = lOpt.code === 'x-valdauran' ? ' translate="no"' : '';
                 var lCls = lOpt.code === 'x-valdauran' ? ' notranslate' : '';
                 html += '<button type="button" class="rs-shell-menu-item' + lCls + '" data-no-ui-i18n="true" role="menuitemradio" aria-checked="' + (lSel ? 'true' : 'false') + '" lang="' + escapeHtml(lOpt.htmlLang) + '"' + lNoTr + ' data-rs-cmd="__rs_lang__:' + escapeHtml(lOpt.code) + '">';
-                html += '<span class="rs-shell-menu-item-left"><span>' + (lSel ? '&#10003; ' : '') + escapeHtml(lOpt.label) + '</span></span>';
-                html += '<span class="rs-shell-lang-badge">' + escapeHtml(lOpt.shortBadge) + '</span></button>';
+                html += '<span class="rs-shell-menu-item-left">' + renderConsumerFlagSvg(lOpt.code) + '<span>' + escapeHtml(lOpt.label) + '</span></span>';
+                html += '<span class="rs-shell-lang-badge">' + (lSel ? '&#10003;' : escapeHtml(lOpt.shortBadge)) + '</span></button>';
               }
             }
           }
@@ -2005,7 +2025,7 @@
             var mSel = mOpt.code === mobCurLoc;
             var mCls = 'rs-shell-btn' + (mSel ? ' rs-shell-btn--primary' : '') + (mOpt.code === 'x-valdauran' ? ' notranslate' : '');
             var mTr = mOpt.code === 'x-valdauran' ? ' translate="no"' : '';
-            html += '<button type="button" class="' + mCls + '" style="justify-content:center" lang="' + escapeHtml(mOpt.htmlLang) + '"' + mTr + ' aria-pressed="' + (mSel ? 'true' : 'false') + '" data-rs-cmd="__rs_lang__:' + escapeHtml(mOpt.code) + '"><span>' + escapeHtml(mOpt.label) + '</span></button>';
+            html += '<button type="button" class="' + mCls + '" style="justify-content:center" lang="' + escapeHtml(mOpt.htmlLang) + '"' + mTr + ' aria-pressed="' + (mSel ? 'true' : 'false') + '" data-rs-cmd="__rs_lang__:' + escapeHtml(mOpt.code) + '">' + renderConsumerFlagSvg(mOpt.code) + '<span>' + escapeHtml(mOpt.label) + '</span></button>';
           }
           html += '</div>';
         }

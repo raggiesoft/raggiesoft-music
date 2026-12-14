@@ -77,6 +77,7 @@
 	import OfflineAndVaultModal from '#lib/components/OfflineAndVaultModal.svelte';
 	import ShareModal from '#lib/components/ShareModal.svelte';
 	import LanguageSwitcherPill from '#lib/components/LanguageSwitcherPill.svelte';
+	import LanguageFlagIcon from '#lib/components/LanguageFlagIcon.svelte';
 
 	// SVELTE 5 RUNE — `$props()`:
 	// Every layout receives a special `children` snippet prop representing the
@@ -1323,14 +1324,15 @@
 								musicI18n.setLocale(opt.code);
 								mobileMenuOpen = false;
 							}}
-							class="truncate rounded-lg border px-2 py-2 text-center transition {opt.code ===
+							class="flex items-center justify-center gap-1.5 truncate rounded-lg border px-2 py-2 text-center transition {opt.code ===
 							'x-valdauran'
 								? 'notranslate'
 								: ''} {isSelected
 								? 'border-blue-400 bg-blue-600 text-white shadow-sm'
 								: 'border-slate-800 bg-slate-900/90 text-slate-200 hover:border-slate-700 hover:text-white'}"
 						>
-							{opt.label}
+							<LanguageFlagIcon code={opt.code} />
+							<span class="truncate">{opt.label}</span>
 						</button>
 					{/each}
 				</div>

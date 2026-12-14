@@ -32,8 +32,8 @@
  */
 
 // Versioned app-shell & static bundle caches (rotated automatically on app updates).
-const CACHE_NAME = 'err-pwa-v14';
-const STATIC_CACHE = 'err-static-v14';
+const CACHE_NAME = 'err-pwa-v15';
+const STATIC_CACHE = 'err-static-v15';
 
 // Persistent user-saved offline music, cover artwork, and synchronized lyric cache.
 // CRITICAL: Kept in `PROTECTED_CACHES` so app updates never delete saved albums!
@@ -49,8 +49,8 @@ const PRECACHE_ASSETS = [
 	'/icons/icon-192.png?v=3',
 	'/icons/icon-512.png?v=3',
 	'/icons/apple-touch-icon.png',
-	'/shell/raggiesoft-ui-shell.css?v=20261214c',
-	'/shell/raggiesoft-ui-shell.js?v=20261214c'
+	'/shell/raggiesoft-ui-shell.css?v=20261214d',
+	'/shell/raggiesoft-ui-shell.js?v=20261214d'
 ];
 
 /**

@@ -876,10 +876,18 @@ rs-ui-shell[data-rs-shell-theme="dark"],
   align-items: center;
 }
 
+.rs-shell-flag-svg {
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.45);
+  flex-shrink: 0;
+}
+
 .rs-shell-menu-popup--right {
   left: auto;
   right: 0;
-  min-width: 224px;
+  min-width: 236px;
 }
 
 .rs-shell-menu-header {
