@@ -30,7 +30,10 @@
 	 * ============================================================================
 	 */
 
+	import { tick } from 'svelte';
+	import { pushState, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { player, SOUND_PRESETS, STREAMING_QUALITY_MODES } from '#lib/player.svelte.js';
 	import { listenerVault, getCompanionNovelInfo } from '#lib/listenerVault.svelte.js';
 	import { formatStardustMarkdown } from '#lib/data/musicData.js';
@@ -53,6 +56,131 @@
 	let visualizerCanvas = $state(/** @type {HTMLCanvasElement | null} */ (null));
 	let prefersReducedMotion = $state(false);
 	let lastScrolledTimelineId = '';
+
+	// Non-reactive browser History / Address-Bar sync trackers so opening Stage View from
+	// `/` (Home), `/discography`, `/playlists`, or `/radio` immediately reflects the active
+	// song's canonical `?stage=1` URL in the browser address bar (and restores the underlying
+	// page URL cleanly on "Exit Stage", `Escape`, or the browser Back button!).
+	let wasStageOpenForUrl = false;
+	let preStageReturnUrl = '';
+	let didPushStageHistoryEntry = false;
+	let closingStageFromPopstate = false;
+
+	/**
+	 * Resolves the active song's canonical path (`/[artist]/[album]/[track]`), or `''` if unavailable.
+	 * @param {Record<string, any> | null | undefined} track
+	 * @returns {string}
+	 */
+	function resolveActiveTrackStagePath(track) {
+		if (!track) return '';
+		const artist = String(track.artistSlug || '').trim();
+		const album = String(track.albumSlug || '').trim();
+		const trackSlug = String(
+			track.slug || String(track.fileName || '').replace(/^\d+-\d+-/, '') || ''
+		).trim();
+		if (!artist || !album || !trackSlug) return '';
+		return resolve('/[artist]/[album]/[track]', {
+			artist,
+			album,
+			track: trackSlug
+		});
+	}
+
+	/**
+	 * Safely updates the browser address bar via SvelteKit's router history helpers
+	 * (falling back to `window.history` if called before client router hydration completes)
+	 * with zero full-page reload and zero audio playback interruption.
+	 *
+	 * @param {'push' | 'replace'} mode
+	 * @param {string} targetUrl
+	 */
+	function syncBrowserAddressBar(mode, targetUrl) {
+		if (typeof window === 'undefined' || !targetUrl) return;
+		tick().then(() => {
+			try {
+				if (mode === 'push') {
+					pushState(targetUrl, page.state);
+				} else {
+					replaceState(targetUrl, page.state);
+				}
+			} catch {
+				try {
+					if (mode === 'push') {
+						window.history.pushState(window.history.state, '', targetUrl);
+					} else {
+						window.history.replaceState(window.history.state, '', targetUrl);
+					}
+				} catch {
+					// Ignore restricted WebView history errors
+				}
+			}
+		});
+	}
+
+	// Keep the browser's URL address bar synchronized with Stage View open/close and Next/Prev track changes!
+	$effect(() => {
+		if (typeof window === 'undefined') return;
+		const isOpen = player.isStageOpen;
+		const canonicalTrackPath = resolveActiveTrackStagePath(player.currentTrack);
+
+		if (isOpen && canonicalTrackPath) {
+			const curPath = window.location.pathname.replace(/\/+$/, '') || '/';
+			const normTrackPath = canonicalTrackPath.replace(/\/+$/, '') || '/';
+			const curSearch = window.location.search || '';
+			const hasStageParam =
+				/[?&]stage=(1|true|yes|cinema|theater|split|cover)\b/i.test(curSearch) ||
+				window.location.hash.toLowerCase() === '#stage';
+
+			if (!wasStageOpenForUrl) {
+				wasStageOpenForUrl = true;
+				if (curPath === normTrackPath && hasStageParam) {
+					// Visitor arrived directly via a `?stage=1` (or `&scene=N`) link: preserve query params,
+					// and strip `?stage=1` to the clean Song Page URL if they later click "Exit Stage".
+					preStageReturnUrl = canonicalTrackPath;
+					didPushStageHistoryEntry = false;
+				} else {
+					preStageReturnUrl =
+						`${window.location.pathname}${window.location.search}${window.location.hash}` || '/';
+					didPushStageHistoryEntry = true;
+					syncBrowserAddressBar('push', `${canonicalTrackPath}?stage=1`);
+				}
+			} else if (curPath !== normTrackPath || !hasStageParam) {
+				// Listener skipped to Next / Prev song while inside Stage View: update URL in place!
+				syncBrowserAddressBar('replace', `${canonicalTrackPath}?stage=1`);
+			}
+		} else if (!isOpen && wasStageOpenForUrl) {
+			wasStageOpenForUrl = false;
+			const restoreUrl = preStageReturnUrl || '/';
+			const viaPopstate = closingStageFromPopstate;
+			closingStageFromPopstate = false;
+			didPushStageHistoryEntry = false;
+			preStageReturnUrl = '';
+
+			if (!viaPopstate) {
+				const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+				if (currentFull !== restoreUrl) {
+					syncBrowserAddressBar('replace', restoreUrl);
+				}
+			}
+		}
+	});
+
+	// Close Stage View cleanly when the listener presses the browser's Back button after opening Stage View
+	$effect(() => {
+		if (typeof window === 'undefined') return;
+		const onPopState = () => {
+			if (!player.isStageOpen || !didPushStageHistoryEntry) return;
+			const hasStageParam =
+				/[?&]stage=(1|true|yes|cinema|theater|split|cover)\b/i.test(window.location.search || '') ||
+				window.location.hash.toLowerCase() === '#stage';
+			if (!hasStageParam) {
+				closingStageFromPopstate = true;
+				player.toggleStage(false);
+			}
+		};
+		window.addEventListener('popstate', onPopState);
+		return () => window.removeEventListener('popstate', onPopState);
+	});
 
 	/**
 	 * Updates and persists the listener's preferred Stage visual layout mode.
