@@ -391,6 +391,20 @@ export class AudioPlayer {
 		}
 		this.bindNetworkQualityMonitor();
 		this.checkSavedSession();
+
+		window.addEventListener('rs:preferences-change', (/** @type {any} */ ev) => {
+			const m = ev?.detail?.music;
+			if (!m) return;
+			if (m.streamingQuality && m.streamingQuality !== this.streamingQuality) {
+				this.setStreamingQuality(m.streamingQuality);
+			}
+			if (m.soundPreset && m.soundPreset !== this.soundPreset) {
+				this.setSoundPreset(m.soundPreset);
+			}
+			if (typeof m.crossfadeSeconds === 'number' && m.crossfadeSeconds !== this.crossfadeSeconds) {
+				this.crossfadeSeconds = m.crossfadeSeconds;
+			}
+		});
 	}
 
 	persistAudioPrefs() {
@@ -405,6 +419,24 @@ export class AudioPlayer {
 					volume: this.volume
 				})
 			);
+			const rsApi = /** @type {any} */ (window).RaggieSoftSettings;
+			if (rsApi && typeof rsApi.get === 'function') {
+				const cur = rsApi.get()?.music;
+				if (
+					cur &&
+					(cur.streamingQuality !== this.streamingQuality ||
+						cur.soundPreset !== this.soundPreset ||
+						cur.crossfadeSeconds !== this.crossfadeSeconds)
+				) {
+					rsApi.set({
+						music: {
+							streamingQuality: this.streamingQuality,
+							soundPreset: this.soundPreset,
+							crossfadeSeconds: this.crossfadeSeconds
+						}
+					});
+				}
+			}
 		} catch {
 			// Ignore
 		}

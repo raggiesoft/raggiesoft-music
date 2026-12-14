@@ -201,6 +201,23 @@ class DspPreferenceManager {
 			this.preferredDsp = detectSystemDefaultDsp();
 			this.autoplayDeepLinks = false;
 		}
+
+		window.addEventListener('rs:preferences-change', (/** @type {any} */ ev) => {
+			const m = ev?.detail?.music;
+			if (!m) return;
+			if (
+				(m.preferredDsp === 'spotify' ||
+					m.preferredDsp === 'apple' ||
+					m.preferredDsp === 'amazon' ||
+					m.preferredDsp === 'youtube') &&
+				m.preferredDsp !== this.preferredDsp
+			) {
+				this.preferredDsp = m.preferredDsp;
+			}
+			if (typeof m.autoplayDeepLinks === 'boolean' && m.autoplayDeepLinks !== this.autoplayDeepLinks) {
+				this.autoplayDeepLinks = m.autoplayDeepLinks;
+			}
+		});
 	}
 
 	/**
@@ -213,6 +230,10 @@ class DspPreferenceManager {
 		if (typeof window !== 'undefined') {
 			try {
 				localStorage.setItem(STORAGE_KEY_AUTOPLAY_DEEPLINKS, String(this.autoplayDeepLinks));
+				const rsApi = /** @type {any} */ (window).RaggieSoftSettings;
+				if (rsApi && rsApi.get?.()?.music?.autoplayDeepLinks !== this.autoplayDeepLinks) {
+					rsApi.set({ music: { autoplayDeepLinks: this.autoplayDeepLinks } });
+				}
 			} catch {
 				// Ignore storage errors (e.g., Safari Private Browsing quota restrictions)
 			}
@@ -231,6 +252,10 @@ class DspPreferenceManager {
 			try {
 				localStorage.setItem(STORAGE_KEY_DSP, platform);
 				localStorage.setItem(LEGACY_STORAGE_KEY_DSP, platform);
+				const rsApi = /** @type {any} */ (window).RaggieSoftSettings;
+				if (rsApi && rsApi.get?.()?.music?.preferredDsp !== platform) {
+					rsApi.set({ music: { preferredDsp: platform } });
+				}
 			} catch {
 				// Ignore storage errors
 			}

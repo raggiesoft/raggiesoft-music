@@ -177,6 +177,22 @@ class ThemeManager {
 
 		this.initialized = true;
 		this.applyToDom();
+
+		// Listen for unified RaggieSoft Settings changes (`rs_prefs_v1` / `<rs-settings-panel>`)
+		window.addEventListener('rs:preferences-change', (/** @type {any} */ ev) => {
+			const m = ev?.detail?.music;
+			if (!m) return;
+			let changed = false;
+			if (m.theme && m.theme !== this.theme && THEME_PALETTES.some((p) => p.id === m.theme)) {
+				this.theme = m.theme;
+				changed = true;
+			}
+			if (m.colorMode && m.colorMode !== this.colorMode && ['auto', 'light', 'dark'].includes(m.colorMode)) {
+				this.colorMode = m.colorMode;
+				changed = true;
+			}
+			if (changed) this.applyToDom();
+		});
 	}
 
 	/**
@@ -236,6 +252,13 @@ class ThemeManager {
 					colorMode: this.colorMode
 				})
 			);
+			const rsApi = /** @type {any} */ (window).RaggieSoftSettings;
+			if (rsApi && typeof rsApi.get === 'function') {
+				const cur = rsApi.get()?.music;
+				if (cur && (cur.theme !== this.theme || cur.colorMode !== this.colorMode)) {
+					rsApi.set({ music: { theme: this.theme, colorMode: this.colorMode } });
+				}
+			}
 		} catch (err) {
 			console.warn('Failed to save theme settings to localStorage:', err);
 		}
