@@ -1305,6 +1305,164 @@
             "bookSlug": "stardust-engine"
           }
         ],
+        "stageShows": [
+          {
+            "id": "ad-astra-draft-1",
+            "label": "U.S.S. Ad Astra: Draft 1 (X-1 Stardust)",
+            "shortLabel": "Draft 1: X-1 Stardust (9 Pages)",
+            "description": "Pre-1990 Appalachian barn-hangar rollout and 105 km sub-orbital test flight of riveted prototype X-1 Stardust (Chapter 2 of the U.S.S. Ad Astra Story Cinema Movie).",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-01-hangar-rollout-dusk.jpg",
+                "alt": "At the open threshold of a warm tungsten-lit Appalachian barn-hangar at dusk, youthful standing Ryan, Cassidy resting her hand on his forearm, Holly in her olive utility vest holding an engineering clipboard, and twins Tyler and Evan behind an analog oscilloscope cart look up proudly at the unpainted riveted-aluminum X-1 Stardust prototype on steel launch skids",
+                "kicker": "Autumn 1987 • Draft 1 Prototype X-1 Stardust Rolls Out at Dusk",
+                "caption": "From hand-drawn Progress Street blueprints to riveted brushed aluminum: at the threshold of their hidden Blacksburg barn-hangar, Ryan, Cassidy, Holly, Tyler, and Evan unveil the X-1 Stardust sub-orbital testbed.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 30,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-02-analog-cockpit-powerup.jpg",
+                "alt": "Inside the hand-built 1987 X-1 Stardust riveted-aluminum octagonal cockpit with ribbon-cable looms and glowing green CRT sine-wave scopes, twin pilots Tyler and Evan flip overhead power toggles while standing Ryan plugs a braided patch cable into the center console ahead of the bolted center seat, Cassidy tunes the rack synthesizer, and Holly checks voltage on her clipboard",
+                "kicker": "Analog Bridge Power-Up • \"We Were Looking for a Signal\"",
+                "caption": "\"A single voice in the universe / To tell us we’re on the right track\" — Inside X-1’s hand-wired octagonal cockpit, Tyler and Evan flip the overhead bus toggles while Ryan and Cassidy patch their analog synthesizer straight into the propulsion core.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 50,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-02b-boarding-hatch-pilot-ignition-dusk.jpg",
+                "alt": "Outside the glowing wooden Appalachian barn-hangar at misty twilight, twin blue-white and amber pilot flames flicker from the boxy rear nozzles of the riveted-aluminum X-1 Stardust on steel skids while crew silhouettes glow inside the amber cockpit and Holly in her olive utility vest climbs the ladder into the open cabin hatch gripping the handle with her clipboard angled toward her chest",
+                "kicker": "Pilot Ignition & Sealing the Hatch • \"We Found the Fire in the Wires\"",
+                "caption": "\"Building a dream from nothing / A sound the world has never seen\" — Twin blue-amber pilot flames roar to life outside the barn-hangar as Holly climbs the boarding ladder in her olive flight-director vest to pull X-1’s hatch sealed.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 68,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-03-appalachian-night-liftoff.jpg",
+                "alt": "Low-angle widescreen night launch above a mist-shrouded pine Appalachian mountain ridge as the unpainted riveted-aluminum X-1 Stardust prototype climbs steeply toward a starry sky on twin blue-white and golden-amber Mach-diamond plasma plumes",
+                "kicker": "First Liftoff Over Blacksburg • \"Yeah, We’re Taking Flight!\"",
+                "caption": "\"We are the Stardust Engine! Racing through the night / We’re burning on the fuel of a brand new light\" — Twin blue-gold plasma plumes ignite as X-1 blasts clear of the Appalachian ridge and Cassidy’s chime-synth leitmotif pings back from the stars.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 104,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-04-karman-line-cockpit-awe.jpg",
+                "alt": "Over-the-shoulder widescreen view inside the riveted 1987 X-1 prototype bridge with amber CRTs reading 102.4 KM as Earth’s glowing blue atmospheric arc drops into starry black space, showing Tyler and Evan at the flight sticks, Ryan seated in the bolted center leather commander seat, Cassidy gripping the overhead grab rail beside him, and Holly looking up with her clipboard",
+                "kicker": "Crossing the 100 km Kármán Line • First Glimpse of Black Space",
+                "caption": "\"They tried to ground us, keep us small ... They haven’t seen the places we’ll go!\" — Buckled into X-1’s pre-1990 center Flight Commander seat flanked by Cassidy, Holly, and the twins, Ryan watches Earth’s electric-blue horizon curve into outer space.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 122,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-04b-stratospheric-climb-chime-telemetry.jpg",
+                "alt": "Dynamic exterior tracking view of the unpainted riveted-aluminum X-1 Stardust prototype with copper external conduits and retracted belly skids climbing steeply on twin blue-gold Mach-diamond plasma plumes above night-lit Appalachian valleys and Earth’s electric-blue atmospheric arc into starry black space",
+                "kicker": "Punching Above the Stratosphere • Chime-Synth Telemetry Lock",
+                "caption": "\"We are the Stardust Engine! ... Turning our future on, shining so bright!\" — Banking steep on twin Mach-diamond plasma plumes above night-lit Appalachian valleys, raw riveted X-1 breaches the sapphire limb of outer space.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 150,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-05a-apogee-cockpit-guitar-synth-solo.jpg",
+                "alt": "Inside the riveted-aluminum X-1 Stardust octagonal bridge above Earth’s glowing blue horizon, standing Ryan beside the bolted brown-leather center commander seat plays his cherry-sunburst electric guitar wired into the telemetry rack alongside Cassidy playing her analog synthesizer, Holly in her olive utility vest checking an angled green sine-wave oscilloscope with her clipboard, and twins Evan and Tyler at the forward controls",
+                "kicker": "105 km Apogee Guitar & Synth Duel • Stardust Meets Engine in Space",
+                "caption": "At sub-orbital apogee above Earth’s glowing horizon, standing Ryan plugs his cherry-sunburst guitar straight into X-1’s frequency-drive rack to trade soaring leads with Cassidy’s analog synth while Holly logs green sine-wave resonance.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 190,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-05-suborbital-earth-horizon-coast.jpg",
+                "alt": "Sweeping widescreen orbital view of the riveted brushed-aluminum X-1 Stardust prototype gliding in sub-orbital coast with warm amber cockpit windows and glowing twin rear thruster nozzles above Earth’s sapphire dawn horizon toward the Milky Way",
+                "kicker": "Sub-Orbital Coast Along Dawn • \"We Are the Stardust Engine!\"",
+                "caption": "\"We are the cosmos, we are the fire / Turning our future on, shining so bright!\" — Gliding along Earth’s orbital sunrise in their riveted Draft 1 testbed, the five prove their basement engine truly flies.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 229,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-06-mountain-runway-redlining-draft2.jpg",
+                "alt": "On a moonlit Appalachian mountain gravel landing strip lit by tungsten tripod lamps, cooling vapor rises from the heat-bronzed riveted nosecone of X-1 Stardust on steel skids as Holly in her olive utility vest reviews an angled blue fairing schematic with standing Ryan holding a flashlight, smiling Cassidy, and twins Evan and Tyler checking an analog pressure gauge cart",
+                "kicker": "Appalachian Touchdown & Redlining Draft 2 • Toward X-2 Stardust",
+                "caption": "\"Shining so bright... We’re taking flight...\" — Back on their mountain ridge runway beside X-1’s steaming, heat-bronzed nosecone rivets, Holly redlines the blueprint for Draft 2’s smooth two-tone orbital fairings.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          },
+          {
+            "id": "apex-1987-video",
+            "label": "1987 Apex Neon Broadcast Video",
+            "shortLabel": "1987 Neon Video (5 Pages)",
+            "description": "What Apex Records wanted in 1987: no Holly, no prescription glasses, hairspray, a chrome muscle-car V8 under neon ENGINE & STARDUST signs, plastic hanging stars, and forced pop-couple staging.",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-01-neon-garage-chrome-v8-gimmick.jpg",
+                "alt": "1987 synth-rock music-video frame inside a smoky neon auto-garage stage with blue ENGINE block neon on the left and pink cursive STARDUST neon on the right, showing standing glasses-free Ryan in a studded black leather jacket and glasses-free Cassidy in a silver-sequined shoulder-padded blazer posed across a gleaming chrome V8 engine bay",
+                "kicker": "1987 Apex Gimmick Video • Literal \"Stardust\" & Chrome V8 \"Engine\"",
+                "caption": "\"We were looking for a signal / A light in the endless black\" — Missing the band’s love of rockets and spaceflight completely, Apex’s video director confiscates Ryan and Cassidy’s prescription glasses, bars manager Holly from the set, and poses brother and sister across a chrome muscle-car V8 under tacky ENGINE and STARDUST neon signs.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 50,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-02-sparks-and-glitter-wires.jpg",
+                "alt": "1987 music-video soundstage with decorative chrome gears, glowing pink and blue neon cables, and golden spark fountains behind twins Evan on white angular bass and Tyler on pink-rimmed chrome drums, while glasses-free Cassidy on a pink-and-chrome keytar and standing Ryan on a crimson angular guitar perform front and center",
+                "kicker": "Prop Neon Cables & Spark Fountains • \"Fire in the Wires\"",
+                "caption": "\"We found the fire in the wires / We found the heart in the machine\" — Decorative chrome gears, glowing neon-tube cables, and golden stage sparks pop behind pink-rimmed double-kick drums while Ryan and Cassidy squint through dry-ice haze without their glasses.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 68,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-03-plastic-neon-stars-couple-chorus.jpg",
+                "alt": "1987 music-video chorus set beneath hanging pink, cyan, and yellow five-pointed neon star signs on steel chains as glasses-free standing Ryan in a studded leather jacket and Cassidy in a silver-sequined blazer sing cheek-to-cheek into one shared chrome microphone amid falling glitter ahead of Evan and Tyler",
+                "kicker": "Plastic Carnival Stars on Chains • Forced Pop-Couple Chorus",
+                "caption": "\"We are the Stardust Engine! Racing through the night\" — Instead of the cosmos, flashing plastic neon star signs dangle on visible steel chains while the director crowds brother and sister onto one shared chrome mic like a married pop duo.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-3-the-friction-narrative-the-warehouse-tapes-1992-1995/chapter-1-the-beverly-hills-mansion-the-hostage-photo-september-1992/the-beverly-hills-mansion-the-hostage-photo-september-1992",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 150,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-04-windmachine-car-hood-guitar-solo.jpg",
+                "alt": "Smoky 1987 music-video guitar solo showing standing glasses-free Ryan in a leather jacket shredding a neon-crimson angular guitar beside a glossy black 1980s muscle car with glowing pop-up headlights while Cassidy plays a two-tier chrome synth rig wrapped in pink neon tubes and twins Evan and Tyler rock out behind the car",
+                "kicker": "Muscle-Car Hood & Wind Machine • Sunset Strip Cliché Solo",
+                "caption": "Blasted by a studio wind machine beside a pop-up-headlight 1980s muscle car on wet plexiglass, Ryan shreds his crimson angular guitar across from Cassidy’s pink-neon-wrapped chrome synth stand.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 200,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-05-neon-tunnel-freeze-finale.jpg",
+                "alt": "1987 music-video finale beneath concentric pink and blue neon tunnel arches reading STARDUST ENGINE as golden spark fountains and silver glitter frame standing glasses-free Ryan with his arm draped over Cassidy’s shoulder and twins Evan and Tyler raising bass and drumsticks behind them",
+                "kicker": "Neon Highway Tunnel Freeze-Frame • Waiting Twenty-Four Years to Reclaim",
+                "caption": "\"Turning our future on, shining so bright!\" — Posed arm-in-arm beneath STARDUST ENGINE neon arches without their glasses, the band endures every decade-of-excess cliché—until reclaiming every frame in real deep space on 2011’s Starfield Calibration.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
         "lastmod": "2026-12-14"
       }
@@ -4845,6 +5003,164 @@
             "bookSlug": "stardust-engine"
           }
         ],
+        "stageShows": [
+          {
+            "id": "ad-astra-draft-1",
+            "label": "U.S.S. Ad Astra: Draft 1 (X-1 Stardust)",
+            "shortLabel": "Draft 1: X-1 Stardust (9 Pages)",
+            "description": "Pre-1990 Appalachian barn-hangar rollout and 105 km sub-orbital test flight of riveted prototype X-1 Stardust (Chapter 2 of the U.S.S. Ad Astra Story Cinema Movie).",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-01-hangar-rollout-dusk.jpg",
+                "alt": "At the open threshold of a warm tungsten-lit Appalachian barn-hangar at dusk, youthful standing Ryan, Cassidy resting her hand on his forearm, Holly in her olive utility vest holding an engineering clipboard, and twins Tyler and Evan behind an analog oscilloscope cart look up proudly at the unpainted riveted-aluminum X-1 Stardust prototype on steel launch skids",
+                "kicker": "Autumn 1987 • Draft 1 Prototype X-1 Stardust Rolls Out at Dusk",
+                "caption": "From hand-drawn Progress Street blueprints to riveted brushed aluminum: at the threshold of their hidden Blacksburg barn-hangar, Ryan, Cassidy, Holly, Tyler, and Evan unveil the X-1 Stardust sub-orbital testbed.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 30,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-02-analog-cockpit-powerup.jpg",
+                "alt": "Inside the hand-built 1987 X-1 Stardust riveted-aluminum octagonal cockpit with ribbon-cable looms and glowing green CRT sine-wave scopes, twin pilots Tyler and Evan flip overhead power toggles while standing Ryan plugs a braided patch cable into the center console ahead of the bolted center seat, Cassidy tunes the rack synthesizer, and Holly checks voltage on her clipboard",
+                "kicker": "Analog Bridge Power-Up • \"We Were Looking for a Signal\"",
+                "caption": "\"A single voice in the universe / To tell us we’re on the right track\" — Inside X-1’s hand-wired octagonal cockpit, Tyler and Evan flip the overhead bus toggles while Ryan and Cassidy patch their analog synthesizer straight into the propulsion core.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 50,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-02b-boarding-hatch-pilot-ignition-dusk.jpg",
+                "alt": "Outside the glowing wooden Appalachian barn-hangar at misty twilight, twin blue-white and amber pilot flames flicker from the boxy rear nozzles of the riveted-aluminum X-1 Stardust on steel skids while crew silhouettes glow inside the amber cockpit and Holly in her olive utility vest climbs the ladder into the open cabin hatch gripping the handle with her clipboard angled toward her chest",
+                "kicker": "Pilot Ignition & Sealing the Hatch • \"We Found the Fire in the Wires\"",
+                "caption": "\"Building a dream from nothing / A sound the world has never seen\" — Twin blue-amber pilot flames roar to life outside the barn-hangar as Holly climbs the boarding ladder in her olive flight-director vest to pull X-1’s hatch sealed.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 68,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-03-appalachian-night-liftoff.jpg",
+                "alt": "Low-angle widescreen night launch above a mist-shrouded pine Appalachian mountain ridge as the unpainted riveted-aluminum X-1 Stardust prototype climbs steeply toward a starry sky on twin blue-white and golden-amber Mach-diamond plasma plumes",
+                "kicker": "First Liftoff Over Blacksburg • \"Yeah, We’re Taking Flight!\"",
+                "caption": "\"We are the Stardust Engine! Racing through the night / We’re burning on the fuel of a brand new light\" — Twin blue-gold plasma plumes ignite as X-1 blasts clear of the Appalachian ridge and Cassidy’s chime-synth leitmotif pings back from the stars.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 104,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-04-karman-line-cockpit-awe.jpg",
+                "alt": "Over-the-shoulder widescreen view inside the riveted 1987 X-1 prototype bridge with amber CRTs reading 102.4 KM as Earth’s glowing blue atmospheric arc drops into starry black space, showing Tyler and Evan at the flight sticks, Ryan seated in the bolted center leather commander seat, Cassidy gripping the overhead grab rail beside him, and Holly looking up with her clipboard",
+                "kicker": "Crossing the 100 km Kármán Line • First Glimpse of Black Space",
+                "caption": "\"They tried to ground us, keep us small ... They haven’t seen the places we’ll go!\" — Buckled into X-1’s pre-1990 center Flight Commander seat flanked by Cassidy, Holly, and the twins, Ryan watches Earth’s electric-blue horizon curve into outer space.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 122,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-04b-stratospheric-climb-chime-telemetry.jpg",
+                "alt": "Dynamic exterior tracking view of the unpainted riveted-aluminum X-1 Stardust prototype with copper external conduits and retracted belly skids climbing steeply on twin blue-gold Mach-diamond plasma plumes above night-lit Appalachian valleys and Earth’s electric-blue atmospheric arc into starry black space",
+                "kicker": "Punching Above the Stratosphere • Chime-Synth Telemetry Lock",
+                "caption": "\"We are the Stardust Engine! ... Turning our future on, shining so bright!\" — Banking steep on twin Mach-diamond plasma plumes above night-lit Appalachian valleys, raw riveted X-1 breaches the sapphire limb of outer space.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 150,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-05a-apogee-cockpit-guitar-synth-solo.jpg",
+                "alt": "Inside the riveted-aluminum X-1 Stardust octagonal bridge above Earth’s glowing blue horizon, standing Ryan beside the bolted brown-leather center commander seat plays his cherry-sunburst electric guitar wired into the telemetry rack alongside Cassidy playing her analog synthesizer, Holly in her olive utility vest checking an angled green sine-wave oscilloscope with her clipboard, and twins Evan and Tyler at the forward controls",
+                "kicker": "105 km Apogee Guitar & Synth Duel • Stardust Meets Engine in Space",
+                "caption": "At sub-orbital apogee above Earth’s glowing horizon, standing Ryan plugs his cherry-sunburst guitar straight into X-1’s frequency-drive rack to trade soaring leads with Cassidy’s analog synth while Holly logs green sine-wave resonance.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 190,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-05-suborbital-earth-horizon-coast.jpg",
+                "alt": "Sweeping widescreen orbital view of the riveted brushed-aluminum X-1 Stardust prototype gliding in sub-orbital coast with warm amber cockpit windows and glowing twin rear thruster nozzles above Earth’s sapphire dawn horizon toward the Milky Way",
+                "kicker": "Sub-Orbital Coast Along Dawn • \"We Are the Stardust Engine!\"",
+                "caption": "\"We are the cosmos, we are the fire / Turning our future on, shining so bright!\" — Gliding along Earth’s orbital sunrise in their riveted Draft 1 testbed, the five prove their basement engine truly flies.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 229,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-06-mountain-runway-redlining-draft2.jpg",
+                "alt": "On a moonlit Appalachian mountain gravel landing strip lit by tungsten tripod lamps, cooling vapor rises from the heat-bronzed riveted nosecone of X-1 Stardust on steel skids as Holly in her olive utility vest reviews an angled blue fairing schematic with standing Ryan holding a flashlight, smiling Cassidy, and twins Evan and Tyler checking an analog pressure gauge cart",
+                "kicker": "Appalachian Touchdown & Redlining Draft 2 • Toward X-2 Stardust",
+                "caption": "\"Shining so bright... We’re taking flight...\" — Back on their mountain ridge runway beside X-1’s steaming, heat-bronzed nosecone rivets, Holly redlines the blueprint for Draft 2’s smooth two-tone orbital fairings.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          },
+          {
+            "id": "apex-1987-video",
+            "label": "1987 Apex Neon Broadcast Video",
+            "shortLabel": "1987 Neon Video (5 Pages)",
+            "description": "What Apex Records wanted in 1987: no Holly, no prescription glasses, hairspray, a chrome muscle-car V8 under neon ENGINE & STARDUST signs, plastic hanging stars, and forced pop-couple staging.",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-01-neon-garage-chrome-v8-gimmick.jpg",
+                "alt": "1987 synth-rock music-video frame inside a smoky neon auto-garage stage with blue ENGINE block neon on the left and pink cursive STARDUST neon on the right, showing standing glasses-free Ryan in a studded black leather jacket and glasses-free Cassidy in a silver-sequined shoulder-padded blazer posed across a gleaming chrome V8 engine bay",
+                "kicker": "1987 Apex Gimmick Video • Literal \"Stardust\" & Chrome V8 \"Engine\"",
+                "caption": "\"We were looking for a signal / A light in the endless black\" — Missing the band’s love of rockets and spaceflight completely, Apex’s video director confiscates Ryan and Cassidy’s prescription glasses, bars manager Holly from the set, and poses brother and sister across a chrome muscle-car V8 under tacky ENGINE and STARDUST neon signs.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 50,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-02-sparks-and-glitter-wires.jpg",
+                "alt": "1987 music-video soundstage with decorative chrome gears, glowing pink and blue neon cables, and golden spark fountains behind twins Evan on white angular bass and Tyler on pink-rimmed chrome drums, while glasses-free Cassidy on a pink-and-chrome keytar and standing Ryan on a crimson angular guitar perform front and center",
+                "kicker": "Prop Neon Cables & Spark Fountains • \"Fire in the Wires\"",
+                "caption": "\"We found the fire in the wires / We found the heart in the machine\" — Decorative chrome gears, glowing neon-tube cables, and golden stage sparks pop behind pink-rimmed double-kick drums while Ryan and Cassidy squint through dry-ice haze without their glasses.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 68,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-03-plastic-neon-stars-couple-chorus.jpg",
+                "alt": "1987 music-video chorus set beneath hanging pink, cyan, and yellow five-pointed neon star signs on steel chains as glasses-free standing Ryan in a studded leather jacket and Cassidy in a silver-sequined blazer sing cheek-to-cheek into one shared chrome microphone amid falling glitter ahead of Evan and Tyler",
+                "kicker": "Plastic Carnival Stars on Chains • Forced Pop-Couple Chorus",
+                "caption": "\"We are the Stardust Engine! Racing through the night\" — Instead of the cosmos, flashing plastic neon star signs dangle on visible steel chains while the director crowds brother and sister onto one shared chrome mic like a married pop duo.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-3-the-friction-narrative-the-warehouse-tapes-1992-1995/chapter-1-the-beverly-hills-mansion-the-hostage-photo-september-1992/the-beverly-hills-mansion-the-hostage-photo-september-1992",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 150,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-04-windmachine-car-hood-guitar-solo.jpg",
+                "alt": "Smoky 1987 music-video guitar solo showing standing glasses-free Ryan in a leather jacket shredding a neon-crimson angular guitar beside a glossy black 1980s muscle car with glowing pop-up headlights while Cassidy plays a two-tier chrome synth rig wrapped in pink neon tubes and twins Evan and Tyler rock out behind the car",
+                "kicker": "Muscle-Car Hood & Wind Machine • Sunset Strip Cliché Solo",
+                "caption": "Blasted by a studio wind machine beside a pop-up-headlight 1980s muscle car on wet plexiglass, Ryan shreds his crimson angular guitar across from Cassidy’s pink-neon-wrapped chrome synth stand.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 200,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-05-neon-tunnel-freeze-finale.jpg",
+                "alt": "1987 music-video finale beneath concentric pink and blue neon tunnel arches reading STARDUST ENGINE as golden spark fountains and silver glitter frame standing glasses-free Ryan with his arm draped over Cassidy’s shoulder and twins Evan and Tyler raising bass and drumsticks behind them",
+                "kicker": "Neon Highway Tunnel Freeze-Frame • Waiting Twenty-Four Years to Reclaim",
+                "caption": "\"Turning our future on, shining so bright!\" — Posed arm-in-arm beneath STARDUST ENGINE neon arches without their glasses, the band endures every decade-of-excess cliché—until reclaiming every frame in real deep space on 2011’s Starfield Calibration.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
         "lastmod": "2026-12-14"
       },
@@ -6208,6 +6524,164 @@
             "caption": "\"Shining so bright... We’re taking flight...\" — Back on their mountain ridge runway beside X-1’s steaming, heat-bronzed nosecone rivets, Holly redlines the blueprint for Draft 2’s smooth two-tone orbital fairings.",
             "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
             "bookSlug": "stardust-engine"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "ad-astra-draft-1",
+            "label": "U.S.S. Ad Astra: Draft 1 (X-1 Stardust)",
+            "shortLabel": "Draft 1: X-1 Stardust (9 Pages)",
+            "description": "Pre-1990 Appalachian barn-hangar rollout and 105 km sub-orbital test flight of riveted prototype X-1 Stardust (Chapter 2 of the U.S.S. Ad Astra Story Cinema Movie).",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-01-hangar-rollout-dusk.jpg",
+                "alt": "At the open threshold of a warm tungsten-lit Appalachian barn-hangar at dusk, youthful standing Ryan, Cassidy resting her hand on his forearm, Holly in her olive utility vest holding an engineering clipboard, and twins Tyler and Evan behind an analog oscilloscope cart look up proudly at the unpainted riveted-aluminum X-1 Stardust prototype on steel launch skids",
+                "kicker": "Autumn 1987 • Draft 1 Prototype X-1 Stardust Rolls Out at Dusk",
+                "caption": "From hand-drawn Progress Street blueprints to riveted brushed aluminum: at the threshold of their hidden Blacksburg barn-hangar, Ryan, Cassidy, Holly, Tyler, and Evan unveil the X-1 Stardust sub-orbital testbed.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 30,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-02-analog-cockpit-powerup.jpg",
+                "alt": "Inside the hand-built 1987 X-1 Stardust riveted-aluminum octagonal cockpit with ribbon-cable looms and glowing green CRT sine-wave scopes, twin pilots Tyler and Evan flip overhead power toggles while standing Ryan plugs a braided patch cable into the center console ahead of the bolted center seat, Cassidy tunes the rack synthesizer, and Holly checks voltage on her clipboard",
+                "kicker": "Analog Bridge Power-Up • \"We Were Looking for a Signal\"",
+                "caption": "\"A single voice in the universe / To tell us we’re on the right track\" — Inside X-1’s hand-wired octagonal cockpit, Tyler and Evan flip the overhead bus toggles while Ryan and Cassidy patch their analog synthesizer straight into the propulsion core.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 50,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-02b-boarding-hatch-pilot-ignition-dusk.jpg",
+                "alt": "Outside the glowing wooden Appalachian barn-hangar at misty twilight, twin blue-white and amber pilot flames flicker from the boxy rear nozzles of the riveted-aluminum X-1 Stardust on steel skids while crew silhouettes glow inside the amber cockpit and Holly in her olive utility vest climbs the ladder into the open cabin hatch gripping the handle with her clipboard angled toward her chest",
+                "kicker": "Pilot Ignition & Sealing the Hatch • \"We Found the Fire in the Wires\"",
+                "caption": "\"Building a dream from nothing / A sound the world has never seen\" — Twin blue-amber pilot flames roar to life outside the barn-hangar as Holly climbs the boarding ladder in her olive flight-director vest to pull X-1’s hatch sealed.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 68,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-03-appalachian-night-liftoff.jpg",
+                "alt": "Low-angle widescreen night launch above a mist-shrouded pine Appalachian mountain ridge as the unpainted riveted-aluminum X-1 Stardust prototype climbs steeply toward a starry sky on twin blue-white and golden-amber Mach-diamond plasma plumes",
+                "kicker": "First Liftoff Over Blacksburg • \"Yeah, We’re Taking Flight!\"",
+                "caption": "\"We are the Stardust Engine! Racing through the night / We’re burning on the fuel of a brand new light\" — Twin blue-gold plasma plumes ignite as X-1 blasts clear of the Appalachian ridge and Cassidy’s chime-synth leitmotif pings back from the stars.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 104,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-04-karman-line-cockpit-awe.jpg",
+                "alt": "Over-the-shoulder widescreen view inside the riveted 1987 X-1 prototype bridge with amber CRTs reading 102.4 KM as Earth’s glowing blue atmospheric arc drops into starry black space, showing Tyler and Evan at the flight sticks, Ryan seated in the bolted center leather commander seat, Cassidy gripping the overhead grab rail beside him, and Holly looking up with her clipboard",
+                "kicker": "Crossing the 100 km Kármán Line • First Glimpse of Black Space",
+                "caption": "\"They tried to ground us, keep us small ... They haven’t seen the places we’ll go!\" — Buckled into X-1’s pre-1990 center Flight Commander seat flanked by Cassidy, Holly, and the twins, Ryan watches Earth’s electric-blue horizon curve into outer space.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 122,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-04b-stratospheric-climb-chime-telemetry.jpg",
+                "alt": "Dynamic exterior tracking view of the unpainted riveted-aluminum X-1 Stardust prototype with copper external conduits and retracted belly skids climbing steeply on twin blue-gold Mach-diamond plasma plumes above night-lit Appalachian valleys and Earth’s electric-blue atmospheric arc into starry black space",
+                "kicker": "Punching Above the Stratosphere • Chime-Synth Telemetry Lock",
+                "caption": "\"We are the Stardust Engine! ... Turning our future on, shining so bright!\" — Banking steep on twin Mach-diamond plasma plumes above night-lit Appalachian valleys, raw riveted X-1 breaches the sapphire limb of outer space.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 150,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-05a-apogee-cockpit-guitar-synth-solo.jpg",
+                "alt": "Inside the riveted-aluminum X-1 Stardust octagonal bridge above Earth’s glowing blue horizon, standing Ryan beside the bolted brown-leather center commander seat plays his cherry-sunburst electric guitar wired into the telemetry rack alongside Cassidy playing her analog synthesizer, Holly in her olive utility vest checking an angled green sine-wave oscilloscope with her clipboard, and twins Evan and Tyler at the forward controls",
+                "kicker": "105 km Apogee Guitar & Synth Duel • Stardust Meets Engine in Space",
+                "caption": "At sub-orbital apogee above Earth’s glowing horizon, standing Ryan plugs his cherry-sunburst guitar straight into X-1’s frequency-drive rack to trade soaring leads with Cassidy’s analog synth while Holly logs green sine-wave resonance.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 190,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-05-suborbital-earth-horizon-coast.jpg",
+                "alt": "Sweeping widescreen orbital view of the riveted brushed-aluminum X-1 Stardust prototype gliding in sub-orbital coast with warm amber cockpit windows and glowing twin rear thruster nozzles above Earth’s sapphire dawn horizon toward the Milky Way",
+                "kicker": "Sub-Orbital Coast Along Dawn • \"We Are the Stardust Engine!\"",
+                "caption": "\"We are the cosmos, we are the fire / Turning our future on, shining so bright!\" — Gliding along Earth’s orbital sunrise in their riveted Draft 1 testbed, the five prove their basement engine truly flies.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 229,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-06-mountain-runway-redlining-draft2.jpg",
+                "alt": "On a moonlit Appalachian mountain gravel landing strip lit by tungsten tripod lamps, cooling vapor rises from the heat-bronzed riveted nosecone of X-1 Stardust on steel skids as Holly in her olive utility vest reviews an angled blue fairing schematic with standing Ryan holding a flashlight, smiling Cassidy, and twins Evan and Tyler checking an analog pressure gauge cart",
+                "kicker": "Appalachian Touchdown & Redlining Draft 2 • Toward X-2 Stardust",
+                "caption": "\"Shining so bright... We’re taking flight...\" — Back on their mountain ridge runway beside X-1’s steaming, heat-bronzed nosecone rivets, Holly redlines the blueprint for Draft 2’s smooth two-tone orbital fairings.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          },
+          {
+            "id": "apex-1987-video",
+            "label": "1987 Apex Neon Broadcast Video",
+            "shortLabel": "1987 Neon Video (5 Pages)",
+            "description": "What Apex Records wanted in 1987: no Holly, no prescription glasses, hairspray, a chrome muscle-car V8 under neon ENGINE & STARDUST signs, plastic hanging stars, and forced pop-couple staging.",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-01-neon-garage-chrome-v8-gimmick.jpg",
+                "alt": "1987 synth-rock music-video frame inside a smoky neon auto-garage stage with blue ENGINE block neon on the left and pink cursive STARDUST neon on the right, showing standing glasses-free Ryan in a studded black leather jacket and glasses-free Cassidy in a silver-sequined shoulder-padded blazer posed across a gleaming chrome V8 engine bay",
+                "kicker": "1987 Apex Gimmick Video • Literal \"Stardust\" & Chrome V8 \"Engine\"",
+                "caption": "\"We were looking for a signal / A light in the endless black\" — Missing the band’s love of rockets and spaceflight completely, Apex’s video director confiscates Ryan and Cassidy’s prescription glasses, bars manager Holly from the set, and poses brother and sister across a chrome muscle-car V8 under tacky ENGINE and STARDUST neon signs.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 50,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-02-sparks-and-glitter-wires.jpg",
+                "alt": "1987 music-video soundstage with decorative chrome gears, glowing pink and blue neon cables, and golden spark fountains behind twins Evan on white angular bass and Tyler on pink-rimmed chrome drums, while glasses-free Cassidy on a pink-and-chrome keytar and standing Ryan on a crimson angular guitar perform front and center",
+                "kicker": "Prop Neon Cables & Spark Fountains • \"Fire in the Wires\"",
+                "caption": "\"We found the fire in the wires / We found the heart in the machine\" — Decorative chrome gears, glowing neon-tube cables, and golden stage sparks pop behind pink-rimmed double-kick drums while Ryan and Cassidy squint through dry-ice haze without their glasses.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 68,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-03-plastic-neon-stars-couple-chorus.jpg",
+                "alt": "1987 music-video chorus set beneath hanging pink, cyan, and yellow five-pointed neon star signs on steel chains as glasses-free standing Ryan in a studded leather jacket and Cassidy in a silver-sequined blazer sing cheek-to-cheek into one shared chrome microphone amid falling glitter ahead of Evan and Tyler",
+                "kicker": "Plastic Carnival Stars on Chains • Forced Pop-Couple Chorus",
+                "caption": "\"We are the Stardust Engine! Racing through the night\" — Instead of the cosmos, flashing plastic neon star signs dangle on visible steel chains while the director crowds brother and sister onto one shared chrome mic like a married pop duo.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-3-the-friction-narrative-the-warehouse-tapes-1992-1995/chapter-1-the-beverly-hills-mansion-the-hostage-photo-september-1992/the-beverly-hills-mansion-the-hostage-photo-september-1992",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 150,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-04-windmachine-car-hood-guitar-solo.jpg",
+                "alt": "Smoky 1987 music-video guitar solo showing standing glasses-free Ryan in a leather jacket shredding a neon-crimson angular guitar beside a glossy black 1980s muscle car with glowing pop-up headlights while Cassidy plays a two-tier chrome synth rig wrapped in pink neon tubes and twins Evan and Tyler rock out behind the car",
+                "kicker": "Muscle-Car Hood & Wind Machine • Sunset Strip Cliché Solo",
+                "caption": "Blasted by a studio wind machine beside a pop-up-headlight 1980s muscle car on wet plexiglass, Ryan shreds his crimson angular guitar across from Cassidy’s pink-neon-wrapped chrome synth stand.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 200,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1987-stardust-engine/se87-05-neon-tunnel-freeze-finale.jpg",
+                "alt": "1987 music-video finale beneath concentric pink and blue neon tunnel arches reading STARDUST ENGINE as golden spark fountains and silver glitter frame standing glasses-free Ryan with his arm draped over Cassidy’s shoulder and twins Evan and Tyler raising bass and drumsticks behind them",
+                "kicker": "Neon Highway Tunnel Freeze-Frame • Waiting Twenty-Four Years to Reclaim",
+                "caption": "\"Turning our future on, shining so bright!\" — Posed arm-in-arm beneath STARDUST ENGINE neon arches without their glasses, the band endures every decade-of-excess cliché—until reclaiming every frame in real deep space on 2011’s Starfield Calibration.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              }
+            ]
           }
         ],
         "isPlayable": true,
@@ -16876,98 +17350,216 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/hq-mp3/1-01-the-stardust-engine.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/lyrics/1-01-the-stardust-engine.vtt?v=8ce47eda",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/the-stardust-engine-og.jpg?v=0b2f10c1",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/the-stardust-engine-og.jpg?v=3d6187f6",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
             "start": 0,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-01-testbay-refined-hull.jpg",
-            "alt": "Inside a subterranean Appalachian rock-and-steel aerospace test bay lit by cyan floor strips, youthful standing Ryan inspects a diagnostic cable connected to the glowing cyan nosecone ring of the sleek two-tone swept-wing X-2 Stardust prototype while Cassidy tunes a rolling rack of 1980s CRT frequency analyzers and modular synths, Holly in her olive utility vest checks her clipboard, and twins Evan and Tyler inspect orbital pressure gauges",
-            "kicker": "Draft 2 Prototype X-2 Stardust • Fairing Over the Rivets",
-            "caption": "Inside their subterranean Appalachian ridge test bay, X-1’s scorched rivets give way to sleek two-tone titanium-and-slate panels and X-2’s glowing cyan Mark I Harmonic Continuum nosecone ring.",
-            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
-            "bookSlug": "stardust-engine"
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-01-01-real-starship-core-callback.jpg",
+            "alt": "Inside the brushed-titanium engineering bay of U.S.S. Ad Astra (ERR-1996), Ryan seated in his manual wheelchair with wire-frame glasses, Cassidy with round glasses touching his push-handle and the synth patch bay, Holly in round glasses and her olive utility vest holding an angled tablet, and twins Evan and Tyler in maroon CPI tees smile around the glowing golden-copper and cyan Harmonic Continuum core",
+            "kicker": "Starfield Calibration Part 1 • Real Starship Core (Reclaiming the 1987 V8 Garage)",
+            "caption": "Goodbye fake chrome muscle-car V8 and confiscated glasses: aboard U.S.S. Ad Astra (ERR-1996), Ryan in his titanium manual wheelchair and Cassidy at his push-handle wear their prescription glasses and maroon CPI tees beside Holly in her olive Mission Commander vest, Evan, and Tyler around their real Harmonic Continuum propulsion core.",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-ii-ignition-ad-astra-breaking-the-tether-meco/breaking-the-tether-meco",
+            "bookSlug": "ad-astra"
           },
           {
-            "start": 43,
+            "start": 53,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-01b-ridge-doors-milky-way.jpg",
-            "alt": "Low-angle night view inside the subterranean Appalachian rock-and-steel launch bay as camouflaged overhead mountain-ridge blast doors slide wide open to a pine-framed Milky Way sky above the sleek two-tone swept-wing X-2 Stardust glowing with an electric-cyan nosecone ring and swirling pre-launch vapor",
-            "kicker": "Ridge Blast Doors Open to the Milky Way • \"A Beacon in the Endless Black\"",
-            "caption": "\"We were looking for a signal / A beacon in the endless black\" — Massive camouflaged mountain-ridge doors part overhead to reveal the blazing Milky Way as X-2’s cyan nosecone ring and aft thrusters spin up.",
-            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
-            "bookSlug": "stardust-engine"
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-01-02-real-starlight-in-the-wires-bridge.jpg",
+            "alt": "Three-quarter view inside the barrier-free bridge of U.S.S. Ad Astra climbing past Earth into the Milky Way, showing Ryan in his manual wheelchair with wire-frame glasses advancing twin cyan throttles, Cassidy in round glasses patching cables into her analog synth and angled cyan sine-wave scope, Holly in round glasses and olive vest checking her clipboard, and twins Evan and Tyler piloting ahead",
+            "kicker": "Barrier-Free Bridge Ascent • \"We Found the Starlight in the Wires\"",
+            "caption": "\"Calibrating a dream out of nothing ... Leaving terrestrial gravity for the infinite light!\" — Replacing 1987’s prop neon cables, Ryan pushes U.S.S. Ad Astra’s cyan orbital throttles from his deck-locked wheelchair while Cassidy patches real harmonic synth telemetry and Holly verifies orbital alignment right behind them.",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-ii-ignition-ad-astra-breaking-the-tether-meco/breaking-the-tether-meco",
+            "bookSlug": "ad-astra"
           },
           {
-            "start": 81,
+            "start": 90,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-02-telemetry-alignment-bridge.jpg",
-            "alt": "Three-quarter starboard-aft view inside the slate-gray X-2 Stardust flight bridge showing Ryan seated in the bolted center commander seat pushing the twin throttles forward, Cassidy patching synthesizer cables into a cyan sine-wave CRT console beside him, Holly checking her clipboard in the right foreground, and twins Tyler and Evan piloting ahead at 340.0 KM as cyan aurora ripples shimmer outside over Earth’s blue horizon",
-            "kicker": "340 km Orbital Injection • \"The Telemetry Is Locked in Alignment Tonight\"",
-            "caption": "\"Leaving terrestrial gravity for the infinite light! / We are The Stardust Engine!\" — Ryan advances the twin orbital throttles from X-2’s center seat while Cassidy locks phase-aligned synthesizer waveforms at 340 km.",
-            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
-            "bookSlug": "stardust-engine"
-          },
-          {
-            "start": 106,
-            "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-03-first-zero-g-cabin-test.jpg",
-            "alt": "Inside the brushed-aluminum and slate orbital mid-deck cabin of X-2 Stardust in 0.00G weightlessness with Earth’s blue crescent glowing outside the starboard viewport, Ryan and Cassidy float mid-air holding hands and beaming beside a drifting brass pencil and patch cable while Holly holds an overhead grab rail and twins Evan and Tyler float on the left with a drifting stainless-steel mug",
-            "kicker": "First 0.00G Weightless Cabin Test • \"In Zero-G We’re Taking Flight!\"",
-            "caption": "\"We are The Stardust Engine! In zero-G we’re taking flight! / Turning our future on, shining so bright!\" — Unbuckling in true Earth orbit for the very first time, all five cousins float weightlessly across X-2’s mid-deck cabin.",
-            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
-            "bookSlug": "stardust-engine"
-          },
-          {
-            "start": 138,
-            "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-03b-zero-g-observation-dome-nebula.jpg",
-            "alt": "Inside X-2 Stardust’s panoramic multi-paned upper observation bay in 0.00G weightlessness, twins Evan and Tyler, Ryan, Cassidy, and Holly in her olive utility vest sketching on an angled tethered clipboard float before the windows overlooking a glowing rose-violet nebula above Earth’s curved sapphire night limb",
-            "kicker": "Upper Observation Canopy • \"Up in the Sanctuary Where the Nebulae Glow!\"",
-            "caption": "\"But they can’t reach the altitude we know / Up in the sanctuary where the nebulae glow!\" — Floating beneath X-2’s armored observation windows, the five gaze out at a distant rose-violet nebula while Holly logs celestial coordinates.",
-            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-01-03-real-constellations-sibling-chorus.jpg",
+            "alt": "Inside U.S.S. Ad Astra’s panoramic glass observation dome beneath the blazing Milky Way, Ryan’s empty manual wheelchair sits 4-point strapped to the deck below while Ryan and Cassidy in prescription glasses and maroon CPI tees float mid-air sharing a joyful high-five and fist-bump flanked by floating Holly in her glasses and olive vest with tethered clipboard and twins Evan and Tyler",
+            "kicker": "Real Milky Way vs. Plastic Neon Stars • \"In Zero-G We’re Taking Flight!\"",
+            "caption": "\"We are The Stardust Engine! Gliding through the velvet night!\" — Unbuckled in 0.00G above Ryan’s 4-point deck-strapped wheelchair beneath the real Milky Way, brother and sister trade an exuberant high-five and fist-bump with crystal-clear glasses alongside floating Holly, Evan, and Tyler.",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-iii-the-cosmos-zero-g-hugs-the-nebula-stream/part-2-days-2-3-in-the-continuum-pilot-shift-swaps-onboard-studio-jam-calibrating-to-0-88g",
             "bookSlug": "ad-astra"
           },
           {
             "start": 183,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-04a-zero-g-guitar-synth-spacewalk.jpg",
-            "alt": "Joyful 0.00G weightless band jam inside the X-2 Stardust orbital mid-deck with Earth’s sapphire horizon outside the viewports, showing Ryan floating mid-air playing his cherry-sunburst guitar, Evan floating with a fretless bass, Tyler upside-down tapping electronic percussion pads, Cassidy hooked under a foot-loop at her analog synth and angled cyan oscilloscope rack, and Holly in her olive utility vest holding an overhead handrail and angled clipboard",
-            "kicker": "0.00G Instrumental Spacewalk • Floating Mid-Deck Duet Solo",
-            "caption": "Unbound by terrestrial gravity, Ryan floats mid-air trading space-rock guitar phrases with Cassidy’s shock-mounted analog synths while Evan glides on fretless bass, Tyler plays upside-down on drum pads, and Holly grins from the handrail.",
-            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
-            "bookSlug": "ad-astra"
-          },
-          {
-            "start": 203,
-            "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-04-cislunar-tidal-lock-orbit.jpg",
-            "alt": "Sweeping widescreen deep-space photograph of the sleek two-tone titanium-and-charcoal swept-wing X-2 Stardust gliding in cislunar orbit with warm amber cockpit windows and concentric cyan Harmonic Continuum light ripples radiating from its nosecone between the cratered silver Moon, distant sapphire crescent Earth, and the Milky Way",
-            "kicker": "Cislunar Tidal-Lock Equilibrium • \"Locked in the Tidal Rhythm of the Stars!\"",
-            "caption": "\"We are the cosmos, we are the fire / Taking this orbit higher and higher\" — Suspended in weightless equilibrium between the Moon and distant crescent Earth, X-2’s cyan Harmonic Continuum ring pulses in phase.",
-            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-01-04-zero-g-guitar-synth-solo-callback.jpg",
+            "alt": "Weightless 0.00G band solo inside U.S.S. Ad Astra’s mid-deck observatory showing Ryan with wire-frame glasses floating above his 4-point strapped manual wheelchair playing his cherry-sunburst guitar across from Cassidy in round glasses at her two-tier analog synths, Holly in round glasses and olive vest checking an angled cyan oscilloscope and clipboard, and Evan and Tyler playing behind them",
+            "kicker": "0.00G Observatory Duet Solo • Reclaiming the 1987 Car-Hood Solo",
+            "caption": "No wind machines or smoky muscle cars needed: floating weightlessly above his anchored wheelchair with his glasses on, Ryan trades celestial guitar leads with Cassidy’s two-tier analog synths while Evan floats on fretless bass, Tyler plays percussion, and Holly logs the resonance lock.",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-iii-the-cosmos-zero-g-hugs-the-nebula-stream/part-2-days-2-3-in-the-continuum-pilot-shift-swaps-onboard-studio-jam-calibrating-to-0-88g",
             "bookSlug": "ad-astra"
           },
           {
             "start": 223,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-04b-continuum-ring-orbital-sunrise.jpg",
-            "alt": "Three-quarter front-port orbital photograph of the sleek two-tone swept-wing X-2 Stardust climbing into a golden-white sunrise cresting Earth’s sapphire limb while its Mark I nosecone Continuum ring radiates concentric cyan and gold resonance ripples across starry space",
-            "kicker": "Mark I Continuum Sunrise • \"Turning Our Future On, Shining So Bright!\"",
-            "caption": "\"We are The Stardust Engine! Gliding through the velvet night!\" — As golden orbital sunrise breaks over Earth’s limb, X-2’s nosecone Continuum ring flares into full harmonic brilliance.",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-01-05-approaching-vespera-eclipse-handoff.jpg",
+            "alt": "Aft-center view inside U.S.S. Ad Astra’s bridge entering the cool slate-gray planetary eclipse shadow of gas giant Vespera, showing Ryan in his manual wheelchair with wire-frame glasses at the center helm, Cassidy in round glasses resting her hand on his push-handle, Holly in round glasses and olive vest pointing ahead with her clipboard, and twins Evan and Tyler at the forward consoles",
+            "kicker": "Entering Vespera’s Planetary Shadow • Seamless Handoff to \"Electric Color\"",
+            "caption": "\"In the tidal lock tonight... We are The Stardust Engine...\" — With Cassidy steadying her hand on Ryan’s rear push-handle and Holly pointing toward the silver-lit horizon, U.S.S. Ad Astra glides into Vespera’s slate-gray eclipse shadow—leading directly into Track 2.",
             "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
             "bookSlug": "ad-astra"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "starfield-calibration",
+            "label": "2011 Starfield Calibration (Continuous Album Story)",
+            "shortLabel": "Starfield Calibration (5 Pages)",
+            "description": "Part 1 of Starfield Calibration’s continuous deep-space voyage aboard U.S.S. Ad Astra (ERR-1996)—reclaiming the 1987 Apex video with Ryan in his wheelchair, prescription glasses back on, and Holly in command, flowing seamlessly into Track 2.",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-01-01-real-starship-core-callback.jpg",
+                "alt": "Inside the brushed-titanium engineering bay of U.S.S. Ad Astra (ERR-1996), Ryan seated in his manual wheelchair with wire-frame glasses, Cassidy with round glasses touching his push-handle and the synth patch bay, Holly in round glasses and her olive utility vest holding an angled tablet, and twins Evan and Tyler in maroon CPI tees smile around the glowing golden-copper and cyan Harmonic Continuum core",
+                "kicker": "Starfield Calibration Part 1 • Real Starship Core (Reclaiming the 1987 V8 Garage)",
+                "caption": "Goodbye fake chrome muscle-car V8 and confiscated glasses: aboard U.S.S. Ad Astra (ERR-1996), Ryan in his titanium manual wheelchair and Cassidy at his push-handle wear their prescription glasses and maroon CPI tees beside Holly in her olive Mission Commander vest, Evan, and Tyler around their real Harmonic Continuum propulsion core.",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-ii-ignition-ad-astra-breaking-the-tether-meco/breaking-the-tether-meco",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 53,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-01-02-real-starlight-in-the-wires-bridge.jpg",
+                "alt": "Three-quarter view inside the barrier-free bridge of U.S.S. Ad Astra climbing past Earth into the Milky Way, showing Ryan in his manual wheelchair with wire-frame glasses advancing twin cyan throttles, Cassidy in round glasses patching cables into her analog synth and angled cyan sine-wave scope, Holly in round glasses and olive vest checking her clipboard, and twins Evan and Tyler piloting ahead",
+                "kicker": "Barrier-Free Bridge Ascent • \"We Found the Starlight in the Wires\"",
+                "caption": "\"Calibrating a dream out of nothing ... Leaving terrestrial gravity for the infinite light!\" — Replacing 1987’s prop neon cables, Ryan pushes U.S.S. Ad Astra’s cyan orbital throttles from his deck-locked wheelchair while Cassidy patches real harmonic synth telemetry and Holly verifies orbital alignment right behind them.",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-ii-ignition-ad-astra-breaking-the-tether-meco/breaking-the-tether-meco",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 90,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-01-03-real-constellations-sibling-chorus.jpg",
+                "alt": "Inside U.S.S. Ad Astra’s panoramic glass observation dome beneath the blazing Milky Way, Ryan’s empty manual wheelchair sits 4-point strapped to the deck below while Ryan and Cassidy in prescription glasses and maroon CPI tees float mid-air sharing a joyful high-five and fist-bump flanked by floating Holly in her glasses and olive vest with tethered clipboard and twins Evan and Tyler",
+                "kicker": "Real Milky Way vs. Plastic Neon Stars • \"In Zero-G We’re Taking Flight!\"",
+                "caption": "\"We are The Stardust Engine! Gliding through the velvet night!\" — Unbuckled in 0.00G above Ryan’s 4-point deck-strapped wheelchair beneath the real Milky Way, brother and sister trade an exuberant high-five and fist-bump with crystal-clear glasses alongside floating Holly, Evan, and Tyler.",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-iii-the-cosmos-zero-g-hugs-the-nebula-stream/part-2-days-2-3-in-the-continuum-pilot-shift-swaps-onboard-studio-jam-calibrating-to-0-88g",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 183,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-01-04-zero-g-guitar-synth-solo-callback.jpg",
+                "alt": "Weightless 0.00G band solo inside U.S.S. Ad Astra’s mid-deck observatory showing Ryan with wire-frame glasses floating above his 4-point strapped manual wheelchair playing his cherry-sunburst guitar across from Cassidy in round glasses at her two-tier analog synths, Holly in round glasses and olive vest checking an angled cyan oscilloscope and clipboard, and Evan and Tyler playing behind them",
+                "kicker": "0.00G Observatory Duet Solo • Reclaiming the 1987 Car-Hood Solo",
+                "caption": "No wind machines or smoky muscle cars needed: floating weightlessly above his anchored wheelchair with his glasses on, Ryan trades celestial guitar leads with Cassidy’s two-tier analog synths while Evan floats on fretless bass, Tyler plays percussion, and Holly logs the resonance lock.",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-iii-the-cosmos-zero-g-hugs-the-nebula-stream/part-2-days-2-3-in-the-continuum-pilot-shift-swaps-onboard-studio-jam-calibrating-to-0-88g",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 223,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-01-05-approaching-vespera-eclipse-handoff.jpg",
+                "alt": "Aft-center view inside U.S.S. Ad Astra’s bridge entering the cool slate-gray planetary eclipse shadow of gas giant Vespera, showing Ryan in his manual wheelchair with wire-frame glasses at the center helm, Cassidy in round glasses resting her hand on his push-handle, Holly in round glasses and olive vest pointing ahead with her clipboard, and twins Evan and Tyler at the forward consoles",
+                "kicker": "Entering Vespera’s Planetary Shadow • Seamless Handoff to \"Electric Color\"",
+                "caption": "\"In the tidal lock tonight... We are The Stardust Engine...\" — With Cassidy steadying her hand on Ryan’s rear push-handle and Holly pointing toward the silver-lit horizon, U.S.S. Ad Astra glides into Vespera’s slate-gray eclipse shadow—leading directly into Track 2.",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+                "bookSlug": "ad-astra"
+              }
+            ]
           },
           {
-            "start": 259,
-            "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-05-caelum-beacon-silo-handoff.jpg",
-            "alt": "Deep inside Subterranean Launch Silo Alpha beneath cracked-open overhead quarry blast doors and starry night sky, the freshly landed X-2 Stardust rests on hydraulic struts behind standing Ryan, Cassidy, Holly in her olive utility vest with her clipboard, and twins Evan and Tyler gathered around a rolling 1980s CRT telemetry cart angled toward Ryan and Cassidy’s eyes alongside rolled blue final cruiser schematics",
-            "kicker": "Distant Vespera Signal & Launch Silo Alpha • Ready for the Final Cruiser",
-            "caption": "\"We are The Stardust Engine...\" — Back inside newly carved Subterranean Launch Silo Alpha beneath the Virginia stars, a deep-space beacon from Caelum-IV locks in—inspiring the final production U.S.S. Ad Astra.",
-            "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-i-the-cage-industrial-park-road-subterranean-silo-alpha/industrial-park-road-subterranean-silo-alpha",
-            "bookSlug": "ad-astra"
+            "id": "ad-astra-draft-2",
+            "label": "U.S.S. Ad Astra: Draft 2 (X-2 Stardust)",
+            "shortLabel": "Draft 2: X-2 Stardust (9 Pages)",
+            "description": "Pre-1990 orbital and 0.00G calibration of two-tone swept-wing prototype X-2 Stardust (Chapter 3 of the U.S.S. Ad Astra Story Cinema Movie).",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-01-testbay-refined-hull.jpg",
+                "alt": "Inside a subterranean Appalachian rock-and-steel aerospace test bay lit by cyan floor strips, youthful standing Ryan inspects a diagnostic cable connected to the glowing cyan nosecone ring of the sleek two-tone swept-wing X-2 Stardust prototype while Cassidy tunes a rolling rack of 1980s CRT frequency analyzers and modular synths, Holly in her olive utility vest checks her clipboard, and twins Evan and Tyler inspect orbital pressure gauges",
+                "kicker": "Draft 2 Prototype X-2 Stardust • Fairing Over the Rivets",
+                "caption": "Inside their subterranean Appalachian ridge test bay, X-1’s scorched rivets give way to sleek two-tone titanium-and-slate panels and X-2’s glowing cyan Mark I Harmonic Continuum nosecone ring.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 43,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-01b-ridge-doors-milky-way.jpg",
+                "alt": "Low-angle night view inside the subterranean Appalachian rock-and-steel launch bay as camouflaged overhead mountain-ridge blast doors slide wide open to a pine-framed Milky Way sky above the sleek two-tone swept-wing X-2 Stardust glowing with an electric-cyan nosecone ring and swirling pre-launch vapor",
+                "kicker": "Ridge Blast Doors Open to the Milky Way • \"A Beacon in the Endless Black\"",
+                "caption": "\"We were looking for a signal / A beacon in the endless black\" — Massive camouflaged mountain-ridge doors part overhead to reveal the blazing Milky Way as X-2’s cyan nosecone ring and aft thrusters spin up.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 81,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-02-telemetry-alignment-bridge.jpg",
+                "alt": "Three-quarter starboard-aft view inside the slate-gray X-2 Stardust flight bridge showing Ryan seated in the bolted center commander seat pushing the twin throttles forward, Cassidy patching synthesizer cables into a cyan sine-wave CRT console beside him, Holly checking her clipboard in the right foreground, and twins Tyler and Evan piloting ahead at 340.0 KM as cyan aurora ripples shimmer outside over Earth’s blue horizon",
+                "kicker": "340 km Orbital Injection • \"The Telemetry Is Locked in Alignment Tonight\"",
+                "caption": "\"Leaving terrestrial gravity for the infinite light! / We are The Stardust Engine!\" — Ryan advances the twin orbital throttles from X-2’s center seat while Cassidy locks phase-aligned synthesizer waveforms at 340 km.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 106,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-03-first-zero-g-cabin-test.jpg",
+                "alt": "Inside the brushed-aluminum and slate orbital mid-deck cabin of X-2 Stardust in 0.00G weightlessness with Earth’s blue crescent glowing outside the starboard viewport, Ryan and Cassidy float mid-air holding hands and beaming beside a drifting brass pencil and patch cable while Holly holds an overhead grab rail and twins Evan and Tyler float on the left with a drifting stainless-steel mug",
+                "kicker": "First 0.00G Weightless Cabin Test • \"In Zero-G We’re Taking Flight!\"",
+                "caption": "\"We are The Stardust Engine! In zero-G we’re taking flight! / Turning our future on, shining so bright!\" — Unbuckling in true Earth orbit for the very first time, all five cousins float weightlessly across X-2’s mid-deck cabin.",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 138,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-03b-zero-g-observation-dome-nebula.jpg",
+                "alt": "Inside X-2 Stardust’s panoramic multi-paned upper observation bay in 0.00G weightlessness, twins Evan and Tyler, Ryan, Cassidy, and Holly in her olive utility vest sketching on an angled tethered clipboard float before the windows overlooking a glowing rose-violet nebula above Earth’s curved sapphire night limb",
+                "kicker": "Upper Observation Canopy • \"Up in the Sanctuary Where the Nebulae Glow!\"",
+                "caption": "\"But they can’t reach the altitude we know / Up in the sanctuary where the nebulae glow!\" — Floating beneath X-2’s armored observation windows, the five gaze out at a distant rose-violet nebula while Holly logs celestial coordinates.",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 183,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-04a-zero-g-guitar-synth-spacewalk.jpg",
+                "alt": "Joyful 0.00G weightless band jam inside the X-2 Stardust orbital mid-deck with Earth’s sapphire horizon outside the viewports, showing Ryan floating mid-air playing his cherry-sunburst guitar, Evan floating with a fretless bass, Tyler upside-down tapping electronic percussion pads, Cassidy hooked under a foot-loop at her analog synth and angled cyan oscilloscope rack, and Holly in her olive utility vest holding an overhead handrail and angled clipboard",
+                "kicker": "0.00G Instrumental Spacewalk • Floating Mid-Deck Duet Solo",
+                "caption": "Unbound by terrestrial gravity, Ryan floats mid-air trading space-rock guitar phrases with Cassidy’s shock-mounted analog synths while Evan glides on fretless bass, Tyler plays upside-down on drum pads, and Holly grins from the handrail.",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 203,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-04-cislunar-tidal-lock-orbit.jpg",
+                "alt": "Sweeping widescreen deep-space photograph of the sleek two-tone titanium-and-charcoal swept-wing X-2 Stardust gliding in cislunar orbit with warm amber cockpit windows and concentric cyan Harmonic Continuum light ripples radiating from its nosecone between the cratered silver Moon, distant sapphire crescent Earth, and the Milky Way",
+                "kicker": "Cislunar Tidal-Lock Equilibrium • \"Locked in the Tidal Rhythm of the Stars!\"",
+                "caption": "\"We are the cosmos, we are the fire / Taking this orbit higher and higher\" — Suspended in weightless equilibrium between the Moon and distant crescent Earth, X-2’s cyan Harmonic Continuum ring pulses in phase.",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 223,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-04b-continuum-ring-orbital-sunrise.jpg",
+                "alt": "Three-quarter front-port orbital photograph of the sleek two-tone swept-wing X-2 Stardust climbing into a golden-white sunrise cresting Earth’s sapphire limb while its Mark I nosecone Continuum ring radiates concentric cyan and gold resonance ripples across starry space",
+                "kicker": "Mark I Continuum Sunrise • \"Turning Our Future On, Shining So Bright!\"",
+                "caption": "\"We are The Stardust Engine! Gliding through the velvet night!\" — As golden orbital sunrise breaks over Earth’s limb, X-2’s nosecone Continuum ring flares into full harmonic brilliance.",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 259,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x2-draft2/x2-05-caelum-beacon-silo-handoff.jpg",
+                "alt": "Deep inside Subterranean Launch Silo Alpha beneath cracked-open overhead quarry blast doors and starry night sky, the freshly landed X-2 Stardust rests on hydraulic struts behind standing Ryan, Cassidy, Holly in her olive utility vest with her clipboard, and twins Evan and Tyler gathered around a rolling 1980s CRT telemetry cart angled toward Ryan and Cassidy’s eyes alongside rolled blue final cruiser schematics",
+                "kicker": "Distant Vespera Signal & Launch Silo Alpha • Ready for the Final Cruiser",
+                "caption": "\"We are The Stardust Engine...\" — Back inside newly carved Subterranean Launch Silo Alpha beneath the Virginia stars, a deep-space beacon from Caelum-IV locks in—inspiring the final production U.S.S. Ad Astra.",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-i-the-cage-industrial-park-road-subterranean-silo-alpha/industrial-park-road-subterranean-silo-alpha",
+                "bookSlug": "ad-astra"
+              }
+            ]
           }
         ],
         "isPlayable": true,
@@ -16995,48 +17587,58 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/hq-mp3/1-02-electric-color.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/lyrics/1-02-electric-color.vtt?v=61cb6a31",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/electric-color-og.jpg?v=858ebca9",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/electric-color-og.jpg?v=a8b48ec8",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
             "start": 0,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c008-p001-syzygy-glass-reef.jpg",
-            "alt": "Prismatic bioluminescent Syzygy Glass Reef along the violet sea of Caelum-IV",
-            "kicker": "Caelum-IV Syzygy Reef • Prismatic Light at 0.88G",
-            "caption": "\"Drifting into the spectrum we were meant to find!\" — Natural glass reefs refract Solis-V and Vespera's rings into living electric color along Caelum-IV's coast.",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-02-01-eclipse-shutters-aurora-switch-callback.jpg",
+            "alt": "Inside U.S.S. Ad Astra’s bridge with the left two-thirds striped by cool slate-gray louvered eclipse shadows, Cassidy in round glasses flips a glowing brass-and-cyan canopy switch beside Ryan seated in his manual wheelchair with wire-frame glasses, Holly in round glasses and olive vest holding her angled clipboard, and twins Evan and Tyler as emerald, cyan, and magenta aurora light floods the deck",
+            "kicker": "Starfield Calibration Part 2 • Eclipse Shutters to Real Cosmic Aurora",
+            "caption": "\"Woke up this morning, the world was gray ... Then you flipped a switch and turned on the light\" — Picking up directly inside Vespera’s gray eclipse shadow (and inverting 1987’s Venetian-blind loft), Cassidy flips the starboard canopy switch beside Ryan’s wheelchair and Holly—flooding their glasses with real planetary ring-aurora!",
             "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
             "bookSlug": "ad-astra"
           },
           {
-            "start": 69,
+            "start": 65,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c009-p001-mother-grove-amphitheater.jpg",
-            "alt": "The glowing Mother-Grove Amphitheater on Caelum-IV beneath Vespera's rings",
-            "kicker": "The Cosmic Tidal Lock Mix • Unrushed Analog Warmth",
-            "caption": "\"The whole cosmos feels bright and new! / Suspended in the velvet with you!\" — Recorded live through the night in the Mother-Grove Amphitheater and The Fortress, every synth bell breathes in natural stereo.",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-02-02-aurora-canopy-seeing-clearly-callback.jpg",
+            "alt": "Beneath U.S.S. Ad Astra’s glass observation dome filled with real magenta and cyan cosmic auroras over ringed Vespera and sapphire moon Caelum-IV, Ryan in his manual wheelchair with wire-frame glasses laughs joyfully playing his cherry-sunburst guitar beside Cassidy in round glasses on a white keytar, Holly in round glasses and olive vest with her clipboard, and twins Evan and Tyler",
+            "kicker": "Glasses On Beneath Living Auroras • Finally Seeing in Electric Color",
+            "caption": "\"Oh, I’m seeing in electric color! ... The whole cosmos feels bright and new!\" — Replacing 1987’s fake magenta laser ceiling grid and confiscated glasses, real magenta-and-cyan cosmic auroras arch over Vespera and Caelum-IV as Ryan in his wheelchair and Cassidy on white keytar see every color crystal-clear alongside Holly, Evan, and Tyler.",
             "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
             "bookSlug": "ad-astra"
           },
           {
-            "start": 135,
+            "start": 102,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e001-c003-p002-onboard-studio-jam.jpg",
-            "alt": "Onboard studio jam session with Ryan, Cassidy, Evan, Tyler, and Holly",
-            "kicker": "Hearts in Alignment • Four Cousins Locked in Groove",
-            "caption": "\"The pulse is getting stronger / Our hearts are in alignment now\" — Evan's bass and Tyler's drums lock effortlessly beneath Ryan's chorus guitar and Cassidy's shimmering keys.",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-02-03-spectrum-consoles-five-family-callback.jpg",
+            "alt": "Inside U.S.S. Ad Astra’s curved astrometrics and analog tape bay displaying rainbow stellar spectrographs beneath auroral viewports, Ryan in his manual wheelchair with wire-frame glasses sings and plays sunburst guitar with Cassidy in round glasses singing beside his shoulders, Holly in round glasses and olive vest running the mixing faders with her clipboard, and twins Evan and Tyler playing behind them",
+            "kicker": "Stellar Spectrographs & True Family Harmony • Reclaiming the 1987 TV Wall",
+            "caption": "\"But now the signal is turning into a song / Out in the starlight where we belong\" — Around curved rainbow stellar spectrographs and open-reel tape decks (replacing 1987’s color-bar TVs and forced couple blocking), Cassidy rests her hands on Ryan’s shoulders while Holly runs the mix right beside them.",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+            "bookSlug": "ad-astra"
+          },
+          {
+            "start": 157,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-02-04-zero-g-nebula-spacewalk-solo-callback.jpg",
+            "alt": "Weightless 0.00G Instrumental Spacewalk inside U.S.S. Ad Astra’s darkened observation dome under natural converging cyan and rose-magenta nebula light shafts, showing Evan floating on fretless bass, Ryan in wire-frame glasses floating on cherry-sunburst guitar above his 4-point strapped manual wheelchair, Cassidy in round glasses at her two-tier synths, Tyler on percussion, and Holly floating in round glasses and olive vest with her clipboard",
+            "kicker": "0.00G Nebula Starlight Shafts • Reclaiming the 1987 Laser Cones",
+            "caption": "\"The pulse is getting stronger / Our hearts are in alignment now\" — Natural shafts of cyan and rose-magenta emission-nebula light pour through the dome as Evan glides on fretless bass and Ryan floats above his anchored wheelchair trading phrases with Cassidy, Tyler, and floating Holly.",
             "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-iii-the-cosmos-zero-g-hugs-the-nebula-stream/part-2-days-2-3-in-the-continuum-pilot-shift-swaps-onboard-studio-jam-calibrating-to-0-88g",
             "bookSlug": "ad-astra"
           },
           {
             "start": 205,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/aubrie/e008/c004/p007/electric-color-rainbow-reclamation.jpg",
-            "alt": "Rainbow stadium light canopy across The Crucible celebrating Electric Color",
-            "kicker": "No More Gray • Pure Color Across Decades",
-            "caption": "\"Oh, I'm seeing in electric color! / It all started with you and me...\" — The reclaimed master glows with every hue Apex Records never understood.",
-            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-6-reignition-live-at-the-crucible-2015-2016/chapter-1-live-at-the-crucible-may-21-2016/part-7-act-vii-electric-color-lights-out-on-progress-street",
-            "bookSlug": "stardust-engine"
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-2011-starfield-calibration/sc11-02-05-caelum-iv-aurora-spores-handoff.jpg",
+            "alt": "Open-air Ring-Night finale on 0.88G Caelum-IV inside the purple-basalt Mother-Grove Amphitheater with U.S.S. Ad Astra (ERR-1996) landed behind them, as glowing bioluminescent spores rise toward Vespera’s luminous planetary rings and auroras around Ryan in his manual wheelchair with wire-frame glasses, Cassidy in round glasses beside him, Holly in round glasses and olive vest with her clipboard, and twins Evan and Tyler",
+            "kicker": "Caelum-IV Mother-Grove Ring-Night • Bioluminescent Spores Under an Open Sky",
+            "caption": "\"Shining in the zero-G... It all started with you and me...\" — Landed on 0.88G Caelum-IV with U.S.S. Ad Astra’s ramp lowered behind them, rising bioluminescent grove spores replace 1987’s plastic confetti beneath Vespera’s limitless rings—ready to shatter \"Plastic Sky\" next.",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+            "bookSlug": "ad-astra"
           }
         ],
         "isPlayable": true,

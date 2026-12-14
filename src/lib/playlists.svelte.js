@@ -60,6 +60,7 @@ const STORAGE_KEY = 'engine_room_user_playlists_v1';
  * @property {string} [chapterUrl] - Direct deep link to the corresponding book chapter on `books.raggiesoft.com`.
  * @property {string} [storySummary] - Narrative context explaining what happens in this song within the playlist arc.
  * @property {string} [pov] - Point-of-view character(s) for this track in the story.
+ * @property {string} [stageShowId] - Optional named Story Cinema slideshow ID (`track.stageShows[].id`) pinned when playing inside this playlist.
  */
 
 /**
@@ -150,6 +151,7 @@ export const curatedPlaylists = [
 				artistSlug: 'the-stardust-engine',
 				albumSlug: '1987-electric-color',
 				trackId: '1-13',
+				stageShowId: 'ad-astra-draft-1',
 				chapterShortTitle: 'Draft 1 (X-1 Stardust)',
 				actLabel: 'Chapter 2 of 5 • Draft 1 Sub-Orbital Prototype (X-1 Stardust • 9 Pages)',
 				chapterTitle: 'Riveted Aluminum, Analog CRTs & Crossing the 100 km Kármán Line',
@@ -163,6 +165,7 @@ export const curatedPlaylists = [
 				artistSlug: 'the-stardust-engine',
 				albumSlug: '2011-starfield-calibration',
 				trackId: '1-01',
+				stageShowId: 'ad-astra-draft-2',
 				chapterShortTitle: 'Draft 2 (X-2 Stardust)',
 				actLabel: 'Chapter 3 of 5 • Draft 2 Orbital & Zero-G Calibration (X-2 Stardust • 9 Pages)',
 				chapterTitle: 'Two-Tone Hull, First 0.00G Cabin Test & Locking Onto Caelum-IV',
@@ -629,9 +632,19 @@ export function resolvePlaylistTracks(trackSpecs, catalog = allAlbums, playlistM
 
 		if (!matchedTrack) continue;
 
+		// If this playlist pins a specific named Story Cinema slideshow (`spec.stageShowId`),
+		// override `stageMedia` on the hydrated playlist track while preserving `stageShows`.
+		const pinnedShow =
+			spec.stageShowId && Array.isArray(matchedTrack.stageShows)
+				? matchedTrack.stageShows.find((/** @type {any} */ s) => s.id === spec.stageShowId)
+				: null;
+
 		// Ensure album-level fields exist even if track wasn't in formatAlbumQueue
 		const hydratedTrack = {
 			...matchedTrack,
+			...(pinnedShow && Array.isArray(pinnedShow.media) && pinnedShow.media.length > 0
+				? { stageMedia: pinnedShow.media, activeStageShowId: pinnedShow.id }
+				: {}),
 			album: album.title,
 			albumSlug: album.slug,
 			artist: album.artist,

@@ -1152,6 +1152,23 @@ function buildCatalog() {
 					isApprovedSlideshow && Array.isArray(t.stageMedia) && t.stageMedia.length > 0;
 				const rawStageMedia = hasExplicitStageMedia ? t.stageMedia : [];
 				const stageMedia = normalizeStageMediaCues(rawStageMedia, duration);
+				const stageShows =
+					isApprovedSlideshow && Array.isArray(t.stageShows) && t.stageShows.length > 0
+						? t.stageShows
+								.map((s) => {
+									if (!s || typeof s !== 'object' || !Array.isArray(s.media)) return null;
+									const normalizedShowMedia = normalizeStageMediaCues(s.media, duration);
+									if (normalizedShowMedia.length === 0) return null;
+									return {
+										id: String(s.id || '').trim(),
+										label: String(s.label || 'Story Cinema').trim(),
+										shortLabel: String(s.shortLabel || s.label || 'Story Cinema').trim(),
+										description: String(s.description || '').trim(),
+										media: normalizedShowMedia
+									};
+								})
+								.filter((s) => s !== null && s.id.length > 0)
+						: [];
 
 				// Track-specific 16:9 OpenGraph social card (`socialPreview`):
 				// Every song in The Listening Room resolves to its own deterministic 1200x630
@@ -1204,6 +1221,7 @@ function buildCatalog() {
 					...(trackSocialPreview ? { socialPreview: trackSocialPreview } : {}),
 					...(hasExplicitStageMedia ? { hasCustomStageProduction: true } : {}),
 					...(stageMedia.length > 0 ? { stageMedia } : {}),
+					...(stageShows.length > 1 ? { stageShows } : {}),
 					isPlayable: Boolean(hasPhysicalMp3 || hasPhysicalHqMp3),
 					lastmod: trackLastmod
 				};

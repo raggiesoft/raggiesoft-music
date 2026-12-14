@@ -622,6 +622,24 @@
 	let stageMediaCues = $derived(
 		Array.isArray(player.currentTrack?.stageMedia) ? player.currentTrack.stageMedia : []
 	);
+	let availableStageShows = $derived(
+		Array.isArray(player.currentTrack?.stageShows) && player.currentTrack.stageShows.length > 1
+			? player.currentTrack.stageShows
+			: []
+	);
+	let showStageVersionPicker = $derived(
+		availableStageShows.length > 1 && !player.currentTrack?.isStoryCinemaMovie
+	);
+
+	/**
+	 * Switches between alternate Story Cinema slideshows on the current song in real time.
+	 * @param {string} showId
+	 */
+	function switchStageShowVersion(showId) {
+		if (player.selectStageShow(showId)) {
+			manualSlideOverrideIdx = null;
+		}
+	}
 
 	// Eagerly preload and decode Story Cinema plates when Stage opens or song changes
 	$effect(() => {
@@ -1809,6 +1827,33 @@
 								</div>
 							</div>
 
+							<!-- Alternate Story Cinema Version Switcher (When a Song Has 2+ Selectable Slideshows) -->
+							{#if showStageVersionPicker && !isCompactLandscape}
+								<div
+									class="flex w-full max-w-5xl flex-wrap items-center gap-1.5 rounded-xl border border-indigo-500/35 bg-slate-900/90 px-3 py-1.5"
+									role="group"
+									aria-label="Choose Story Cinema slideshow version"
+								>
+									<span class="mr-1 text-[11px] font-extrabold tracking-wider text-indigo-300 uppercase">
+										Slideshow:
+									</span>
+									{#each availableStageShows as showItem (showItem.id)}
+										{@const isSelectedShow = player.currentTrack.activeStageShowId === showItem.id}
+										<button
+											type="button"
+											onclick={() => switchStageShowVersion(showItem.id)}
+											aria-pressed={isSelectedShow}
+											class="min-h-8 rounded-full px-3 py-1 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 {isSelectedShow
+												? 'bg-indigo-600 text-white shadow-sm'
+												: 'border border-slate-700 bg-slate-950/80 text-slate-300 hover:border-indigo-400 hover:text-white'}"
+											title={showItem.description || showItem.label}
+										>
+											{showItem.shortLabel || showItem.label}
+										</button>
+									{/each}
+								</div>
+							{/if}
+
 							<!-- Continuous Movie Chapter Selector Strip (Each Song = Chapter) -->
 							{#if isMultiChapterCinema && !isCompactLandscape}
 								<div
@@ -2066,6 +2111,31 @@
 							aria-labelledby="stage-tab-story"
 							class="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-36 sm:px-6 lg:pb-12"
 						>
+							{#if showStageVersionPicker}
+								<div
+									class="flex flex-wrap items-center gap-1.5 rounded-xl border border-indigo-500/35 bg-slate-950/80 p-3"
+									role="group"
+									aria-label="Choose Story Cinema slideshow version"
+								>
+									<span class="w-full text-[11px] font-extrabold tracking-wider text-indigo-300 uppercase">
+										Choose Story Cinema Version
+									</span>
+									{#each availableStageShows as showItem (showItem.id)}
+										{@const isSelectedShow = player.currentTrack.activeStageShowId === showItem.id}
+										<button
+											type="button"
+											onclick={() => switchStageShowVersion(showItem.id)}
+											aria-pressed={isSelectedShow}
+											class="min-h-9 rounded-full px-3.5 py-1.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 {isSelectedShow
+												? 'bg-indigo-600 text-white shadow-sm'
+												: 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-indigo-400 hover:text-white'}"
+										>
+											{showItem.shortLabel || showItem.label}
+										</button>
+									{/each}
+								</div>
+							{/if}
+
 							{#if hasStoryCinema && activeSlide}
 								<div class="rounded-xl border border-rose-500/40 bg-slate-950/75 p-4 shadow-md">
 									<div class="flex flex-wrap items-center justify-between gap-2">

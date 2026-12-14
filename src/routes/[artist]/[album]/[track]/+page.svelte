@@ -130,24 +130,77 @@
 	}
 
 	/**
-	 * Starts playback of `track` (if not already playing) at an optional starting
-	 * timestamp and opens the Full-Screen Story Cinema & Sing-Along Stage in 1 click!
-	 * @param {number | null} [seekSec=null]
+	 * Optional multi-slideshow state (`track.stageShows`) when a song offers more
+	 * than one Story Cinema slideshow (for example, 1987 Apex Neon Broadcast Video
+	 * vs. U.S.S. Ad Astra Draft 1 Prototype on `QZTB52600731`).
 	 */
-	function openSingAlongStage(seekSec = null) {
+	let trackStageShows = $derived(
+		Array.isArray(track?.stageShows) && track.stageShows.length > 1 ? track.stageShows : []
+	);
+	let selectedPageShowId = $state('');
+	$effect(() => {
+		if (trackStageShows.length > 1) {
+			const urlShow =
+				typeof window !== 'undefined' && page.url
+					? (page.url.searchParams.get('show') || '').trim()
+					: '';
+			const validUrlShow = trackStageShows.find((/** @type {any} */ s) => s.id === urlShow);
+			if (validUrlShow) {
+				selectedPageShowId = validUrlShow.id;
+			} else if (!trackStageShows.some((/** @type {any} */ s) => s.id === selectedPageShowId)) {
+				selectedPageShowId = trackStageShows[0].id;
+			}
+		} else {
+			selectedPageShowId = '';
+		}
+	});
+	let activePageStageShow = $derived(
+		trackStageShows.length > 1
+			? trackStageShows.find((/** @type {any} */ s) => s.id === selectedPageShowId) ||
+					trackStageShows[0]
+			: null
+	);
+
+	/**
+	 * Starts playback of `track` (if not already playing) at an optional starting
+	 * timestamp, activates the chosen `showOverrideId` slideshow when applicable,
+	 * and opens the Full-Screen Story Cinema & Sing-Along Stage in 1 click!
+	 * @param {number | null} [seekSec=null]
+	 * @param {string | null} [showOverrideId=null]
+	 */
+	function openSingAlongStage(seekSec = null, showOverrideId = null) {
 		if (!track.isPlayable || !track.audioUrl) return;
+		const desiredShowId = showOverrideId || selectedPageShowId || null;
+		if (desiredShowId) {
+			selectedPageShowId = desiredShowId;
+		}
 		if (!isActiveInPlayer) {
 			const queue = formatAlbumQueue(album);
 			const idx = queue.findIndex(
 				(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
 			);
 			if (idx !== -1) {
+				if (desiredShowId && Array.isArray(queue[idx].stageShows)) {
+					const found = queue[idx].stageShows.find(
+						(/** @type {any} */ s) => s.id === desiredShowId
+					);
+					if (found && Array.isArray(found.media) && found.media.length > 0) {
+						queue[idx] = {
+							...queue[idx],
+							activeStageShowId: found.id,
+							stageMedia: found.media
+						};
+					}
+				}
 				player.loadQueue(queue, idx, true);
 				if (typeof seekSec === 'number' && seekSec >= 0) {
 					setTimeout(() => player.seek(seekSec), 80);
 				}
 			}
 		} else {
+			if (desiredShowId) {
+				player.selectStageShow(desiredShowId);
+			}
 			if (typeof seekSec === 'number' && seekSec >= 0) {
 				player.seek(seekSec);
 			}
@@ -158,7 +211,13 @@
 		player.toggleStage(true);
 	}
 
-	let stageMediaCues = $derived(Array.isArray(track?.stageMedia) ? track.stageMedia : []);
+	let stageMediaCues = $derived(
+		activePageStageShow && Array.isArray(activePageStageShow.media)
+			? activePageStageShow.media
+			: Array.isArray(track?.stageMedia)
+				? track.stageMedia
+				: []
+	);
 
 	// Warm all Story Cinema plates into memory as soon as a Song Page with `stageMedia` opens
 	$effect(() => {
@@ -211,10 +270,29 @@
 					(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
 				);
 				if (idx !== -1) {
+					const reqShowId = (page.url.searchParams.get('show') || '').trim();
+					if (reqShowId && Array.isArray(queue[idx].stageShows)) {
+						const found = queue[idx].stageShows.find(
+							(/** @type {any} */ s) => s.id === reqShowId
+						);
+						if (found && Array.isArray(found.media) && found.media.length > 0) {
+							queue[idx] = {
+								...queue[idx],
+								activeStageShowId: found.id,
+								stageMedia: found.media
+							};
+						}
+					}
 					player.loadQueue(queue, idx, shouldAutoStart);
 				}
-			} else if (shouldAutoStart && !player.isPlaying) {
-				player.play();
+			} else {
+				const reqShowId = (page.url.searchParams.get('show') || '').trim();
+				if (reqShowId) {
+					player.selectStageShow(reqShowId);
+				}
+				if (shouldAutoStart && !player.isPlaying) {
+					player.play();
+				}
 			}
 
 			if (typeof targetSeekSec === 'number' && targetSeekSec > 0) {
@@ -886,18 +964,26 @@
 						Watch the Story Unfold Alongside the Song
 					</h2>
 					<p class="mt-1 text-xs text-slate-300 sm:text-sm">
-						Click any scene below to launch the full-screen Story Cinema Stage at that exact musical
-						turning point, complete with synchronized sing-along lyrics.
+						{#if activePageStageShow?.description}
+							{activePageStageShow.description}
+						{:else}
+							Click any scene below to launch the full-screen Story Cinema Stage at that exact musical
+							turning point, complete with synchronized sing-along lyrics.
+						{/if}
 					</p>
 				</div>
 				{#if track.isPlayable}
 					<div class="flex flex-wrap items-center gap-2.5">
 						<button
 							type="button"
-							onclick={() => openSingAlongStage()}
+							onclick={() => openSingAlongStage(null, selectedPageShowId || null)}
 							class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-rose-600/30 transition-all hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
 						>
-							<span>▶ Launch Full-Screen Story Cinema</span>
+							<span>
+								▶ Launch {activePageStageShow
+									? activePageStageShow.shortLabel || activePageStageShow.label
+									: 'Full-Screen Story Cinema'}
+							</span>
 						</button>
 						<button
 							type="button"
@@ -918,6 +1004,41 @@
 					</div>
 				{/if}
 			</div>
+
+			{#if trackStageShows.length > 1}
+				<div
+					class="flex flex-col gap-2.5 rounded-2xl border border-indigo-500/40 bg-slate-950/80 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+					role="group"
+					aria-label="Pick which Story Cinema slideshow to watch"
+				>
+					<div class="text-xs font-extrabold tracking-wider text-indigo-300 uppercase">
+						Two Story Cinema Slideshows Available — Pick Which Version to Watch:
+					</div>
+					<div class="flex flex-wrap items-center gap-2">
+						{#each trackStageShows as showOpt (showOpt.id)}
+							{@const isPicked = selectedPageShowId === showOpt.id}
+							<button
+								type="button"
+								onclick={() => {
+									selectedPageShowId = showOpt.id;
+									if (isActiveInPlayer) {
+										player.selectStageShow(showOpt.id);
+									}
+								}}
+								aria-pressed={isPicked}
+								class="inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 sm:text-sm {isPicked
+									? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+									: 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-indigo-400 hover:text-white'}"
+							>
+								<span>{showOpt.label}</span>
+								<span class="rounded-full bg-black/30 px-2 py-0.5 font-mono text-[11px]">
+									{showOpt.media.length} Pages
+								</span>
+							</button>
+						{/each}
+					</div>
+				</div>
+			{/if}
 
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each stageMediaCues as scene, sIdx (sIdx)}

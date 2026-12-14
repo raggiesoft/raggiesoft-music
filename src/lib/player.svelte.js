@@ -545,6 +545,8 @@ export class AudioPlayer {
 		i18n: /** @type {Record<string, any> | undefined} */ (undefined),
 		hasCustomStageProduction: false,
 		stageMedia: /** @type {Array<any>} */ ([]),
+		stageShows: /** @type {Array<any>} */ ([]),
+		activeStageShowId: '',
 		playlistSlug: '',
 		playlistTitle: '',
 		isStoryCinemaMovie: false,
@@ -1530,6 +1532,32 @@ export class AudioPlayer {
 	}
 
 	/**
+	 * Switches the active Story Cinema slideshow version (`stageShows`) on a song
+	 * that offers multiple slideshows (e.g., 1987 Apex Neon Video vs. U.S.S. Ad Astra Draft 1)
+	 * without interrupting audio playback!
+	 *
+	 * @param {string} showId
+	 * @returns {boolean}
+	 */
+	selectStageShow(showId) {
+		const shows = Array.isArray(this.currentTrack?.stageShows) ? this.currentTrack.stageShows : [];
+		const matched = shows.find((/** @type {any} */ s) => s.id === showId);
+		if (!matched || !Array.isArray(matched.media) || matched.media.length === 0) return false;
+		this.currentTrack.activeStageShowId = matched.id;
+		this.currentTrack.stageMedia = matched.media;
+		if (this.currentIndex >= 0 && this.queue[this.currentIndex]) {
+			this.queue[this.currentIndex] = {
+				...this.queue[this.currentIndex],
+				activeStageShowId: matched.id,
+				stageMedia: matched.media
+			};
+		}
+		this.precacheStageMedia(matched.media);
+		this.saveSession();
+		return true;
+	}
+
+	/**
 	 * Loads an individual track and optionally begins playback (preserving ISRC continuity!).
 	 * @param {any} track
 	 * @param {boolean} [autoPlay=true]
@@ -1607,6 +1635,10 @@ export class AudioPlayer {
 			this.currentTrack.chapterUrl = track.chapterUrl || '';
 			this.currentTrack.storySummary = track.storySummary || '';
 			this.currentTrack.pov = track.pov || '';
+			this.currentTrack.stageShows = Array.isArray(track.stageShows) ? track.stageShows : [];
+			this.currentTrack.activeStageShowId =
+				track.activeStageShowId ||
+				(Array.isArray(track.stageShows) && track.stageShows[0]?.id ? track.stageShows[0].id : '');
 			if (Array.isArray(track.stageMedia) && track.stageMedia.length > 0) {
 				this.currentTrack.stageMedia = track.stageMedia;
 				this.precacheStageMedia(track.stageMedia);
@@ -1692,6 +1724,10 @@ export class AudioPlayer {
 			i18n: track.i18n || undefined,
 			hasCustomStageProduction: Boolean(track.hasCustomStageProduction),
 			stageMedia: Array.isArray(track.stageMedia) ? track.stageMedia : [],
+			stageShows: Array.isArray(track.stageShows) ? track.stageShows : [],
+			activeStageShowId:
+				track.activeStageShowId ||
+				(Array.isArray(track.stageShows) && track.stageShows[0]?.id ? track.stageShows[0].id : ''),
 			playlistSlug: track.playlistSlug || '',
 			playlistTitle: track.playlistTitle || '',
 			isStoryCinemaMovie: Boolean(track.isStoryCinemaMovie),
@@ -2108,7 +2144,18 @@ export class AudioPlayer {
 				(targetSlug && t.slug === targetSlug) ||
 				(targetIsrc && (t.isrc || '').trim().toUpperCase() === targetIsrc)
 		);
-		return freshTrack ? { ...savedTrack, ...freshTrack } : savedTrack;
+		if (!freshTrack) return savedTrack;
+		const merged = { ...savedTrack, ...freshTrack };
+		if (savedTrack.activeStageShowId && Array.isArray(freshTrack.stageShows)) {
+			const pinnedShow = freshTrack.stageShows.find(
+				(/** @type {any} */ s) => s.id === savedTrack.activeStageShowId
+			);
+			if (pinnedShow && Array.isArray(pinnedShow.media) && pinnedShow.media.length > 0) {
+				merged.stageMedia = pinnedShow.media;
+				merged.activeStageShowId = pinnedShow.id;
+			}
+		}
+		return merged;
 	}
 
 	/**
