@@ -143,19 +143,19 @@
 		<link href="/_app/immutable/chunks/CXdiNXUl.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DxgbMuMP.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/y1R-HHTJ.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.CpnEio-e.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.BnMmemiI.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.7aQUDnwo.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.i-6xgT6Q.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cc2Csi4g.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/SDhuZkqL.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Do0B8G5-.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/WXmFo3H7.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/TDxpwiJI.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B_MCgK1D.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CvFuzcf1.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/D-GeXQtS.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/LSW5XOvw.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/BQnMkVtp.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CEYYFppu.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BLCOOF54.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/udqG2EDy.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/13.BeDuBMuA.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/13.B7c-K9yf.js" rel="modulepreload">
 		<link href="/_app/immutable/assets/0.OsAZKTSI.css" rel="stylesheet">
 
 		<!-- PWA Manifest, Standards-Compliant Web App Meta & Dynamic OS Theme Colors -->
@@ -270,8 +270,90 @@
 				dataLayer.push(arguments);
 			}
 			gtag('js', new Date());
-
-			gtag('config', 'G-P9RG9JVYB6');
+			// Map social click IDs (`fbclid`, `igshid`, `ttclid`, `li_fat_id`, `twclid`, `rdt_cid`)
+			// into GA4 `campaign_source` / `campaign_medium` so mobile social app visits without a referrer
+			// are credited to `facebook / social` instead of `(direct)`, and scrub noisy click tokens from URLs.
+			(function () {
+				var cfg = {};
+				var socialEvt = null;
+				try {
+					var u = new URL(window.location.href);
+					var sp = u.searchParams;
+					var ref = (document.referrer || '').toLowerCase();
+					var fbSrc =
+						ref.indexOf('instagram.com') !== -1
+							? 'instagram'
+							: ref.indexOf('threads.net') !== -1
+								? 'threads'
+								: 'facebook';
+					var clickMap = [
+						['fbclid', fbSrc, 'social'],
+						['mibextid', 'facebook', 'social'],
+						['sfnsn', 'facebook', 'social'],
+						['fb_source', 'facebook', 'social'],
+						['fb_ref', 'facebook', 'social'],
+						['igshid', 'instagram', 'social'],
+						['igsh', 'instagram', 'social'],
+						['ttclid', 'tiktok', 'social'],
+						['li_fat_id', 'linkedin', 'social'],
+						['twclid', 'x', 'social'],
+						['rdt_cid', 'reddit', 'social'],
+						['msclkid', 'bing', 'cpc']
+					];
+					for (var i = 0; i < clickMap.length; i++) {
+						if (sp.has(clickMap[i][0])) {
+							if (!sp.has('utm_source')) cfg.campaign_source = clickMap[i][1];
+							if (!sp.has('utm_medium')) cfg.campaign_medium = clickMap[i][2];
+							if (!sp.has('utm_campaign')) cfg.campaign_name = clickMap[i][1] + '_share';
+							socialEvt = {
+								social_network: clickMap[i][1],
+								click_id_param: clickMap[i][0],
+								landing_path: u.pathname || '/'
+							};
+							break;
+						}
+					}
+					var noiseKeys = [
+						'fbclid',
+						'mibextid',
+						'sfnsn',
+						'fb_action_ids',
+						'fb_action_types',
+						'fb_source',
+						'fb_ref',
+						'igshid',
+						'igsh',
+						'ttclid',
+						'li_fat_id',
+						'twclid',
+						'rdt_cid',
+						'msclkid'
+					];
+					var stripped = false;
+					for (var j = 0; j < noiseKeys.length; j++) {
+						if (sp.has(noiseKeys[j])) {
+							sp.delete(noiseKeys[j]);
+							stripped = true;
+						}
+					}
+					if (stripped) {
+						var cleanQuery = sp.toString();
+						var cleanRel = u.pathname + (cleanQuery ? '?' + cleanQuery : '') + u.hash;
+						cfg.page_location = u.origin + cleanRel;
+						var cleanBar = function () {
+							try {
+								if (window.history && typeof window.history.replaceState === 'function') {
+									window.history.replaceState(window.history.state, '', cleanRel);
+								}
+							} catch (e2) {}
+						};
+						if (document.readyState === 'complete') cleanBar();
+						else window.addEventListener('load', cleanBar, { once: true });
+					}
+				} catch (e) {}
+				gtag('config', 'G-P9RG9JVYB6', cfg);
+				if (socialEvt) gtag('event', 'social_click_arrival', socialEvt);
+			})();
 		</script>
 
 		<!--
@@ -848,16 +930,16 @@
 			
 			<script>
 				{
-					__sveltekit_chc9de = {
+					__sveltekit_1j0wrq5 = {
 						base: "",
-						version: "1797206210495"
+						version: "1797207450985"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/_app/immutable/entry/start.UXjVlGLl.js").then(async (kit) => {
-						kit.init(__sveltekit_chc9de);
-						const app = await import("/_app/immutable/entry/app.CpnEio-e.js");
+						kit.init(__sveltekit_1j0wrq5);
+						const app = await import("/_app/immutable/entry/app.7aQUDnwo.js");
 						kit.start(app, element, {
 							node_ids: [0, 13],
 							data: [null,null],

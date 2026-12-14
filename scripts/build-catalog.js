@@ -704,156 +704,6 @@ function normalizeStageMediaCues(rawList, durationStr) {
 }
 
 /**
- * Automatically cross-links Ocean View Archives novel chapters (`raggiesoft-narratives/books/**`)
- * that embed `audio:` YAML frontmatter with their `16:9` scene illustrations from `toc.json`,
- * giving tracks across the 501-song catalog instant Story Cinema slideshows even when no manual
- * `stageMedia` array was written in `tracks.json`!
- *
- * @param {string} errArtistsDir
- * @returns {Map<string, Array<any>>} Keyed by `"<artistSlug>/<albumSlug>/<fileName>"` or `"<artistSlug>/<albumSlug>"`
- */
-function buildNovelTrackSceneIndex(errArtistsDir) {
-	/** @type {Map<string, Array<any>>} */
-	const sceneMap = new Map();
-	const raggiesoftAssetsRoot = path.resolve(errArtistsDir, '..', '..');
-	const booksCdnDir = path.join(raggiesoftAssetsRoot, 'raggiesoft-books', 'books');
-	const narrativesBooksDir = path.resolve(
-		raggiesoftAssetsRoot,
-		'..',
-		'raggiesoft-narratives',
-		'books'
-	);
-	if (!fs.existsSync(booksCdnDir) || !fs.existsSync(narrativesBooksDir)) {
-		return sceneMap;
-	}
-
-	const bookSlugs = fs
-		.readdirSync(booksCdnDir)
-		.filter(
-			(name) => !name.startsWith('.') && fs.statSync(path.join(booksCdnDir, name)).isDirectory()
-		);
-
-	for (const bookSlug of bookSlugs) {
-		const tocPath = path.join(booksCdnDir, bookSlug, 'toc.json');
-		const narrBookDir = path.join(narrativesBooksDir, bookSlug);
-		if (!fs.existsSync(tocPath) || !fs.existsSync(narrBookDir)) continue;
-
-		let toc;
-		try {
-			toc = JSON.parse(fs.readFileSync(tocPath, 'utf-8'));
-		} catch {
-			continue;
-		}
-		const seriesTitle = String(toc.series_title || bookSlug).trim();
-		/** @type {Map<string, { part: any, chapTitle: string, eraTitle: string }>} */
-		const partByFile = new Map();
-		/** @type {Array<{ src: string, alt: string, kicker: string, caption: string, bookUrl: string, bookSlug: string }>} */
-		const bookFallbackSlides = [];
-
-		for (const era of toc.eras || []) {
-			const eraTitle = String(era.era_title || '').trim();
-			for (const chap of era.chapters || []) {
-				const chapTitle = String(chap.chap_title || '').trim();
-				for (const part of chap.parts || []) {
-					if (part.file_path) {
-						partByFile.set(part.file_path, { part, chapTitle, eraTitle });
-					}
-					const imgs = Array.isArray(part.images) ? part.images : [];
-					for (const img of imgs) {
-						if (img?.src && bookFallbackSlides.length < 6) {
-							bookFallbackSlides.push({
-								src: img.src,
-								alt: img.alt || part.image_alt || part.part_title || seriesTitle,
-								kicker: [seriesTitle, chapTitle || eraTitle].filter(Boolean).join(' • '),
-								caption: String(part.excerpt || part.part_title || '').slice(0, 190),
-								bookUrl: part.url || `/${bookSlug}`,
-								bookSlug
-							});
-						}
-					}
-				}
-			}
-		}
-
-		for (const [relFile, meta] of partByFile.entries()) {
-			const mdFull = path.join(narrBookDir, relFile);
-			if (!fs.existsSync(mdFull)) continue;
-			let rawMd;
-			try {
-				rawMd = fs.readFileSync(mdFull, 'utf-8').slice(0, 2400);
-			} catch {
-				continue;
-			}
-			const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---/.exec(rawMd);
-			if (!fmMatch) continue;
-			const fm = fmMatch[1];
-			// Never attach any image from a 2001-09-11 chapter (Immutable Visual Safety Rule)
-			if (/^date:\s*["']?2001-09-11/m.test(fm)) continue;
-
-			const audioRefs = [];
-			const singleAudio = /^audio:\s*["']?([^"'\r\n]+)["']?\s*$/m.exec(fm);
-			if (singleAudio && !singleAudio[1].trim().startsWith('[')) {
-				audioRefs.push(singleAudio[1].trim());
-			}
-			const listBlock = /^audio:\s*\r?\n((?:\s*-\s*[^\r\n]+\r?\n?)+)/m.exec(fm);
-			if (listBlock) {
-				const items = listBlock[1].match(/-\s*["']?([^"'\r\n]+)["']?/g) || [];
-				for (const it of items) {
-					audioRefs.push(it.replace(/^-\s*["']?|["']$/g, '').trim());
-				}
-			}
-			if (audioRefs.length === 0) continue;
-
-			const partImgs =
-				Array.isArray(meta.part.images) && meta.part.images.length > 0
-					? meta.part.images.map((im) => ({
-							src: im.src,
-							alt: im.alt || meta.part.image_alt || meta.part.part_title || seriesTitle,
-							kicker: [seriesTitle, meta.chapTitle || meta.eraTitle].filter(Boolean).join(' • '),
-							caption: String(meta.part.excerpt || meta.part.part_title || '').slice(0, 190),
-							bookUrl: meta.part.url || `/${bookSlug}`,
-							bookSlug
-						}))
-					: bookFallbackSlides.slice(0, 4);
-
-			if (partImgs.length === 0) continue;
-
-			for (const ref of audioRefs) {
-				const cleanRef = ref
-					.replace(/^https?:\/\/[^/]+\//, '')
-					.replace(/^engine-room-records\/artists\//, '')
-					.replace(/\.mp3$/i, '');
-				const segs = cleanRef.split('/').filter(Boolean);
-				if (segs.length >= 3) {
-					const trackKey = `${segs[0]}/${segs[1]}/${segs[segs.length - 1]}`;
-					const existing = sceneMap.get(trackKey) || [];
-					for (const slide of partImgs) {
-						if (!existing.some((e) => e.src === slide.src) && existing.length < 8) {
-							existing.push(slide);
-						}
-					}
-					sceneMap.set(trackKey, existing);
-				} else if (segs.length === 2) {
-					const albumKey = `${segs[0]}/${segs[1]}`;
-					const existing = sceneMap.get(albumKey) || [];
-					for (const slide of partImgs) {
-						if (!existing.some((e) => e.src === slide.src) && existing.length < 8) {
-							existing.push(slide);
-						}
-					}
-					sceneMap.set(albumKey, existing);
-				}
-			}
-		}
-	}
-
-	console.log(
-		`🎬 Harvested Story Cinema scene links across ${sceneMap.size} novel-connected songs/albums.`
-	);
-	return sceneMap;
-}
-
-/**
  * Builds the canonical catalog of all artists, albums, and tracks.
  */
 function buildCatalog() {
@@ -873,7 +723,13 @@ function buildCatalog() {
 	}
 
 	console.log(`🔍 Scanning Engine Room Records catalog in: ${assetsDir}`);
-	const novelTrackSceneMap = buildNovelTrackSceneIndex(assetsDir);
+	// Explicit allowlist of songs with hand-crafted, human-approved Story Cinema slideshows.
+	// IMPORTANT: Never auto-harvest novel chapter illustrations onto arbitrary songs—a song
+	// only enters Story Cinema slideshow mode when an intentional beat-synced slideshow has
+	// been authored and marked `storyCinemaApproved: true` (currently ONLY "The Illusion: Syntax Error").
+	const APPROVED_STORY_CINEMA_TRACKS = new Set([
+		'crimson-node/2002-crimson-node/1-04-the-illusion-syntax-error'
+	]);
 
 	// 1. Ingest narrative lore and lyrics from metadata.json if available
 	/** @type {Map<string, string>} */
@@ -1277,15 +1133,16 @@ function buildCatalog() {
 					datePublished
 				);
 
-				// Resolve Story Cinema `stageMedia` cues: prioritize explicit beat-synced `t.stageMedia`
-				// in `tracks.json`, falling back to auto-harvested Ocean View Archives chapter scenes!
-				const hasExplicitStageMedia = Array.isArray(t.stageMedia) && t.stageMedia.length > 0;
+				// Resolve Story Cinema `stageMedia` cues strictly for hand-built, approved slideshows
+				// (`APPROVED_STORY_CINEMA_TRACKS` or explicit `t.storyCinemaApproved === true`).
+				// Never auto-populate slideshows on songs that have not had a slideshow built yet!
 				const directTrackSceneKey = `${artistSlug}/${albumSlug}/${fileName}`;
-				const rawStageMedia = hasExplicitStageMedia
-					? t.stageMedia
-					: novelTrackSceneMap.get(directTrackSceneKey) ||
-						novelTrackSceneMap.get(`${artistSlug}/${albumSlug}`) ||
-						[];
+				const isApprovedSlideshow =
+					APPROVED_STORY_CINEMA_TRACKS.has(directTrackSceneKey) ||
+					t.storyCinemaApproved === true;
+				const hasExplicitStageMedia =
+					isApprovedSlideshow && Array.isArray(t.stageMedia) && t.stageMedia.length > 0;
+				const rawStageMedia = hasExplicitStageMedia ? t.stageMedia : [];
 				const stageMedia = normalizeStageMediaCues(rawStageMedia, duration);
 
 				// Track-specific 16:9 OpenGraph social card (`socialPreview`):
