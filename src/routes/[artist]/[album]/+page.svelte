@@ -1263,7 +1263,7 @@
 										: 'hover:bg-slate-800/40'}"
 							>
 								<div class="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6">
-									<div class="flex min-w-0 items-center gap-4">
+									<div class="flex min-w-0 flex-1 basis-72 items-center gap-4">
 										<!-- Track Number or Play Button -->
 										{#if track.isPlayable}
 											<button
@@ -1444,7 +1444,7 @@
 										</div>
 									</div>
 
-									<div class="flex shrink-0 flex-wrap items-center gap-2">
+									<div class="flex flex-wrap items-center gap-2">
 										<span class="font-mono text-xs text-slate-400">{track.duration}</span>
 
 										{#if track.isPlayable && track.audioUrl}

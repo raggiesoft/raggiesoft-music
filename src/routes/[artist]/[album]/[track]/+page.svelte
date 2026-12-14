@@ -1003,7 +1003,7 @@
 			aria-labelledby="song-story-cinema-heading"
 		>
 			<div class="flex flex-wrap items-center justify-between gap-4">
-				<div>
+				<div class="min-w-0 flex-1 basis-80">
 					<div class="mb-1.5 flex flex-wrap items-center gap-2">
 						<span
 							class="rounded-full border border-rose-500/40 bg-rose-950/70 px-3 py-0.5 text-[11px] font-bold tracking-wider text-rose-200 uppercase"
@@ -1166,7 +1166,7 @@
 											{canonicalSongPageUrl}/{showLinkOpt.id}
 										</a>
 									</div>
-									<div class="flex shrink-0 flex-wrap items-center gap-1.5">
+									<div class="flex flex-wrap items-center gap-1.5 sm:shrink-0">
 										<a
 											href={resolve('/[artist]/[album]/[track]/[show]', {
 												artist: album.artistSlug,

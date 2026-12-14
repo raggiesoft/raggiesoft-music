@@ -491,7 +491,7 @@
 						? 'border-blue-500 bg-blue-950/25 shadow-lg shadow-blue-950/40'
 						: 'border-slate-800 bg-slate-900/85 hover:border-slate-700'}"
 				>
-					<div class="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+					<div class="flex flex-col gap-4 p-5">
 						<div class="flex min-w-0 items-start gap-4">
 							<button
 								type="button"
@@ -561,7 +561,10 @@
 							</div>
 						</div>
 
-						<div class="flex shrink-0 flex-wrap items-center gap-2 self-end sm:self-center">
+						<!-- Full-width wrapped chapter action toolbar below the narrative summary so buttons never squeeze prose -->
+						<div
+							class="flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3.5 sm:pl-16"
+						>
 							{#if Array.isArray(track.stageMedia) && track.stageMedia.length > 0}
 								<button
 									type="button"
@@ -669,7 +672,7 @@
 								+ Playlist
 							</button>
 
-							<span class="ml-1 font-mono text-xs text-slate-400">{track.duration}</span>
+							<span class="ml-auto font-mono text-xs text-slate-400">{track.duration}</span>
 						</div>
 					</div>
 

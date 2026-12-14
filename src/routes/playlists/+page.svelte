@@ -505,9 +505,9 @@
 									{@const isCurrent =
 										player.currentTrack.audioUrl === track.audioUrl && player.isPlaying}
 									<div
-										class="flex flex-col justify-between gap-3 p-3.5 transition-colors hover:bg-slate-900/90 sm:flex-row sm:items-center"
+										class="flex flex-col justify-between gap-3 p-3.5 transition-colors hover:bg-slate-900/90 sm:flex-row sm:items-start"
 									>
-										<div class="flex min-w-0 items-start gap-3.5">
+										<div class="flex min-w-0 flex-1 items-start gap-3.5">
 											<button
 												type="button"
 												onclick={() => playTrackList(playlist.tracks, idx)}
@@ -561,7 +561,7 @@
 											</div>
 										</div>
 
-										<div class="flex shrink-0 items-center gap-2 self-end sm:self-center">
+										<div class="flex flex-wrap items-center gap-2 self-end sm:shrink-0 sm:pt-0.5">
 											{#if track.chapterUrl}
 												<a
 													href={track.chapterUrl}

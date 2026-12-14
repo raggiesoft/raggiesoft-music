@@ -633,13 +633,15 @@
 	);
 
 	/**
-	 * Switches between alternate Story Cinema slideshows on the current song in real time.
+	 * Switches between alternate Story Cinema slideshows on the current song in real time,
+	 * waking the auto-hiding Stage header so controls stay visible while comparing versions.
 	 * @param {string} showId
 	 */
 	function switchStageShowVersion(showId) {
 		if (player.selectStageShow(showId)) {
 			manualSlideOverrideIdx = null;
 		}
+		wakeStageControls();
 	}
 
 	// Eagerly preload and decode Story Cinema plates when Stage opens or song changes
@@ -1387,6 +1389,30 @@
 					</div>
 				{/if}
 
+				{#if isFullscreenMode && showStageVersionPicker}
+					<!-- Fullscreen Story Cinema Version Switcher (Hidden during multi-chapter Cinema Movie playlists!) -->
+					<div
+						class="hidden items-center gap-1 rounded-xl border border-indigo-400/50 bg-slate-950/85 p-1 sm:inline-flex"
+						role="group"
+						aria-label="Switch Story Cinema slideshow version"
+					>
+						{#each availableStageShows as fsShowItem (fsShowItem.id)}
+							{@const isFsSelectedShow = player.currentTrack.activeStageShowId === fsShowItem.id}
+							<button
+								type="button"
+								aria-pressed={isFsSelectedShow}
+								onclick={() => switchStageShowVersion(fsShowItem.id)}
+								class="min-h-9 rounded-lg px-3 py-1.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 {isFsSelectedShow
+									? 'bg-indigo-600 text-white shadow-sm'
+									: 'text-slate-200 hover:bg-slate-800 hover:text-white'}"
+								title={fsShowItem.description || fsShowItem.label}
+							>
+								{fsShowItem.shortLabel || fsShowItem.label}
+							</button>
+						{/each}
+					</div>
+				{/if}
+
 				{#if isFullscreenMode && player.lyricTimeline.length > 0}
 					<button
 						type="button"
@@ -1858,11 +1884,11 @@
 							<!-- Alternate Story Cinema Version Switcher (When a Song Has 2+ Selectable Slideshows) -->
 							{#if showStageVersionPicker && !isCompactLandscape}
 								<div
-									class="flex w-full max-w-5xl flex-wrap items-center gap-1.5 rounded-xl border border-indigo-500/35 bg-slate-900/90 px-3 py-1.5"
+									class="flex w-full max-w-5xl scrollbar-thin items-center gap-1.5 overflow-x-auto rounded-xl border border-indigo-500/35 bg-slate-900/90 px-3 py-1.5"
 									role="group"
 									aria-label="Choose Story Cinema slideshow version"
 								>
-									<span class="mr-1 text-[11px] font-extrabold tracking-wider text-indigo-300 uppercase">
+									<span class="mr-1 shrink-0 text-[11px] font-extrabold tracking-wider text-indigo-300 uppercase">
 										Slideshow:
 									</span>
 									{#each availableStageShows as showItem (showItem.id)}
@@ -1871,7 +1897,7 @@
 											type="button"
 											onclick={() => switchStageShowVersion(showItem.id)}
 											aria-pressed={isSelectedShow}
-											class="min-h-8 rounded-full px-3 py-1 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 {isSelectedShow
+											class="min-h-8 shrink-0 rounded-full px-3 py-1 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 {isSelectedShow
 												? 'bg-indigo-600 text-white shadow-sm'
 												: 'border border-slate-700 bg-slate-950/80 text-slate-300 hover:border-indigo-400 hover:text-white'}"
 											title={showItem.description || showItem.label}
@@ -1888,7 +1914,7 @@
 												`stage-bar-show:${player.currentTrack.id}:${player.currentTrack.activeStageShowId || ''}`,
 												{ showId: player.currentTrack.activeStageShowId || null }
 											)}
-										class="ml-auto min-h-8 rounded-full border px-3 py-1 text-[11px] font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
+										class="ml-auto min-h-8 shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
 										`stage-bar-show:${player.currentTrack.id}:${player.currentTrack.activeStageShowId || ''}`
 											? 'border-emerald-400 bg-emerald-600 text-white'
 											: 'border-rose-500/50 bg-rose-950/60 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
@@ -2658,6 +2684,32 @@
 								your slideshow and lyrics never dim mid-song.
 							</p>
 						</div>
+
+						<!-- Story Cinema Version Switcher inside Stage Menu (Always reachable on mobile & fullscreen!) -->
+						{#if showStageVersionPicker}
+							<div class="space-y-2">
+								<p class="text-[11px] font-extrabold tracking-wider text-indigo-300 uppercase">
+									Story Cinema Slideshow Version
+								</p>
+								{#each availableStageShows as menuShowItem (menuShowItem.id)}
+									{@const isMenuSelectedShow =
+										player.currentTrack.activeStageShowId === menuShowItem.id}
+									<button
+										type="button"
+										aria-pressed={isMenuSelectedShow}
+										onclick={() => switchStageShowVersion(menuShowItem.id)}
+										class="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 {isMenuSelectedShow
+											? 'border-indigo-400 bg-indigo-600 text-white shadow-sm'
+											: 'border-slate-600 bg-slate-800 text-slate-100 hover:border-indigo-400 hover:text-white'}"
+									>
+										<span>{menuShowItem.label}</span>
+										<span class="shrink-0 rounded-md bg-black/35 px-2 py-0.5 font-mono text-[11px]">
+											{menuShowItem.media.length} Pages
+										</span>
+									</button>
+								{/each}
+							</div>
+						{/if}
 
 						<!-- Display & Accessibility Controls -->
 						<div class="space-y-2">
