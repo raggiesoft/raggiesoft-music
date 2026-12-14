@@ -48,6 +48,8 @@
 	} from '#lib/data/musicData.js';
 	import { buildAlbumJsonLdScript, buildAlbumSeoMeta } from '#lib/seo.js';
 	import { parseStageDeepLink, shareManager } from '#lib/share.svelte.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
+	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
 	import ShareSection from '#lib/components/ShareSection.svelte';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 
@@ -63,6 +65,11 @@
 	let sameEraAlbums = $derived(data.sameEraAlbums || []);
 	let connectedPlaylists = $derived(data.connectedPlaylists || []);
 	let relatedArtists = $derived(data.relatedArtists || []);
+	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
+	let localizedLinerNotes = $derived(musicI18n.albumLinerNotes(album));
+	let localizedStudioArchives = $derived(musicI18n.albumStudioArchives(album));
+	let localizedLiveTranscript = $derived(musicI18n.albumLiveTranscript(album));
+	let localizedLoreLinks = $derived(musicI18n.albumLoreLinks(album));
 
 	// Deterministic SEO metadata & canonical URL (`https://music.raggiesoft.com/[artist]/[album]`)
 	let seo = $derived(buildAlbumSeoMeta(album));
@@ -628,8 +635,10 @@
 							</span>
 						{/if}
 						<span class="font-mono text-xs font-semibold text-slate-400">
-							Narrative Release: {formatReleaseDate(album.temporalCoverage, album.year)} • Real-World
-							DSP Release: {seo.releaseDate} • {album.genre}
+							{musicI18n.t('Narrative Release:')}
+							{musicI18n.formatDate(album.temporalCoverage, album.year)} •
+							{musicI18n.t('Real-World DSP Release:')}
+							{musicI18n.formatDate(seo.releaseDate)} • {musicI18n.albumGenre(album.genre)}
 							{#if album.upc}
 								• UPC: {album.upc}
 							{/if}
@@ -642,7 +651,7 @@
 
 					{#if album.subtitle}
 						<p class="mt-1.5 text-sm font-bold tracking-wide text-amber-400 uppercase sm:text-base">
-							{album.subtitle}
+							{musicI18n.albumSubtitle(album)}
 						</p>
 					{/if}
 
@@ -670,17 +679,17 @@
 						class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-slate-800/90 bg-slate-950/70 px-3.5 py-2.5 text-xs text-slate-300"
 					>
 						<span>
-							<strong class="text-slate-200">Narrative Release:</strong>
-							{formatReleaseDate(album.temporalCoverage, album.year)}
+							<strong class="text-slate-200">{musicI18n.t('Narrative Release:')}</strong>
+							{musicI18n.formatDate(album.temporalCoverage, album.year)}
 						</span>
 						<span class="text-slate-600" aria-hidden="true">•</span>
 						<span>
-							<strong class="text-slate-200">Real-World DSP Release:</strong>
-							{seo.releaseDate}
+							<strong class="text-slate-200">{musicI18n.t('Real-World DSP Release:')}</strong>
+							{musicI18n.formatDate(seo.releaseDate)}
 						</span>
 						<span class="text-slate-600" aria-hidden="true">•</span>
 						<span>
-							<strong class="text-slate-200">Sound recording:</strong>
+							<strong class="text-slate-200">{musicI18n.t('Sound recording:')}</strong>
 							℗ 2026
 							<a
 								href="https://engineroom.raggiesoft.com"
@@ -690,21 +699,13 @@
 							>
 								Engine Room Records
 							</a>
-							(Created by
-							<a
-								href="https://michaelpragsdale.com"
-								target="_blank"
-								rel="noopener noreferrer"
-								class="font-semibold text-blue-300 hover:underline"
-							>
-								Michael P. Ragsdale
-							</a>)
+							(Michael P. Ragsdale)
 						</span>
 					</div>
 
-					{#if album.linerNotes && album.linerNotes.length > 0}
+					{#if localizedLinerNotes.length > 0}
 						<div class="mt-4 space-y-3">
-							{#each album.linerNotes as paragraph, pIdx (pIdx)}
+							{#each localizedLinerNotes as paragraph, pIdx (pIdx)}
 								<p
 									class="leading-relaxed {pIdx === 0
 										? 'text-sm font-medium text-slate-200 sm:text-base'
@@ -716,7 +717,7 @@
 						</div>
 					{:else}
 						<p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
-							{album.description}
+							{musicI18n.albumDescription(album)}
 						</p>
 					{/if}
 				</div>
@@ -728,9 +729,9 @@
 							class="rounded-xl border border-amber-500/40 bg-amber-950/30 px-4 py-3 text-xs leading-relaxed text-amber-200"
 						>
 							<strong class="font-extrabold tracking-wider text-amber-300 uppercase">
-								Vault Exclusive:
+								{musicI18n.t('Vault Exclusive:')}
 							</strong>
-							{album.dspNotice}
+							{musicI18n.albumDspNotice(album)}
 						</div>
 					{/if}
 
@@ -878,8 +879,8 @@
 						</button>
 
 						<!-- Deep-Dive Story & Novel Lore Links -->
-						{#if album.loreLinks && album.loreLinks.length > 0}
-							{#each album.loreLinks as loreLink (loreLink.url)}
+						{#if localizedLoreLinks.length > 0}
+							{#each localizedLoreLinks as loreLink (loreLink.url)}
 								<!-- eslint-disable svelte/no-navigation-without-resolve -->
 								<a
 									href={loreLink.url}
@@ -980,41 +981,11 @@
 
 					<!-- Transparent CC BY-SA 4.0 Free Streaming & Download Microcopy -->
 					{#if album.freeArchiveUrl || album.playableTrackCount > 0}
+						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 						<div
 							class="rounded-2xl border border-slate-800/90 bg-slate-950/70 px-4 py-3 text-xs leading-relaxed text-slate-300 shadow-inner"
 						>
-							<p>
-								<strong class="text-white">CC BY-SA 4.0 Free Streaming &amp; Downloads:</strong>
-								The built-in player streams free in <strong>High Quality</strong> (with an automatic
-								<strong>Data Saver</strong> mode for mobile connections), and you can freely
-								download
-								{#if album.freeArchiveUrl}
-									the
-									<!-- eslint-disable svelte/no-navigation-without-resolve -->
-									<a
-										href={album.freeArchiveUrl}
-										download
-										target="_blank"
-										rel="noopener noreferrer"
-										class="font-bold text-emerald-300 underline decoration-emerald-400/60 hover:text-white"
-									>
-										complete MP3 Album Archive
-									</a>
-									<!-- eslint-enable svelte/no-navigation-without-resolve -->
-									or individual songs below
-								{:else}
-									individual songs below
-								{/if}
-								under our
-								<a
-									href="https://creativecommons.org/licenses/by-sa/4.0/"
-									target="_blank"
-									rel="noopener noreferrer"
-									class="font-semibold text-blue-300 underline decoration-blue-400/60 hover:text-white"
-								>
-									Creative Commons BY-SA 4.0 License
-								</a>.
-							</p>
+							<p>{@html bannerCopy.albumFreeStreamingHtml(album.freeArchiveUrl)}</p>
 						</div>
 					{/if}
 				</div>
@@ -1023,7 +994,7 @@
 	</section>
 
 	<!-- Live Stage Transcript Section (when present in album.json) -->
-	{#if album.liveTranscript}
+	{#if localizedLiveTranscript}
 		<section
 			class="rounded-2xl border border-rose-500/40 bg-gradient-to-br from-rose-950/30 via-slate-900/90 to-slate-950 p-6 shadow-xl sm:p-8"
 		>
@@ -1031,29 +1002,29 @@
 				<span
 					class="inline-flex items-center gap-2 rounded-full border border-rose-500/50 bg-rose-950/80 px-3.5 py-1 text-xs font-bold tracking-wider text-rose-300 uppercase"
 				>
-					🎤 {album.liveTranscript.title}
+					🎤 {localizedLiveTranscript.title}
 				</span>
-				{#if album.liveTranscript.venue}
-					<span class="font-mono text-xs text-slate-400">{album.liveTranscript.venue}</span>
+				{#if localizedLiveTranscript.venue}
+					<span class="font-mono text-xs text-slate-400">{localizedLiveTranscript.venue}</span>
 				{/if}
 			</div>
 
-			{#if album.liveTranscript.paragraphs}
+			{#if localizedLiveTranscript.paragraphs?.length}
 				<div class="space-y-3 text-sm leading-relaxed text-slate-300 italic">
-					{#each album.liveTranscript.paragraphs as p, idx (idx)}
+					{#each localizedLiveTranscript.paragraphs as p, idx (idx)}
 						<p>{p}</p>
 					{/each}
 				</div>
 			{/if}
 
-			{#if album.liveTranscript.quote}
+			{#if localizedLiveTranscript.quote}
 				<blockquote
 					class="mt-5 rounded-xl border-l-4 border-amber-500 bg-slate-950/90 p-4 font-mono text-sm font-bold tracking-wide text-amber-300 shadow-inner sm:text-base"
 				>
-					"{album.liveTranscript.quote}"
-					{#if album.liveTranscript.attribution}
+					"{localizedLiveTranscript.quote}"
+					{#if localizedLiveTranscript.attribution}
 						<footer class="mt-2 text-xs font-normal text-slate-400">
-							— {album.liveTranscript.attribution}
+							— {localizedLiveTranscript.attribution}
 						</footer>
 					{/if}
 				</blockquote>
@@ -1062,7 +1033,7 @@
 	{/if}
 
 	<!-- Studio Archives & Production Lore Section (migrated from raggiesoft-hub) -->
-	{#if album.studioArchives && album.studioArchives.length > 0}
+	{#if localizedStudioArchives.length > 0}
 		<section class="space-y-4">
 			<div class="border-b border-slate-800/80 pb-3">
 				<h2 class="text-xl font-bold tracking-tight text-white uppercase sm:text-2xl">
@@ -1075,13 +1046,13 @@
 			</div>
 
 			<div
-				class="grid grid-cols-1 gap-4 {album.studioArchives.length === 1
+				class="grid grid-cols-1 gap-4 {localizedStudioArchives.length === 1
 					? 'md:grid-cols-1'
-					: album.studioArchives.length === 3
+					: localizedStudioArchives.length === 3
 						? 'lg:grid-cols-3'
 						: 'md:grid-cols-2'}"
 			>
-				{#each album.studioArchives as archive, aIdx (aIdx)}
+				{#each localizedStudioArchives as archive, aIdx (aIdx)}
 					<div
 						class="flex flex-col justify-between rounded-2xl border p-5 shadow-lg {archive.variant ===
 						'warning'
@@ -1144,13 +1115,11 @@
 				</h2>
 				<p class="text-xs text-slate-400 sm:text-sm">
 					{#if discs.length > 1}
-						<strong class="text-cyan-300"
-							>{discs.length} Digital Audio CDs (74-Min Red Book Standard)</strong
-						> •
+						<strong class="text-cyan-300">{musicI18n.t(`${discs.length}-Disc CD Set 💿`)}</strong> •
 					{/if}
-					{album.totalTracksCount} tracks{#if albumTotalSeconds > 0}
-						({albumTotalDurationFormatted} total runtime){/if} • {album.playableTrackCount} available
-					for 320 kbps / 128 kbps streaming &amp; CC BY-SA 4.0 downloads
+					<span>{musicI18n.t(`${album.totalTracksCount} Tracks`)}</span>{#if albumTotalSeconds > 0}
+						<span> ({albumTotalDurationFormatted})</span>{/if}
+					• <span>{musicI18n.t(`${album.playableTrackCount} Songs`)}</span> (CC BY-SA 4.0)
 				</p>
 			</div>
 
@@ -1185,8 +1154,8 @@
 							Featured Track Deep-Link • Disc {deepLinkedTrack.disc || 1}, Track {deepLinkedTrack.track}
 						</div>
 						<div class="text-sm font-bold text-white sm:text-base">
-							{deepLinkedTrack.title}{deepLinkedTrack.version
-								? ` (${deepLinkedTrack.version})`
+							{musicI18n.trackTitle(deepLinkedTrack)}{deepLinkedTrack.version
+								? ` (${musicI18n.trackVersion(deepLinkedTrack.version, deepLinkedTrack)})`
 								: ''}
 						</div>
 						<div class="mt-0.5 text-[11px] text-slate-300">
@@ -1253,7 +1222,7 @@
 								</span>
 								{#if disc.discName}
 									<span class="text-sm font-bold tracking-wide text-white sm:text-base">
-										{disc.discName}
+										{musicI18n.discName(disc.discName)}
 									</span>
 								{/if}
 							</div>
@@ -1335,15 +1304,20 @@
 														})}
 														class="transition-colors hover:text-blue-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 													>
-														{track.title}
+														{musicI18n.trackTitle(track)}
 													</a>
 												</h3>
+												{#if musicI18n.trackOriginalTitle(track)}
+													<span class="text-xs text-slate-400 italic">
+														({musicI18n.trackOriginalTitle(track)})
+													</span>
+												{/if}
 												{#if track.version}
 													<span
 														class="rounded border border-cyan-500/40 bg-cyan-950/60 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-cyan-200"
-														title="Version: {track.version}"
+														title={musicI18n.trackVersion(track.version, track)}
 													>
-														{track.version}
+														{musicI18n.trackVersion(track.version, track)}
 													</span>
 												{/if}
 												{#if track.legacyTier}
@@ -1361,7 +1335,7 @@
 																	? 'border-rose-600/50 bg-rose-950/70 text-rose-300'
 																	: 'border-slate-700 bg-slate-800/80 text-slate-300'}"
 													>
-														{track.legacyTier}
+														{musicI18n.c(track.legacyTier)}
 													</span>
 												{/if}
 												{#if !track.isPlayable}
@@ -1567,7 +1541,7 @@
 												</div>
 												<!-- eslint-disable svelte/no-at-html-tags -->
 												<div class="er-lore-prose text-sm">
-													{@html track.loreNoteHtml || formatStardustMarkdown(track.loreNote)}
+													{@html musicI18n.trackLoreHtml(track)}
 												</div>
 												<!-- eslint-enable svelte/no-at-html-tags -->
 											</div>
@@ -1635,15 +1609,16 @@
 																		<span
 																			class="rounded border border-purple-500/40 bg-purple-950/80 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-purple-200 uppercase"
 																		>
-																			{rel.releaseYear} • {rel.versionLabel}
+																			{rel.releaseYear} • {musicI18n.trackVersion(
+																				rel.versionLabel,
+																				rel.track
+																			)}
 																		</span>
 																		{#if rel.sharedMasterLabel}
 																			<span
 																				class="rounded border border-emerald-600/50 bg-emerald-950/70 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300"
-																				title="This album includes the exact same studio master recording ({rel
-																					.track.isrc})"
 																			>
-																				🔗 {rel.sharedMasterLabel}
+																				🔗 {musicI18n.c(rel.sharedMasterLabel)}
 																			</span>
 																		{/if}
 																		{#if !rel.track.isPlayable}
@@ -1658,7 +1633,7 @@
 																	<div
 																		class="mt-1 truncate text-xs font-bold text-white sm:text-sm"
 																	>
-																		{rel.track.title}
+																		{musicI18n.trackTitle(rel.track)}
 																	</div>
 
 																	<div class="truncate text-[11px] text-slate-300">
@@ -1725,14 +1700,23 @@
 
 										{#if track.lyrics}
 											<div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-												<div class="mb-2 text-xs font-bold tracking-wider text-slate-400 uppercase">
-													Official Lyrics
+												<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+													<span class="text-xs font-bold tracking-wider text-slate-400 uppercase">
+														Official Lyrics
+													</span>
+													{#if musicI18n.trackSungLanguageNotice(track)}
+														<span
+															class="rounded-full border border-blue-500/40 bg-blue-950/60 px-2.5 py-0.5 text-[10px] font-semibold text-blue-200"
+														>
+															{musicI18n.trackSungLanguageNotice(track)}
+														</span>
+													{/if}
 												</div>
 												<!-- eslint-disable svelte/no-at-html-tags -->
 												<div
 													class="er-lyrics-prose max-h-80 overflow-y-auto pr-2 font-sans text-sm"
 												>
-													{@html track.lyricsHtml || formatStardustMarkdown(track.lyrics)}
+													{@html musicI18n.trackLyricsHtml(track)}
 												</div>
 												<!-- eslint-enable svelte/no-at-html-tags -->
 											</div>
@@ -1781,8 +1765,8 @@
 								{adjacentReleases.previous.title}
 							</h3>
 							<p class="truncate text-xs text-slate-400">
-								{adjacentReleases.previous.totalTracksCount} tracks &bull; {adjacentReleases
-									.previous.genre}
+								{musicI18n.t(`${adjacentReleases.previous.totalTracksCount} Tracks`)} &bull;
+								{musicI18n.albumGenre(adjacentReleases.previous.genre)}
 							</p>
 						</div>
 					</a>
@@ -1808,7 +1792,8 @@
 								{adjacentReleases.next.title}
 							</h3>
 							<p class="truncate text-xs text-slate-400">
-								{adjacentReleases.next.totalTracksCount} tracks &bull; {adjacentReleases.next.genre}
+								{musicI18n.t(`${adjacentReleases.next.totalTracksCount} Tracks`)} &bull;
+								{musicI18n.albumGenre(adjacentReleases.next.genre)}
 							</p>
 						</div>
 						<img
@@ -1846,7 +1831,7 @@
 				</a>
 			</div>
 			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-				{#each connectedPlaylists as pl (pl.slug)}
+				{#each connectedPlaylists.map((p) => musicI18n.playlist(p)) as pl (pl.slug)}
 					<a
 						href={resolve('/playlists/[slug]', { slug: pl.slug })}
 						class="group rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition-all hover:border-indigo-500/60 hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
@@ -1907,7 +1892,8 @@
 								{rel.title}
 							</h3>
 							<p class="truncate text-[11px] text-slate-400">
-								{formatReleaseDate(rel.temporalCoverage, rel.year)} • {rel.tracks.length} tracks
+								{musicI18n.formatDate(rel.temporalCoverage, rel.year)} •
+								{musicI18n.t(`${rel.tracks.length} Tracks`)}
 							</p>
 						</div>
 					</a>
@@ -1961,7 +1947,7 @@
 							</h3>
 							<p class="truncate text-[11px] text-slate-300">{eraAlb.artist}</p>
 							<p class="truncate text-[11px] text-slate-500">
-								{eraAlb.year} • {eraAlb.tracks.length} tracks
+								{eraAlb.year} • {musicI18n.t(`${eraAlb.tracks.length} Tracks`)}
 							</p>
 						</div>
 					</a>
@@ -2024,10 +2010,12 @@
 		<ShareSection
 			title={album.title}
 			subtitle={album.artist}
-			description={album.description}
+			description={musicI18n.albumDescription(album)}
 			url={canonicalUrl}
 			socialPreview={album.socialPreview}
-			sharePrompt="Share this direct album link with friends, including full lyrics, story notes, and social preview artwork."
+			sharePrompt={musicI18n.t(
+				'Share this direct album link with friends, including full lyrics, story notes, and social preview artwork.'
+			)}
 		/>
 	</div>
 </div>

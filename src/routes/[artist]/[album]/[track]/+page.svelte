@@ -46,6 +46,8 @@
 		buildTrackSeoMeta,
 		resolveCanonicalComposition
 	} from '#lib/seo.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
+	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
 	import ShareSection from '#lib/components/ShareSection.svelte';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
@@ -62,6 +64,13 @@
 	let relatedSongs = $derived(data.relatedSongs || []);
 	let connectedPlaylists = $derived(data.connectedPlaylists || []);
 	let sameEraAlbums = $derived(data.sameEraAlbums || []);
+	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
+	let localizedTrackTitle = $derived.by(() => {
+		const base = musicI18n.trackTitle(track);
+		const ver = track?.version ? musicI18n.trackVersion(track.version, track) : '';
+		return ver && !base.toLowerCase().includes(ver.toLowerCase()) ? `${base} (${ver})` : base;
+	});
+	let localizedLoreLinks = $derived(musicI18n.albumLoreLinks(album));
 
 	// Build SEO meta tags, primary-composition deduplication info, and `MusicRecording` JSON-LD.
 	let seo = $derived(buildTrackSeoMeta(track, album));
@@ -224,6 +233,9 @@
 	// "Song in Listening Room" link!) immediately get interactive, clickable
 	// Sing-Along lyrics right on the page without hunting through menus!
 	let pageCues = $state(/** @type {Array<{ start: number, end: number, text: string }>} */ ([]));
+	let localizedPageVttCues = $state(
+		/** @type {Array<{ start: number, end: number, text: string }>} */ ([])
+	);
 	let lyricsViewMode = $state(/** @type {'synced' | 'sheet'} */ ('synced'));
 	let lyricsScrollContainer = $state(/** @type {HTMLElement | null} */ (null));
 
@@ -252,9 +264,42 @@
 		};
 	});
 
+	$effect(() => {
+		const locUrl = musicI18n.trackVttUrl(track);
+		const baseUrl = track?.vttUrl || '';
+		if (
+			typeof window === 'undefined' ||
+			!locUrl ||
+			locUrl === baseUrl ||
+			musicI18n.locale === 'en-us'
+		) {
+			localizedPageVttCues = [];
+			return;
+		}
+		let cancelled = false;
+		fetch(locUrl)
+			.then((res) => (res.ok ? res.text() : ''))
+			.then((txt) => {
+				if (!cancelled) {
+					localizedPageVttCues = txt ? player.parseVtt(txt) : [];
+				}
+			})
+			.catch(() => {
+				if (!cancelled) localizedPageVttCues = [];
+			});
+		return () => {
+			cancelled = true;
+		};
+	});
+
 	// Build the Apple Music-style synced lyric timeline (including `. .. ...` vocal-pause rows)
-	// and evaluate live playback progress whenever this track is active in `player`.
-	let pageTimeline = $derived(buildSyncedLyricTimeline(pageCues));
+	// and overlay Phase-2 translated karaoke cues when a non-`en-us` language is active!
+	let effectivePageCues = $derived(
+		localizedPageVttCues.length > 0
+			? localizedPageVttCues
+			: musicI18n.localizeCues(track, pageCues)
+	);
+	let pageTimeline = $derived(buildSyncedLyricTimeline(effectivePageCues));
 	let pageLyricState = $derived(
 		isActiveInPlayer
 			? resolveSyncedLyricState(pageTimeline, player.currentTime, player.isPlaying)
@@ -437,7 +482,7 @@
 			{album.title}
 		</a>
 		<span class="text-slate-600" aria-hidden="true">/</span>
-		<span class="font-semibold text-slate-200">{seo.displayTitle}</span>
+		<span class="font-semibold text-slate-200">{localizedTrackTitle}</span>
 	</nav>
 
 	<!-- =================================================================== -->
@@ -500,23 +545,23 @@
 						<span
 							class="rounded-md border border-blue-700/50 bg-blue-950/80 px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider text-blue-300 uppercase"
 						>
-							{positionSummary}
+							{musicI18n.t(positionSummary)}
 						</span>
 						<span
 							class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-200"
 						>
-							{track.duration}
+							{musicI18n.t(track.duration)}
 						</span>
 						<span
 							class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 text-xs font-semibold text-slate-300"
 						>
-							{album.genre}
+							{musicI18n.albumGenre(album.genre)}
 						</span>
 						{#if track.legacyTier}
 							<span
 								class="rounded-md border border-indigo-600/50 bg-indigo-950/70 px-2.5 py-0.5 text-xs font-bold tracking-wider text-indigo-300 uppercase"
 							>
-								{track.legacyTier}
+								{musicI18n.c(track.legacyTier)}
 							</span>
 						{/if}
 						{#if !track.isPlayable}
@@ -530,8 +575,13 @@
 
 					<!-- Single Primary H1 Song Title -->
 					<h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
-						{seo.displayTitle}
+						{localizedTrackTitle}
 					</h1>
+					{#if musicI18n.trackOriginalTitle(track)}
+						<p class="mt-1 text-xs font-medium text-slate-400 italic sm:text-sm">
+							{musicI18n.trackOriginalTitle(track)}
+						</p>
+					{/if}
 
 					<!-- Artist & Parent Album Links -->
 					<div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm sm:text-base">
@@ -553,7 +603,6 @@
 						</a>
 						<span class="text-slate-600" aria-hidden="true">&bull;</span>
 						<span class="text-slate-300">
-							From the {album.albumTypeLabel?.toLowerCase() || 'album'}
 							<a
 								href={resolve('/[artist]/[album]', {
 									artist: album.artistSlug,
@@ -564,7 +613,7 @@
 								{album.title}
 							</a>
 							{#if track.discName}
-								<span class="text-slate-400">({track.discName})</span>
+								<span class="text-slate-400">({musicI18n.discName(track.discName)})</span>
 							{/if}
 						</span>
 					</div>
@@ -581,7 +630,7 @@
 						<div>
 							<dt class="font-bold tracking-wider text-amber-300 uppercase">Narrative Release</dt>
 							<dd class="mt-0.5 font-mono text-sm font-semibold text-white">
-								{formatReleaseDate(album.temporalCoverage, album.year)}
+								{musicI18n.formatDate(album.temporalCoverage, album.year)}
 							</dd>
 							<dd class="text-[11px] text-slate-400">In-universe story era</dd>
 						</div>
@@ -591,7 +640,7 @@
 							</dt>
 							{#if seo.isIndexableRecording}
 								<dd class="mt-0.5 font-mono text-sm font-semibold text-white">
-									{formatReleaseDate(seo.releaseDate)}
+									{musicI18n.formatDate(seo.releaseDate)}
 								</dd>
 								<dd class="text-[11px] text-slate-400">
 									Sound recording: &#8471; 2026 Engine Room Records
@@ -610,10 +659,10 @@
 								Credits &amp; Registry
 							</dt>
 							<dd class="mt-0.5 text-slate-200">
-								Created by <strong class="text-white">Michael P. Ragsdale</strong>
+								<strong class="text-white">Michael P. Ragsdale</strong>
 							</dd>
 							<dd class="mt-0.5 text-[11px] text-slate-400">
-								Label: Engine Room Records
+								Engine Room Records
 								{#if track.isrc}
 									&bull;
 									<!-- eslint-disable svelte/no-navigation-without-resolve -->
@@ -633,11 +682,13 @@
 						</div>
 					</dl>
 
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p class="mt-3 text-xs leading-relaxed text-slate-400">
-						<strong class="text-slate-200">Dual Chronology Note:</strong>
-						{album.artist} is a fictional band within the RaggieSoft story universe ({album.year} narrative
-						setting). This commercial sound recording and its lyrics were produced and published in the
-						real world in {seo.releaseDate.slice(0, 4)} by Michael P. Ragsdale under Engine Room Records.
+						{@html bannerCopy.songDualChronologyHtml(
+							album.artist,
+							album.year,
+							seo.releaseDate.slice(0, 4)
+						)}
 					</p>
 				</div>
 
@@ -801,7 +852,9 @@
 					&larr; Previous Song (Track {prevTrack.track})
 				</span>
 				<span class="mt-1 truncate text-sm font-bold text-white group-hover:text-blue-400">
-					{prevTrack.title}{prevTrack.version ? ` (${prevTrack.version})` : ''}
+					{musicI18n.trackTitle(prevTrack)}{prevTrack.version
+						? ` (${musicI18n.trackVersion(prevTrack.version, prevTrack)})`
+						: ''}
 				</span>
 			</a>
 		{:else}
@@ -820,7 +873,7 @@
 				Full Album Tracklist
 			</span>
 			<span class="mt-1 truncate text-sm font-bold text-white">
-				{album.title} ({album.totalTracksCount} Songs)
+				{album.title} ({musicI18n.t(`${album.totalTracksCount} Songs`)})
 			</span>
 		</a>
 
@@ -837,7 +890,9 @@
 					Next Song (Track {nextTrack.track}) &rarr;
 				</span>
 				<span class="mt-1 truncate text-sm font-bold text-white group-hover:text-blue-400">
-					{nextTrack.title}{nextTrack.version ? ` (${nextTrack.version})` : ''}
+					{musicI18n.trackTitle(nextTrack)}{nextTrack.version
+						? ` (${musicI18n.trackVersion(nextTrack.version, nextTrack)})`
+						: ''}
 				</span>
 			</a>
 		{:else}
@@ -916,7 +971,7 @@
 						<div class="relative aspect-video w-full overflow-hidden bg-slate-950">
 							<img
 								src={scene.poster || scene.src}
-								alt={scene.alt}
+								alt={musicI18n.sceneAlt(scene)}
 								width="640"
 								height="360"
 								loading="lazy"
@@ -933,11 +988,11 @@
 							<div>
 								{#if scene.kicker}
 									<div class="text-[11px] font-bold tracking-wider text-rose-300 uppercase">
-										{scene.kicker}
+										{musicI18n.sceneKicker(scene)}
 									</div>
 								{/if}
 								<p class="mt-1.5 line-clamp-3 text-xs leading-relaxed text-slate-300">
-									{scene.caption}
+									{musicI18n.sceneCaption(scene)}
 								</p>
 							</div>
 							<div class="mt-3 text-xs font-bold text-rose-300 group-hover:text-white">
@@ -963,38 +1018,32 @@
 				{#if track.loreNote}
 					<!-- eslint-disable svelte/no-at-html-tags -->
 					<div class="er-lore-prose mt-3 text-sm leading-relaxed text-slate-200">
-						{@html track.loreNoteHtml || formatStardustMarkdown(track.loreNote)}
+						{@html musicI18n.trackLoreHtml(track)}
 					</div>
 					<!-- eslint-enable svelte/no-at-html-tags -->
 				{:else}
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p class="mt-3 text-sm leading-relaxed text-slate-300">
-						<strong>{seo.displayTitle}</strong> appears as {positionSummary.toLowerCase()} on
-						<a
-							href={resolve('/[artist]/[album]', {
-								artist: album.artistSlug,
-								album: album.slug
-							})}
-							class="font-semibold text-blue-300 underline hover:text-white"
-						>
-							{album.title}
-						</a>
-						({formatReleaseDate(album.temporalCoverage, album.year)} narrative era) by
-						<a
-							href={resolve('/[artist]', { artist: album.artistSlug })}
-							class="font-semibold text-blue-300 underline hover:text-white"
-						>
-							{album.artist}
-						</a>. {album.description}
+						{@html bannerCopy.songStoryFallbackHtml(
+							localizedTrackTitle,
+							musicI18n.t(positionSummary).toLowerCase(),
+							resolve('/[artist]/[album]', { artist: album.artistSlug, album: album.slug }),
+							album.title,
+							musicI18n.formatDate(album.temporalCoverage, album.year),
+							resolve('/[artist]', { artist: album.artistSlug }),
+							album.artist,
+							musicI18n.albumDescription(album)
+						)}
 					</p>
 				{/if}
 
-				{#if album.loreLinks && album.loreLinks.length > 0}
+				{#if localizedLoreLinks.length > 0}
 					<div class="mt-5 border-t border-indigo-500/20 pt-4">
 						<h3 class="text-xs font-bold tracking-wider text-indigo-300 uppercase">
 							Connected Books &amp; Lore Archives
 						</h3>
 						<div class="mt-2.5 flex flex-wrap gap-2">
-							{#each album.loreLinks as loreLink (loreLink.url)}
+							{#each localizedLoreLinks as loreLink (loreLink.url)}
 								<!-- eslint-disable svelte/no-navigation-without-resolve -->
 								<a
 									href={loreLink.url}
@@ -1031,7 +1080,7 @@
 						Featured in Story Playlists
 					</h2>
 					<div class="mt-3 space-y-3">
-						{#each connectedPlaylists as pl (pl.slug)}
+						{#each connectedPlaylists.map((p) => musicI18n.playlist(p)) as pl (pl.slug)}
 							<a
 								href={resolve('/playlists/[slug]', { slug: pl.slug })}
 								class="block rounded-xl border border-slate-800 bg-slate-900/80 p-3.5 transition-colors hover:border-emerald-500/50 hover:bg-slate-900"
@@ -1057,14 +1106,23 @@
 					class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4"
 				>
 					<div>
-						<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-							Official Lyrics
-						</h2>
+						<div class="flex flex-wrap items-center gap-2">
+							<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+								Official Lyrics
+							</h2>
+							{#if musicI18n.trackSungLanguageNotice(track)}
+								<span
+									class="rounded-full border border-blue-500/40 bg-blue-950/60 px-2.5 py-0.5 text-[10px] font-semibold text-blue-200"
+								>
+									{musicI18n.trackSungLanguageNotice(track)}
+								</span>
+							{/if}
+						</div>
 						<p class="mt-0.5 text-xs text-slate-400">
 							Written by Michael P. Ragsdale &bull; Licensed under CC BY-SA 4.0
 						</p>
 					</div>
-					{#if pageCues.length > 0}
+					{#if effectivePageCues.length > 0}
 						<div class="flex flex-wrap items-center gap-2">
 							<div
 								class="inline-flex rounded-xl border border-slate-700/90 bg-slate-950/90 p-1"
@@ -1166,9 +1224,9 @@
 						>
 							<div class="mb-1 flex items-center justify-between text-[11px] text-slate-400">
 								<span class="font-bold tracking-wider text-emerald-400 uppercase">
-									3-Line Sing-Along Focus
+									{musicI18n.t('3-Line Sing-Along Focus')}
 								</span>
-								<span>Click any line to sing along from that moment</span>
+								<span>{musicI18n.t('Click any line to sing along from that moment')}</span>
 							</div>
 							<div class="space-y-1">
 								<div class="truncate text-xs text-slate-400/75">
@@ -1194,13 +1252,15 @@
 									{:else if currItem}
 										&#9834; {currItem.text.replace(/\s+/g, ' ')}
 									{:else}
-										<span class="italic"
-											>&#9834; Press Play or click any line below to start singing along</span
-										>
+										<span class="italic">
+											{musicI18n.t('♪ Press Play or click any line below to start singing along')}
+										</span>
 									{/if}
 								</div>
 								<div class="truncate text-xs text-emerald-200/80 italic">
-									{nextLyricItem ? `Next: ${nextLyricItem.text.replace(/\s+/g, ' ')}` : '—'}
+									{nextLyricItem
+										? musicI18n.t(`Next: ${nextLyricItem.text.replace(/\s+/g, ' ')}`)
+										: '—'}
 								</div>
 							</div>
 						</div>
@@ -1269,31 +1329,29 @@
 					<div
 						class="er-lyrics-prose mt-5 font-sans text-sm leading-relaxed text-slate-200 sm:text-base"
 					>
-						{@html track.lyricsHtml || formatStardustMarkdown(track.lyrics)}
+						{@html musicI18n.trackLyricsHtml(track)}
 					</div>
 					<!-- eslint-enable svelte/no-at-html-tags -->
 				{:else}
 					<p class="mt-5 text-sm leading-relaxed text-slate-400">
 						{#if track.duration === 'In Studio' || (!track.isPlayable && !track.isrc)}
-							Studio recording for <strong>{seo.displayTitle}</strong> is currently in production at
-							Engine Room Records.
+							{musicI18n.t('Audio Master Currently in Studio Production')} —
+							<strong>{localizedTrackTitle}</strong>.
 							{#if compositionMeta.composition && !compositionMeta.isPrimaryCompositionPage && compositionMeta.composition.isPlayable}
-								Listen to the free sample and read the official lyrics on the
 								<a
 									href={resolve('/[artist]/[album]/[track]', {
 										artist: compositionMeta.composition.artistSlug,
 										album: compositionMeta.composition.albumSlug,
 										track: compositionMeta.composition.trackSlug
 									})}
-									class="font-semibold text-blue-300 underline hover:text-white"
+									class="ml-1 font-semibold text-blue-300 underline hover:text-white"
 								>
 									{compositionMeta.composition.albumTitle} ({compositionMeta.composition.albumYear})
-									studio release &rarr;
+									&rarr;
 								</a>
 							{/if}
 						{:else}
-							Instrumental recording or lyrics transcript pending publication for
-							<strong>{seo.displayTitle}</strong>.
+							{musicI18n.t('No lyrics manifest filed for this recording. Enjoy the music!')}
 						{/if}
 					</p>
 				{/if}
@@ -1350,13 +1408,13 @@
 									<span
 										class="rounded border border-purple-500/40 bg-purple-950/80 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-purple-200 uppercase"
 									>
-										{rel.releaseYear} &bull; {rel.versionLabel}
+										{rel.releaseYear} &bull; {musicI18n.trackVersion(rel.versionLabel, rel.track)}
 									</span>
 									{#if rel.sharedMasterLabel}
 										<span
 											class="rounded border border-emerald-600/50 bg-emerald-950/70 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300"
 										>
-											{rel.sharedMasterLabel}
+											{musicI18n.c(rel.sharedMasterLabel)}
 										</span>
 									{/if}
 								</div>
@@ -1370,10 +1428,10 @@
 											})}
 											class="hover:text-blue-400 hover:underline"
 										>
-											{rel.track.title}
+											{musicI18n.trackTitle(rel.track)}
 										</a>
 									{:else}
-										{rel.track.title}
+										{musicI18n.trackTitle(rel.track)}
 									{/if}
 								</div>
 								<div class="truncate text-xs text-slate-400">
@@ -1481,16 +1539,20 @@
 	<!-- Share Song Section -->
 	<div id="share-song-section" class="pt-4">
 		<ShareSection
-			title={seo.displayTitle}
+			title={localizedTrackTitle}
 			subtitle="{album.artist} — {album.title}"
-			description={seo.description}
+			description={track.loreNote
+				? musicI18n.trackLoreText(track)
+				: musicI18n.albumDescription(album)}
 			url={seo.canonicalUrl}
 			stageUrl={track.isPlayable ? seo.stageUrl : ''}
 			socialPreview={seo.socialPreview}
 			hasStoryCinema={stageMediaCues.length > 0}
 			sceneCount={stageMediaCues.length}
 			defaultUseStage={stageMediaCues.length > 0}
-			sharePrompt="Share this song's page or send a Direct Stage View link that opens straight into the full-screen Story Cinema slideshow & sing-along lyrics."
+			sharePrompt={musicI18n.t(
+				"Share this song's page or send a Direct Stage View link that opens straight into the full-screen Story Cinema slideshow & sing-along lyrics."
+			)}
 		/>
 	</div>
 </article>

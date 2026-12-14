@@ -38,10 +38,14 @@
 		resolvePlaylistTracks,
 		computePlaylistDuration
 	} from '#lib/playlists.svelte.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
+	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
 
 	// Catalog & official story playlists (recomputed reactively if `currentCatalog` updates).
 	let currentCatalog = $state(allAlbums);
-	let officialPlaylists = $derived(getAllCuratedPlaylists(currentCatalog));
+	let rawOfficialPlaylists = $derived(getAllCuratedPlaylists(currentCatalog));
+	let officialPlaylists = $derived(rawOfficialPlaylists.map((pl) => musicI18n.playlist(pl)));
+	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 
 	// Custom playlist creation & editing `$state` variables bound to form inputs and buttons.
 	let newTitle = $state('');
@@ -75,6 +79,7 @@
 			.filter(
 				(t) =>
 					t.title.toLowerCase().includes(q) ||
+					musicI18n.trackTitle(t).toLowerCase().includes(q) ||
 					t.artist.toLowerCase().includes(q) ||
 					t.album.toLowerCase().includes(q)
 			)
@@ -242,12 +247,9 @@
 				Playlists &amp; Story Suites
 			</h1>
 
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 			<p class="text-base leading-relaxed text-slate-300 sm:text-lg">
-				Experience curated multi-album narrative arcs—starting with The Stardust Engine's five-song
-				twin saga, <strong class="text-white"
-					>Before the Distance: The Story of John &amp; Erin</strong
-				>—or craft and share your own custom playlists from anywhere in the Engine Room Records
-				catalog.
+				{@html bannerCopy.playlistsHeroHtml}
 			</p>
 		</div>
 	</section>
@@ -257,7 +259,7 @@
 			class="rounded-2xl border border-emerald-500/40 bg-emerald-950/50 px-5 py-4 text-sm font-semibold text-emerald-200 shadow-lg"
 			role="status"
 		>
-			✓ {importNotice}
+			✓ {musicI18n.t(importNotice)}
 		</div>
 	{/if}
 
@@ -344,7 +346,7 @@
 								<span
 									class="rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300"
 								>
-									{playlist.badge}
+									{musicI18n.c(playlist.badge)}
 								</span>
 								<span class="text-xs font-semibold text-slate-400">
 									{playlist.tracks.length} Tracks &bull; {playlist.formattedDuration}
@@ -361,7 +363,7 @@
 									</a>
 								</h3>
 								<p class="mt-1 text-sm font-semibold text-blue-400">
-									{playlist.subtitle} &bull; Curated by {playlist.curator}
+									{playlist.subtitle} &bull; {musicI18n.t(`Curated by ${playlist.curator}`)}
 								</p>
 							</div>
 
@@ -454,7 +456,7 @@
 													<span
 														class="rounded bg-blue-500/15 px-2 py-0.5 text-[11px] font-bold text-blue-300"
 													>
-														{track.actLabel}
+														{musicI18n.c(track.actLabel)}
 													</span>
 													<a
 														href={resolve('/[artist]/[album]', {
@@ -475,12 +477,12 @@
 														})}
 														class="transition-colors hover:text-blue-400 hover:underline"
 													>
-														{idx + 1}. {track.title}
+														{idx + 1}. {musicI18n.trackTitle(track)}
 													</a>
 												</p>
 												{#if track.storySummary}
 													<p class="mt-1 text-xs leading-relaxed text-slate-400">
-														{track.storySummary}
+														{musicI18n.c(track.storySummary)}
 													</p>
 												{/if}
 											</div>
@@ -737,7 +739,7 @@
 											/>
 											<div class="min-w-0">
 												<p class="truncate text-sm font-bold text-white">
-													{idx + 1}. {track.title}
+													{idx + 1}. {musicI18n.trackTitle(track)}
 												</p>
 												<p class="truncate text-xs text-slate-400">
 													{track.artist} &bull; {track.album}
@@ -824,7 +826,9 @@
 												class="h-8 w-8 shrink-0 rounded object-cover"
 											/>
 											<div class="min-w-0">
-												<p class="truncate text-xs font-bold text-white">{item.title}</p>
+												<p class="truncate text-xs font-bold text-white">
+													{musicI18n.trackTitle(item)}
+												</p>
 												<p class="truncate text-[11px] text-slate-400">
 													{item.artist} &bull; {item.album} ({item.duration})
 												</p>

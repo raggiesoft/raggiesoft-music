@@ -67,6 +67,7 @@
 	import { player } from '#lib/player.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
 	import { MUSIC_LOCALE_OPTIONS, musicI18n } from '#lib/i18n.svelte.js';
+	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
 
 	// Persistent UI components rendered once at the bottom of the root layout.
 	import Player from '#lib/components/Player.svelte';
@@ -159,7 +160,7 @@
 		if (typeof window === 'undefined') return;
 		const wv = /** @type {any} */ (window).chrome?.webview;
 		if (!wv || typeof wv.postMessage !== 'function') return;
-		const songTitle = player.currentTrack?.title || '';
+		const songTitle = musicI18n.trackTitle(player.currentTrack) || '';
 		const songArtist = player.currentTrack?.artist || '';
 		const subTitle = songTitle && songArtist ? `${songTitle} — ${songArtist}` : songTitle;
 		try {
@@ -191,15 +192,18 @@
 		return `${baseUrl}?${params.toString()}`;
 	});
 
+	// Localized Global Dual Timelines Banner & Footer Copy (reactive on 1-click language switch)
+	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
+
 	// Human-readable link text matching the deep-linked DSP Verification URL above.
 	let dspVerificationLabel = $derived.by(() => {
 		if (activeArtistName && activeAlbumTitle) {
-			return `DSP Verification (${activeArtistName} — ${activeAlbumTitle}) ↗`;
+			return bannerCopy.dspVerifyArtistAlbum(activeArtistName, activeAlbumTitle);
 		}
 		if (activeArtistName) {
-			return `DSP Verification (${activeArtistName}) ↗`;
+			return bannerCopy.dspVerifyArtist(activeArtistName);
 		}
-		return 'DSP Verification & Official Catalog Registry ↗';
+		return bannerCopy.dspVerifyAll;
 	});
 
 	afterNavigate(() => {
@@ -1349,7 +1353,7 @@
 		>
 			<div class="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between">
 				<p class="font-extrabold tracking-wide text-amber-300 uppercase">
-					⏱️ Dual Timelines Disclaimer (In-Universe Lore Era vs. 2026 Real-World Release)
+					{bannerCopy.dualHeader}
 				</p>
 				<div class="flex flex-wrap items-center gap-3 text-[11px] font-bold">
 					<a
@@ -1368,62 +1372,31 @@
 							rel="noopener noreferrer"
 							class="text-amber-300 underline hover:text-white"
 						>
-							Official Catalog Registry ↗
+							{bannerCopy.officialRegistry}
 						</a>
 					{/if}
 					<span class="text-amber-500/60" aria-hidden="true">&bull;</span>
 					<a href={resolve('/behind-the-scenes')} class="text-amber-300 underline hover:text-white">
-						Behind the Scenes &rarr;
+						{bannerCopy.behindTheScenesLink}
 					</a>
 				</div>
 			</div>
+			<!-- eslint-disable svelte/no-at-html-tags -->
 			<p class="mt-1 text-amber-100/95">
 				{#if activeArtistName && activeAlbumTitle}
-					<strong>{activeArtistName}</strong> and the historical release date for
-					<em>{activeAlbumTitle}</em>
-					({activeLoreDate}) represent <strong>in-universe story dates</strong> within the fictional
-					RaggieSoft literary universe. In the real world,
-					<strong
-						>100% of all sound recordings, lyrics, and arrangements on this release are original {activeRealDate}
-						studio creations</strong
-					>
-					written, produced, and owned by <strong>Michael P. Ragsdale</strong> under his real-world
-					creative imprint <strong>Engine Room Records</strong> (<a
-						href="https://engineroom-records.com/"
-						class="text-amber-300 underline hover:text-white">engineroom-records.com</a
-					>
-					&bull; DSP Operations Contact: <code>dsp.operations@engineroom-records.com</code>).
+					{@html bannerCopy.dualBodyAlbumHtml(
+						activeArtistName,
+						activeAlbumTitle,
+						musicI18n.formatDate(activeLoreDate),
+						musicI18n.formatDate(activeRealDate)
+					)}
 				{:else if activeArtistName}
-					<strong>{activeArtistName}</strong> and all historical release dates across their
-					discography represent <strong>in-universe story dates</strong> within the fictional
-					RaggieSoft literary universe. In the real world,
-					<strong
-						>100% of all sound recordings, lyrics, and arrangements are original 2026 studio
-						creations</strong
-					>
-					written, produced, and owned by <strong>Michael P. Ragsdale</strong> under his real-world
-					creative imprint <strong>Engine Room Records</strong> (<a
-						href="https://engineroom-records.com/"
-						class="text-amber-300 underline hover:text-white">engineroom-records.com</a
-					>
-					&bull; DSP Operations Contact: <code>dsp.operations@engineroom-records.com</code>).
+					{@html bannerCopy.dualBodyArtistHtml(activeArtistName)}
 				{:else}
-					All bands and historical release dates across this catalog (spanning <strong
-						>1976–2016</strong
-					>) represent <strong>in-universe story dates</strong> within the fictional RaggieSoft
-					literary universe. In the real world,
-					<strong
-						>100% of all sound recordings, lyrics, and arrangements are original 2026 studio
-						creations</strong
-					>
-					written, produced, and owned by <strong>Michael P. Ragsdale</strong> under his real-world
-					creative imprint <strong>Engine Room Records</strong> (<a
-						href="https://engineroom-records.com/"
-						class="text-amber-300 underline hover:text-white">engineroom-records.com</a
-					>
-					&bull; DSP Operations Contact: <code>dsp.operations@engineroom-records.com</code>).
+					{@html bannerCopy.dualBodyCatalogHtml}
 				{/if}
 			</p>
+			<!-- eslint-enable svelte/no-at-html-tags -->
 		</aside>
 
 		<!--
@@ -1447,42 +1420,37 @@
 		<div class="mx-auto flex max-w-7xl flex-col justify-between gap-6 lg:flex-row lg:items-center">
 			<div class="space-y-1.5">
 				<div class="flex flex-wrap items-center gap-2 font-bold text-slate-200">
-					<span>The Listening Room</span>
+					<span>{musicI18n.t('The Listening Room')}</span>
 					<span class="text-slate-600">&bull;</span>
 					<span class="text-blue-400">Engine Room Records</span>
 					<span class="text-slate-600">&bull;</span>
-					<span>A Division of RaggieSoft Media</span>
+					<span>{bannerCopy.footerDivision}</span>
 				</div>
 				<p class="leading-relaxed text-slate-400">
-					<strong>Code:</strong>
+					<strong>{bannerCopy.footerCodeLabel}</strong>
 					<a href={resolve('/terms')} class="text-slate-300 underline hover:text-white"
-						>MIT License</a
+						>{musicI18n.t('MIT License')}</a
 					>
 					&bull;
-					<strong>Creative Content &amp; Music:</strong>
+					<strong>{bannerCopy.footerContentLabel}</strong>
 					<a
 						href="https://creativecommons.org/licenses/by-sa/4.0/"
 						target="_blank"
 						rel="noopener noreferrer"
 						class="text-slate-300 underline hover:text-white">CC BY-SA 4.0</a
 					>
-					(or applicable DSP License, or
+					{bannerCopy.footerOrDsp}
 					<a
 						href="https://raggiesoft.com/raggiesoft-media/licensing/commercial"
 						target="_blank"
 						rel="noopener noreferrer"
 						class="text-blue-400 underline hover:text-blue-300"
-						>Commercial License cleared by Michael Ragsdale / RaggieSoft Media ↗</a
+						>{bannerCopy.footerCommercialLink}</a
 					>)
 				</p>
 				<p class="leading-relaxed text-slate-400">
-					<strong class="text-slate-300">Fictitious Disclaimer:</strong> All bands, characters, universities
-					(including Commonwealth Polytechnic Institute / CPI, The Forgers, The Ironheads, The Crucible,
-					Virginia Dominion University / VDU, Piedmont Virginia University / PVU, and Monongahela State
-					University / MSU), corporations (including OmniCorp, Apex Records, Prairie Coachworks, and Sainte-Claire),
-					transit agencies (Blue Ridge Transit), legal contracts, and historical events depicted on this
-					site are works of fiction. Any resemblance to actual persons, living or dead, businesses, institutions,
-					or events is purely coincidental.
+					<strong class="text-slate-300">{bannerCopy.footerFictionLabel}</strong>
+					{bannerCopy.footerFictionBody}
 				</p>
 			</div>
 
@@ -1590,7 +1558,7 @@
 		role="status"
 		aria-live="polite"
 	>
-		✓ {shareManager.toastMessage}
+		✓ {musicI18n.t(shareManager.toastMessage)}
 	</div>
 {/if}
 

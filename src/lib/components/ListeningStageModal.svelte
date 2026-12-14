@@ -100,8 +100,10 @@
 		tick().then(() => {
 			try {
 				if (mode === 'push') {
+					// eslint-disable-next-line svelte/no-navigation-without-resolve
 					pushState(targetUrl, page.state);
 				} else {
+					// eslint-disable-next-line svelte/no-navigation-without-resolve
 					replaceState(targetUrl, page.state);
 				}
 			} catch {
@@ -280,6 +282,47 @@
 		hasStoryCinema && (visualMode === 'theater' || visualMode === 'cinema')
 	);
 	let isCinemaFocusMode = $derived(hasStoryCinema && visualMode === 'theater');
+
+	/**
+	 * Alternating default camera movements used when a Story Cinema cue does not specify
+	 * an explicit `slide.motion` preset—ensuring consecutive scenes naturally vary their
+	 * camera direction instead of drifting along the exact same vector every time.
+	 */
+	const FALLBACK_STAGE_MOTION_CYCLE = [
+		'push-in',
+		'pan-right',
+		'pull-out',
+		'pan-left',
+		'float',
+		'drift-up-right'
+	];
+
+	/**
+	 * Maps a Story Cinema cue's optional `motion` field (such as `'climb'` during rocket
+	 * liftoff, `'float'` in zero gravity, or `'descend'` on planetary re-entry) to its
+	 * GPU-accelerated CSS `@keyframes` class defined at the bottom of this component.
+	 *
+	 * @param {Record<string, any> | null | undefined} slide
+	 * @param {number} sIdx
+	 * @returns {string}
+	 */
+	function resolveSlideMotionClass(slide, sIdx) {
+		const raw = String(slide?.motion || '')
+			.trim()
+			.toLowerCase();
+		const preset =
+			raw === 'push-in' ||
+			raw === 'pull-out' ||
+			raw === 'climb' ||
+			raw === 'descend' ||
+			raw === 'float' ||
+			raw === 'pan-left' ||
+			raw === 'pan-right' ||
+			raw === 'drift-up-right'
+				? raw
+				: FALLBACK_STAGE_MOTION_CYCLE[sIdx % FALLBACK_STAGE_MOTION_CYCLE.length];
+		return `er-stage-motion-${preset}`;
+	}
 
 	// Keep the active timestamp pill centered in the horizontal scene strip during 15+ scene showcases
 	$effect(() => {
@@ -726,9 +769,10 @@
 										class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none {isSlideVisible
 											? 'z-[2] opacity-100'
 											: 'pointer-events-none z-[1] opacity-0'} {isSlideVisible &&
-										!prefersReducedMotion &&
-										player.isPlaying
-											? 'er-stage-kenburns'
+										!prefersReducedMotion
+											? resolveSlideMotionClass(slide, sIdx)
+											: ''} {isSlideVisible && !prefersReducedMotion && !player.isPlaying
+											? 'er-stage-motion-paused'
 											: ''}"
 									/>
 								{/if}
@@ -1212,16 +1256,139 @@
 {/if}
 
 <style>
-	/* Gentle theater-style slow pan/zoom across Story Cinema still plates (disabled when paused or under OS Reduce Motion) */
-	@keyframes erStageKenBurns {
+	/* ============================================================================
+	 * SCENE-AWARE KEN BURNS CAMERA MOTION ENGINE (GPU `transform: scale + translate3d`)
+	 * ============================================================================
+	 * Plain-English CSS Animation Guide:
+	 *   - Why animate `transform` (`scale` + `translate3d`) instead of `top`/`left`/`width`?
+	 *     Animating `top`, `left`, or `width` forces the browser to recalculate layout on
+	 *     every frame. `transform: scale(...) translate3d(...)` runs directly on the GPU
+	 *     compositor at 60/120 fps with zero layout thrashing!
+	 *   - Why use `.er-stage-motion-paused { animation-play-state: paused; }` when paused?
+	 *     Instead of stripping the animation class on Pause (which would abruptly snap the
+	 *     image back to `scale(1)`), `animation-play-state: paused` freezes the camera
+	 *     smoothly on its exact current frame and resumes seamlessly when Play is pressed!
+	 *   - Accessibility: When OS `prefers-reduced-motion: reduce` is enabled, Svelte omits
+	 *     these classes completely so still images remain 100% stationary.
+	 * ============================================================================ */
+
+	/* 1. `push-in`: Steady theatrical dolly-in toward the scene's focal point */
+	@keyframes erStageMotionPushIn {
 		0% {
 			transform: scale(1) translate3d(0, 0, 0);
 		}
 		100% {
-			transform: scale(1.055) translate3d(-0.8%, -0.6%, 0);
+			transform: scale(1.07) translate3d(-0.6%, -0.5%, 0);
 		}
 	}
-	.er-stage-kenburns {
-		animation: erStageKenBurns 18s ease-in-out infinite alternate;
+
+	/* 2. `pull-out`: Wide reveal pullback expanding the cosmic or stadium horizon */
+	@keyframes erStageMotionPullOut {
+		0% {
+			transform: scale(1.075) translate3d(0.5%, -0.4%, 0);
+		}
+		100% {
+			transform: scale(1.005) translate3d(0, 0, 0);
+		}
+	}
+
+	/* 3. `climb`: Vertical rocket-ascent camera climb (Ignition & orbital liftoff) */
+	@keyframes erStageMotionClimb {
+		0% {
+			transform: scale(1.075) translate3d(0, 2.2%, 0);
+		}
+		100% {
+			transform: scale(1.02) translate3d(0, -2.1%, 0);
+		}
+	}
+
+	/* 4. `descend`: Atmospheric entry & planetary glide downward (Re-entry & landing) */
+	@keyframes erStageMotionDescend {
+		0% {
+			transform: scale(1.02) translate3d(0, -2.1%, 0);
+		}
+		100% {
+			transform: scale(1.075) translate3d(0, 2.1%, 0);
+		}
+	}
+
+	/* 5. `float`: Weightless `0.00G` orbital sway (Sanctuary Zero-G & deep-space solos) */
+	@keyframes erStageMotionFloat {
+		0% {
+			transform: scale(1.045) translate3d(-1.3%, 0.8%, 0);
+		}
+		50% {
+			transform: scale(1.065) translate3d(0.7%, -0.9%, 0);
+		}
+		100% {
+			transform: scale(1.045) translate3d(1.3%, 0.5%, 0);
+		}
+	}
+
+	/* 6. `pan-left`: Smooth widescreen lateral pan right-to-left across the frame */
+	@keyframes erStageMotionPanLeft {
+		0% {
+			transform: scale(1.07) translate3d(1.9%, -0.3%, 0);
+		}
+		100% {
+			transform: scale(1.07) translate3d(-1.9%, 0.3%, 0);
+		}
+	}
+
+	/* 7. `pan-right`: Smooth widescreen lateral pan left-to-right across the frame */
+	@keyframes erStageMotionPanRight {
+		0% {
+			transform: scale(1.07) translate3d(-1.9%, 0.3%, 0);
+		}
+		100% {
+			transform: scale(1.07) translate3d(1.9%, -0.3%, 0);
+		}
+	}
+
+	/* 8. `drift-up-right`: Sweeping diagonal starfield & nebula glide */
+	@keyframes erStageMotionDriftUpRight {
+		0% {
+			transform: scale(1.02) translate3d(-1.5%, 1.4%, 0);
+		}
+		100% {
+			transform: scale(1.075) translate3d(1.5%, -1.4%, 0);
+		}
+	}
+
+	.er-stage-motion-push-in {
+		animation: erStageMotionPushIn 18s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-motion-pull-out {
+		animation: erStageMotionPullOut 18s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-motion-climb {
+		animation: erStageMotionClimb 16s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-motion-descend {
+		animation: erStageMotionDescend 17s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-motion-float {
+		animation: erStageMotionFloat 22s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-motion-pan-left {
+		animation: erStageMotionPanLeft 19s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-motion-pan-right {
+		animation: erStageMotionPanRight 19s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-motion-drift-up-right {
+		animation: erStageMotionDriftUpRight 18s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+
+	.er-stage-motion-paused {
+		animation-play-state: paused;
 	}
 </style>

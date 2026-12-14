@@ -49,6 +49,8 @@
 	import { player } from '#lib/player.svelte.js';
 	import { allAlbums, buildRadioBroadcast, hasAnyDsp } from '#lib/data/musicData.js';
 	import { buildBreadcrumbJsonLdScript } from '#lib/seo.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
+	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 	import ShareModal from '#lib/components/ShareModal.svelte';
 	import ShareSection from '#lib/components/ShareSection.svelte';
@@ -59,6 +61,7 @@
 	let broadcast = $state(buildRadioBroadcast(allAlbums));
 	let shareModalData = $state(/** @type {any} */ (null));
 	let searchFilter = $state('');
+	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 
 	// Determine whether the persistent global `<Player />` is currently loaded with
 	// our radio broadcast queue (comparing queue length and first track ID).
@@ -97,6 +100,7 @@
 				if (!q) return true;
 				return (
 					track.title.toLowerCase().includes(q) ||
+					musicI18n.trackTitle(track).toLowerCase().includes(q) ||
 					track.artist.toLowerCase().includes(q) ||
 					track.album.toLowerCase().includes(q) ||
 					(track.radioBlockTitle && track.radioBlockTitle.toLowerCase().includes(q)) ||
@@ -253,17 +257,9 @@
 					>
 						The Listening Room Radio
 					</h1>
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p class="mt-3 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-						A continuous, commercial-free {player.preferredQualityTier === 'high'
-							? '320 kbps High-Quality'
-							: '128 kbps Data-Saver'} broadcast spanning the entire
-						<strong class="text-white">Engine Room Records</strong> vault. Standalone studio and
-						live tracks are shuffled freely, while
-						<strong class="text-amber-300">Rock Operas</strong>
-						and multi-album <strong class="text-amber-300">Rock Opera Series</strong> (like
-						<em>Guiding Stars → Static &amp; Silence Book 1 &amp; Book 2</em> and
-						<em>The Eleventh Child Book 1 &amp; Book 2</em>) remain glued together in unbroken
-						narrative sequence.
+						{@html bannerCopy.radioHeroHtml(player.preferredQualityTier === 'high')}
 					</p>
 				</div>
 
@@ -378,12 +374,13 @@
 					<div class="border-t border-slate-800/80 pt-4 text-left">
 						<p class="text-xs leading-relaxed text-slate-300">
 							<span class="mr-1 text-amber-400">✈️</span>
-							<strong class="text-white">Reality Check:</strong>
-							<span class="italic">{broadcast.stats.realityCheck}</span>
+							<strong class="text-white">{musicI18n.t('Reality Check:')}</strong>
+							<span class="italic">{musicI18n.t(broadcast.stats.realityCheck)}</span>
 						</p>
 						<p class="mt-2 text-[11px] text-slate-400">
-							Curated across all studio albums, rock operas, live recordings, and vault compilations
-							so you never hear the same master recording twice in one cycle.
+							{musicI18n.t(
+								'Curated across all studio albums, rock operas, live arena concerts & soundtracks'
+							)}
 						</p>
 					</div>
 				</div>
@@ -457,10 +454,10 @@
 									})}
 									class="transition-colors hover:text-blue-400 hover:underline"
 								>
-									{activeCompanionTrack.title}
+									{musicI18n.trackTitle(activeCompanionTrack)}
 								</a>
 							{:else}
-								{activeCompanionTrack.title}
+								{musicI18n.trackTitle(activeCompanionTrack)}
 							{/if}
 						</h2>
 
@@ -509,13 +506,9 @@
 						</span>
 					</div>
 
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p class="mb-4 text-xs leading-relaxed text-slate-300">
-						The Listening Room Radio streams continuously in <strong
-							>{player.preferredQualityTier === 'high' ? 'High Quality' : 'Data Saver'}</strong
-						>
-						without interruptions. Explore the lyrics and backstory for
-						<strong class="text-white">{activeCompanionTrack.album}</strong> right here while the broadcast
-						keeps playing.
+						{@html bannerCopy.radioOperaCompanionHtml}
 					</p>
 
 					<div class="flex flex-wrap items-center gap-3">
@@ -548,7 +541,9 @@
 					</div>
 					{#if !hasAnyDsp(activeCompanionTrack) && activeCompanionTrack.dspNotice}
 						<div class="flex flex-wrap items-center justify-between gap-3">
-							<p class="text-xs text-amber-300/90 italic">{activeCompanionTrack.dspNotice}</p>
+							<p class="text-xs text-amber-300/90 italic">
+								{musicI18n.c(activeCompanionTrack.dspNotice)}
+							</p>
 							<button
 								type="button"
 								onclick={() => {
@@ -604,8 +599,9 @@
 						Protected Rock Opera &amp; Multi-Album Series Blocks
 					</h2>
 					<p class="text-sm text-slate-400">
-						Whenever the radio shuffler lands on one of these narrative works, it locks the station
-						into chronological sequence from the opening overture to the final curtain.
+						{musicI18n.t(
+							'Whenever the radio shuffler lands on one of these narrative works, it locks in the entire rock opera from Track 1 to the finale so the story is never broken apart.'
+						)}
 					</p>
 				</div>
 			</div>
@@ -633,7 +629,7 @@
 								</span>
 							</div>
 
-							<h3 class="text-lg font-extrabold text-white">{block.title}</h3>
+							<h3 class="text-lg font-extrabold text-white">{musicI18n.c(block.title)}</h3>
 							<p class="text-xs font-semibold text-blue-400">{block.artist}</p>
 
 							<div class="pt-1">
@@ -681,7 +677,9 @@
 					Active Broadcast Queue ({filteredQueue.length} of {broadcast.tracks.length} Tracks)
 				</h2>
 				<p class="text-sm text-slate-400">
-					Click any track below to tune the broadcast directly to that point in the schedule.
+					{musicI18n.t(
+						'Click any track below to tune the broadcast directly to that moment in the shuffled schedule'
+					)}
 				</p>
 			</div>
 
@@ -755,7 +753,7 @@
 												? 'text-blue-300'
 												: 'text-white'}"
 										>
-											{track.title}
+											{musicI18n.trackTitle(track)}
 										</a>
 									{:else}
 										<span
@@ -763,7 +761,7 @@
 												? 'text-blue-300'
 												: 'text-white'}"
 										>
-											{track.title}
+											{musicI18n.trackTitle(track)}
 										</span>
 									{/if}
 
@@ -825,9 +823,11 @@
 	<!-- 5. SHARE THE LISTENING ROOM RADIO                                   -->
 	<!-- =================================================================== -->
 	<ShareSection
-		title="The Listening Room Radio"
+		title={musicI18n.t('The Listening Room Radio')}
 		subtitle="Engine Room Records"
-		description="Stream the full Engine Room Records catalog with unbroken Rock Operas and multi-album Rock Opera Series on The Listening Room Radio!"
+		description={musicI18n.t(
+			'Curated across all studio albums, rock operas, live arena concerts & soundtracks'
+		)}
 		url="https://music.raggiesoft.com/radio"
 		socialPreview="https://music.raggiesoft.com/og-radio.jpg"
 	/>

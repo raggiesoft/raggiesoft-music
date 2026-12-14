@@ -37,6 +37,8 @@
 		formatReleaseDate
 	} from '#lib/data/musicData.js';
 	import { buildArtistJsonLdScript, buildArtistSeoMeta, ensureRealWorldDate } from '#lib/seo.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
+	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 	import ShareSection from '#lib/components/ShareSection.svelte';
 	import ShareModal from '#lib/components/ShareModal.svelte';
@@ -51,6 +53,7 @@
 	let featuredTracks = $derived(data.featuredTracks || []);
 	let relatedArtists = $derived(data.relatedArtists || []);
 	let seo = $derived(buildArtistSeoMeta(artist));
+	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 
 	// Optional local filter `$state` within this artist's catalog (two-way bound to `SearchFilterModal`)
 	let searchQuery = $state('');
@@ -78,6 +81,7 @@
 				const matchTrack = album.tracks.some(
 					(t) =>
 						t.title.toLowerCase().includes(q) ||
+						musicI18n.trackTitle(t).toLowerCase().includes(q) ||
 						(t.loreNote && t.loreNote.toLowerCase().includes(q)) ||
 						(t.lyrics && t.lyrics.toLowerCase().includes(q)) ||
 						(t.isrc && t.isrc.toLowerCase().includes(q))
@@ -300,12 +304,12 @@
 						<span
 							class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-300"
 						>
-							Active: {artist.yearsActive}
+							{musicI18n.t(`Active: ${artist.yearsActive}`)}
 						</span>
 						<span class="font-mono text-xs font-semibold text-slate-400">
-							{artist.albumCount}
-							{artist.albumCount === 1 ? 'Release' : 'Releases'} &bull; {artist.trackCount} Songs ({artist.playableTrackCount}
-							Streamable)
+							{musicI18n.t(
+								`${artist.albumCount} ${artist.albumCount === 1 ? 'Release' : 'Releases'} • ${artist.trackCount} Songs (${artist.playableTrackCount} Streamable)`
+							)}
 						</span>
 					</div>
 
@@ -316,7 +320,7 @@
 
 					<!-- Genre Pills -->
 					<div class="mt-3 flex flex-wrap items-center justify-center gap-1.5 md:justify-start">
-						{#each artist.genres as genre (genre)}
+						{#each musicI18n.artistGenres(artist) as genre, gIdx (gIdx)}
 							<span
 								class="rounded-full border border-slate-700/80 bg-slate-800/70 px-3 py-0.5 text-xs font-medium text-slate-300"
 							>
@@ -327,35 +331,18 @@
 
 					<!-- Canonical Artist Biography -->
 					<p class="mt-4 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
-						{artist.description}
+						{musicI18n.artistDescription(artist)}
 					</p>
 
 					<!-- Explicit Fictional-Universe & Real-World Provenance Disclosure -->
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<div
 						class="mt-4 max-w-3xl rounded-2xl border border-slate-800/90 bg-slate-950/70 px-4 py-3 text-left text-xs leading-relaxed text-slate-300"
 					>
-						<strong class="text-white">Creative Provenance:</strong>
-						<strong class="text-blue-300">{artist.name}</strong> is a fictional recording artist in
-						the interconnected RaggieSoft story universe. All real-world compositions, lyrics,
-						arrangements, and sound recordings (℗ 2026 Engine Room Records) are created by
-						<a
-							href="https://michaelpragsdale.com"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="font-semibold text-white underline decoration-slate-500 underline-offset-2 hover:text-blue-300"
-						>
-							Michael P. Ragsdale
-						</a>
-						and published under the
-						<a
-							href="https://engineroom.raggiesoft.com"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="font-semibold text-white underline decoration-slate-500 underline-offset-2 hover:text-blue-300"
-						>
-							Engine Room Records
-						</a>
-						imprint.
+						{@html bannerCopy.artistProvenanceHtml(
+							artist.name,
+							musicI18n.artistYearsActive(artist)
+						)}
 					</div>
 				</div>
 
@@ -462,11 +449,12 @@
 			>
 				<div>
 					<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-						Featured Songs by {artist.name}
+						{musicI18n.t(`Featured Songs by ${artist.name}`)}
 					</h2>
 					<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-						Signature singles, narrative turning points, and fan-favorite recordings — open any song
-						for full lyrics, story notes, and streaming links
+						{musicI18n.t(
+							'Jump into dedicated song pages with official lyrics, in-universe story lore, and 128 kbps previews'
+						)}
 					</p>
 				</div>
 			</div>
@@ -514,7 +502,7 @@
 										})}
 										class="transition-colors hover:text-blue-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 									>
-										{entry.track.title}
+										{musicI18n.trackTitle(entry.track)}
 									</a>
 								</h3>
 								<p class="truncate text-xs text-slate-400">
@@ -632,7 +620,7 @@
 							<div class="flex items-center gap-2">
 								<span class="text-xl">{section.icon}</span>
 								<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-									{section.title}
+									{musicI18n.t(section.title)}
 								</h2>
 								<span
 									class="rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-300"
@@ -642,7 +630,7 @@
 								</span>
 							</div>
 							<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-								{section.description}
+								{musicI18n.t(section.description)}
 							</p>
 						</div>
 					</div>
@@ -727,8 +715,11 @@
 													</span>
 												{/if}
 												<span class="font-mono text-xs font-semibold text-slate-400">
-													Narrative Release: {formatReleaseDate(album.temporalCoverage, album.year)} &bull;
-													Real-World DSP Release: {ensureRealWorldDate(album.datePublished)} &bull; {album.genre}
+													{musicI18n.t('Narrative Release:')}
+													{musicI18n.formatDate(album.temporalCoverage, album.year)} &bull;
+													{musicI18n.t('Real-World DSP Release:')}
+													{musicI18n.formatDate(ensureRealWorldDate(album.datePublished))} &bull;
+													{musicI18n.albumGenre(album.genre)}
 												</span>
 											</div>
 
@@ -749,7 +740,7 @@
 											<p
 												class="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-400 sm:text-sm"
 											>
-												{album.description}
+												{musicI18n.albumDescription(album)}
 											</p>
 										</div>
 
@@ -888,7 +879,7 @@
 															})}
 															class="truncate text-sm font-medium transition-colors hover:text-blue-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 														>
-															{track.track}. {track.title}
+															{track.track}. {musicI18n.trackTitle(track)}
 														</a>
 													</div>
 													<div class="ml-4 flex shrink-0 items-center gap-2">
@@ -972,7 +963,7 @@
 								{relArtist.albumCount === 1 ? 'Release' : 'Releases'} &bull; {relArtist.trackCount} Songs
 							</p>
 							<p class="mt-0.5 truncate text-[11px] text-slate-500">
-								{relArtist.genres.slice(0, 2).join(' / ')}
+								{musicI18n.artistGenres(relArtist).slice(0, 2).join(' / ')}
 							</p>
 						</div>
 					</a>
@@ -988,10 +979,10 @@
 		<ShareSection
 			title={artist.name}
 			subtitle="The Listening Room — Engine Room Records"
-			description={artist.description}
+			description={musicI18n.artistDescription(artist)}
 			url="https://music.raggiesoft.com/{artist.slug}"
 			socialPreview={artist.socialPreview}
-			sharePrompt="Share {artist.name}'s complete discography, lyrics, and narrative lore with friends."
+			sharePrompt={musicI18n.t('Share this release with friends and fellow listeners.')}
 		/>
 	</div>
 </div>

@@ -58,6 +58,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { compileLocalePacks, NON_DEFAULT_LOCALES } from './compile-i18n-packs.js';
 
 // Recreate classic CommonJS `__filename` and `__dirname` constants inside an ES Module
 const __filename = fileURLToPath(import.meta.url);
@@ -649,12 +650,37 @@ function parseStageTimestamp(raw) {
 }
 
 /**
+ * Supported scene-aware Ken Burns camera motion presets for Story Cinema still plates.
+ * Why define an explicit allowlist?
+ *   Keeping motion names validated at build time guarantees every cue maps cleanly to
+ *   a GPU-accelerated CSS `@keyframes` rule in `ListeningStageModal.svelte`:
+ *     - `'push-in'`       : Steady theatrical dolly-in toward the focal subject
+ *     - `'pull-out'`      : Wide reveal pullback expanding the scene horizon
+ *     - `'climb'`         : Vertical rocket-ascent camera climb (`Ignition` / liftoff)
+ *     - `'descend'`       : Atmospheric re-entry / planetary glide downward (`Re-entry`)
+ *     - `'float'`         : Weightless `0.00G` orbital sway (`Sanctuary Zero-G`)
+ *     - `'pan-left'`      : Smooth widescreen lateral pan right-to-left
+ *     - `'pan-right'`     : Smooth widescreen lateral pan left-to-right
+ *     - `'drift-up-right'`: Diagonal deep-space nebula glide
+ */
+const VALID_STAGE_MOTIONS = new Set([
+	'push-in',
+	'pull-out',
+	'climb',
+	'descend',
+	'float',
+	'pan-left',
+	'pan-right',
+	'drift-up-right'
+]);
+
+/**
  * Normalizes a `stageMedia` array (either hand-authored in `tracks.json` or auto-harvested
  * from connected Ocean View Archives novel chapters) into a sorted timeline of image/video cues.
  *
  * @param {Array<any> | undefined} rawList
  * @param {string} durationStr
- * @returns {Array<{ start: number, end?: number, kind: 'image' | 'video', src: string, poster?: string, alt: string, kicker: string, caption: string, bookUrl?: string, bookSlug?: string }>}
+ * @returns {Array<{ start: number, end?: number, kind: 'image' | 'video', motion?: string, src: string, poster?: string, alt: string, kicker: string, caption: string, bookUrl?: string, bookSlug?: string, ogHero?: boolean, ogFocusY?: number }>}
  */
 function normalizeStageMediaCues(rawList, durationStr) {
 	if (!Array.isArray(rawList) || rawList.length === 0) return [];
@@ -685,23 +711,132 @@ function normalizeStageMediaCues(rawList, durationStr) {
 				: idx * stepSec;
 			const end = item.end !== undefined ? parseStageTimestamp(item.end) : undefined;
 			const kind = item.kind === 'video' ? 'video' : 'image';
+			const rawMotion = item.motion ? String(item.motion).trim().toLowerCase() : '';
+			const motion = VALID_STAGE_MOTIONS.has(rawMotion) ? rawMotion : '';
+			const hasOgFocusY = typeof item.ogFocusY === 'number' && Number.isFinite(item.ogFocusY);
 			return {
 				start: Math.round(start * 100) / 100,
 				...(end !== undefined && end > start ? { end: Math.round(end * 100) / 100 } : {}),
 				kind,
+				...(motion ? { motion } : {}),
 				src,
 				...(poster ? { poster } : {}),
 				alt: String(item.alt || item.caption || 'Story scene illustration').trim(),
 				kicker: String(item.kicker || '').trim(),
 				caption: String(item.caption || '').trim(),
 				...(bookUrl ? { bookUrl } : {}),
-				...(item.bookSlug ? { bookSlug: String(item.bookSlug).trim() } : {})
+				...(item.bookSlug ? { bookSlug: String(item.bookSlug).trim() } : {}),
+				...(item.ogHero === true ? { ogHero: true } : {}),
+				...(hasOgFocusY ? { ogFocusY: item.ogFocusY } : {})
 			};
 		})
 		.filter((x) => x !== null);
 
 	cleaned.sort((a, b) => a.start - b.start);
 	return cleaned;
+}
+
+/**
+ * Enforces the Permanent Single-ISRC Story Cinema Lockstep Rule across all albums:
+ *   - In the music industry, an ISRC (International Standard Recording Code) uniquely
+ *     identifies a specific sound recording. When the exact same studio recording
+ *     appears on multiple releases (e.g., a single, a studio album, and a compilation),
+ *     those entries share the exact same ISRC—which means they ARE the exact same song
+ *     and MUST display the exact same Story Cinema slideshow!
+ *   - If two tracks sharing an ISRC both define non-empty `stageMedia` arrays that
+ *     disagree with each other, this function throws a fatal build error so catalog
+ *     drift can never ship silently.
+ *   - If one track defines `stageMedia` and a sibling release sharing that ISRC omitted
+ *     `stageMedia`, this function automatically propagates the canonical slideshow onto
+ *     every sibling track sharing that ISRC.
+ *
+ * @param {Array<Record<string, any>>} catalog
+ */
+function enforceIsrcSlideshowLockstep(catalog) {
+	/** @type {Map<string, Array<{ album: Record<string, any>, track: Record<string, any> }>>} */
+	const tracksByIsrc = new Map();
+
+	for (const album of catalog) {
+		for (const track of album.tracks || []) {
+			const normIsrc = String(track.isrc || '')
+				.trim()
+				.toUpperCase();
+			if (!normIsrc) continue;
+			if (!tracksByIsrc.has(normIsrc)) {
+				tracksByIsrc.set(normIsrc, []);
+			}
+			tracksByIsrc.get(normIsrc)?.push({ album, track });
+		}
+	}
+
+	/**
+	 * Produces a deterministic JSON signature for comparing two normalized `stageMedia`
+	 * arrays byte-for-byte across albums sharing an ISRC.
+	 * @param {Array<Record<string, any>>} cues
+	 * @returns {string}
+	 */
+	const buildSlideshowSignature = (cues) =>
+		JSON.stringify(
+			cues.map((c) => ({
+				start: c.start,
+				end: c.end ?? null,
+				kind: c.kind,
+				motion: c.motion || '',
+				src: c.src,
+				poster: c.poster || '',
+				alt: c.alt,
+				kicker: c.kicker,
+				caption: c.caption,
+				bookSlug: c.bookSlug || '',
+				bookUrl: c.bookUrl || ''
+			}))
+		);
+
+	let verifiedSharedGroups = 0;
+	let propagatedSiblings = 0;
+
+	for (const [isrc, entries] of tracksByIsrc.entries()) {
+		if (entries.length < 2) continue;
+
+		const withSlides = entries.filter(
+			(e) => Array.isArray(e.track.stageMedia) && e.track.stageMedia.length > 0
+		);
+		if (withSlides.length === 0) continue;
+
+		const canonicalEntry = withSlides[0];
+		const canonicalSig = buildSlideshowSignature(canonicalEntry.track.stageMedia);
+
+		// 1. Verify zero conflict across all entries that explicitly defined `stageMedia`
+		for (let i = 1; i < withSlides.length; i++) {
+			const otherEntry = withSlides[i];
+			const otherSig = buildSlideshowSignature(otherEntry.track.stageMedia);
+			if (otherSig !== canonicalSig) {
+				const leftId = `${canonicalEntry.album.artistSlug}/${canonicalEntry.album.slug}/${canonicalEntry.track.fileName}`;
+				const rightId = `${otherEntry.album.artistSlug}/${otherEntry.album.slug}/${otherEntry.track.fileName}`;
+				throw new Error(
+					`❌ ISRC SLIDESHOW LOCKSTEP VIOLATION for ISRC ${isrc}: "${leftId}" (${canonicalEntry.track.stageMedia.length} slides) and "${rightId}" (${otherEntry.track.stageMedia.length} slides) share the same ISRC and MUST use the exact same Story Cinema slideshow!`
+				);
+			}
+		}
+
+		// 2. Auto-propagate canonical `stageMedia` onto any sibling track sharing this ISRC
+		for (const entry of entries) {
+			if (!Array.isArray(entry.track.stageMedia) || entry.track.stageMedia.length === 0) {
+				entry.track.stageMedia = JSON.parse(JSON.stringify(canonicalEntry.track.stageMedia));
+				entry.track.hasCustomStageProduction = true;
+				propagatedSiblings += 1;
+				console.log(
+					`🔗 Propagated ISRC ${isrc} Story Cinema slideshow (${canonicalEntry.track.stageMedia.length} scenes) -> ${entry.album.artistSlug}/${entry.album.slug}/${entry.track.fileName}`
+				);
+			}
+		}
+
+		verifiedSharedGroups += 1;
+	}
+
+	console.log(
+		`🎬 Verified ISRC Story Cinema Lockstep across ${verifiedSharedGroups} multi-album recording group(s) (${propagatedSiblings} sibling release(s) auto-synced).`
+	);
 }
 
 /**
@@ -763,6 +898,8 @@ function buildCatalog() {
 
 	/** @type {Array<any>} */
 	const catalog = [];
+	/** @type {Record<string, Record<string, any>>} */
+	const discoveredTrackI18n = Object.fromEntries(NON_DEFAULT_LOCALES.map((loc) => [loc, {}]));
 	let totalTracks = 0;
 
 	for (const artistSlug of artistSlugs) {
@@ -1154,8 +1291,103 @@ function buildCatalog() {
 					t.socialPreview || `${CDN_BASE}/${artistSlug}/${albumSlug}/og/${trackSlug}-og.jpg`
 				).trim();
 
+				// Resolve canonical sung audio language (`sungLanguage`):
+				// Suno recordings are sung in `'en-US'` unless explicitly marked otherwise
+				// (such as Japanese vocal recordings by The Hoshizora Ensemble -> `'ja'`).
+				const isJapaneseVocalDefault =
+					artistSlug === 'the-hoshizora-ensemble' &&
+					!/\binstrumental\b/i.test(`${trackTitle} ${trackVersion}`);
+				const hasJapaneseScriptInLyrics = /[\u3040-\u30ff\u4e00-\u9faf]/.test(lyrics || '');
+				const sungLanguage = String(
+					t.sungLanguage || (isJapaneseVocalDefault || hasJapaneseScriptInLyrics ? 'ja' : 'en-US')
+				).trim();
+
+				const trackId = `${artistSlug}-${albumSlug}-${discNum}-${trackNum}`;
+
+				// Phase 2 Multilingual Song Title & Lyrics Discovery:
+				// Ingests optional `t.i18n[locale]` from `tracks.json` AND auto-discovers
+				// physical `lyrics/i18n/<locale>/<fileName>.{md,vtt}` or `lyrics/<fileName>.<locale>.{md,vtt}`
+				// sidecar files into `static/i18n/<locale>.json` (`tracks[trackId]`)!
+				for (const loc of NON_DEFAULT_LOCALES) {
+					const inlineLoc =
+						t.i18n && typeof t.i18n === 'object' && t.i18n[loc] && typeof t.i18n[loc] === 'object'
+							? t.i18n[loc]
+							: null;
+					/** @type {Record<string, any>} */
+					const locEntry = {};
+					if (inlineLoc?.title && String(inlineLoc.title).trim()) {
+						locEntry.title = String(inlineLoc.title).trim();
+					}
+					if (inlineLoc?.version && String(inlineLoc.version).trim()) {
+						locEntry.version = String(inlineLoc.version).trim();
+					}
+					if (inlineLoc?.lyrics && String(inlineLoc.lyrics).trim()) {
+						locEntry.lyrics = String(inlineLoc.lyrics).trim();
+					}
+					if (Array.isArray(inlineLoc?.cueLines) && inlineLoc.cueLines.length > 0) {
+						locEntry.cueLines = inlineLoc.cueLines.map((c) => String(c || ''));
+					}
+
+					if (fileName) {
+						const mdCand1 = path.join(albumDir, 'lyrics', 'i18n', loc, `${fileName}.md`);
+						const mdCand2 = path.join(albumDir, 'lyrics', `${fileName}.${loc}.md`);
+						const mdFound = fs.existsSync(mdCand1)
+							? mdCand1
+							: fs.existsSync(mdCand2)
+								? mdCand2
+								: null;
+						if (mdFound && !locEntry.lyrics) {
+							try {
+								let rawLocMd = fs.readFileSync(mdFound, 'utf-8').replace(/\r\n/g, '\n');
+								if (rawLocMd.includes('**LYRICS:**')) {
+									rawLocMd = rawLocMd.split('**LYRICS:**')[1];
+								}
+								rawLocMd = rawLocMd
+									.replace(/^WEBVTT\b.*$/gim, '')
+									.replace(/^NOTE\s+SYNC_TYPE:.*$/gim, '')
+									.trim();
+								if (rawLocMd) locEntry.lyrics = rawLocMd;
+							} catch {
+								// Ignore unreadable sidecar
+							}
+						}
+
+						const vttCand1 = path.join(albumDir, 'lyrics', 'i18n', loc, `${fileName}.vtt`);
+						const vttCand2 = path.join(albumDir, 'lyrics', `${fileName}.${loc}.vtt`);
+						const vttFound = fs.existsSync(vttCand1)
+							? {
+									disk: vttCand1,
+									url: `${CDN_BASE}/${artistSlug}/${albumSlug}/lyrics/i18n/${loc}/${fileName}.vtt`
+								}
+							: fs.existsSync(vttCand2)
+								? {
+										disk: vttCand2,
+										url: `${CDN_BASE}/${artistSlug}/${albumSlug}/lyrics/${fileName}.${loc}.vtt`
+									}
+								: null;
+						if (vttFound) {
+							locEntry.vttUrl = vttFound.url;
+							if (!locEntry.cueLines) {
+								try {
+									const vttText = fs.readFileSync(vttFound.disk, 'utf-8');
+									const parsedLines = parseVttCueLinesOnly(vttText);
+									if (parsedLines.length > 0) {
+										locEntry.cueLines = parsedLines;
+									}
+								} catch {
+									// Ignore unreadable localized vtt
+								}
+							}
+						}
+					}
+
+					if (Object.keys(locEntry).length > 0) {
+						discoveredTrackI18n[loc][trackId] = locEntry;
+					}
+				}
+
 				return {
-					id: `${artistSlug}-${albumSlug}-${discNum}-${trackNum}`,
+					id: trackId,
 					slug: trackSlug,
 					fileName,
 					disc: discNum,
@@ -1163,6 +1395,7 @@ function buildCatalog() {
 					track: trackNum,
 					title: trackTitle,
 					version: trackVersion,
+					sungLanguage,
 					duration,
 					isrc,
 					...(t.spotifyTrackId ? { spotifyTrackId: String(t.spotifyTrackId).trim() } : {}),
@@ -1409,6 +1642,9 @@ function buildCatalog() {
 	};
 	normalizeRaggieSoftUrls(catalog);
 
+	// Enforce & synchronize Story Cinema slideshows across every album sharing an ISRC
+	enforceIsrcSlideshowLockstep(catalog);
+
 	// Write initial catalog so `generate-song-og-cards.py` can read compiled `stageMedia` & titles
 	fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 	fs.writeFileSync(outputPath, JSON.stringify(catalog, null, 2), 'utf-8');
@@ -1438,6 +1674,40 @@ function buildCatalog() {
 
 	// Generate XML sitemap index + category sitemaps with truthful <lastmod> dates
 	writeXmlSitemaps(catalog);
+
+	// Persist discovered per-track Phase-2 translations and compile `static/i18n/<locale>.json` packs
+	const discoveredOutPath = path.resolve(__dirname, '../src/lib/data/i18n/discovered-tracks.json');
+	fs.mkdirSync(path.dirname(discoveredOutPath), { recursive: true });
+	fs.writeFileSync(discoveredOutPath, JSON.stringify(discoveredTrackI18n, null, 2), 'utf-8');
+	compileLocalePacks(catalog, discoveredTrackI18n);
+}
+
+/**
+ * Extracts ordered cue text strings from a localized `.vtt` file at build time so
+ * `static/i18n/<locale>.json` can overlay translated karaoke lines onto the
+ * `HUMAN_VERIFIED` `en-US` vocal timestamps with zero extra network round-trips!
+ *
+ * @param {string} vttText
+ * @returns {string[]}
+ */
+function parseVttCueLinesOnly(vttText) {
+	const lines = String(vttText || '').split(/\r?\n/);
+	/** @type {string[]} */
+	const cueTexts = [];
+	const timeRegex =
+		/(?:(\d+):)?(\d{2}):(\d{2})\.(\d{3})\s*-->\s*(?:(\d+):)?(\d{2}):(\d{2})\.(\d{3})/;
+	for (let i = 0; i < lines.length; i++) {
+		if (timeRegex.test(lines[i])) {
+			let text = '';
+			i++;
+			while (i < lines.length && lines[i].trim() !== '') {
+				text += (text ? '\n' : '') + lines[i].trim();
+				i++;
+			}
+			cueTexts.push(text);
+		}
+	}
+	return cueTexts;
 }
 
 /**

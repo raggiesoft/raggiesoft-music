@@ -32,8 +32,8 @@
  */
 
 // Versioned app-shell & static bundle caches (rotated automatically on app updates).
-const CACHE_NAME = 'err-pwa-v15';
-const STATIC_CACHE = 'err-static-v15';
+const CACHE_NAME = 'err-pwa-v16';
+const STATIC_CACHE = 'err-static-v16';
 
 // Persistent user-saved offline music, cover artwork, and synchronized lyric cache.
 // CRITICAL: Kept in `PROTECTED_CACHES` so app updates never delete saved albums!
@@ -301,6 +301,25 @@ self.addEventListener('fetch', (event) => {
 					return response;
 				});
 			})
+		);
+		return;
+	}
+
+	// 2B. Multilingual Catalog & Lyric Packs (`/i18n/*.json`): Network-First with offline Cache write.
+	if (url.pathname.startsWith('/i18n/') && url.pathname.endsWith('.json')) {
+		event.respondWith(
+			fetch(request)
+				.then((response) => {
+					if (response.ok) {
+						const copy = response.clone();
+						caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
+					}
+					return response;
+				})
+				.catch(async () => {
+					const cached = await caches.match(request, { ignoreSearch: true });
+					return cached || Response.error();
+				})
 		);
 		return;
 	}

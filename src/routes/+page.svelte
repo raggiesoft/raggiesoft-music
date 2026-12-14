@@ -45,6 +45,8 @@
 	} from '#lib/data/musicData.js';
 	import { getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
+	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 	import SearchFilterModal from '#lib/components/SearchFilterModal.svelte';
 	import ShareModal from '#lib/components/ShareModal.svelte';
@@ -54,7 +56,13 @@
 	// `currentCatalog` starts with build-time `allAlbums` and refreshes from the
 	// live `catalog.json` inside `onMount` when online.
 	let currentCatalog = $state(allAlbums);
-	let featuredStoryPlaylist = $derived(getCuratedPlaylistBySlug('john-and-erin', currentCatalog));
+	let rawFeaturedStoryPlaylist = $derived(
+		getCuratedPlaylistBySlug('john-and-erin', currentCatalog)
+	);
+	let featuredStoryPlaylist = $derived(
+		rawFeaturedStoryPlaylist ? musicI18n.playlist(rawFeaturedStoryPlaylist) : null
+	);
+	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 	let savedSession = $state(/** @type {any} */ (null));
 	let showSearchModal = $state(false);
 	let shareModalData = $state(/** @type {any} */ (null));
@@ -86,10 +94,19 @@
 			artistSlug: 'the-stardust-engine',
 			albumSlug: '1996-ad-astra-single',
 			fileName: '1-01-escape-velocity-ad-astra',
-			defaultSceneIdx: 5,
+			defaultSceneIdx: 10,
 			pillLabel: 'The Stardust Engine • Ad Astra (15:33)',
 			bookLabel: 'Escape Velocity: Ad Astra',
 			bookSlug: 'ad-astra'
+		},
+		{
+			artistSlug: 'the-stardust-engine',
+			albumSlug: '2016-live-at-the-crucible',
+			fileName: '2-01-escape-velocity-ad-astra',
+			defaultSceneIdx: 12,
+			pillLabel: 'The Stardust Engine • Ad Astra (Live)',
+			bookLabel: 'The Eleventh Child',
+			bookSlug: 'aubrie'
 		},
 		{
 			artistSlug: 'the-stardust-engine',
@@ -208,10 +225,16 @@
 		const matches = [];
 		for (const alb of currentCatalog) {
 			for (const tr of alb.tracks || []) {
-				const titleHit = (tr.title || '').toLowerCase().includes(q);
+				const locTitle = musicI18n.trackTitle(tr);
+				const titleHit =
+					(tr.title || '').toLowerCase().includes(q) || locTitle.toLowerCase().includes(q);
 				const artistHit = (alb.artist || '').toLowerCase().includes(q);
 				const albumHit = (alb.title || '').toLowerCase().includes(q);
-				const lyricHit = Boolean(tr.lyrics && tr.lyrics.toLowerCase().includes(q));
+				const locLyrics = musicI18n.trackLyricsText(tr);
+				const lyricHit = Boolean(
+					(tr.lyrics && tr.lyrics.toLowerCase().includes(q)) ||
+					(locLyrics && locLyrics.toLowerCase().includes(q))
+				);
 				if (titleHit || artistHit || albumHit || lyricHit) {
 					let score = 0;
 					if (titleHit) score += 10;
@@ -275,9 +298,9 @@
 	// Dynamic time-of-day greeting computed via `$derived.by()` from the 24-hour clock (`0`..`23`)
 	let timeGreeting = $derived.by(() => {
 		const hour = new Date().getHours();
-		if (hour < 12) return 'Good morning, Listener.';
-		if (hour < 18) return 'Good afternoon, Listener.';
-		return 'Good evening, Listener.';
+		if (hour < 12) return musicI18n.t('Good morning, Listener.');
+		if (hour < 18) return musicI18n.t('Good afternoon, Listener.');
+		return musicI18n.t('Good evening, Listener.');
 	});
 
 	// Featured Rock Opera spotlight album paired alongside our Featured Story Playlist
@@ -424,10 +447,11 @@
 					The Listening Room
 				</h1>
 				<p class="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">
-					Stream full albums in High Quality, sing along with synchronized lyrics, and watch
-					illustrated Story Cinema scenes across <strong class="text-slate-200"
-						>{catalogStats.albumCount} Engine Room Records</strong
-					> albums.
+					{musicI18n
+						.t(
+							'Stream full albums in High Quality, sing along with synchronized lyrics, and watch illustrated Story Cinema scenes across 40 Engine Room Records albums.'
+						)
+						.replace('40', String(catalogStats.albumCount))}
 				</p>
 			</div>
 
@@ -529,7 +553,9 @@
 											})}
 											class="block truncate text-xs font-bold text-white hover:text-blue-300 hover:underline sm:text-sm"
 										>
-											{item.track.title}{item.track.version ? ` (${item.track.version})` : ''}
+											{musicI18n.trackTitle(item.track)}{item.track.version
+												? ` (${musicI18n.trackVersion(item.track.version, item.track)})`
+												: ''}
 										</a>
 										<div class="truncate text-[11px] text-slate-400">
 											{item.album.artist} &bull; {item.album.title}
@@ -599,15 +625,14 @@
 					</div>
 				{:else}
 					<p class="mt-2.5 text-xs text-slate-400">
-						No songs matched &ldquo;{homeSongQuery.trim()}&rdquo;. Open
+						<span>{musicI18n.t(`No songs matched "${homeSongQuery.trim()}".`)}</span>
 						<button
 							type="button"
 							onclick={() => (showSearchModal = true)}
-							class="font-semibold text-blue-400 underline hover:text-white"
+							class="ml-1 font-semibold text-blue-400 underline hover:text-white"
 						>
-							Filter Catalog
+							{musicI18n.t('Filter Catalog')}
 						</button>
-						to browse all bands and eras.
 					</p>
 				{/if}
 			{/if}
@@ -635,7 +660,9 @@
 							Jump Back In
 						</span>
 						<div class="truncate text-xs text-slate-200 sm:text-sm">
-							<strong class="font-bold text-white">{savedSession.track.title}</strong>
+							<strong class="font-bold text-white"
+								>{musicI18n.trackTitle(savedSession.track)}</strong
+							>
 							<span class="text-slate-400">
 								&bull; {savedSession.track.artist} ({savedSession.track.album})
 							</span>
@@ -718,7 +745,7 @@
 									idx === Math.min(Math.max(0, showcasePreviewIdx), showcaseScenes.length - 1)}
 								<img
 									src={scene.poster || scene.src}
-									alt={isActiveScene ? scene.alt : ''}
+									alt={isActiveScene ? musicI18n.sceneAlt(scene) : ''}
 									aria-hidden={!isActiveScene}
 									width="1280"
 									height="720"
@@ -768,12 +795,12 @@
 							<div class="min-w-0">
 								{#if activePreviewScene?.kicker}
 									<p class="truncate text-[11px] font-bold tracking-wider text-rose-300 uppercase">
-										{activePreviewScene.kicker}
+										{musicI18n.sceneKicker(activePreviewScene)}
 									</p>
 								{/if}
 								{#if activePreviewScene?.caption}
 									<p class="mt-0.5 line-clamp-2 text-xs leading-snug text-slate-100 sm:text-sm">
-										{activePreviewScene.caption}
+										{musicI18n.sceneCaption(activePreviewScene)}
 									</p>
 								{/if}
 							</div>
@@ -871,7 +898,7 @@
 									})}
 									class="transition-colors hover:text-rose-300"
 								>
-									{showcaseTrack.title}
+									{musicI18n.trackTitle(showcaseTrack)}
 								</a>
 							</h2>
 							<p class="mt-1 text-sm font-semibold text-slate-300">
@@ -897,18 +924,12 @@
 						</div>
 
 						<p class="line-clamp-4 text-sm leading-relaxed text-slate-300">
-							{#if activeSpotlightDef.fileName === '1-04-the-illusion-syntax-error'}
-								Experience a full widescreen Story Cinema slideshow synchronized beat-for-beat with
-								sing-along lyrics and a live song spectrum meter—pitched and sung on lead vocals by
-								Courtney Evans herself inside the Albemarle County Kids House garage, capturing a
-								raw snapshot of high school from the morning hallway bubble and printed chat logs to
-								Sarah and Shiloh's unbreakable guardian firewall and the redemption that brought
-								Courtney home into the band.
-							{:else if showcaseTrack.loreNote}
-								{showcaseTrack.loreNote}
+							{#if showcaseTrack.loreNote}
+								{musicI18n.trackLoreText(showcaseTrack)}
 							{:else}
-								Experience a widescreen Story Cinema slideshow synchronized beat-for-beat with
-								sing-along lyrics and direct scene links into RaggieSoft Book Reader.
+								{musicI18n.t(
+									'Experience a full widescreen Story Cinema slideshow synchronized beat-for-beat to the lyrics—chronicling Matt’s late-night basement sessions, Courtney’s forged chatroom handle, and the May 1999 turning point at Charlottesville High.'
+								)}
 							{/if}
 						</p>
 					</div>
@@ -1126,9 +1147,11 @@
 								<span
 									class="inline-block rounded border border-indigo-500/40 bg-indigo-950/75 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-indigo-300 uppercase"
 								>
-									Featured Rock Opera &bull; {formatReleaseDate(
-										spotlightAlbum.temporalCoverage,
-										spotlightAlbum.year
+									{musicI18n.t(
+										`Featured Rock Opera • ${formatReleaseDate(
+											spotlightAlbum.temporalCoverage,
+											spotlightAlbum.year
+										)}`
 									)}
 								</span>
 								<h3 class="mt-1.5 text-lg font-extrabold text-white sm:text-xl">
@@ -1144,7 +1167,7 @@
 								</h3>
 								<p class="text-xs font-semibold text-blue-400">{spotlightAlbum.artist}</p>
 								<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-									{spotlightAlbum.description}
+									{musicI18n.albumDescription(spotlightAlbum)}
 								</p>
 							</div>
 						</div>
@@ -1438,6 +1461,7 @@
 		</div>
 
 		<!-- Compact, Always-Clear Creative Fiction Summary + Expandable Full Transparency Details -->
+		<!-- eslint-disable svelte/no-at-html-tags -->
 		<details
 			class="group rounded-2xl border border-slate-800/90 bg-slate-950/65 p-4 text-xs text-slate-300 sm:p-5"
 		>
@@ -1445,43 +1469,26 @@
 				class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 font-semibold text-slate-200 focus:outline-none"
 			>
 				<span>
-					<strong class="text-white">About Engine Room Records:</strong> Creative fiction universe by
-					Michael P. Ragsdale &bull; Dual Story &amp; 2026 Release Timelines &bull; Closed system (no
-					outside submissions)
+					<strong class="text-white">{bannerCopy.homeAboutSummaryLabel}</strong>
+					{bannerCopy.homeAboutSummaryText}
 				</span>
-				<span class="text-blue-400 group-open:hidden">Read Details &darr;</span>
-				<span class="hidden text-blue-400 group-open:inline">Hide Details &uarr;</span>
+				<span class="text-blue-400 group-open:hidden">{musicI18n.t('Read Details ↓')}</span>
+				<span class="hidden text-blue-400 group-open:inline">{musicI18n.t('Hide Details ↑')}</span>
 			</summary>
 
 			<div class="mt-4 space-y-3 border-t border-slate-800/80 pt-4 leading-relaxed text-slate-300">
+				<p>{@html bannerCopy.homeTransparencyHtml}</p>
+				<p>{@html bannerCopy.homeClosedHtml}</p>
 				<p>
-					<strong class="text-white">Transparency &amp; Dual Timelines:</strong> Engine Room Records
-					is a multimedia storytelling and music project within the RaggieSoft universe. Music is
-					produced under a commercial Suno license with story lore, characters, and lyrics directed
-					and co-written by Michael P. Ragsdale. Each album displays both its in-universe
-					<strong class="text-white">Narrative Era</strong> (1978–2017) and its real-world
-					<strong class="text-white">Actual Release Date</strong> (2026+) on streaming platforms.
-				</p>
-				<p>
-					<strong class="text-rose-300">Closed System (No Submissions Accepted):</strong> Engine Room
-					Records does not sign outside artists. Unsolicited demos or material submissions are automatically
-					deleted unread.
-				</p>
-				<p>
-					<strong class="text-amber-300">Work of Fiction Disclaimer:</strong> All characters, bands, biographies,
-					universities (including Commonwealth Polytechnic Institute / CPI, The Forgers, The Ironheads,
-					The Crucible, Virginia Dominion University / VDU, Piedmont Virginia University / PVU, and Monongahela
-					State University / MSU), companies (including OmniCorp, Apex Records, Prairie Coachworks, and
-					Sainte-Claire), transit agencies (Blue Ridge Transit and CVTA), filings, and historical timelines
-					are works of creative fiction. Any resemblance to actual persons, living or dead, or real-world
-					institutions is purely coincidental.
+					<strong class="text-amber-300">{bannerCopy.footerFictionLabel}</strong>
+					{bannerCopy.footerFictionBody}
 				</p>
 				<div class="flex flex-wrap items-center gap-4 pt-1">
 					<a
 						href={resolve('/behind-the-scenes')}
 						class="font-semibold text-blue-400 underline hover:text-white"
 					>
-						Behind the Scenes &amp; Creative Process &rarr;
+						{bannerCopy.behindTheScenesLink}
 					</a>
 					<a
 						href="https://raggiesoft.com/about/ai-disclaimer"
@@ -1489,7 +1496,7 @@
 						rel="noopener noreferrer nofollow"
 						class="font-semibold text-cyan-400 underline hover:text-white"
 					>
-						AI Transparency Statement &nearr;
+						{musicI18n.t('AI & Creative Process ↗')}
 					</a>
 					<a
 						href="https://raggiesoft.com/in-memoriam"
@@ -1497,20 +1504,23 @@
 						rel="noopener noreferrer"
 						class="font-semibold text-amber-300 underline hover:text-white"
 					>
-						In Memoriam: Sir Patrick Stewart &nearr;
+						{bannerCopy.homeMemoriamLink}
 					</a>
 				</div>
 			</div>
 		</details>
+		<!-- eslint-enable svelte/no-at-html-tags -->
 	</section>
 
 	<!-- =================================================================== -->
 	<!-- 7. SHARE SECTION                                                    -->
 	<!-- =================================================================== -->
 	<ShareSection
-		title="The Listening Room"
-		subtitle="Music Discovery, Story Cinema & Synced Lyrics by Engine Room Records"
-		description="Stream full albums in High Quality, watch widescreen Story Cinema scenes, and sing along with synchronized lyrics across the Engine Room Records catalog."
+		title={musicI18n.t('The Listening Room')}
+		subtitle={musicI18n.t('Free Streaming • Synchronized Lyrics • Story Cinema')}
+		description={musicI18n.t(
+			'Share The Listening Room with friends—every album and song link includes a widescreen preview card and optional one-click Stage View.'
+		)}
 		url="https://music.raggiesoft.com/"
 		socialPreview="https://music.raggiesoft.com/og-image.jpg"
 	/>

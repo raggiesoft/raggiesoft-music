@@ -44,6 +44,8 @@
 		formatReleaseDate
 	} from '#lib/data/musicData.js';
 	import { buildBreadcrumbJsonLdScript, ensureRealWorldDate } from '#lib/seo.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
+	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 	import SearchFilterModal from '#lib/components/SearchFilterModal.svelte';
 	import ShareModal from '#lib/components/ShareModal.svelte';
@@ -76,6 +78,8 @@
 			if (status) activeStatusFilter = status;
 		}
 	});
+
+	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 
 	// Dynamic top `<h1>` heading computed from whichever filter is currently active.
 	let pageHeading = $derived.by(() => {
@@ -126,6 +130,7 @@
 				const matchTrack = album.tracks.some(
 					(t) =>
 						t.title.toLowerCase().includes(q) ||
+						musicI18n.trackTitle(t).toLowerCase().includes(q) ||
 						(t.loreNote && t.loreNote.toLowerCase().includes(q)) ||
 						(t.lyrics && t.lyrics.toLowerCase().includes(q)) ||
 						(t.isrc && t.isrc.toLowerCase().includes(q))
@@ -260,13 +265,11 @@
 				<span>{filteredAlbums.length} of {currentCatalog.length} Releases</span>
 			</div>
 			<h1 class="mt-1 text-3xl font-black tracking-tight text-white sm:text-4xl">
-				{pageHeading}
+				{musicI18n.t(pageHeading)}
 			</h1>
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 			<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-				Sequenced by in-universe story timeline. Stream in Lossless/High-Res on your favorite app to
-				support <strong class="text-slate-200">Michael Ragsdale</strong> &amp;
-				<strong class="text-slate-200">Engine Room Records</strong>, or enjoy free 128kbps previews
-				right here.
+				{@html bannerCopy.discographySubheadHtml}
 			</p>
 		</div>
 
@@ -439,7 +442,7 @@
 							<div class="flex items-center gap-2">
 								<span class="text-xl">{section.icon}</span>
 								<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-									{section.title}
+									{musicI18n.t(section.title)}
 								</h2>
 								<span
 									class="rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-300"
@@ -449,7 +452,7 @@
 								</span>
 							</div>
 							<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-								{section.description}
+								{musicI18n.t(section.description)}
 							</p>
 						</div>
 					</div>
@@ -534,8 +537,11 @@
 													</span>
 												{/if}
 												<span class="font-mono text-xs font-semibold text-slate-400">
-													Story Year: {formatReleaseDate(album.temporalCoverage, album.year)} &bull; Released:
-													{ensureRealWorldDate(album.datePublished)} &bull; {album.genre}
+													{musicI18n.t('Narrative Release:')}
+													{musicI18n.formatDate(album.temporalCoverage, album.year)} &bull;
+													{musicI18n.t('Published:').replace(':', '')}:
+													{musicI18n.formatDate(ensureRealWorldDate(album.datePublished))} &bull;
+													{musicI18n.albumGenre(album.genre)}
 												</span>
 											</div>
 
@@ -576,7 +582,7 @@
 											<p
 												class="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-400 sm:text-sm"
 											>
-												{album.description}
+												{musicI18n.albumDescription(album)}
 											</p>
 										</div>
 
@@ -715,7 +721,7 @@
 															})}
 															class="truncate text-sm font-medium transition-colors hover:text-blue-400 hover:underline"
 														>
-															{track.track}. {track.title}
+															{track.track}. {musicI18n.trackTitle(track)}
 														</a>
 													</div>
 													<span class="ml-4 font-mono text-xs text-slate-500">{track.duration}</span
@@ -736,9 +742,11 @@
 	<!-- Bottom Share Section -->
 	<div class="pt-4">
 		<ShareSection
-			title={pageHeading}
+			title={musicI18n.t(pageHeading)}
 			subtitle="The Listening Room — Engine Room Records"
-			description="Explore the complete narrative discography, lyrics, and lore of Engine Room Records across all {catalogStats.artistCount} bands."
+			description={musicI18n.c(
+				`Explore the complete narrative discography, lyrics, and lore of Engine Room Records across all ${catalogStats.artistCount} bands.`
+			)}
 			url="https://music.raggiesoft.com/discography"
 			socialPreview="https://music.raggiesoft.com/og-image.jpg"
 		/>

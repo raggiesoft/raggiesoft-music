@@ -38,6 +38,13 @@
  */
 
 import { SvelteURLSearchParams } from 'svelte/reactivity';
+import { formatStardustMarkdown } from './data/musicData.js';
+import {
+	applyRegionalEnglishClient,
+	formatLocalizedReleaseDate,
+	MUSIC_UI_EXTRA_PHRASES,
+	translateExtraDynamicMusicPattern
+} from './i18nExtraPhrases.js';
 
 /**
  * Canonical 9-language catalog in official RaggieSoft Network order.
@@ -57,7 +64,7 @@ export const MUSIC_LOCALE_OPTIONS = [
 const SUPPORTED_LOCALES = MUSIC_LOCALE_OPTIONS.map((o) => o.code);
 
 const EXCLUDED_SELECTOR =
-	'.er-lore-prose, .er-lyrics-prose, .prose, [id^="lyric-cue-"], [id^="stage-timeline-"], [id^="drawer-timeline-"], [data-page-timeline-id], [data-no-ui-i18n], pre, code, script, style, textarea, svg, rs-settings-panel, rs-ui-shell, .rs-network-bar';
+	'.er-lyrics-prose, [id^="lyric-cue-"], [id^="stage-timeline-"], [id^="drawer-timeline-"], [data-page-timeline-id], [data-no-ui-i18n], pre, code, script, style, textarea, svg, rs-settings-panel, rs-ui-shell, .rs-network-bar';
 
 /**
  * Normalizes any raw locale code or query parameter into one of the 9 canonical codes.
@@ -2111,26 +2118,88 @@ function translateDynamicMusicPattern(loc, text) {
 }
 
 /**
- * Resolves either an exact dictionary match or a dynamic pattern translation.
+ * Resolves an exact UI dictionary match, a loaded catalog pack string, a dynamic
+ * pattern translation, or regional British/Canadian English orthography.
+ *
  * @param {string} loc
  * @param {string} baseEng
+ * @param {Record<string, string> | null} [packStrings]
  * @returns {string | null}
  */
-function translateMusicUiString(loc, baseEng) {
+function translateMusicUiString(loc, baseEng, packStrings = null) {
 	if (!baseEng || loc === 'en-us') return null;
 	const map = MUSIC_UI_PHRASES[loc];
 	if (map && map[baseEng]) return map[baseEng];
-	return translateDynamicMusicPattern(loc, baseEng);
+	const extraMap = MUSIC_UI_EXTRA_PHRASES[loc];
+	if (extraMap && extraMap[baseEng]) return extraMap[baseEng];
+	if (packStrings && packStrings[baseEng]) return packStrings[baseEng];
+	const dyn =
+		translateDynamicMusicPattern(loc, baseEng) || translateExtraDynamicMusicPattern(loc, baseEng);
+	if (dyn) return dyn;
+	if (loc === 'en-gb' || loc === 'en-ca') {
+		const reg = applyRegionalEnglishClient(loc, baseEng);
+		if (reg !== baseEng) return reg;
+	}
+	return null;
 }
 
 class MusicUiI18nStore {
 	locale = $state('en-us');
+	/** @type {{ locale: string, strings?: Record<string, string>, loreHtml?: Record<string, string>, tracks?: Record<string, any> } | null} */
+	pack = $state(null);
+	packLocale = $state('en-us');
+	/** @type {Map<string, any>} */
+	_packCache = new Map();
 	/** @type {boolean} */
 	_bound = false;
 	/** @type {boolean} */
 	_applying = false;
 	/** @type {ReturnType<typeof setTimeout> | null} */
 	_timer = null;
+
+	/**
+	 * Asynchronously loads `/i18n/<locale>.json` (catalog descriptions, liner notes,
+	 * Story Cinema scenes, playlist narratives, pre-compiled `loreHtml`, and Phase-2
+	 * translated song titles & lyrics) with in-memory caching and zero playback glitch!
+	 *
+	 * @param {string} rawLocale
+	 */
+	async loadPack(rawLocale) {
+		const loc = normalizeMusicLocale(rawLocale);
+		if (loc === 'en-us') {
+			this.pack = null;
+			this.packLocale = 'en-us';
+			return;
+		}
+		if (this._packCache.has(loc)) {
+			this.pack = this._packCache.get(loc);
+			this.packLocale = loc;
+			this.scheduleApply();
+			return;
+		}
+		if (typeof fetch === 'undefined') return;
+		try {
+			const res = await fetch(`/i18n/${loc}.json`);
+			if (!res.ok) return;
+			const data = await res.json();
+			this._packCache.set(loc, data);
+			if (this.locale === loc) {
+				this.pack = data;
+				this.packLocale = loc;
+				this.scheduleApply();
+			}
+		} catch {
+			// Offline or pack unavailable; fallback dictionaries & regional rules still run
+		}
+	}
+
+	/**
+	 * Returns the active catalog string map when the loaded pack matches `this.locale`.
+	 * @returns {Record<string, string> | null}
+	 */
+	get activePackStrings() {
+		return this.pack && this.packLocale === this.locale ? this.pack.strings || null : null;
+	}
 
 	/**
 	 * Translates a UI chrome phrase reactively in Svelte templates (`musicI18n.t('...')`).
@@ -2140,7 +2209,423 @@ class MusicUiI18nStore {
 	t(englishPhrase) {
 		const loc = this.locale;
 		if (!englishPhrase || loc === 'en-us') return englishPhrase;
-		return translateMusicUiString(loc, englishPhrase) || englishPhrase;
+		return translateMusicUiString(loc, englishPhrase, this.activePackStrings) || englishPhrase;
+	}
+
+	/**
+	 * Translates any catalog prose string (album descriptions, liner notes, genres,
+	 * Story Cinema scene captions, playlist chapters, studio archives, etc.).
+	 *
+	 * @param {string | null | undefined} englishText
+	 * @returns {string}
+	 */
+	c(englishText) {
+		if (!englishText) return '';
+		const raw = String(englishText);
+		const loc = this.locale;
+		if (loc === 'en-us') return raw;
+		const trimmed = raw.trim();
+		if (!trimmed) return raw;
+		const packStrings = this.activePackStrings;
+		if (packStrings && packStrings[trimmed]) {
+			return packStrings[trimmed];
+		}
+		const uiHit = translateMusicUiString(loc, trimmed, packStrings);
+		if (uiHit) return uiHit;
+		return raw;
+	}
+
+	/**
+	 * Formats an ISO-8601 release date (`YYYY-MM-DD`, `YYYY-MM`, `YYYY`) or active-years
+	 * range (`1985–Present`) into the active language without UTC timezone day shifts.
+	 *
+	 * @param {string | number | null | undefined} rawDate
+	 * @param {string | number | null | undefined} [fallbackYear]
+	 * @returns {string}
+	 */
+	formatDate(rawDate, fallbackYear = '') {
+		return formatLocalizedReleaseDate(this.locale, rawDate, fallbackYear);
+	}
+
+	// =========================================================================
+	// PHASE 1 + PHASE 2 SONG TITLE, SUNG-LANGUAGE & LYRIC HELPERS
+	// =========================================================================
+
+	/**
+	 * Resolves per-locale Phase-2 track translation metadata from inline `track.i18n[loc]`
+	 * or `/i18n/<loc>.json` -> `tracks[track.id]`.
+	 *
+	 * @param {any} track
+	 * @returns {any | null}
+	 */
+	trackEntry(track) {
+		if (!track) return null;
+		const loc = this.locale;
+		if (loc === 'en-us') return null;
+		const inlineEntry = track.i18n && typeof track.i18n === 'object' ? track.i18n[loc] : null;
+		const packEntry =
+			this.pack && this.packLocale === loc && this.pack.tracks && track.id
+				? this.pack.tracks[track.id]
+				: null;
+		if (inlineEntry && packEntry) return { ...packEntry, ...inlineEntry };
+		return inlineEntry || packEntry || null;
+	}
+
+	/**
+	 * Returns the localized song title when a Phase-2 official translation exists for
+	 * `this.locale`, falling back cleanly to the canonical `track.title`.
+	 *
+	 * @param {any} track
+	 * @returns {string}
+	 */
+	trackTitle(track) {
+		if (!track) return '';
+		const entry = this.trackEntry(track);
+		if (entry?.title && typeof entry.title === 'string' && entry.title.trim()) {
+			return entry.title.trim();
+		}
+		return track.title || '';
+	}
+
+	/**
+	 * Returns the canonical original `track.title` ONLY when `trackTitle(track)`
+	 * differs from `track.title`, allowing UI headers to display a subtle original
+	 * sung-title badge next to the localized title.
+	 *
+	 * @param {any} track
+	 * @returns {string}
+	 */
+	trackOriginalTitle(track) {
+		if (!track?.title) return '';
+		const localized = this.trackTitle(track);
+		return localized && localized !== track.title ? track.title : '';
+	}
+
+	/**
+	 * Localizes a song version descriptor (`"Live at Red Rocks"`, `"1986 4-Track Demo"`,
+	 * `"Radio Edit"`, etc.).
+	 *
+	 * @param {string | null | undefined} versionStr
+	 * @param {any} [track]
+	 * @returns {string}
+	 */
+	trackVersion(versionStr, track = null) {
+		const raw = String(versionStr || track?.version || '').trim();
+		if (!raw) return '';
+		if (this.locale === 'en-us') return raw;
+		const entry = track ? this.trackEntry(track) : null;
+		if (entry?.version && typeof entry.version === 'string' && entry.version.trim()) {
+			return entry.version.trim();
+		}
+		return this.c(raw);
+	}
+
+	/**
+	 * Returns a helpful localized vocal-language badge when a song is sung in Japanese
+	 * (`track.sungLanguage === 'ja'`) OR when translated lyrics are displayed while
+	 * the Suno studio audio remains sung in `en-US`.
+	 *
+	 * @param {any} track
+	 * @returns {string}
+	 */
+	trackSungLanguageNotice(track) {
+		if (!track) return '';
+		const loc = this.locale;
+		const sung = String(track.sungLanguage || 'en-US').toLowerCase();
+		if (sung === 'ja' || sung.startsWith('ja-')) {
+			if (loc === 'x-valdauran') return 'Voses cantadas en japonés';
+			if (loc === 'fr-ca' || loc === 'fr') return 'Chant interprété en japonais';
+			if (loc === 'de') return 'Gesang auf Japanisch';
+			if (loc === 'cs') return 'Zpíváno v japonštině';
+			if (loc === 'la') return 'Vox Iaponice cantata';
+			return 'Vocals sung in Japanese';
+		}
+		const entry = this.trackEntry(track);
+		const hasTranslatedLyrics = Boolean(
+			entry &&
+				(entry.lyrics ||
+					entry.lyricsHtml ||
+					entry.vttUrl ||
+					(Array.isArray(entry.cueLines) && entry.cueLines.length > 0))
+		);
+		if (hasTranslatedLyrics && !loc.startsWith('en')) {
+			if (loc === 'x-valdauran') return 'Àudio original cantat en anglés • Parolas traduchas';
+			if (loc === 'fr-ca' || loc === 'fr')
+				return 'Audio original chanté en anglais • Paroles traduites';
+			if (loc === 'de') return 'Originalgesang auf Englisch • Übersetzter Liedtext';
+			if (loc === 'cs') return 'Původní zpěv v angličtině • Přeložený text';
+			if (loc === 'la') return 'Vox Anglice cantata • Verba conversa';
+		}
+		return '';
+	}
+
+	/**
+	 * Returns localized pre-compiled HTML for a song's in-universe story lore note.
+	 *
+	 * @param {any} track
+	 * @returns {string}
+	 */
+	trackLoreHtml(track) {
+		if (!track?.loreNote) return '';
+		const loc = this.locale;
+		if (loc === 'en-us') {
+			return track.loreNoteHtml || formatStardustMarkdown(track.loreNote);
+		}
+		if (this.pack && this.packLocale === loc && this.pack.loreHtml && track.id) {
+			const precompiled = this.pack.loreHtml[track.id];
+			if (precompiled) return precompiled;
+		}
+		const translatedMd = this.c(track.loreNote);
+		if (translatedMd && translatedMd !== track.loreNote) {
+			return formatStardustMarkdown(translatedMd);
+		}
+		return track.loreNoteHtml || formatStardustMarkdown(track.loreNote);
+	}
+
+	/**
+	 * Returns localized plain-text / Markdown lore note for queue previews.
+	 *
+	 * @param {any} track
+	 * @returns {string}
+	 */
+	trackLoreText(track) {
+		if (!track?.loreNote) return '';
+		return this.c(track.loreNote);
+	}
+
+	/**
+	 * Returns localized printed lyrics HTML when Phase-2 translated lyrics exist,
+	 * falling back cleanly to the canonical `track.lyricsHtml`.
+	 *
+	 * @param {any} track
+	 * @returns {string}
+	 */
+	trackLyricsHtml(track) {
+		if (!track) return '';
+		const entry = this.trackEntry(track);
+		if (entry?.lyricsHtml) return entry.lyricsHtml;
+		if (entry?.lyrics) return formatStardustMarkdown(entry.lyrics);
+		return track.lyricsHtml || formatStardustMarkdown(track.lyrics || '');
+	}
+
+	/**
+	 * Returns localized raw lyrics text when Phase-2 translated lyrics exist.
+	 *
+	 * @param {any} track
+	 * @returns {string}
+	 */
+	trackLyricsText(track) {
+		if (!track) return '';
+		const entry = this.trackEntry(track);
+		return entry?.lyrics || track.lyrics || '';
+	}
+
+	/**
+	 * Returns an optional per-locale `.vtt` URL if a standalone localized WebVTT file
+	 * was supplied on `trackEntry(track).vttUrl`, falling back to `track.vttUrl`.
+	 *
+	 * @param {any} track
+	 * @returns {string}
+	 */
+	trackVttUrl(track) {
+		if (!track) return '';
+		const entry = this.trackEntry(track);
+		if (entry?.vttUrl && typeof entry.vttUrl === 'string') return entry.vttUrl;
+		return track.vttUrl || '';
+	}
+
+	/**
+	 * Overlays Phase-2 translated karaoke `cueLines` onto the `HUMAN_VERIFIED` `en-US`
+	 * vocal timestamps in `baseCues`, preserving `. .. ...` instrumental pause windows
+	 * and live mid-song language switching with zero audio interruption!
+	 *
+	 * @param {any} track
+	 * @param {Array<{ start: number, end: number, text: string }>} baseCues
+	 * @returns {Array<{ start: number, end: number, text: string }>}
+	 */
+	localizeCues(track, baseCues) {
+		if (!Array.isArray(baseCues) || baseCues.length === 0) return baseCues || [];
+		if (this.locale === 'en-us') return baseCues;
+		const entry = this.trackEntry(track);
+		const cueLines = entry?.cueLines;
+		if (!Array.isArray(cueLines) || cueLines.length === 0) return baseCues;
+		return baseCues.map((cue, idx) => {
+			const translatedLine = cueLines[idx];
+			if (typeof translatedLine === 'string' && translatedLine.trim()) {
+				return {
+					start: cue.start,
+					end: cue.end,
+					text: translatedLine.trim()
+				};
+			}
+			return cue;
+		});
+	}
+
+	// =========================================================================
+	// ALBUM, ARTIST, STORY CINEMA & PLAYLIST CATALOG HELPERS
+	// =========================================================================
+
+	/** @param {any} album */
+	albumDescription(album) {
+		return this.c(album?.description || '');
+	}
+
+	/** @param {any} album */
+	albumSubtitle(album) {
+		return this.c(album?.subtitle || '');
+	}
+
+	/** @param {string | null | undefined} genre */
+	albumGenre(genre) {
+		return this.c(genre || '');
+	}
+
+	/** @param {any} album @returns {string[]} */
+	albumLinerNotes(album) {
+		if (!Array.isArray(album?.linerNotes)) return [];
+		return album.linerNotes.map((/** @type {string} */ p) => this.c(p));
+	}
+
+	/** @param {any} album @returns {any[]} */
+	albumStudioArchives(album) {
+		if (!Array.isArray(album?.studioArchives)) return [];
+		return album.studioArchives.map((/** @type {any} */ item) => ({
+			...item,
+			title: this.c(item.title),
+			content: this.c(item.content),
+			link: item.link ? { ...item.link, label: this.c(item.link.label) } : undefined
+		}));
+	}
+
+	/** @param {any} album */
+	albumLiveTranscript(album) {
+		const lt = album?.liveTranscript;
+		if (!lt) return null;
+		return {
+			...lt,
+			title: lt.title ? this.c(lt.title) : '',
+			venue: lt.venue ? this.c(lt.venue) : '',
+			paragraphs: Array.isArray(lt.paragraphs)
+				? lt.paragraphs.map((/** @type {string} */ p) => this.c(p))
+				: [],
+			quote: lt.quote ? this.c(lt.quote) : '',
+			attribution: lt.attribution ? this.c(lt.attribution) : ''
+		};
+	}
+
+	/** @param {any} album @returns {Array<{ label: string, url: string, description?: string }>} */
+	albumLoreLinks(album) {
+		if (!Array.isArray(album?.loreLinks)) return [];
+		return album.loreLinks.map((/** @type {any} */ lnk) => ({
+			...lnk,
+			label: this.c(lnk.label),
+			description: lnk.description ? this.c(lnk.description) : undefined
+		}));
+	}
+
+	/** @param {any} album */
+	albumDspNotice(album) {
+		return this.c(album?.dspNotice || '');
+	}
+
+	/** @param {string | null | undefined} name */
+	discName(name) {
+		return this.c(name || '');
+	}
+
+	/** @param {any} artist */
+	artistDescription(artist) {
+		return this.c(artist?.description || '');
+	}
+
+	/** @param {any} artist @returns {string[]} */
+	artistGenres(artist) {
+		if (!Array.isArray(artist?.genres)) return [];
+		return artist.genres.map((/** @type {string} */ g) => this.c(g));
+	}
+
+	/** @param {any} artist */
+	artistYearsActive(artist) {
+		return this.formatDate(artist?.yearsActive || '');
+	}
+
+	/** @param {any} scene */
+	sceneKicker(scene) {
+		return this.c(scene?.kicker || '');
+	}
+
+	/** @param {any} scene */
+	sceneCaption(scene) {
+		return this.c(scene?.caption || '');
+	}
+
+	/** @param {any} scene */
+	sceneAlt(scene) {
+		return this.c(scene?.alt || '');
+	}
+
+	/**
+	 * Returns a localized shallow projection of a curated Story Playlist (preserving
+	 * canonical URLs and slugs while localizing title, subtitle, era, description,
+	 * curator, novel links, chapter narratives, and crossover cards).
+	 *
+	 * @param {any} pl
+	 */
+	playlist(pl) {
+		if (!pl) return pl;
+		return {
+			...pl,
+			title: this.c(pl.title),
+			subtitle: pl.subtitle ? this.c(pl.subtitle) : pl.subtitle,
+			era: pl.era ? this.c(pl.era) : pl.era,
+			curator: pl.curator ? this.c(pl.curator) : pl.curator,
+			description: pl.description ? this.c(pl.description) : pl.description,
+			actLabel: pl.actLabel ? this.c(pl.actLabel) : pl.actLabel,
+			chapterTitle: pl.chapterTitle ? this.c(pl.chapterTitle) : pl.chapterTitle,
+			novelLink: pl.novelLink
+				? {
+						...pl.novelLink,
+						label: this.c(pl.novelLink.label),
+						description: pl.novelLink.description
+							? this.c(pl.novelLink.description)
+							: pl.novelLink.description
+					}
+				: pl.novelLink,
+			bandLoreLink: pl.bandLoreLink
+				? {
+						...pl.bandLoreLink,
+						label: this.c(pl.bandLoreLink.label),
+						description: pl.bandLoreLink.description
+							? this.c(pl.bandLoreLink.description)
+							: pl.bandLoreLink.description
+					}
+				: pl.bandLoreLink,
+			chapters: Array.isArray(pl.chapters)
+				? pl.chapters.map((/** @type {any} */ ch) => ({
+						...ch,
+						actLabel: ch.actLabel ? this.c(ch.actLabel) : ch.actLabel,
+						chapterTitle: ch.chapterTitle ? this.c(ch.chapterTitle) : ch.chapterTitle,
+						timeline: ch.timeline ? this.c(ch.timeline) : ch.timeline,
+						pov: ch.pov ? this.c(ch.pov) : ch.pov,
+						narrativeSummary: ch.narrativeSummary
+							? this.c(ch.narrativeSummary)
+							: ch.narrativeSummary,
+						sceneLink: ch.sceneLink
+							? { ...ch.sceneLink, label: this.c(ch.sceneLink.label) }
+							: ch.sceneLink
+					}))
+				: pl.chapters,
+			crossovers: Array.isArray(pl.crossovers)
+				? pl.crossovers.map((/** @type {any} */ cx) => ({
+						...cx,
+						series: cx.series ? this.c(cx.series) : cx.series,
+						moment: cx.moment ? this.c(cx.moment) : cx.moment,
+						summary: cx.summary ? this.c(cx.summary) : cx.summary,
+						linkLabel: cx.linkLabel ? this.c(cx.linkLabel) : cx.linkLabel
+					}))
+				: pl.crossovers
+		};
 	}
 
 	/**
@@ -2206,6 +2691,7 @@ class MusicUiI18nStore {
 			}
 		}
 
+		void this.loadPack(next);
 		this.applyDom();
 	}
 
@@ -2253,7 +2739,7 @@ class MusicUiI18nStore {
 					continue;
 				}
 
-				const translated = translateMusicUiString(loc, baseEng);
+				const translated = translateMusicUiString(loc, baseEng, this.activePackStrings);
 				if (translated) {
 					if (!tNode.__rsOrigText) tNode.__rsOrigText = baseEng;
 					const lead = (raw.match(/^\s*/) || [''])[0];
@@ -2287,7 +2773,7 @@ class MusicUiI18nStore {
 							el.removeAttribute(lastKey);
 						}
 					} else {
-						const tr = translateMusicUiString(loc, origVal);
+						const tr = translateMusicUiString(loc, origVal, this.activePackStrings);
 						if (tr) {
 							if (!el.hasAttribute(origKey)) el.setAttribute(origKey, origVal);
 							if (val !== tr) el.setAttribute(attr, tr);
@@ -2311,6 +2797,7 @@ class MusicUiI18nStore {
 	init() {
 		if (typeof window === 'undefined') return;
 		this.locale = detectMusicLocale();
+		void this.loadPack(this.locale);
 		this.scheduleApply();
 		if (this._bound) return;
 		this._bound = true;
@@ -2321,6 +2808,7 @@ class MusicUiI18nStore {
 			if (this.locale !== next) {
 				this.locale = next;
 			}
+			void this.loadPack(next);
 			this.applyDom();
 		});
 

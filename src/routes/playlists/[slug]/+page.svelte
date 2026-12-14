@@ -30,14 +30,17 @@
 	import { offlineAudioManager } from '#lib/offlineAudio.svelte.js';
 	import { formatStardustMarkdown } from '#lib/data/musicData.js';
 	import { buildPlaylistJsonLdScript, truncateMeta } from '#lib/seo.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
+	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
 	import ShareModal from '#lib/components/ShareModal.svelte';
 
 	// Receive `{ playlist }` returned from `playlists/[slug]/+page.js` -> `load()`.
 	let { data } = $props();
 
-	// Keep `playlist` reactive with `$derived` so navigating client-side from one
-	// `/playlists/[slug]` URL to another updates every heading and track row cleanly!
-	let playlist = $derived(data.playlist);
+	// Keep `rawPlaylist` for build-time SEO & JSON-LD, and `playlist` localized reactively!
+	let rawPlaylist = $derived(data.playlist);
+	let playlist = $derived(musicI18n.playlist(rawPlaylist));
+	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 
 	// Tracks which song card's "Lyrics & Lore" accordion is currently open (`null` = all closed).
 	let expandedTrackId = $state(/** @type {string | null} */ (null));
@@ -80,9 +83,11 @@
 
 	// Build Schema.org MusicPlaylist + BreadcrumbList @graph JSON-LD with ISO 8601 durations,
 	// and clamp OpenGraph title (<= 60 chars) & description (<= 155 chars) for social cards.
-	let playlistJsonLdScript = $derived(buildPlaylistJsonLdScript(playlist));
-	let seoOgTitle = $derived(truncateMeta(playlist.ogTitle || playlist.title, 60));
-	let seoDescription = $derived(truncateMeta(playlist.ogDescription || playlist.description, 155));
+	let playlistJsonLdScript = $derived(buildPlaylistJsonLdScript(rawPlaylist));
+	let seoOgTitle = $derived(truncateMeta(rawPlaylist.ogTitle || rawPlaylist.title, 60));
+	let seoDescription = $derived(
+		truncateMeta(rawPlaylist.ogDescription || rawPlaylist.description, 155)
+	);
 	let isPlaylistSaved = $derived(offlineAudioManager.isPlaylistSaved(playlist.slug));
 	let isSavingPlaylistNow = $derived(
 		offlineAudioManager.activeKey === offlineAudioManager.playlistKey(playlist.slug)
@@ -104,7 +109,11 @@
 
 <!-- Inject playlist-specific `<title>`, `og:type="music.playlist"`, social preview art, and JSON-LD -->
 <svelte:head>
-	<title>{playlist.ogTitle || `${playlist.title} | The Listening Room`}</title>
+	<title>
+		{musicI18n.locale === 'en-us'
+			? rawPlaylist.ogTitle || `${rawPlaylist.title} | The Listening Room`
+			: `${playlist.title} | ${musicI18n.t('The Listening Room')}`}
+	</title>
 	<meta name="description" content={seoDescription} />
 	<link rel="canonical" href="https://music.raggiesoft.com/playlists/{playlist.slug}" />
 	<meta property="og:type" content="music.playlist" />
@@ -180,7 +189,7 @@
 				<span
 					class="rounded-full border border-amber-400/50 bg-slate-950/85 px-3.5 py-1 text-xs font-extrabold tracking-wider text-amber-300 uppercase backdrop-blur-md"
 				>
-					{playlist.badge}
+					{musicI18n.c(playlist.badge)}
 				</span>
 				<span
 					class="rounded-full border border-slate-700 bg-slate-950/85 px-3 py-1 font-mono text-xs text-slate-300 backdrop-blur-md"
@@ -257,22 +266,12 @@
 				<div class="rounded-2xl border border-amber-500/40 bg-amber-950/20 p-5 shadow-inner">
 					<h2 class="text-xs font-extrabold tracking-wider text-amber-300 uppercase">
 						📚 {playlist.bookUrl
-							? 'Official Companion Novel & Band Lore Archive'
-							: 'Official Sonic Architecture & Band Lore Archive'}
+							? musicI18n.t('Official Companion Novel & Band Lore Archive')
+							: musicI18n.t('Explore Official Sonic Architecture & Band Lore')}
 					</h2>
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p class="mt-1 text-xs leading-relaxed text-slate-300">
-						{#if playlist.bookUrl}
-							Read the complete four-chapter narrative of fraternal twins <strong
-								>John and Erin</strong
-							>
-							(portrayed by Ryan and Cassidy O'Connell, both navigating CPI's steep Blacksburg hills in
-							motorized power wheelchairs) in <em>The Ocean View Archives</em>, or explore the
-							liner-note lore page on <em>raggiesoft.com</em>:
-						{:else}
-							Explore the complete studio engineering and narrative lore behind
-							<strong>{playlist.title}</strong> and Cassidy O'Connell's signature analog space-synth
-							architecture on <em>raggiesoft.com</em>:
-						{/if}
+						{@html bannerCopy.playlistGatewayHtml(Boolean(playlist.loreUrl))}
 					</p>
 					<div class="mt-3.5 flex flex-wrap gap-3">
 						{#if playlist.bookUrl}
@@ -317,8 +316,8 @@
 
 				<!-- Narrative Synopsis Paragraphs -->
 				<div class="space-y-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-					{#each playlist.storyParagraphs as paragraph, i (i)}
-						<p>{paragraph}</p>
+					{#each playlist.storyParagraphs || [] as paragraph, i (i)}
+						<p>{musicI18n.c(paragraph)}</p>
 					{/each}
 				</div>
 			</div>
@@ -385,13 +384,13 @@
 									<span
 										class="rounded-md bg-blue-500/20 px-2.5 py-0.5 text-xs font-extrabold text-blue-300"
 									>
-										{track.actLabel}
+										{musicI18n.c(track.actLabel)}
 									</span>
 									{#if track.pov}
 										<span
 											class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 text-xs font-semibold text-slate-300"
 										>
-											POV: {track.pov}
+											{musicI18n.t(`POV: ${musicI18n.c(track.pov)}`)}
 										</span>
 									{/if}
 									<a
@@ -401,7 +400,7 @@
 										})}
 										class="text-xs font-semibold text-slate-400 hover:text-blue-400 hover:underline"
 									>
-										From <em>{track.album}</em> ({track.year})
+										{musicI18n.t(`From ${track.album} (${track.year})`)}
 									</a>
 								</div>
 
@@ -414,18 +413,18 @@
 										})}
 										class="transition-colors hover:text-blue-400 hover:underline"
 									>
-										{idx + 1}. {track.title}
+										{idx + 1}. {musicI18n.trackTitle(track)}
 									</a>
 									{#if track.chapterTitle}
 										<span class="text-sm font-medium text-amber-300">
-											— "{track.chapterTitle}"
+											— "{musicI18n.c(track.chapterTitle)}"
 										</span>
 									{/if}
 								</h3>
 
 								{#if track.storySummary}
 									<p class="text-sm leading-relaxed text-slate-300">
-										{track.storySummary}
+										{musicI18n.c(track.storySummary)}
 									</p>
 								{/if}
 							</div>
@@ -509,7 +508,7 @@
 									</h4>
 									<!-- eslint-disable svelte/no-at-html-tags -->
 									<div class="er-lore-prose text-xs sm:text-sm">
-										{@html track.loreNoteHtml || formatStardustMarkdown(track.loreNote)}
+										{@html musicI18n.trackLoreHtml(track)}
 									</div>
 									<!-- eslint-enable svelte/no-at-html-tags -->
 								</div>
@@ -523,7 +522,7 @@
 									<div
 										class="er-lyrics-prose max-h-80 overflow-y-auto font-sans text-xs sm:text-sm"
 									>
-										{@html track.lyricsHtml || formatStardustMarkdown(track.lyrics)}
+										{@html musicI18n.trackLyricsHtml(track)}
 									</div>
 									<!-- eslint-enable svelte/no-at-html-tags -->
 								</div>
@@ -558,10 +557,10 @@
 							<span
 								class="inline-block rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-0.5 text-xs font-bold text-blue-300"
 							>
-								{echo.label}
+								{musicI18n.c(echo.label)}
 							</span>
-							<h3 class="text-lg font-extrabold text-white">{echo.title}</h3>
-							<p class="text-sm leading-relaxed text-slate-300">{echo.description}</p>
+							<h3 class="text-lg font-extrabold text-white">{musicI18n.c(echo.title)}</h3>
+							<p class="text-sm leading-relaxed text-slate-300">{musicI18n.c(echo.description)}</p>
 						</div>
 						<div class="mt-4 pt-2">
 							<a

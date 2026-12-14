@@ -24,6 +24,7 @@
 	import { offlineAudioManager, formatBytesFriendly } from '#lib/offlineAudio.svelte.js';
 	import { listenerVault } from '#lib/listenerVault.svelte.js';
 	import { dspManager } from '#lib/dspPreference.svelte.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
 
 	let statusMessage = $state(/** @type {string | null} */ (null));
 
@@ -111,8 +112,9 @@
 					Audio, Themes &amp; Network Settings
 				</h1>
 				<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-					Adjust Listening Room audio and themes alongside your language, top bar layout, and
-					reading preferences — synced automatically with no account required.
+					{musicI18n.t(
+						'Choose how songs stream inside The Listening Room, manage offline storage and portable backups, and set your preferred external music service. Every setting is saved privately in your browser with zero tracking.'
+					)}
 				</p>
 			</div>
 
@@ -139,7 +141,7 @@
 				aria-live="polite"
 			>
 				<span>✓</span>
-				<span>{statusMessage}</span>
+				<span>{musicI18n.t(statusMessage)}</span>
 			</div>
 		{/if}
 	</section>
@@ -155,9 +157,12 @@
 			Offline Music Vault, Collection Backup &amp; Playback Session
 		</h2>
 		<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-			Manage albums saved on this device for offline listening ({offlineAudioManager.items.length}
-			saved &bull; {formatBytesFriendly(offlineAudioManager.savedMusicBytes)}), export or restore
-			your playlists and listening collection, or manage independent Album Add-Ons.
+			{musicI18n.t(
+				'Manage albums saved on this device for offline listening, export or restore your personal favorites & playlists, or import purchased High-Quality Album Add-Ons.'
+			)}
+			({offlineAudioManager.items.length} &bull; {formatBytesFriendly(
+				offlineAudioManager.savedMusicBytes
+			)})
 		</p>
 
 		<div class="mt-5 flex flex-wrap items-center gap-3">
