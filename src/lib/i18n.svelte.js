@@ -2148,8 +2148,9 @@ class MusicUiI18nStore {
 	 * with zero page reload and zero audio playback interruption!
 	 *
 	 * @param {string} rawCode
+	 * @param {{ notifyNativeHost?: boolean }} [options]
 	 */
-	setLocale(rawCode) {
+	setLocale(rawCode, options = {}) {
 		const next = normalizeMusicLocale(rawCode);
 		this.locale = next;
 
@@ -2184,6 +2185,21 @@ class MusicUiI18nStore {
 					window.dispatchEvent(new CustomEvent('rs:locale-change', { detail: { locale: next } }));
 				} catch {
 					// Ignore
+				}
+			}
+
+			if (
+				options.notifyNativeHost !== false &&
+				w.chrome?.webview &&
+				typeof w.chrome.webview.postMessage === 'function'
+			) {
+				try {
+					w.chrome.webview.postMessage({
+						type: 'rs-locale:changed',
+						locale: next
+					});
+				} catch {
+					// Safe no-op outside WebView2
 				}
 			}
 		}

@@ -66,7 +66,7 @@
 	import { listenerVault } from '#lib/listenerVault.svelte.js';
 	import { player } from '#lib/player.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
-	import { musicI18n } from '#lib/i18n.svelte.js';
+	import { MUSIC_LOCALE_OPTIONS, musicI18n } from '#lib/i18n.svelte.js';
 
 	// Persistent UI components rendered once at the bottom of the root layout.
 	import Player from '#lib/components/Player.svelte';
@@ -347,6 +347,11 @@
 					break;
 				case 'HOST_NETWORK_STATE':
 					player.setHostNetworkMetered(Boolean(msg.metered));
+					break;
+				case 'rs-settings:prefs-updated':
+					if (msg.prefs?.general?.locale) {
+						musicI18n.setLocale(String(msg.prefs.general.locale), { notifyNativeHost: false });
+					}
 					break;
 				case 'NAVIGATE_MUSIC':
 					if (typeof msg.path === 'string' && msg.path.startsWith('/')) {
@@ -1291,6 +1296,37 @@
 					🔗 Share Current Page or Stage View Link
 				</button>
 			</nav>
+
+			<!-- Standalone PWA / Mobile 9-Language Quick Selector (Always reachable even when `.rs-network-bar` is hidden!) -->
+			<div class="mt-3 border-t border-slate-800/80 pt-3" data-no-ui-i18n="true">
+				<div class="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+					<span>🌐</span>
+					<span>{musicI18n.t('Choose Language')}</span>
+				</div>
+				<div class="grid grid-cols-3 gap-1.5 text-xs font-semibold">
+					{#each MUSIC_LOCALE_OPTIONS as opt (opt.code)}
+						{@const isSelected = opt.code === musicI18n.locale}
+						<button
+							type="button"
+							lang={opt.htmlLang}
+							translate={opt.code === 'x-valdauran' ? 'no' : undefined}
+							aria-pressed={isSelected}
+							onclick={() => {
+								musicI18n.setLocale(opt.code);
+								mobileMenuOpen = false;
+							}}
+							class="truncate rounded-lg border px-2 py-2 text-center transition {opt.code ===
+							'x-valdauran'
+								? 'notranslate'
+								: ''} {isSelected
+								? 'border-blue-400 bg-blue-600 text-white shadow-sm'
+								: 'border-slate-800 bg-slate-900/90 text-slate-200 hover:border-slate-700 hover:text-white'}"
+						>
+							{opt.label}
+						</button>
+					{/each}
+				</div>
+			</div>
 		</div>
 	</header>
 

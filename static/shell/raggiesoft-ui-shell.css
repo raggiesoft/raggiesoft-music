@@ -865,6 +865,45 @@ rs-ui-shell[data-rs-shell-theme="dark"],
   cursor: pointer;
 }
 
+/* Right-aligned popup menu & built-in 9-Language Switcher (`family="consumer"`)
+ * Teaching note: Placing `right: 0; left: auto` on `.rs-shell-menu-popup--right`
+ * anchors the language menu cleanly to the right edge of the `[🌐 EN-US ▾]` pill
+ * so it never clips outside the right edge of a narrow PWA or desktop window!
+ */
+.rs-shell-lang-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rs-shell-menu-popup--right {
+  left: auto;
+  right: 0;
+  min-width: 224px;
+}
+
+.rs-shell-menu-header {
+  padding: 4px 10px 3px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rs-shell-text-muted);
+}
+
+.rs-shell-lang-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--rs-shell-text-muted);
+}
+
+.rs-shell-mobile-lang-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
 /* Windows Contrast Themes (`forced-colors: active`) Guarantee */
 @media (forced-colors: active) {
   .rs-shell-root,
