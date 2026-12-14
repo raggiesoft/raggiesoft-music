@@ -1500,6 +1500,7 @@
 	url={shareManager.modalData.url}
 	stageUrl={shareManager.modalData.stageUrl}
 	socialPreview={shareManager.modalData.socialPreview}
+	stageSocialPreview={shareManager.modalData.stageSocialPreview}
 	sharePrompt={shareManager.modalData.sharePrompt}
 	hasStoryCinema={shareManager.modalData.hasStoryCinema}
 	sceneCount={shareManager.modalData.sceneCount}

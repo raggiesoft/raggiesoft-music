@@ -678,6 +678,66 @@ export function buildTrackSeoMeta(track, album) {
 }
 
 /**
+ * Builds dedicated OpenGraph, Twitter Card, and `noindex,follow` metadata for an
+ * individual Story Cinema slideshow share route (`/[artist]/[album]/[track]/[show]`).
+ *
+ * WHY THIS EXISTS (100-LEVEL STATIC-SITE OPENGRAPH EXPLANATION):
+ *   Social apps (iMessage, Discord, Slack, Bluesky, Facebook, X) fetch static HTML
+ *   without running client-side JavaScript, so query parameters like `?show=apex-1987-video`
+ *   would always unfurl the default song card. Pre-rendering a lightweight child route
+ *   for each slideshow option gives every slideshow its own self-referencing `og:url`,
+ *   `<= 60`-character `og:title`, `<= 155`-character `og:description`, and dedicated
+ *   `1200x630` `og/<trackSlug>--<showId>-og.jpg?v=<sha8>` image—while marking the child
+ *   route `noindex,follow` (`isIndexableRecording: false`) so search engines index only
+ *   the single canonical Song Page!
+ *
+ * @param {import('#lib/data/musicData.js').Track} track
+ * @param {import('#lib/data/musicData.js').Album} album
+ * @param {{ id: string, label: string, shortLabel?: string, description?: string, socialPreview?: string, media: Array<any> }} show
+ */
+export function buildTrackSlideshowSeoMeta(track, album, show) {
+	const trackSlug = track.slug || track.fileName || track.id;
+	const canonicalUrl = `${SITE_ORIGIN}/${album.artistSlug}/${album.slug}/${trackSlug}/${show.id}`;
+	const stageUrl = canonicalUrl;
+	const socialPreview =
+		show.socialPreview || track.socialPreview || album.socialPreview || `${SITE_ORIGIN}/og-image.jpg`;
+	const displayTitle = getTrackDisplayTitle(track);
+	const cleanShowShort = String(show.shortLabel || show.label || 'Story Cinema')
+		.replace(/\s*\(\d+\s*(?:pages?|scenes?)\)\s*$/i, '')
+		.trim();
+	const sceneCount = Array.isArray(show.media) ? show.media.length : 0;
+	const durationSeconds = parseDurationToSeconds(track.duration);
+	const releaseDate = ensureRealWorldDate(album.datePublished);
+
+	const title = `${displayTitle} — ${cleanShowShort} (${album.artist}) | The Listening Room`;
+	const ogTitle = truncateMeta(`${displayTitle} — ${cleanShowShort}`, 60);
+	const description = show.description
+		? truncateMeta(
+				`Watch the ${sceneCount}-scene ${cleanShowShort} slideshow for ${displayTitle} by ${album.artist}: ${show.description}`,
+				155
+			)
+		: truncateMeta(
+				`Watch the ${sceneCount}-scene ${cleanShowShort} Story Cinema slideshow & sing along to ${displayTitle} by ${album.artist} on The Listening Room.`,
+				155
+			);
+
+	return {
+		canonicalUrl,
+		stageUrl,
+		socialPreview,
+		displayTitle,
+		showLabel: show.label || cleanShowShort,
+		cleanShowShort,
+		title,
+		ogTitle,
+		description,
+		releaseDate,
+		durationSeconds,
+		isIndexableRecording: false
+	};
+}
+
+/**
  * Serializes a JSON-LD object safely for injection into `<svelte:head>`.
  * Note why `</` + `'script>'` is split across two string literals: inside `.js` files
  * bundled into inline scripts, avoiding a literal closing script token prevents legacy
@@ -1093,6 +1153,43 @@ export function buildTrackJsonLdScript(track, album) {
 	return serializeJsonLd({
 		'@context': 'https://schema.org',
 		'@graph': [musicRecording, breadcrumb]
+	});
+}
+
+/**
+ * Builds the 6-step `BreadcrumbList` JSON-LD script for a dedicated per-slideshow
+ * share route (`/[artist]/[album]/[track]/[show]`).
+ *
+ * Intentionally omits `MusicRecording` so `noindex,follow` slideshow share routes
+ * never duplicate the canonical Song Page's `MusicRecording` entity in search crawls,
+ * while matching the visible 6-crumb navigation bar (`Home / Discography / Artist / Album / Song / Slideshow`).
+ *
+ * @param {import('#lib/data/musicData.js').Track} track
+ * @param {import('#lib/data/musicData.js').Album} album
+ * @param {{ id: string, label: string, shortLabel?: string }} show
+ * @returns {string}
+ */
+export function buildTrackSlideshowJsonLdScript(track, album, show) {
+	const artistUrl = `${SITE_ORIGIN}/${album.artistSlug}`;
+	const albumUrl = `${artistUrl}/${album.slug}`;
+	const trackSlug = track.slug || track.fileName || track.id;
+	const trackUrl = `${albumUrl}/${trackSlug}`;
+	const showUrl = `${trackUrl}/${show.id}`;
+	const displayTitle = getTrackDisplayTitle(track);
+	const showName = String(show.label || show.shortLabel || show.id).trim();
+
+	const breadcrumb = createBreadcrumbNode(showUrl, [
+		{ name: 'Home', url: `${SITE_ORIGIN}/` },
+		{ name: 'Discography', url: `${SITE_ORIGIN}/discography` },
+		{ name: album.artist, url: artistUrl },
+		{ name: album.title, url: albumUrl },
+		{ name: displayTitle, url: trackUrl },
+		{ name: showName, url: showUrl }
+	]);
+
+	return serializeJsonLd({
+		'@context': 'https://schema.org',
+		'@graph': [breadcrumb]
 	});
 }
 

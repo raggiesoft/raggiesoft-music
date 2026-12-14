@@ -38,6 +38,7 @@
 		url = 'https://music.raggiesoft.com/',
 		stageUrl = '',
 		socialPreview = 'https://music.raggiesoft.com/og-image.jpg',
+		stageSocialPreview = '',
 		sharePrompt = 'Share this release with friends and fellow listeners.',
 		hasStoryCinema = false,
 		sceneCount = 0,
@@ -75,20 +76,25 @@
 	);
 
 	// Compute the active public `https://music.raggiesoft.com` URL reflecting the user's mode toggle!
+	// Note: we pass `stageUrl` (NOT `resolvedStandardUrl`) into `buildStageShareUrl(...)` so
+	// 4-segment dedicated per-slideshow URLs (`/.../[track]/[showId]`) stay intact!
 	let resolvedStandardUrl = $derived(toPublicMusicUrl(url));
 	let resolvedStageUrl = $derived.by(() => {
 		if (!stageUrl) return '';
 		if (includeCurrentMoment && canPinCurrentMoment) {
-			return buildStageShareUrl(resolvedStandardUrl, {
+			return buildStageShareUrl(stageUrl, {
 				sceneNumber: activeSceneNumber,
 				timestampSeconds: activeTimestampSeconds
 			});
 		}
-		return buildStageShareUrl(resolvedStandardUrl);
+		return buildStageShareUrl(stageUrl);
 	});
 
 	let activeShareUrl = $derived(
 		useStageLink && resolvedStageUrl ? resolvedStageUrl : resolvedStandardUrl
+	);
+	let activePreviewImage = $derived(
+		useStageLink && stageSocialPreview ? stageSocialPreview : socialPreview
 	);
 
 	// `$derived(...)` automatically recomputes social share URLs whenever `activeShareUrl` changes!
@@ -430,7 +436,7 @@
 			>
 				<div class="relative aspect-[1200/630] w-full overflow-hidden bg-slate-900">
 					<img
-						src={socialPreview}
+						src={activePreviewImage}
 						alt="Social preview card for {title}"
 						width="1200"
 						height="630"

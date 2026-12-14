@@ -74,7 +74,7 @@ import rawCatalog from './musicCatalog.json';
  * @property {boolean} [isPlayable]
  * @property {string} [lastmod]
  * @property {Array<{ start: number, end?: number | null, kind: string, src: string, poster?: string, alt: string, kicker: string, caption: string, bookUrl?: string, bookSlug?: string }>} [stageMedia]
- * @property {Array<{ id: string, label: string, shortLabel?: string, description?: string, media: Array<{ start: number, end?: number | null, kind: string, src: string, poster?: string, alt: string, kicker: string, caption: string, bookUrl?: string, bookSlug?: string }> }>} [stageShows]
+ * @property {Array<{ id: string, label: string, shortLabel?: string, description?: string, socialPreview?: string, media: Array<{ start: number, end?: number | null, kind: string, src: string, poster?: string, alt: string, kicker: string, caption: string, bookUrl?: string, bookSlug?: string }> }>} [stageShows]
  * @property {string} [activeStageShowId]
  */
 

@@ -30,6 +30,7 @@
 		url = '',
 		stageUrl = '',
 		socialPreview = '',
+		stageSocialPreview = '',
 		sharePrompt = 'Share this release with friends and fellow listeners.',
 		hasStoryCinema = false,
 		sceneCount = 0,
@@ -99,6 +100,7 @@
 				{url}
 				{stageUrl}
 				{socialPreview}
+				{stageSocialPreview}
 				{sharePrompt}
 				{hasStoryCinema}
 				{sceneCount}

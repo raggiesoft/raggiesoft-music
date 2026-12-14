@@ -1159,11 +1159,17 @@ function buildCatalog() {
 									if (!s || typeof s !== 'object' || !Array.isArray(s.media)) return null;
 									const normalizedShowMedia = normalizeStageMediaCues(s.media, duration);
 									if (normalizedShowMedia.length === 0) return null;
+									const showId = String(s.id || '').trim();
+									if (!showId) return null;
 									return {
-										id: String(s.id || '').trim(),
+										id: showId,
 										label: String(s.label || 'Story Cinema').trim(),
 										shortLabel: String(s.shortLabel || s.label || 'Story Cinema').trim(),
 										description: String(s.description || '').trim(),
+										socialPreview: String(
+											s.socialPreview ||
+												`${CDN_BASE}/${artistSlug}/${albumSlug}/og/${trackSlug}--${showId}-og.jpg`
+										).trim(),
 										media: normalizedShowMedia
 									};
 								})
@@ -1535,6 +1541,18 @@ function stampSocialPreviewContentHashes(catalog, assetsArtistsDir) {
 				track.socialPreview = withAssetContentHash(track.socialPreview, assetsRootDir, digestMemo);
 				if (track.socialPreview.includes('?v=')) {
 					versionedTracks += 1;
+				}
+			}
+			// Stamp deterministic `?v=<sha256_8>` cache-busters onto per-slideshow OG cards too!
+			if (Array.isArray(track.stageShows)) {
+				for (const show of track.stageShows) {
+					if (show && show.socialPreview) {
+						show.socialPreview = withAssetContentHash(
+							show.socialPreview,
+							assetsRootDir,
+							digestMemo
+						);
+					}
 				}
 			}
 		}

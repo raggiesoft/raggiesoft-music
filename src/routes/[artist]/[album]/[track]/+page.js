@@ -77,10 +77,13 @@ export function entries() {
 }
 
 /**
- * Loads canonical song, album, artist, sequence navigation, and related works.
- * @type {import('./$types').PageLoad}
+ * Shared concrete data resolver for both `/[artist]/[album]/[track]` and child
+ * `/[artist]/[album]/[track]/[show]` routes so TypeScript/JSDoc preserves the
+ * exact return shape without `PageLoad`'s `MaybePromise<void | ...>` union.
+ *
+ * @param {{ artist: string, album: string, track: string }} params
  */
-export function load({ params }) {
+export function _resolveTrackPageData(params) {
 	// Step 1: Locate the parent album matching both `params.artist` and `params.album`.
 	const album = allAlbums.find((a) => a.artistSlug === params.artist && a.slug === params.album);
 
@@ -132,4 +135,12 @@ export function load({ params }) {
 		connectedPlaylists,
 		sameEraAlbums
 	};
+}
+
+/**
+ * Loads canonical song, album, artist, sequence navigation, and related works.
+ * @type {import('./$types').PageLoad}
+ */
+export function load({ params }) {
+	return _resolveTrackPageData(params);
 }

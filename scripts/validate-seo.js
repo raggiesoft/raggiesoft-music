@@ -56,6 +56,16 @@ const EXPECTED_NOINDEX_ROUTES = (() => {
 					if (!track.isPlayable && !track.isrc) {
 						set.add(`/${album.artistSlug}/${album.slug}/${track.slug}`);
 					}
+					// Dedicated per-slideshow share pages (`/[artist]/[album]/[track]/[show]`) carry
+					// custom `1200x630` OpenGraph cards for social unfurling while marking themselves
+					// `noindex,follow` so Google/Bing index only the single canonical Song Page!
+					if (Array.isArray(track.stageShows) && track.stageShows.length > 1) {
+						for (const show of track.stageShows) {
+							if (show && show.id) {
+								set.add(`/${album.artistSlug}/${album.slug}/${track.slug}/${show.id}`);
+							}
+						}
+					}
 				}
 			}
 		} catch {
@@ -499,6 +509,56 @@ function main() {
 				errors.push(
 					`[${routePath}] Indexable track MusicRecording missing recordingOf (MusicComposition)`
 				);
+			}
+			// Audit dedicated per-slideshow share routes (`/[artist]/[album]/[track]/[show]`)
+			// to guarantee every individual slideshow link has complete OpenGraph + Twitter Card
+			// tags, `<= 60` char `og:title`, `<= 155` char `og:description`, and a `?v=<8-hex>`
+			// cache-busted `--<showId>-og.jpg` social card!
+			if (pathSegments.length === 4) {
+				const expectedShowUrl = `${SITE_ORIGIN}${routePath}`;
+				if (
+					!ogType ||
+					!ogSiteName ||
+					!ogTitle ||
+					!ogDescription ||
+					!ogUrl ||
+					!ogImage ||
+					!ogImageSecure ||
+					!ogImageType ||
+					!ogImageWidth ||
+					!ogImageHeight ||
+					!ogImageAlt ||
+					!ogLogo ||
+					!twitterCard ||
+					!twitterTitle ||
+					!twitterDescription ||
+					!twitterImage ||
+					!twitterImageAlt
+				) {
+					errors.push(`[${routePath}] Incomplete OpenGraph/Twitter tags on slideshow share route`);
+				} else if (ogUrl !== expectedShowUrl) {
+					errors.push(
+						`[${routePath}] Slideshow og:url mismatch: expected "${expectedShowUrl}", got "${ogUrl}"`
+					);
+				} else if (ogImage !== twitterImage || ogImage !== ogImageSecure) {
+					errors.push(
+						`[${routePath}] Slideshow og:image / og:image:secure_url / twitter:image mismatch`
+					);
+				} else if (!/\/og\/[a-z0-9-]+--[a-z0-9-]+-og\.jpg\?v=[0-9a-f]{8}$/.test(ogImage)) {
+					errors.push(
+						`[${routePath}] Slideshow og:image missing dedicated --<showId>-og.jpg?v=<8-hex>: "${ogImage}"`
+					);
+				}
+				if (ogTitle.length > 60) {
+					errors.push(
+						`[${routePath}] Slideshow og:title exceeds 60 chars (${ogTitle.length}): "${ogTitle}"`
+					);
+				}
+				if (ogDescription.length > 155) {
+					errors.push(
+						`[${routePath}] Slideshow og:description exceeds 155 chars (${ogDescription.length}): "${ogDescription}"`
+					);
+				}
 			}
 		}
 

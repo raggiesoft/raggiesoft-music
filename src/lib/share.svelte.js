@@ -91,23 +91,74 @@ export function buildCanonicalTrackUrl(track, album = undefined) {
 }
 
 /**
- * Builds a Direct Stage View link (`?stage=1`) that opens a song immediately inside
- * the Full-Screen Story Cinema & Sing-Along Listening Stage!
+ * Resolves the active `stageShows` entry for a multi-slideshow track (when a song
+ * offers 2+ distinct Story Cinema slideshows, such as `ad-astra-draft-1` vs.
+ * `apex-1987-video`), honoring an explicit `showId` override first, then
+ * `track.activeStageShowId`, and finally defaulting to `track.stageShows[0]`.
+ *
+ * Returns `null` for standard single-slideshow or audio-only tracks.
+ *
+ * @param {Record<string, any> | null | undefined} track
+ * @param {string | null | undefined} [explicitShowId]
+ * @returns {Record<string, any> | null}
+ */
+export function resolveActiveTrackStageShow(track, explicitShowId = null) {
+	if (!track || !Array.isArray(track.stageShows) || track.stageShows.length <= 1) {
+		return null;
+	}
+	const desiredId = String(explicitShowId || track.activeStageShowId || '').trim();
+	if (desiredId) {
+		const matched = track.stageShows.find((/** @type {any} */ s) => s && s.id === desiredId);
+		if (matched) return matched;
+	}
+	return track.stageShows[0] || null;
+}
+
+/**
+ * Builds a Direct Stage View link that opens a song immediately inside the
+ * Full-Screen Story Cinema & Sing-Along Listening Stage!
+ *
+ * HOW MULTI-SLIDESHOW ROUTES WORK:
+ *   - For single-slideshow songs (`/[artist]/[album]/[track]`), appends `?stage=1`
+ *     so the canonical Song Page URL opens straight into Full-Screen Stage View.
+ *   - For multi-slideshow songs (or when a 4-segment `/[artist]/[album]/[track]/[show]`
+ *     URL or `options.showId` is supplied), uses the clean static per-slideshow path
+ *     `https://music.raggiesoft.com/[artist]/[album]/[track]/[show]` with NO `?stage=1`
+ *     clutter needed—so iMessage, Discord, Bluesky, Slack, and Facebook unfurl that
+ *     specific slideshow's dedicated `1200x630` OpenGraph card!
  *
  * Optional deep-link refinements:
- *   - `sceneNumber` (`>= 1`): appends `&scene=<N>` to start at a specific Story Cinema scene.
- *   - `timestampSeconds` (`> 0`): appends `&t=<wholeSeconds>` to start at a specific lyric beat.
+ *   - `sceneNumber` (`> 1`): appends `?scene=<N>` (or `&scene=<N>`) to start at Scene N.
+ *   - `timestampSeconds` (`>= 1`): appends `?t=<wholeSeconds>` to start at a lyric beat.
+ *   - `showId`: selects a specific `stageShows` slug (`ad-astra-draft-1`, `apex-1987-video`, etc.).
  *
- * @param {string} canonicalSongUrl
- * @param {{ sceneNumber?: number | null, timestampSeconds?: number | null }} [options]
+ * @param {string} canonicalOrStageSongUrl
+ * @param {{ sceneNumber?: number | null, timestampSeconds?: number | null, showId?: string | null }} [options]
  * @returns {string}
  */
-export function buildStageShareUrl(canonicalSongUrl, options = {}) {
-	const publicBase = toPublicMusicUrl(canonicalSongUrl);
+export function buildStageShareUrl(canonicalOrStageSongUrl, options = {}) {
+	const publicBase = toPublicMusicUrl(canonicalOrStageSongUrl);
 	try {
 		const url = new SvelteURL(publicBase);
 		url.hash = '';
-		url.searchParams.set('stage', '1');
+		const cleanShowId = String(options.showId || '').trim();
+		const segments = url.pathname.split('/').filter(Boolean);
+
+		// If caller passed a 3-segment Song URL (`/[artist]/[album]/[track]`) plus `showId`,
+		// upgrade the path to the dedicated 4-segment slideshow route (`/.../[track]/[showId]`)!
+		if (cleanShowId && segments.length === 3) {
+			url.pathname = `/${segments.join('/')}/${cleanShowId}`;
+		}
+
+		const finalSegments = url.pathname.split('/').filter(Boolean);
+		const isDedicatedSlideshowRoute = finalSegments.length === 4;
+
+		if (isDedicatedSlideshowRoute) {
+			url.searchParams.delete('stage');
+			url.searchParams.delete('show');
+		} else {
+			url.searchParams.set('stage', '1');
+		}
 
 		const sceneNum = Number(options.sceneNumber || 0);
 		const timeSec = Number(options.timestampSeconds || 0);
@@ -250,6 +301,7 @@ class ShareController {
 	 *   url: string,
 	 *   stageUrl: string,
 	 *   socialPreview: string,
+	 *   stageSocialPreview: string,
 	 *   sharePrompt: string,
 	 *   hasStoryCinema: boolean,
 	 *   sceneCount: number,
@@ -266,6 +318,7 @@ class ShareController {
 		url: `${PUBLIC_MUSIC_ORIGIN}/`,
 		stageUrl: '',
 		socialPreview: `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
+		stageSocialPreview: '',
 		sharePrompt: 'Share this link with friends and fellow listeners.',
 		hasStoryCinema: false,
 		sceneCount: 0,
@@ -300,6 +353,7 @@ class ShareController {
 			url: cleanUrl,
 			stageUrl: config.stageUrl ? toPublicMusicUrl(config.stageUrl) : '',
 			socialPreview: config.socialPreview || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
+			stageSocialPreview: config.stageSocialPreview || '',
 			sharePrompt: config.sharePrompt || 'Share this release with friends and fellow listeners.',
 			hasStoryCinema: Boolean(config.hasStoryCinema),
 			sceneCount: Number(config.sceneCount || 0),
@@ -319,21 +373,28 @@ class ShareController {
 
 	/**
 	 * Opens the global Share Modal configured for a specific Song (offering BOTH
-	 * the Standard Song Page Link and the Direct Stage View `?stage=1` Link!).
+	 * the Standard Song Page / Picker Link and the Direct Stage View / Per-Slideshow Link!).
 	 *
 	 * @param {Record<string, any>} track
 	 * @param {Record<string, any> | null | undefined} [album]
 	 * @param {{
 	 *   preferStage?: boolean,
 	 *   activeSceneNumber?: number | null,
-	 *   activeTimestampSeconds?: number | null
+	 *   activeTimestampSeconds?: number | null,
+	 *   showId?: string | null
 	 * }} [options]
 	 */
 	openForTrack(track, album = undefined, options = {}) {
 		if (!track) return;
 		const songUrl = buildCanonicalTrackUrl(track, album);
-		const stageUrl = buildStageShareUrl(songUrl);
-		const scenes = Array.isArray(track.stageMedia) ? track.stageMedia : [];
+		const activeShow = resolveActiveTrackStageShow(track, options.showId);
+		const stageUrl = buildStageShareUrl(songUrl, { showId: activeShow?.id || null });
+		const scenes =
+			activeShow && Array.isArray(activeShow.media)
+				? activeShow.media
+				: Array.isArray(track.stageMedia)
+					? track.stageMedia
+					: [];
 		const hasStoryCinema = scenes.length > 0;
 		const artistName = String(album?.artist || track.artist || 'Engine Room Records').trim();
 		const albumTitle = String(album?.title || track.album || 'Engine Room Records').trim();
@@ -352,20 +413,33 @@ class ShareController {
 			track.artwork ||
 			album?.artwork ||
 			`${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`;
+		const stagePreviewImg = activeShow?.socialPreview || previewImg;
+		const cleanShowName = activeShow
+			? String(activeShow.shortLabel || activeShow.label || '')
+					.replace(/\s*\(\d+\s*(?:pages?|scenes?)\)\s*$/i, '')
+					.trim()
+			: '';
 
 		const desc = hasStoryCinema
-			? `Watch the ${scenes.length}-scene Story Cinema slideshow and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
+			? cleanShowName
+				? `Watch the ${scenes.length}-scene "${cleanShowName}" Story Cinema slideshow and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
+				: `Watch the ${scenes.length}-scene Story Cinema slideshow and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
 			: `Listen to a free preview and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`;
 
 		this.openModal({
 			title: displayTitle,
-			subtitle: `${artistName} — ${albumTitle}`,
+			subtitle: cleanShowName
+				? `${artistName} — ${albumTitle} • ${cleanShowName}`
+				: `${artistName} — ${albumTitle}`,
 			description: desc,
 			url: songUrl,
 			stageUrl,
 			socialPreview: previewImg,
+			stageSocialPreview: stagePreviewImg,
 			sharePrompt: hasStoryCinema
-				? 'Choose "Direct Stage View" to open straight into the widescreen Story Cinema slideshow & sing-along lyrics!'
+				? activeShow
+					? `Choose "Song Page" to let friends pick which slideshow to watch, or "Direct Stage View" to open straight into "${cleanShowName}"!`
+					: 'Choose "Direct Stage View" to open straight into the widescreen Story Cinema slideshow & sing-along lyrics!'
 				: 'Choose "Direct Stage View" to open straight into the full-screen Sing-Along Stage!',
 			hasStoryCinema,
 			sceneCount: scenes.length,
@@ -415,10 +489,15 @@ class ShareController {
 			return;
 		}
 
-		// 2. Dedicated Song route (`/[artist]/[album]/[track]`)
+		// 2. Dedicated Song route (`/[artist]/[album]/[track]` or `/[artist]/[album]/[track]/[show]`)
 		if (data.track && data.album) {
+			const urlShow =
+				data.pinnedShow?.id ||
+				(pageState?.url?.searchParams ? pageState.url.searchParams.get('show') : '') ||
+				null;
 			this.openForTrack(data.track, data.album, {
-				preferStage: Array.isArray(data.track.stageMedia) && data.track.stageMedia.length > 0
+				preferStage: Array.isArray(data.track.stageMedia) && data.track.stageMedia.length > 0,
+				showId: urlShow
 			});
 			return;
 		}
@@ -539,22 +618,30 @@ class ShareController {
 	}
 
 	/**
-	 * Copies a song's Direct Stage View (`?stage=1`) link in a single click!
+	 * Copies a song's Direct Stage View (`?stage=1` or `/[track]/[showId]`) link in a single click!
 	 *
 	 * @param {Record<string, any>} track
 	 * @param {Record<string, any> | null | undefined} [album]
 	 * @param {string} [copyKey='']
-	 * @param {{ sceneNumber?: number | null, timestampSeconds?: number | null }} [options]
+	 * @param {{ sceneNumber?: number | null, timestampSeconds?: number | null, showId?: string | null }} [options]
 	 */
 	async copyTrackStageUrl(track, album = undefined, copyKey = '', options = {}) {
 		const base = buildCanonicalTrackUrl(track, album);
-		const stageUrl = buildStageShareUrl(base, options);
-		const hasCinema = Array.isArray(track?.stageMedia) && track.stageMedia.length > 0;
+		const activeShow = resolveActiveTrackStageShow(track, options.showId);
+		const stageUrl = buildStageShareUrl(base, {
+			...options,
+			showId: activeShow?.id || options.showId || null
+		});
+		const hasCinema =
+			(activeShow && Array.isArray(activeShow.media) && activeShow.media.length > 0) ||
+			(Array.isArray(track?.stageMedia) && track.stageMedia.length > 0);
 		return this.copyUrl(
 			stageUrl,
 			copyKey || `stage:${track?.id || base}`,
 			hasCinema
-				? 'Story Cinema Stage link copied to clipboard!'
+				? activeShow
+					? `"${activeShow.shortLabel || activeShow.label}" Stage link copied!`
+					: 'Story Cinema Stage link copied to clipboard!'
 				: 'Direct Stage View link copied to clipboard!'
 		);
 	}

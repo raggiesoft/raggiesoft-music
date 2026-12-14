@@ -58,6 +58,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import sys
 from typing import Any
 
@@ -705,6 +706,70 @@ def select_track_hero_scene(
     return None, "", default_focus
 
 
+def select_stage_show_hero_scene(
+    show: dict[str, Any],
+    raw_show: dict[str, Any],
+    assets_root: Path,
+    music_static_dir: Path,
+    default_focus: float = 0.20,
+) -> tuple[Path | None, str, float]:
+    """
+    Selects the dedicated hero scene, custom top-right pill badge, and vertical
+    crop `focus_y` for an individual slideshow entry inside `track["stageShows"]`
+    so multi-slideshow tracks (e.g., 1987 Apex Neon Video vs. Draft 1 X-1 Stardust)
+    each receive their own truthful `1200x630` OpenGraph preview card!
+    """
+    show_focus = float(raw_show.get("ogFocusY", show.get("ogFocusY", default_focus)))
+    show_media: list[dict[str, Any]] = list(show.get("media") or [])
+    raw_show_media: list[dict[str, Any]] = list(raw_show.get("media") or [])
+    if len(show_media) == 0:
+        return None, "", show_focus
+
+    # Strip trailing `(N Pages)` / `(N Scenes)` from `shortLabel` so the top-right
+    # cinema pill badge clearly names the specific slideshow (`1987 NEON VIDEO  •  5 SCENES`).
+    raw_badge_base = str(show.get("shortLabel") or show.get("label") or "STORY CINEMA").strip()
+    clean_badge_base = re.sub(
+        r"\s*\(\d+\s*(?:pages?|scenes?)\)\s*$",
+        "",
+        raw_badge_base,
+        flags=re.IGNORECASE,
+    ).strip()
+    scene_word = "SCENE" if len(show_media) == 1 else "SCENES"
+    badge = f"{clean_badge_base.upper()}  •  {len(show_media)} {scene_word}"
+
+    custom_bg = str(raw_show.get("ogBackground") or raw_show.get("ogSceneSrc") or "").strip()
+    if custom_bg:
+        p = url_or_rel_to_local_asset(custom_bg, assets_root, music_static_dir)
+        if p is not None:
+            return p, badge, show_focus
+
+    chosen_cue: dict[str, Any] | None = None
+    for idx, rc in enumerate(raw_show_media):
+        if isinstance(rc, dict) and rc.get("ogHero"):
+            chosen_cue = show_media[idx] if idx < len(show_media) else rc
+            if "ogFocusY" in rc:
+                show_focus = float(rc["ogFocusY"])
+            break
+
+    if chosen_cue is None:
+        for sc in show_media:
+            if isinstance(sc, dict) and sc.get("ogHero"):
+                chosen_cue = sc
+                break
+
+    candidates = ([chosen_cue] if chosen_cue is not None else []) + show_media
+    for cue in candidates:
+        if not isinstance(cue, dict):
+            continue
+        src = str(cue.get("poster") or cue.get("src") or "").strip()
+        p = url_or_rel_to_local_asset(src, assets_root, music_static_dir)
+        if p is not None:
+            cue_focus = float(cue.get("ogFocusY", show_focus))
+            return p, badge, cue_focus
+
+    return None, "", show_focus
+
+
 # ------------------------------------------------------------------------------
 # 6. MAIN BATCH GENERATOR WITH INCREMENTAL SHA-256 CACHE MANIFEST
 # ------------------------------------------------------------------------------
@@ -867,34 +932,113 @@ def main() -> int:
 
             if not args.force and out_path.is_file() and old_cache.get(cache_key) == digest:
                 cached_count += 1
-                continue
-
-            if hero_scene_path is not None:
-                rendered = render_style_a_scene_card(
-                    scene_path=hero_scene_path,
-                    emblem_im=emblem_im,
-                    song_title=display_title,
-                    artist_name=artist_name,
-                    album_name=album_title,
-                    accent_rgb=accent_rgb,
-                    badge_text=badge_text,
-                    focus_y=focus_y,
-                )
-            elif album_art_path.is_file():
-                rendered = render_fallback_sleeve_card(
-                    album_art_path=album_art_path,
-                    emblem_im=emblem_im,
-                    song_title=display_title,
-                    artist_name=artist_name,
-                    album_name=album_title,
-                    accent_rgb=accent_rgb,
-                )
             else:
-                continue
+                rendered_card: Image.Image | None = None
+                if hero_scene_path is not None:
+                    rendered_card = render_style_a_scene_card(
+                        scene_path=hero_scene_path,
+                        emblem_im=emblem_im,
+                        song_title=display_title,
+                        artist_name=artist_name,
+                        album_name=album_title,
+                        accent_rgb=accent_rgb,
+                        badge_text=badge_text,
+                        focus_y=focus_y,
+                    )
+                elif album_art_path.is_file():
+                    rendered_card = render_fallback_sleeve_card(
+                        album_art_path=album_art_path,
+                        emblem_im=emblem_im,
+                        song_title=display_title,
+                        artist_name=artist_name,
+                        album_name=album_title,
+                        accent_rgb=accent_rgb,
+                    )
 
-            rendered.save(out_path, format="JPEG", quality=90, optimize=True, progressive=True)
-            new_cache[cache_key] = digest
-            rendered_count += 1
+                if rendered_card is not None:
+                    rendered_card.save(out_path, format="JPEG", quality=90, optimize=True, progressive=True)
+                    new_cache[cache_key] = digest
+                    rendered_count += 1
+
+            # Also render dedicated `1200x630` Style A cards (`<trackSlug>--<showId>-og.jpg`)
+            # for every slideshow option when a track offers multiple Story Cinema slideshows!
+            stage_shows: list[dict[str, Any]] = list(track.get("stageShows") or [])
+            raw_stage_shows: list[dict[str, Any]] = list(raw_track.get("stageShows") or [])
+            if len(stage_shows) > 1:
+                default_track_focus = float(raw_track.get("ogFocusY", track.get("ogFocusY", 0.20)))
+                for s_idx, show in enumerate(stage_shows):
+                    if not isinstance(show, dict):
+                        continue
+                    show_id = str(show.get("id") or "").strip()
+                    if not show_id:
+                        continue
+                    raw_show = (
+                        raw_stage_shows[s_idx]
+                        if s_idx < len(raw_stage_shows)
+                        and isinstance(raw_stage_shows[s_idx], dict)
+                        and str(raw_stage_shows[s_idx].get("id") or "").strip() == show_id
+                        else next(
+                            (
+                                rs
+                                for rs in raw_stage_shows
+                                if isinstance(rs, dict) and str(rs.get("id") or "").strip() == show_id
+                            ),
+                            {},
+                        )
+                    )
+                    show_hero_path, show_badge, show_focus = select_stage_show_hero_scene(
+                        show, raw_show, assets_root, music_static_dir, default_track_focus
+                    )
+                    if show_hero_path is None:
+                        continue
+
+                    show_out_name = f"{track_slug}--{show_id}-og.jpg"
+                    expected_filenames.add(show_out_name)
+                    show_out_path = og_dir / show_out_name
+                    scene_card_count += 1
+
+                    show_bg_ident = str(show_hero_path.relative_to(servers_root))
+                    show_bg_mtime = show_hero_path.stat().st_mtime_ns
+                    show_cache_key = f"{artist_slug}/{album_slug}/{track_slug}--{show_id}"
+                    show_digest_payload = json.dumps(
+                        {
+                            "v": TEMPLATE_VERSION,
+                            "mode": "style-a-stage-show",
+                            "artist": artist_name,
+                            "album": album_title,
+                            "title": display_title,
+                            "showId": show_id,
+                            "badge": show_badge,
+                            "accent": accent_rgb,
+                            "focusY": round(show_focus, 4),
+                            "bg": show_bg_ident,
+                            "bgMtime": show_bg_mtime,
+                            "logo": str(emblem_path.name) if emblem_path else "",
+                            "logoMtime": emblem_mtime,
+                        },
+                        sort_keys=True,
+                    )
+                    show_digest = hashlib.sha256(show_digest_payload.encode("utf-8")).hexdigest()
+
+                    if not args.force and show_out_path.is_file() and old_cache.get(show_cache_key) == show_digest:
+                        cached_count += 1
+                        continue
+
+                    show_rendered = render_style_a_scene_card(
+                        scene_path=show_hero_path,
+                        emblem_im=emblem_im,
+                        song_title=display_title,
+                        artist_name=artist_name,
+                        album_name=album_title,
+                        accent_rgb=accent_rgb,
+                        badge_text=show_badge,
+                        focus_y=show_focus,
+                    )
+                    show_rendered.save(
+                        show_out_path, format="JPEG", quality=90, optimize=True, progressive=True
+                    )
+                    new_cache[show_cache_key] = show_digest
+                    rendered_count += 1
 
         # Remove any orphaned `*-og.jpg` files in this album's `og/` directory if a track slug ever changed
         for existing in og_dir.glob("*-og.jpg"):

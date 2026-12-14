@@ -44,6 +44,8 @@
 	import {
 		buildTrackJsonLdScript,
 		buildTrackSeoMeta,
+		buildTrackSlideshowJsonLdScript,
+		buildTrackSlideshowSeoMeta,
 		resolveCanonicalComposition
 	} from '#lib/seo.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
@@ -59,6 +61,7 @@
 	// clicking "Previous Song" or "Next Song" without a full browser reload!
 	let album = $derived(data.album);
 	let track = $derived(data.track);
+	let pinnedShow = $derived(/** @type {any} */ (data).pinnedShow || null);
 	let prevTrack = $derived(data.prevTrack);
 	let nextTrack = $derived(data.nextTrack);
 	let relatedSongs = $derived(data.relatedSongs || []);
@@ -72,10 +75,23 @@
 	});
 	let localizedLoreLinks = $derived(musicI18n.albumLoreLinks(album));
 
-	// Build SEO meta tags, primary-composition deduplication info, and `MusicRecording` JSON-LD.
-	let seo = $derived(buildTrackSeoMeta(track, album));
+	// Build SEO meta tags, primary-composition deduplication info, and JSON-LD.
+	// When rendering a dedicated per-slideshow share route (`data.pinnedShow`), emit that
+	// specific slideshow's `1200x630` OpenGraph card, `noindex,follow`, and 6-crumb BreadcrumbList!
+	let canonicalSongPageUrl = $derived(
+		`https://music.raggiesoft.com/${album.artistSlug}/${album.slug}/${track.slug}`
+	);
+	let seo = $derived(
+		pinnedShow
+			? buildTrackSlideshowSeoMeta(track, album, pinnedShow)
+			: buildTrackSeoMeta(track, album)
+	);
 	let compositionMeta = $derived(resolveCanonicalComposition(track, album));
-	let jsonLdScript = $derived(buildTrackJsonLdScript(track, album));
+	let jsonLdScript = $derived(
+		pinnedShow
+			? buildTrackSlideshowJsonLdScript(track, album, pinnedShow)
+			: buildTrackJsonLdScript(track, album)
+	);
 
 	// Check with `.some()` whether any track on this album sits on Disc 2+, formatting
 	// `positionSummary` accordingly (`"Disc 2, Track 4"` vs. `"Track 4 of 12"`).
@@ -140,6 +156,10 @@
 	let selectedPageShowId = $state('');
 	$effect(() => {
 		if (trackStageShows.length > 1) {
+			if (pinnedShow?.id && trackStageShows.some((/** @type {any} */ s) => s.id === pinnedShow.id)) {
+				selectedPageShowId = pinnedShow.id;
+				return;
+			}
 			const urlShow =
 				typeof window !== 'undefined' && page.url
 					? (page.url.searchParams.get('show') || '').trim()
@@ -238,20 +258,30 @@
 	$effect(() => {
 		if (typeof window === 'undefined' || !page.url || !track) return;
 		const stageReq = parseStageDeepLink(page.url);
-		if (!stageReq.openStage) return;
+		const stageExplicitlySuppressed = page.url.searchParams.get('stage') === '0';
+		const shouldOpenStage =
+			stageReq.openStage || (Boolean(pinnedShow?.id) && !stageExplicitlySuppressed);
+		if (!shouldOpenStage) return;
 
-		const deepKey = `${album.id}::${track.id}::${page.url.search}::${page.url.hash}`;
+		const deepKey = `${album.id}::${track.id}::${pinnedShow?.id || ''}::${page.url.search}::${page.url.hash}`;
 		if (deepKey === lastHandledStageDeepLinkKey) return;
 		lastHandledStageDeepLinkKey = deepKey;
+
+		const reqShowId = pinnedShow?.id || (page.url.searchParams.get('show') || '').trim();
+		const targetCues =
+			reqShowId && Array.isArray(track.stageShows)
+				? track.stageShows.find((/** @type {any} */ s) => s.id === reqShowId)?.media ||
+					stageMediaCues
+				: stageMediaCues;
 
 		// Optional starting timestamp from `?t=` / `?start=` or 1-based `?scene=N`
 		let targetSeekSec = stageReq.timestampSeconds;
 		if (
 			targetSeekSec === null &&
 			stageReq.sceneNumber !== null &&
-			stageMediaCues.length >= stageReq.sceneNumber
+			targetCues.length >= stageReq.sceneNumber
 		) {
-			targetSeekSec = Number(stageMediaCues[stageReq.sceneNumber - 1]?.start ?? 0);
+			targetSeekSec = Number(targetCues[stageReq.sceneNumber - 1]?.start ?? 0);
 		}
 
 		if (stageReq.visualMode) {
@@ -270,7 +300,6 @@
 					(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
 				);
 				if (idx !== -1) {
-					const reqShowId = (page.url.searchParams.get('show') || '').trim();
 					if (reqShowId && Array.isArray(queue[idx].stageShows)) {
 						const found = queue[idx].stageShows.find(
 							(/** @type {any} */ s) => s.id === reqShowId
@@ -286,7 +315,6 @@
 					player.loadQueue(queue, idx, shouldAutoStart);
 				}
 			} else {
-				const reqShowId = (page.url.searchParams.get('show') || '').trim();
 				if (reqShowId) {
 					player.selectStageShow(reqShowId);
 				}
@@ -455,7 +483,12 @@
 	/>
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="{seo.displayTitle} from {album.title} by {album.artist}" />
+	<meta
+		property="og:image:alt"
+		content={pinnedShow
+			? `${seo.displayTitle} (${pinnedShow.label}) from ${album.title} by ${album.artist}`
+			: `${seo.displayTitle} from ${album.title} by ${album.artist}`}
+	/>
 	{#if seo.isIndexableRecording}
 		<meta property="music:musician" content="https://music.raggiesoft.com/{album.artistSlug}" />
 		<meta
@@ -481,7 +514,9 @@
 	<meta name="twitter:image" content={seo.socialPreview} />
 	<meta
 		name="twitter:image:alt"
-		content="{seo.displayTitle} from {album.title} by {album.artist}"
+		content={pinnedShow
+			? `${seo.displayTitle} (${pinnedShow.label}) from ${album.title} by ${album.artist}`
+			: `${seo.displayTitle} from ${album.title} by ${album.artist}`}
 	/>
 
 	<!-- Structured Data (Schema.org MusicRecording + BreadcrumbList) -->
@@ -523,7 +558,22 @@
 			{album.title}
 		</a>
 		<span class="text-slate-600" aria-hidden="true">/</span>
-		<span class="font-semibold text-slate-200">{localizedTrackTitle}</span>
+		{#if pinnedShow}
+			<a
+				href={resolve('/[artist]/[album]/[track]', {
+					artist: album.artistSlug,
+					album: album.slug,
+					track: track.slug
+				})}
+				class="transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+			>
+				{localizedTrackTitle}
+			</a>
+			<span class="text-slate-600" aria-hidden="true">/</span>
+			<span class="font-semibold text-slate-200">{pinnedShow.label}</span>
+		{:else}
+			<span class="font-semibold text-slate-200">{localizedTrackTitle}</span>
+		{/if}
 	</nav>
 
 	<!-- =================================================================== -->
@@ -796,7 +846,9 @@
 							<button
 								type="button"
 								onclick={() =>
-									shareManager.copyTrackStageUrl(track, album, `song-hero-stage:${track.id}`)}
+									shareManager.copyTrackStageUrl(track, album, `song-hero-stage:${track.id}`, {
+										showId: selectedPageShowId || null
+									})}
 								class="rounded-xl border px-4 py-3 text-sm font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
 								`song-hero-stage:${track.id}`
 									? 'border-emerald-500 bg-emerald-600 text-white'
@@ -822,7 +874,8 @@
 							type="button"
 							onclick={() =>
 								shareManager.openForTrack(track, album, {
-									preferStage: stageMediaCues.length > 0
+									preferStage: stageMediaCues.length > 0,
+									showId: selectedPageShowId || null
 								})}
 							class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 						>
@@ -945,6 +998,7 @@
 	<!-- =================================================================== -->
 	{#if stageMediaCues.length > 0}
 		<section
+			id="slideshow-picker"
 			class="space-y-5 rounded-3xl border border-rose-500/35 bg-gradient-to-br from-slate-900/95 via-slate-900/80 to-rose-950/25 p-6 shadow-2xl sm:p-8"
 			aria-labelledby="song-story-cinema-heading"
 		>
@@ -988,7 +1042,9 @@
 						<button
 							type="button"
 							onclick={() =>
-								shareManager.copyTrackStageUrl(track, album, `cinema-gallery-stage:${track.id}`)}
+								shareManager.copyTrackStageUrl(track, album, `cinema-gallery-stage:${track.id}`, {
+									showId: selectedPageShowId || null
+								})}
 							class="inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:text-sm {shareManager.quickCopiedKey ===
 							`cinema-gallery-stage:${track.id}`
 								? 'border-emerald-500 bg-emerald-600 text-white'
@@ -998,7 +1054,9 @@
 							<span>
 								{shareManager.quickCopiedKey === `cinema-gallery-stage:${track.id}`
 									? '✓ Stage Link Copied!'
-									: 'Share Stage Link'}
+									: activePageStageShow
+										? `Share ${activePageStageShow.shortLabel || 'Slideshow'} Link`
+										: 'Share Stage Link'}
 							</span>
 						</button>
 					</div>
@@ -1007,36 +1065,91 @@
 
 			{#if trackStageShows.length > 1}
 				<div
-					class="flex flex-col gap-2.5 rounded-2xl border border-indigo-500/40 bg-slate-950/80 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+					class="space-y-3 rounded-2xl border border-indigo-500/40 bg-slate-950/80 p-4"
 					role="group"
 					aria-label="Pick which Story Cinema slideshow to watch"
 				>
-					<div class="text-xs font-extrabold tracking-wider text-indigo-300 uppercase">
-						Two Story Cinema Slideshows Available — Pick Which Version to Watch:
+					<div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+						<div class="text-xs font-extrabold tracking-wider text-indigo-300 uppercase">
+							Two Story Cinema Slideshows Available — Pick Which Version to Watch:
+						</div>
+						<div class="flex flex-wrap items-center gap-2">
+							{#each trackStageShows as showOpt (showOpt.id)}
+								{@const isPicked = selectedPageShowId === showOpt.id}
+								<button
+									type="button"
+									onclick={() => {
+										selectedPageShowId = showOpt.id;
+										if (isActiveInPlayer) {
+											player.selectStageShow(showOpt.id);
+										}
+									}}
+									aria-pressed={isPicked}
+									class="inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 sm:text-sm {isPicked
+										? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+										: 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-indigo-400 hover:text-white'}"
+								>
+									<span>{showOpt.label}</span>
+									<span class="rounded-full bg-black/30 px-2 py-0.5 font-mono text-[11px]">
+										{showOpt.media.length} Pages
+									</span>
+								</button>
+							{/each}
+						</div>
 					</div>
-					<div class="flex flex-wrap items-center gap-2">
-						{#each trackStageShows as showOpt (showOpt.id)}
-							{@const isPicked = selectedPageShowId === showOpt.id}
-							<button
-								type="button"
-								onclick={() => {
-									selectedPageShowId = showOpt.id;
-									if (isActiveInPlayer) {
-										player.selectStageShow(showOpt.id);
-									}
-								}}
-								aria-pressed={isPicked}
-								class="inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 sm:text-sm {isPicked
-									? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-									: 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-indigo-400 hover:text-white'}"
-							>
-								<span>{showOpt.label}</span>
-								<span class="rounded-full bg-black/30 px-2 py-0.5 font-mono text-[11px]">
-									{showOpt.media.length} Pages
-								</span>
-							</button>
-						{/each}
-					</div>
+
+					{#if activePageStageShow}
+						<div
+							class="flex flex-col gap-2 border-t border-slate-800/90 pt-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+						>
+							<div class="flex min-w-0 items-center gap-2 text-slate-300">
+								<span class="shrink-0 font-bold text-indigo-300">Direct Slideshow Link:</span>
+								<a
+									href={resolve('/[artist]/[album]/[track]/[show]', {
+										artist: album.artistSlug,
+										album: album.slug,
+										track: track.slug,
+										show: activePageStageShow.id
+									})}
+									class="truncate font-mono text-slate-200 underline decoration-indigo-500/60 underline-offset-4 hover:text-white"
+								>
+									music.raggiesoft.com/{album.artistSlug}/{album.slug}/{track.slug}/{activePageStageShow.id}
+								</a>
+							</div>
+							<div class="flex flex-wrap items-center gap-2">
+								<button
+									type="button"
+									onclick={() =>
+										shareManager.copyUrl(
+											canonicalSongPageUrl,
+											`picker-page:${track.id}`,
+											'Slideshow picker page link copied!'
+										)}
+									class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+								>
+									{shareManager.quickCopiedKey === `picker-page:${track.id}`
+										? '✓ Picker Link Copied!'
+										: 'Copy Picker Page Link'}
+								</button>
+								<button
+									type="button"
+									onclick={() =>
+										shareManager.copyTrackStageUrl(
+											track,
+											album,
+											`direct-show:${track.id}:${activePageStageShow.id}`,
+											{ showId: activePageStageShow.id }
+										)}
+									class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+								>
+									{shareManager.quickCopiedKey ===
+									`direct-show:${track.id}:${activePageStageShow.id}`
+										? '✓ Slideshow Link Copied!'
+										: `Copy "${activePageStageShow.shortLabel || activePageStageShow.label}" Link`}
+								</button>
+							</div>
+						</div>
+					{/if}
 				</div>
 			{/if}
 
@@ -1621,9 +1734,14 @@
 			description={track.loreNote
 				? musicI18n.trackLoreText(track)
 				: musicI18n.albumDescription(album)}
-			url={seo.canonicalUrl}
-			stageUrl={track.isPlayable ? seo.stageUrl : ''}
-			socialPreview={seo.socialPreview}
+			url={canonicalSongPageUrl}
+			stageUrl={track.isPlayable
+				? activePageStageShow
+					? `${canonicalSongPageUrl}/${activePageStageShow.id}`
+					: seo.stageUrl
+				: ''}
+			socialPreview={track.socialPreview || seo.socialPreview}
+			stageSocialPreview={activePageStageShow?.socialPreview || seo.socialPreview}
 			hasStoryCinema={stageMediaCues.length > 0}
 			sceneCount={stageMediaCues.length}
 			defaultUseStage={stageMediaCues.length > 0}
