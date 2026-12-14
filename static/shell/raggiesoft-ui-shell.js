@@ -114,6 +114,12 @@
       chkShowMenuLabel: 'Keep classic menu bar visible above Category Tabs',
       applyAppPrefix: 'Use in ',
       applyAllLabel: 'Use Across All RaggieSoft Apps',
+      cancelLabel: 'Cancel',
+      actionsLabel: 'Actions',
+      toggleMenuLabel: 'Toggle Menu',
+      closeLabel: 'Close',
+      noMatchesLabel: 'No matching items.',
+      moreOptionsPrefix: 'More options for ',
       modes: {
         workstation_classic: {
           title: 'Classic Toolbar',
@@ -131,6 +137,736 @@
           desc: 'Groups related tools and appearance options under clear category tabs.'
         }
       }
+    }
+  };
+
+  /**
+   * --------------------------------------------------------------------------
+   * SECTION 1B: 9-LANGUAGE CONSUMER SHELL LOCALIZATION (`family === "consumer"`)
+   * --------------------------------------------------------------------------
+   * Teaching note: Per the Three-Tier Multilingual Charter, all consumer apps
+   * on `raggiesoft.com` and `*.raggiesoft.com` (plus offline consumer apps)
+   * speak all 9 network languages (`en-us`, `x-valdauran`, `fr-ca`, `en-gb`,
+   * `en-ca`, `de`, `fr`, `cs`, `la`) from a single slug-free URL synced via
+   * `rs_valdaura_locale` and `rs:locale-change`.
+   *
+   * Meanwhile, `family === "studio"` and engineering/portfolio domains
+   * (`raggiesoft.dev`, `michaelpragsdale.com`, `raggiesoftstudio.com`) remain
+   * strictly `en-US`! Crucially, `buildCanonicalMenuGroups()` keeps canonical
+   * English `c.menu` keys internally so `canonicalMenuOrderRank()` and
+   * `verify-ui-shell-compliance.mjs` always sort `Help` strictly rightmost.
+   */
+  var SUPPORTED_CONSUMER_LOCALES = [
+    'en-us', 'x-valdauran', 'fr-ca', 'en-gb', 'en-ca', 'de', 'fr', 'cs', 'la'
+  ];
+
+  function isEnglishOnlyHost() {
+    try {
+      if (typeof location === 'undefined' || !location.hostname) return false;
+      var h = String(location.hostname).toLowerCase();
+      return (
+        h === 'raggiesoft.dev' || h.slice(-15) === '.raggiesoft.dev' ||
+        h === 'michaelpragsdale.com' || h.slice(-21) === '.michaelpragsdale.com' ||
+        h === 'raggiesoftstudio.com' || h.slice(-21) === '.raggiesoftstudio.com'
+      );
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function normalizeConsumerLocale(raw) {
+    var code = String(raw || '').trim().toLowerCase();
+    if (!code) return 'en-us';
+    if (SUPPORTED_CONSUMER_LOCALES.indexOf(code) !== -1) return code;
+    if (code === 'valdauran' || code === 'x-val') return 'x-valdauran';
+    if (code.indexOf('fr-ca') === 0) return 'fr-ca';
+    if (code.indexOf('en-gb') === 0 || code.indexOf('en-uk') === 0) return 'en-gb';
+    if (code.indexOf('en-ca') === 0) return 'en-ca';
+    if (code.indexOf('de') === 0) return 'de';
+    if (code.indexOf('fr') === 0) return 'fr';
+    if (code.indexOf('cs') === 0 || code.indexOf('cz') === 0) return 'cs';
+    if (code === 'la' || code.indexOf('la-') === 0) return 'la';
+    return 'en-us';
+  }
+
+  function detectConsumerLocale() {
+    if (isEnglishOnlyHost()) return 'en-us';
+    try {
+      if (typeof window !== 'undefined' &&
+          window.RaggieSoftI18n &&
+          typeof window.RaggieSoftI18n.getLocale === 'function') {
+        var fromHub = window.RaggieSoftI18n.getLocale();
+        if (fromHub) return normalizeConsumerLocale(fromHub);
+      }
+    } catch (_e) { /* ignore */ }
+    try {
+      if (typeof location !== 'undefined' && location.search) {
+        var m = /[?&]lang=([^&#]+)/i.exec(location.search);
+        if (m && m[1]) return normalizeConsumerLocale(decodeURIComponent(m[1]));
+      }
+    } catch (_e2) { /* ignore */ }
+    try {
+      if (typeof document !== 'undefined' && document.cookie) {
+        var parts = document.cookie.split(';');
+        for (var i = 0; i < parts.length; i++) {
+          var item = parts[i].trim();
+          if (item.indexOf('rs_valdaura_locale=') === 0) {
+            return normalizeConsumerLocale(decodeURIComponent(item.slice(19)));
+          }
+        }
+      }
+    } catch (_e3) { /* ignore */ }
+    try {
+      if (typeof localStorage !== 'undefined') {
+        var ls = localStorage.getItem('rs_valdaura_locale');
+        if (ls) return normalizeConsumerLocale(ls);
+      }
+    } catch (_e4) { /* ignore */ }
+    try {
+      if (typeof document !== 'undefined' && document.documentElement) {
+        var hl = document.documentElement.getAttribute('lang');
+        if (hl) return normalizeConsumerLocale(hl);
+      }
+    } catch (_e5) { /* ignore */ }
+    return 'en-us';
+  }
+
+  var CONSUMER_COPY_I18N = {
+    'en-gb': {
+      chkExpandedLabel: 'Show large labelled buttons inside Category Tabs'
+    },
+    'en-ca': {
+      chkExpandedLabel: 'Show large labelled buttons inside Category Tabs'
+    },
+    'x-valdauran': {
+      uiPillLabel: 'Disposici\u00f2n \u25BE',
+      uiPillTitle: 'Sceglier el stil de disposici\u00f2n',
+      viewMenuUiSubmenu: 'Stil de disposici\u00f2n',
+      chooserTitle: 'Sceglier v\u00f2stre stil de disposici\u00f2n',
+      chooserSubtitle: 'Scegliez coma els men\u00f9s ed els botons aparen al som de l\u2019aplicaci\u00f2n:',
+      searchPlaceholder: 'Cercar libres, cap\u00ectols o accions (Ctrl+K)...',
+      quickJumpTitle: 'C\u00e8rca r\u00e0pida',
+      focusMenuLabel: 'F\u00f2cus de lectura',
+      focusExitLabel: 'Sortir del f\u00f2cus de lectura',
+      ribbonExpandLabel: 'Botons grands \u25BE',
+      ribbonCompactLabel: 'Compacte \u25B4',
+      chkExpandedLabel: 'Mostrar grands botons amb etiquetas dins las ongletas',
+      chkShowMenuLabel: 'Gardar la barra de men\u00f9 cl\u00e0ssica amont las ongletas',
+      applyAppPrefix: 'Emplegar dins ',
+      applyAllLabel: 'Emplegar dins totas las aplicacions RaggieSoft',
+      cancelLabel: 'Anullar',
+      actionsLabel: 'Accions',
+      toggleMenuLabel: 'Obrir o serrar el men\u00f9',
+      closeLabel: 'Serrar',
+      noMatchesLabel: 'Cap d\u2019element trobat.',
+      moreOptionsPrefix: 'M\u00e0i d\u2019opcions per ',
+      modes: {
+        workstation_classic: {
+          title: 'Barra cl\u00e0ssica',
+          shortBadge: 'Cl\u00e0ssica',
+          desc: 'Men\u00f9s familiars al som amb una linha clara de botons.'
+        },
+        fluent_compact: {
+          title: 'Barra compacta',
+          shortBadge: 'Compacta',
+          desc: 'Estalvia d\u2019espaci per legir ed escotar amb una barra fina e c\u00e8rca r\u00e0pida.'
+        },
+        tabbed_ribbon: {
+          title: 'Ongletas per categoria',
+          shortBadge: 'Ongletas',
+          desc: 'Agropa las aisinas e las opcions d\u2019aparen\u00e7a jos d\u2019ongletas claras.'
+        }
+      }
+    },
+    'fr-ca': {
+      uiPillLabel: 'Disposition \u25BE',
+      uiPillTitle: 'Choisir le style de disposition',
+      viewMenuUiSubmenu: 'Style de disposition',
+      chooserTitle: 'Choisissez votre style de disposition',
+      chooserSubtitle: 'Choisissez comment les menus et les boutons s\u2019affichent en haut de l\u2019application :',
+      searchPlaceholder: 'Rechercher des livres, chapitres ou actions (Ctrl+K)...',
+      quickJumpTitle: 'Recherche rapide',
+      focusMenuLabel: 'Mode lecture calme',
+      focusExitLabel: 'Quitter le mode lecture calme',
+      ribbonExpandLabel: 'Grands boutons \u25BE',
+      ribbonCompactLabel: 'Compact \u25B4',
+      chkExpandedLabel: 'Afficher de grands boutons libell\u00e9s dans les onglets',
+      chkShowMenuLabel: 'Garder la barre de menus classique au-dessus des onglets',
+      applyAppPrefix: 'Utiliser dans ',
+      applyAllLabel: 'Utiliser dans toutes les applications RaggieSoft',
+      cancelLabel: 'Annuler',
+      actionsLabel: 'Actions',
+      toggleMenuLabel: 'Ouvrir ou fermer le menu',
+      closeLabel: 'Fermer',
+      noMatchesLabel: 'Aucun \u00e9l\u00e9ment correspondant.',
+      moreOptionsPrefix: 'Plus d\u2019options pour ',
+      modes: {
+        workstation_classic: {
+          title: 'Barre classique',
+          shortBadge: 'Classique',
+          desc: 'Menus familiers en haut jumel\u00e9s \u00e0 une rang\u00e9e claire de boutons.'
+        },
+        fluent_compact: {
+          title: 'Barre compacte',
+          shortBadge: 'Compacte',
+          desc: 'Lib\u00e8re de l\u2019espace pour lire et \u00e9couter avec une barre fine et la recherche instantan\u00e9e.'
+        },
+        tabbed_ribbon: {
+          title: 'Onglets par cat\u00e9gorie',
+          shortBadge: 'Onglets',
+          desc: 'Regroupe les outils et l\u2019apparence sous des onglets clairs.'
+        }
+      }
+    },
+    'fr': {
+      uiPillLabel: 'Disposition \u25BE',
+      uiPillTitle: 'Choisir le style de disposition',
+      viewMenuUiSubmenu: 'Style de disposition',
+      chooserTitle: 'Choisissez votre style de disposition',
+      chooserSubtitle: 'Choisissez l\u2019affichage des menus et des boutons en haut de l\u2019application :',
+      searchPlaceholder: 'Rechercher des livres, chapitres ou actions (Ctrl+K)...',
+      quickJumpTitle: 'Recherche rapide',
+      focusMenuLabel: 'Concentration de lecture',
+      focusExitLabel: 'Quitter le mode concentration',
+      ribbonExpandLabel: 'Grands boutons \u25BE',
+      ribbonCompactLabel: 'Compact \u25B4',
+      chkExpandedLabel: 'Afficher de grands boutons avec libell\u00e9s dans les onglets',
+      chkShowMenuLabel: 'Conserver la barre de menus classique au-dessus des onglets',
+      applyAppPrefix: 'Appliquer \u00e0 ',
+      applyAllLabel: 'Appliquer \u00e0 toutes les applications RaggieSoft',
+      cancelLabel: 'Annuler',
+      actionsLabel: 'Actions',
+      toggleMenuLabel: 'Afficher ou masquer le menu',
+      closeLabel: 'Fermer',
+      noMatchesLabel: 'Aucun r\u00e9sultat correspondant.',
+      moreOptionsPrefix: 'Plus d\u2019options pour ',
+      modes: {
+        workstation_classic: {
+          title: 'Barre d\u2019outils classique',
+          shortBadge: 'Classique',
+          desc: 'Menus classiques en haut associ\u00e9s \u00e0 une barre d\u2019ic\u00f4nes claire.'
+        },
+        fluent_compact: {
+          title: 'Barre compacte',
+          shortBadge: 'Compacte',
+          desc: 'Lib\u00e8re l\u2019\u00e9cran pour la lecture et l\u2019\u00e9coute avec une barre fine et une recherche directe.'
+        },
+        tabbed_ribbon: {
+          title: 'Onglets th\u00e9matiques',
+          shortBadge: 'Onglets',
+          desc: 'Rassemble les actions et l\u2019apparence sous des onglets clairs.'
+        }
+      }
+    },
+    'de': {
+      uiPillLabel: 'Ansicht \u25BE',
+      uiPillTitle: 'Ansichtsstil w\u00e4hlen',
+      viewMenuUiSubmenu: 'Ansichtsstil',
+      chooserTitle: 'Ansichtsstil ausw\u00e4hlen',
+      chooserSubtitle: 'W\u00e4hlen Sie, wie Men\u00fcs und Schaltfl\u00e4chen oben angezeigt werden:',
+      searchPlaceholder: 'B\u00fccher, Kapitel oder Aktionen suchen (Ctrl+K)...',
+      quickJumpTitle: 'Schnellsuche',
+      focusMenuLabel: 'Lesefokus',
+      focusExitLabel: 'Lesefokus beenden',
+      ribbonExpandLabel: 'Gro\u00dfe Schaltfl\u00e4chen \u25BE',
+      ribbonCompactLabel: 'Kompakt \u25B4',
+      chkExpandedLabel: 'Gro\u00dfe beschriftete Schaltfl\u00e4chen in den Registerkarten zeigen',
+      chkShowMenuLabel: 'Klassische Men\u00fcleiste \u00fcber den Registerkarten einblenden',
+      applyAppPrefix: 'Verwenden in ',
+      applyAllLabel: 'In allen RaggieSoft-Apps verwenden',
+      cancelLabel: 'Abbrechen',
+      actionsLabel: 'Aktionen',
+      toggleMenuLabel: 'Men\u00fc umschalten',
+      closeLabel: 'Schlie\u00dfen',
+      noMatchesLabel: 'Keine passenden Eintr\u00e4ge.',
+      moreOptionsPrefix: 'Weitere Optionen f\u00fcr ',
+      modes: {
+        workstation_classic: {
+          title: 'Klassische Symbolleiste',
+          shortBadge: 'Klassisch',
+          desc: 'Vertraute Men\u00fcleiste oben mit einer klaren Reihe von Symbolschaltfl\u00e4chen.'
+        },
+        fluent_compact: {
+          title: 'Kompakte Leiste',
+          shortBadge: 'Kompakt',
+          desc: 'Spart Platz zum Lesen und H\u00f6ren durch eine schmale Leiste mit Direkt-Suche.'
+        },
+        tabbed_ribbon: {
+          title: 'Kategorie-Registerkarten',
+          shortBadge: 'Register',
+          desc: 'Ordnet Werkzeuge und Darstellungsoptionen \u00fcbersichtlich nach Themen.'
+        }
+      }
+    },
+    'cs': {
+      uiPillLabel: 'Rozvr\u017een\u00ed \u25BE',
+      uiPillTitle: 'Zvolit styl rozvr\u017een\u00ed',
+      viewMenuUiSubmenu: 'Styl rozvr\u017een\u00ed',
+      chooserTitle: 'Zvolte styl rozvr\u017een\u00ed',
+      chooserSubtitle: 'Vyberte, jak se maj\u00ed v horn\u00ed \u010d\u00e1sti aplikace zobrazovat nab\u00eddky a tla\u010d\u00edtka:',
+      searchPlaceholder: 'Hledat knihy, kapitoly nebo akce (Ctrl+K)...',
+      quickJumpTitle: 'Rychl\u00e9 hled\u00e1n\u00ed',
+      focusMenuLabel: 'Klidn\u00e9 \u010dten\u00ed',
+      focusExitLabel: 'Ukon\u010dit klidn\u00e9 \u010dten\u00ed',
+      ribbonExpandLabel: 'Velk\u00e1 tla\u010d\u00edtka \u25BE',
+      ribbonCompactLabel: 'Kompaktn\u00ed \u25B4',
+      chkExpandedLabel: 'Zobrazovat velk\u00e1 popsan\u00e1 tla\u010d\u00edtka na kart\u00e1ch kategori\u00ed',
+      chkShowMenuLabel: 'Ponechat klasickou li\u0161tu nab\u00eddek nad kartami kategori\u00ed',
+      applyAppPrefix: 'Pou\u017e\u00edt v ',
+      applyAllLabel: 'Pou\u017e\u00edt ve v\u0161ech aplikac\u00edch RaggieSoft',
+      cancelLabel: 'Zru\u0161it',
+      actionsLabel: 'Akce',
+      toggleMenuLabel: 'P\u0159epnout nab\u00eddku',
+      closeLabel: 'Zav\u0159\u00edt',
+      noMatchesLabel: '\u017d\u00e1dn\u00e9 odpov\u00eddaj\u00edc\u00ed polo\u017eky.',
+      moreOptionsPrefix: 'Dal\u0161\u00ed mo\u017enosti pro ',
+      modes: {
+        workstation_classic: {
+          title: 'Klasick\u00e1 li\u0161ta',
+          shortBadge: 'Klasick\u00e1',
+          desc: 'P\u0159ehledn\u00e9 horn\u00ed nab\u00eddky dopln\u011bn\u00e9 \u0159adou ikonov\u00fdch tla\u010d\u00edtek.'
+        },
+        fluent_compact: {
+          title: 'Kompaktn\u00ed li\u0161ta',
+          shortBadge: 'Kompaktn\u00ed',
+          desc: '\u0160et\u0159\u00ed m\u00edsto pro \u010dten\u00ed a poslech d\u00edky \u00fazk\u00e9 li\u0161t\u011b a rychl\u00e9mu hled\u00e1n\u00ed.'
+        },
+        tabbed_ribbon: {
+          title: 'Karty kategori\u00ed',
+          shortBadge: 'Karty',
+          desc: 'Seskupuje n\u00e1stroje a vzhled pod p\u0159ehledn\u00e9 tematick\u00e9 karty.'
+        }
+      }
+    },
+    'la': {
+      uiPillLabel: 'Dispositio \u25BE',
+      uiPillTitle: 'Elige modum dispositionis',
+      viewMenuUiSubmenu: 'Modus dispositionis',
+      chooserTitle: 'Elige modum dispositionis',
+      chooserSubtitle: 'Constitue quomodo indices et tesserae in summo appareant:',
+      searchPlaceholder: 'Quaere libros, capita vel actiones (Ctrl+K)...',
+      quickJumpTitle: 'Inquisitio celeris',
+      focusMenuLabel: 'Lectio tranquilla',
+      focusExitLabel: 'Exire e lectione tranquilla',
+      ribbonExpandLabel: 'Tesserae maiores \u25BE',
+      ribbonCompactLabel: 'Brevis \u25B4',
+      chkExpandedLabel: 'Ostende tesseras maiores inscriptas intra ordines',
+      chkShowMenuLabel: 'Serva indicem classicum supra ordines',
+      applyAppPrefix: 'Adhibe in ',
+      applyAllLabel: 'Adhibe per omnia instrumenta RaggieSoft',
+      cancelLabel: 'Omittatur',
+      actionsLabel: 'Actiones',
+      toggleMenuLabel: 'Aperire vel claudere indicem',
+      closeLabel: 'Claudere',
+      noMatchesLabel: 'Nihil inventum.',
+      moreOptionsPrefix: 'Plura pro ',
+      modes: {
+        workstation_classic: {
+          title: 'Regula classica',
+          shortBadge: 'Classica',
+          desc: 'Indices superiores consueti cum ordine tesserarum perspicuo.'
+        },
+        fluent_compact: {
+          title: 'Regula brevis',
+          shortBadge: 'Brevis',
+          desc: 'Spatium legendi et audiendi servat cum regula angusta et inquisitione.'
+        },
+        tabbed_ribbon: {
+          title: 'Ordines generum',
+          shortBadge: 'Ordines',
+          desc: 'Instrumenta et speciem sub ordinibus dilucidis colligit.'
+        }
+      }
+    }
+  };
+
+  /**
+   * Centralized 9-language phrase dictionary for consumer `<rs-ui-shell>` menus,
+   * ribbon tabs, ribbon groups, and common command labels across Book Reader,
+   * The Listening Room, Backstage, Launcher, and StoreTrainer.
+   */
+  var CONSUMER_PHRASE_I18N = {
+    'en-gb': {
+      'Text Size & Color Theme': 'Text Size & Colour Theme',
+      'Color Theme & Preferences': 'Colour Theme & Preferences',
+      'Appearance & Color Palette...': 'Appearance & Colour Palette...',
+      'Favorite Songs & Albums...': 'Favourite Songs & Albums...',
+      'Favorites': 'Favourites',
+      'Saved Favorites & Backup...': 'Saved Favourites & Backup...'
+    },
+    'en-ca': {
+      'Text Size & Color Theme': 'Text Size & Colour Theme',
+      'Color Theme & Preferences': 'Colour Theme & Preferences',
+      'Appearance & Color Palette...': 'Appearance & Colour Palette...',
+      'Favorite Songs & Albums...': 'Favourite Songs & Albums...',
+      'Favorites': 'Favourites',
+      'Saved Favorites & Backup...': 'Saved Favourites & Backup...'
+    },
+    'x-valdauran': {
+      'File': 'Fichi\u00e8r', 'Library': 'Bibliot\u00e8ca', 'Catalog': 'Cat\u00e0leg', 'Music': 'M\u00fasica',
+      'Edit': 'Modificar', 'View': 'Afichatge', 'Appearance': 'Aparen\u00e7a', 'Go': 'Anar',
+      'Reading': 'Lectura', 'Playback': 'Escota', 'Companion': 'Companhons', 'Tools': 'Aisinas',
+      'Settings': 'Prefer\u00e9ncias', 'Window': 'Fen\u00e8stra', 'Help': 'Ajuda',
+      'Home': 'Acu\u00e8lh', 'Browse': 'Explorar', 'Story Routes': 'Camins de r\u00e8cit', 'Playlists': 'Listas',
+      'Insights': 'Totaus', 'Offline': 'F\u00f2ra linha', 'Reading & Appearance': 'Lectura ed aparen\u00e7a',
+      'Comfort': 'Conf\u00f2rt', 'Find': 'Cercar', 'Saved': 'Salvat', 'About': 'A prepaus',
+      'Artwork': 'Illustracions', 'Companion Apps': 'Aplicacions sorres', 'My Collection': 'Ma collecci\u00f2n',
+      'Share': 'Partatjar', 'Display': 'Ecran', 'Now Playing': 'En escota', 'Controls': 'Comandas',
+      'Lyrics & Sound': 'Paraulas e son', 'Story World': 'Mond narratiu', 'Find & Legal': 'C\u00e8rca e mencions',
+      'Archive': 'Archiu', 'Collections': 'Colleccions', 'Actions': 'Accions',
+      'Bookshelf': 'Estanci\u00e8r', 'Chapters': 'Cap\u00ectols', 'Show or Hide Chapters': 'Mostrar o rescondre els cap\u00ectols',
+      'Story Arcs': 'Arcs narratius', 'Overview': 'Apercebut', 'Current Book Overview': 'Apercebut del libre',
+      'Library Totals': 'Totaus de la bibliot\u00e8ca', 'Totals': 'Totaus',
+      'Saved Offline Books': 'Libres salvats f\u00f2ra linha', 'Saved Books': 'Libres salvats',
+      'Switch Book Pages or Vertical Scroll': 'Cambiar paginas o desfilament', 'Book Pages': 'Paginas',
+      'Text Size & Color Theme': 'Talha del t\u00e8xt e colors', 'Full-Screen Window': 'Plen ecran', 'Full Screen': 'Plen ecran',
+      'Search Inside This Book': 'Cercar dins aqueste libre', 'Search Book': 'Cercar',
+      'Bookmarks': 'Marca-paginas', 'Bookmarks & Notes': 'Marca-paginas e n\u00f2tas',
+      'Highlights & Notes': 'Surlinhatges e n\u00f2tas', 'Notes': 'N\u00f2tas',
+      'Reading Journal': 'Jornal de lectura', 'Journal': 'Jornal',
+      'About RaggieSoft Book Reader': 'A prepaus del lector', 'All Books': 'Tots els libres',
+      'Story Crossroads Shelf': 'Estanci\u00e8r Story Crossroads', 'Crossroads': 'Crossroads',
+      'The Great Beyond Shelf': 'Estanci\u00e8r The Great Beyond', 'Great Beyond': 'Great Beyond',
+      'Table of Illustrations': 'Taula de las illustracions', 'Illustrations': 'Illustracions',
+      'Open The Listening Room': 'Obrir The Listening Room', 'Open RaggieSoft Backstage': 'Obrir RaggieSoft Backstage',
+      'Reading Comfort Guide': 'Guida de conf\u00f2rt de lectura', 'Comfort Guide': 'Conf\u00f2rt',
+      'About Ocean View Archives': 'A prepaus d\u2019Ocean View Archives',
+      'Browse Albums': 'Explorar els albums', 'Albums': 'Albums',
+      'Story & Custom Playlists': 'Listas narrativas e personalas',
+      'The Listening Room Radio': 'R\u00e0dio The Listening Room', 'Radio': 'R\u00e0dio',
+      'Saved Offline Music...': 'M\u00fasica salvada f\u00f2ra linha...',
+      'Favorite Songs & Albums...': 'Can\u00e7ons ed albums favorits...', 'Favorites': 'Favorits',
+      'Album Add-Ons...': 'Suplements d\u2019albums...', 'Add-Ons': 'Suplements',
+      'Backup & Restore Collection...': 'Salvar e restaurar la collecci\u00f2n...', 'Backup': 'Salvagarda',
+      'Share Page or Song Link...': 'Partatjar el ligam...',
+      'Listening Stage (Full Screen)': 'Sc\u00e8na d\u2019escota (plen ecran)', 'Stage': 'Sc\u00e8na',
+      'Color Theme & Preferences': 'T\u00e8ma de colors e prefer\u00e9ncias',
+      'Play or Pause': 'Legir o pausa', 'Play/Pause': 'Legir/Pausa',
+      'Previous Song': 'Can\u00e7on precedenta', 'Previous': 'Precedenta',
+      'Next Song': 'Can\u00e7on seguenta', 'Next': 'Seguenta',
+      'Sing-Along Lyrics & Queue': 'Paraulas sincronizadas e fila', 'Lyrics': 'Paraulas',
+      'Switch Sound Preset': 'Cambiar l\u2019ambient son\u00f2r', 'Sound': 'Son',
+      'Switch Audio Streaming Quality': 'Cambiar la qualitat d\u2019escota', 'Quality': 'Qualitat',
+      'Cycle Sleep Timer': 'Minutador de s\u00f2m', 'Sleep Timer': 'Minutador',
+      'Open RaggieSoft Book Reader': 'Obrir RaggieSoft Book Reader', 'Books': 'Libres',
+      'Behind the Music & Process': 'R\u00e8ire la m\u00fasica', 'Behind Music': 'R\u00e8ire-sc\u00e8na',
+      'Search Songs & Albums...': 'Cercar can\u00e7ons ed albums...', 'Search': 'Cercar',
+      'Privacy & Offline Storage': 'Vida privada e salvagarda f\u00f2ra linha', 'Privacy': 'Vida privada',
+      'About & Work of Fiction Notice': 'A prepaus e menci\u00f2n d\u2019\u00f2bra de ficci\u00f2n',
+      'Archive Home': 'Acu\u00e8lh dels archius', 'Story Arc Playlists': 'Listas d\u2019arcs narratius',
+      'Saved Favorites & Backup...': 'Favorits e salvagarda...',
+      'Save Archive for Offline Reading': 'Salvar els archius f\u00f2ra linha', 'Save Offline': 'Salvar',
+      'Appearance & Color Palette...': 'Aparen\u00e7a e paleta de colors...',
+      'Book Reader': 'Lector de libres', 'Listening Room': 'Sala d\u2019escota',
+      'Open Story Crossroads': 'Obrir Story Crossroads',
+      'Find Dossiers & Guides...': 'Cercar dossi\u00e8rs e guidas...',
+      'Install App Guide': 'Guida d\u2019installaci\u00f2n', 'Install': 'Installar',
+      'Universal World-Building Guides': 'Guidas dels monds narratius'
+    },
+    'fr-ca': {
+      'File': 'Fichier', 'Library': 'Biblioth\u00e8que', 'Catalog': 'Catalogue', 'Music': 'Musique',
+      'Edit': '\u00c9dition', 'View': 'Affichage', 'Appearance': 'Apparence', 'Go': 'Aller',
+      'Reading': 'Lecture', 'Playback': '\u00c9coute', 'Companion': 'Applications li\u00e9es', 'Tools': 'Outils',
+      'Settings': 'Pr\u00e9f\u00e9rences', 'Window': 'Fen\u00eatre', 'Help': 'Aide',
+      'Home': 'Accueil', 'Browse': 'Parcourir', 'Story Routes': 'Parcours narratifs', 'Playlists': 'Listes',
+      'Insights': 'Statistiques', 'Offline': 'Hors ligne', 'Reading & Appearance': 'Lecture et apparence',
+      'Comfort': 'Confort', 'Find': 'Rechercher', 'Saved': 'Enregistr\u00e9s', 'About': '\u00c0 propos',
+      'Artwork': 'Illustrations', 'Companion Apps': 'Applications li\u00e9es', 'My Collection': 'Ma collection',
+      'Share': 'Partager', 'Display': 'Affichage', 'Now Playing': '\u00c0 l\u2019\u00e9coute', 'Controls': 'Commandes',
+      'Lyrics & Sound': 'Paroles et son', 'Story World': 'Univers narratif', 'Find & Legal': 'Recherche et mentions',
+      'Archive': 'Archives', 'Collections': 'Collections', 'Actions': 'Actions',
+      'Bookshelf': 'Rayons', 'Chapters': 'Chapitres', 'Show or Hide Chapters': 'Afficher ou masquer les chapitres',
+      'Story Arcs': 'Arcs narratifs', 'Overview': 'Aper\u00e7u', 'Current Book Overview': 'Aper\u00e7u du livre actuel',
+      'Library Totals': 'Totaux de la biblioth\u00e8que', 'Totals': 'Totaux',
+      'Saved Offline Books': 'Livres hors ligne', 'Saved Books': 'Hors ligne',
+      'Switch Book Pages or Vertical Scroll': 'Basculer pages ou d\u00e9filement continu', 'Book Pages': 'Pages',
+      'Text Size & Color Theme': 'Taille du texte et couleurs', 'Full-Screen Window': 'Plein \u00e9cran', 'Full Screen': 'Plein \u00e9cran',
+      'Search Inside This Book': 'Chercher dans ce livre', 'Search Book': 'Chercher',
+      'Bookmarks': 'Signets', 'Bookmarks & Notes': 'Signets et notes',
+      'Highlights & Notes': 'Surlignages et notes', 'Notes': 'Notes',
+      'Reading Journal': 'Journal de lecture', 'Journal': 'Journal',
+      'About RaggieSoft Book Reader': '\u00c0 propos du lecteur de livres', 'All Books': 'Tous les livres',
+      'Story Crossroads Shelf': 'Rayon Story Crossroads', 'Crossroads': 'Crossroads',
+      'The Great Beyond Shelf': 'Rayon The Great Beyond', 'Great Beyond': 'Great Beyond',
+      'Table of Illustrations': 'Table des illustrations', 'Illustrations': 'Illustrations',
+      'Open The Listening Room': 'Ouvrir The Listening Room', 'Open RaggieSoft Backstage': 'Ouvrir RaggieSoft Backstage',
+      'Reading Comfort Guide': 'Guide de confort de lecture', 'Comfort Guide': 'Confort',
+      'About Ocean View Archives': '\u00c0 propos d\u2019Ocean View Archives',
+      'Browse Albums': 'Parcourir les albums', 'Albums': 'Albums',
+      'Story & Custom Playlists': 'Listes narratives et personnelles',
+      'The Listening Room Radio': 'Radio The Listening Room', 'Radio': 'Radio',
+      'Saved Offline Music...': 'Musique enregistr\u00e9e hors ligne...',
+      'Favorite Songs & Albums...': 'Chansons et albums favoris...', 'Favorites': 'Favoris',
+      'Album Add-Ons...': 'Suppl\u00e9ments d\u2019albums...', 'Add-Ons': 'Suppl\u00e9ments',
+      'Backup & Restore Collection...': 'Sauvegarder et restaurer la collection...', 'Backup': 'Sauvegarde',
+      'Share Page or Song Link...': 'Partager un lien...',
+      'Listening Stage (Full Screen)': 'Sc\u00e8ne d\u2019\u00e9coute (plein \u00e9cran)', 'Stage': 'Sc\u00e8ne',
+      'Color Theme & Preferences': 'Th\u00e8me de couleurs et pr\u00e9f\u00e9rences',
+      'Play or Pause': 'Lecture ou pause', 'Play/Pause': 'Lecture/Pause',
+      'Previous Song': 'Chanson pr\u00e9c\u00e9dente', 'Previous': 'Pr\u00e9c\u00e9dente',
+      'Next Song': 'Chanson suivante', 'Next': 'Suivante',
+      'Sing-Along Lyrics & Queue': 'Paroles synchronis\u00e9es et file d\u2019attente', 'Lyrics': 'Paroles',
+      'Switch Sound Preset': 'Changer le profil sonore', 'Sound': 'Son',
+      'Switch Audio Streaming Quality': 'Changer la qualit\u00e9 d\u2019\u00e9coute', 'Quality': 'Qualit\u00e9',
+      'Cycle Sleep Timer': 'Minuterie de sommeil', 'Sleep Timer': 'Minuterie',
+      'Open RaggieSoft Book Reader': 'Ouvrir RaggieSoft Book Reader', 'Books': 'Livres',
+      'Behind the Music & Process': 'Dans les coulisses musicales', 'Behind Music': 'Coulisses',
+      'Search Songs & Albums...': 'Rechercher des chansons et albums...', 'Search': 'Recherche',
+      'Privacy & Offline Storage': 'Confidentialit\u00e9 et stockage hors ligne', 'Privacy': 'Confidentialit\u00e9',
+      'About & Work of Fiction Notice': '\u00c0 propos et avis d\u2019\u0153uvre de fiction',
+      'Archive Home': 'Accueil des archives', 'Story Arc Playlists': 'Listes d\u2019arcs narratifs',
+      'Saved Favorites & Backup...': 'Favoris et sauvegarde...',
+      'Save Archive for Offline Reading': 'Enregistrer les archives hors ligne', 'Save Offline': 'Hors ligne',
+      'Appearance & Color Palette...': 'Apparence et palette de couleurs...',
+      'Book Reader': 'Lecteur de livres', 'Listening Room': 'Salle d\u2019\u00e9coute',
+      'Open Story Crossroads': 'Ouvrir Story Crossroads',
+      'Find Dossiers & Guides...': 'Rechercher des dossiers et guides...',
+      'Install App Guide': 'Guide d\u2019installation', 'Install': 'Installer',
+      'Universal World-Building Guides': 'Guides des univers narratifs'
+    },
+    'fr': {
+      'File': 'Fichier', 'Library': 'Biblioth\u00e8que', 'Catalog': 'Catalogue', 'Music': 'Musique',
+      'Edit': '\u00c9dition', 'View': 'Affichage', 'Appearance': 'Apparence', 'Go': 'Aller',
+      'Reading': 'Lecture', 'Playback': 'Lecture audio', 'Companion': 'Applications li\u00e9es', 'Tools': 'Outils',
+      'Settings': 'Pr\u00e9f\u00e9rences', 'Window': 'Fen\u00eatre', 'Help': 'Aide',
+      'Home': 'Accueil', 'Browse': 'Parcourir', 'Story Routes': 'Parcours narratifs', 'Playlists': 'Listes',
+      'Insights': 'Chiffres', 'Offline': 'Hors ligne', 'Reading & Appearance': 'Lecture et apparence',
+      'Comfort': 'Confort', 'Find': 'Rechercher', 'Saved': 'Enregistr\u00e9s', 'About': '\u00c0 propos',
+      'Artwork': 'Illustrations', 'Companion Apps': 'Applications li\u00e9es', 'My Collection': 'Ma collection',
+      'Share': 'Partager', 'Display': 'Affichage', 'Now Playing': '\u00c0 l\u2019\u00e9coute', 'Controls': 'Commandes',
+      'Lyrics & Sound': 'Paroles et son', 'Story World': 'Univers narratif', 'Find & Legal': 'Recherche et mentions',
+      'Archive': 'Archives', 'Collections': 'Collections', 'Actions': 'Actions',
+      'Bookshelf': 'Rayons', 'Chapters': 'Chapitres', 'Show or Hide Chapters': 'Afficher ou masquer les chapitres',
+      'Story Arcs': 'Arcs narratifs', 'Overview': 'Aper\u00e7u', 'Current Book Overview': 'Aper\u00e7u du livre actuel',
+      'Library Totals': 'Totaux de la biblioth\u00e8que', 'Totals': 'Totaux',
+      'Saved Offline Books': 'Livres hors ligne', 'Saved Books': 'Hors ligne',
+      'Switch Book Pages or Vertical Scroll': 'Basculer pages ou d\u00e9filement continu', 'Book Pages': 'Pages',
+      'Text Size & Color Theme': 'Taille du texte et couleurs', 'Full-Screen Window': 'Plein \u00e9cran', 'Full Screen': 'Plein \u00e9cran',
+      'Search Inside This Book': 'Rechercher dans ce livre', 'Search Book': 'Rechercher',
+      'Bookmarks': 'Marque-pages', 'Bookmarks & Notes': 'Marque-pages et notes',
+      'Highlights & Notes': 'Surlignages et notes', 'Notes': 'Notes',
+      'Reading Journal': 'Carnet de lecture', 'Journal': 'Carnet',
+      'About RaggieSoft Book Reader': '\u00c0 propos du lecteur de livres', 'All Books': 'Tous les livres',
+      'Story Crossroads Shelf': 'Rayon Story Crossroads', 'Crossroads': 'Crossroads',
+      'The Great Beyond Shelf': 'Rayon The Great Beyond', 'Great Beyond': 'Great Beyond',
+      'Table of Illustrations': 'Table des illustrations', 'Illustrations': 'Illustrations',
+      'Open The Listening Room': 'Ouvrir The Listening Room', 'Open RaggieSoft Backstage': 'Ouvrir RaggieSoft Backstage',
+      'Reading Comfort Guide': 'Guide de confort de lecture', 'Comfort Guide': 'Confort',
+      'About Ocean View Archives': '\u00c0 propos d\u2019Ocean View Archives',
+      'Browse Albums': 'Parcourir les albums', 'Albums': 'Albums',
+      'Story & Custom Playlists': 'Listes narratives et personnelles',
+      'The Listening Room Radio': 'Radio The Listening Room', 'Radio': 'Radio',
+      'Saved Offline Music...': 'Musique enregistr\u00e9e hors ligne...',
+      'Favorite Songs & Albums...': 'Chansons et albums favoris...', 'Favorites': 'Favoris',
+      'Album Add-Ons...': 'Extensions d\u2019albums...', 'Add-Ons': 'Extensions',
+      'Backup & Restore Collection...': 'Sauvegarder et restaurer la collection...', 'Backup': 'Sauvegarde',
+      'Share Page or Song Link...': 'Partager un lien...',
+      'Listening Stage (Full Screen)': 'Sc\u00e8ne d\u2019\u00e9coute (plein \u00e9cran)', 'Stage': 'Sc\u00e8ne',
+      'Color Theme & Preferences': 'Th\u00e8me de couleurs et pr\u00e9f\u00e9rences',
+      'Play or Pause': 'Lecture ou pause', 'Play/Pause': 'Lecture/Pause',
+      'Previous Song': 'Titre pr\u00e9c\u00e9dent', 'Previous': 'Pr\u00e9c\u00e9dent',
+      'Next Song': 'Titre suivant', 'Next': 'Suivant',
+      'Sing-Along Lyrics & Queue': 'Paroles synchronis\u00e9es et file d\u2019attente', 'Lyrics': 'Paroles',
+      'Switch Sound Preset': 'Changer d\u2019ambiance sonore', 'Sound': 'Son',
+      'Switch Audio Streaming Quality': 'Changer la qualit\u00e9 d\u2019\u00e9coute', 'Quality': 'Qualit\u00e9',
+      'Cycle Sleep Timer': 'Minuteur de veille', 'Sleep Timer': 'Minuteur',
+      'Open RaggieSoft Book Reader': 'Ouvrir RaggieSoft Book Reader', 'Books': 'Livres',
+      'Behind the Music & Process': 'Coulisses de la cr\u00e9ation musicale', 'Behind Music': 'Coulisses',
+      'Search Songs & Albums...': 'Rechercher des titres et albums...', 'Search': 'Recherche',
+      'Privacy & Offline Storage': 'Confidentialit\u00e9 et stockage hors ligne', 'Privacy': 'Confidentialit\u00e9',
+      'About & Work of Fiction Notice': '\u00c0 propos et mention d\u2019\u0153uvre de fiction',
+      'Archive Home': 'Accueil des archives', 'Story Arc Playlists': 'Listes d\u2019arcs narratifs',
+      'Saved Favorites & Backup...': 'Favoris et sauvegarde...',
+      'Save Archive for Offline Reading': 'Enregistrer les archives hors ligne', 'Save Offline': 'Hors ligne',
+      'Appearance & Color Palette...': 'Apparence et palette de couleurs...',
+      'Book Reader': 'Lecteur de livres', 'Listening Room': 'Salle d\u2019\u00e9coute',
+      'Open Story Crossroads': 'Ouvrir Story Crossroads',
+      'Find Dossiers & Guides...': 'Rechercher des dossiers et guides...',
+      'Install App Guide': 'Guide d\u2019installation', 'Install': 'Installer',
+      'Universal World-Building Guides': 'Guides des univers narratifs'
+    },
+    'de': {
+      'File': 'Datei', 'Library': 'Bibliothek', 'Catalog': 'Katalog', 'Music': 'Musik',
+      'Edit': 'Bearbeiten', 'View': 'Ansicht', 'Appearance': 'Darstellung', 'Go': 'Gehe zu',
+      'Reading': 'Lesen', 'Playback': 'Wiedergabe', 'Companion': 'Begleit-Apps', 'Tools': 'Werkzeuge',
+      'Settings': 'Einstellungen', 'Window': 'Fenster', 'Help': 'Hilfe',
+      'Home': 'Start', 'Browse': 'St\u00f6bern', 'Story Routes': 'Erz\u00e4hlpfade', 'Playlists': 'Wiedergabelisten',
+      'Insights': '\u00dcbersicht', 'Offline': 'Offline', 'Reading & Appearance': 'Lesen & Darstellung',
+      'Comfort': 'Lesekomfort', 'Find': 'Suchen', 'Saved': 'Gespeichert', 'About': '\u00dcber',
+      'Artwork': 'Illustrationen', 'Companion Apps': 'Begleit-Apps', 'My Collection': 'Meine Sammlung',
+      'Share': 'Teilen', 'Display': 'Anzeige', 'Now Playing': 'Aktuelle Wiedergabe', 'Controls': 'Steuerung',
+      'Lyrics & Sound': 'Liedtexte & Klang', 'Story World': 'Erz\u00e4hlwelt', 'Find & Legal': 'Suche & Hinweise',
+      'Archive': 'Archiv', 'Collections': 'Sammlungen', 'Actions': 'Aktionen',
+      'Bookshelf': 'B\u00fccherregal', 'Chapters': 'Kapitel', 'Show or Hide Chapters': 'Kapitel ein- oder ausblenden',
+      'Story Arcs': 'Handlungsb\u00f6gen', 'Overview': '\u00dcberblick', 'Current Book Overview': 'Buch\u00fcbersicht',
+      'Library Totals': 'Bibliotheksumfang', 'Totals': 'Umfang',
+      'Saved Offline Books': 'Offline gespeicherte B\u00fccher', 'Saved Books': 'Offline-B\u00fccher',
+      'Switch Book Pages or Vertical Scroll': 'Buchseiten oder Bildlauf wechseln', 'Book Pages': 'Buchseiten',
+      'Text Size & Color Theme': 'Textgr\u00f6\u00dfe & Farbthema', 'Full-Screen Window': 'Vollbild', 'Full Screen': 'Vollbild',
+      'Search Inside This Book': 'In diesem Buch suchen', 'Search Book': 'Buch durchsuchen',
+      'Bookmarks': 'Lesezeichen', 'Bookmarks & Notes': 'Lesezeichen & Notizen',
+      'Highlights & Notes': 'Markierungen & Notizen', 'Notes': 'Notizen',
+      'Reading Journal': 'Lesetagebuch', 'Journal': 'Tagebuch',
+      'About RaggieSoft Book Reader': '\u00dcber RaggieSoft Book Reader', 'All Books': 'Alle B\u00fccher',
+      'Story Crossroads Shelf': 'Story-Crossroads-Regal', 'Crossroads': 'Crossroads',
+      'The Great Beyond Shelf': 'The-Great-Beyond-Regal', 'Great Beyond': 'Great Beyond',
+      'Table of Illustrations': 'Illustrationsverzeichnis', 'Illustrations': 'Illustrationen',
+      'Open The Listening Room': 'The Listening Room \u00f6ffnen', 'Open RaggieSoft Backstage': 'RaggieSoft Backstage \u00f6ffnen',
+      'Reading Comfort Guide': 'Leitfaden f\u00fcr Lesekomfort', 'Comfort Guide': 'Lesekomfort',
+      'About Ocean View Archives': '\u00dcber Ocean View Archives',
+      'Browse Albums': 'Alben durchst\u00f6bern', 'Albums': 'Alben',
+      'Story & Custom Playlists': 'Story- & eigene Wiedergabelisten',
+      'The Listening Room Radio': 'The Listening Room Radio', 'Radio': 'Radio',
+      'Saved Offline Music...': 'Offline gespeicherte Musik...',
+      'Favorite Songs & Albums...': 'Lieblingslieder & -alben...', 'Favorites': 'Favoriten',
+      'Album Add-Ons...': 'Album-Erweiterungen...', 'Add-Ons': 'Erweiterungen',
+      'Backup & Restore Collection...': 'Sammlung sichern & wiederherstellen...', 'Backup': 'Sicherung',
+      'Share Page or Song Link...': 'Link teilen...',
+      'Listening Stage (Full Screen)': 'H\u00f6rb\u00fchne (Vollbild)', 'Stage': 'H\u00f6rb\u00fchne',
+      'Color Theme & Preferences': 'Farbthema & Einstellungen',
+      'Play or Pause': 'Abspielen oder Pause', 'Play/Pause': 'Start/Pause',
+      'Previous Song': 'Vorheriges Lied', 'Previous': 'Zur\u00fcck',
+      'Next Song': 'N\u00e4chstes Lied', 'Next': 'Weiter',
+      'Sing-Along Lyrics & Queue': 'Mitlese-Liedtexte & Warteschlange', 'Lyrics': 'Liedtexte',
+      'Switch Sound Preset': 'Klangprofil wechseln', 'Sound': 'Klang',
+      'Switch Audio Streaming Quality': 'H\u00f6rqualit\u00e4t wechseln', 'Quality': 'Qualit\u00e4t',
+      'Cycle Sleep Timer': 'Schlummerfunktion', 'Sleep Timer': 'Schlummerzeit',
+      'Open RaggieSoft Book Reader': 'RaggieSoft Book Reader \u00f6ffnen', 'Books': 'B\u00fccher',
+      'Behind the Music & Process': 'Hinter den Kulissen der Musik', 'Behind Music': 'Kulissen',
+      'Search Songs & Albums...': 'Lieder & Alben suchen...', 'Search': 'Suche',
+      'Privacy & Offline Storage': 'Datenschutz & Offline-Speicher', 'Privacy': 'Datenschutz',
+      'About & Work of Fiction Notice': '\u00dcber & Fiktionshinweis',
+      'Archive Home': 'Archiv-Startseite', 'Story Arc Playlists': 'Handlungsbogen-Listen',
+      'Saved Favorites & Backup...': 'Favoriten & Sicherung...',
+      'Save Archive for Offline Reading': 'Archiv zum Offline-Lesen speichern', 'Save Offline': 'Offline sichern',
+      'Appearance & Color Palette...': 'Darstellung & Farbpalette...',
+      'Book Reader': 'Book Reader', 'Listening Room': 'Listening Room',
+      'Open Story Crossroads': 'Story Crossroads \u00f6ffnen',
+      'Find Dossiers & Guides...': 'Dossiers & Leitf\u00e4den suchen...',
+      'Install App Guide': 'Installationshilfe', 'Install': 'Installieren',
+      'Universal World-Building Guides': 'Weltenbau-Leitf\u00e4den'
+    },
+    'cs': {
+      'File': 'Soubor', 'Library': 'Knihovna', 'Catalog': 'Katalog', 'Music': 'Hudba',
+      'Edit': '\u00dapravy', 'View': 'Zobrazen\u00ed', 'Appearance': 'Vzhled', 'Go': 'P\u0159ej\u00edt',
+      'Reading': '\u010cten\u00ed', 'Playback': 'P\u0159ehr\u00e1v\u00e1n\u00ed', 'Companion': 'Doprovodn\u00e9 aplikace', 'Tools': 'N\u00e1stroje',
+      'Settings': 'Nastaven\u00ed', 'Window': 'Okno', 'Help': 'N\u00e1pov\u011bda',
+      'Home': 'Dom\u016f', 'Browse': 'Proch\u00e1zet', 'Story Routes': 'P\u0159\u00edb\u011bhov\u00e9 trasy', 'Playlists': 'Seznamy',
+      'Insights': 'P\u0159ehledy', 'Offline': 'Offline', 'Reading & Appearance': '\u010cten\u00ed a vzhled',
+      'Comfort': 'Pohodl\u00ed', 'Find': 'Hledat', 'Saved': 'Ulo\u017een\u00e9', 'About': 'O aplikaci',
+      'Artwork': 'Ilustrace', 'Companion Apps': 'Doprovodn\u00e9 aplikace', 'My Collection': 'Moje sb\u00edrka',
+      'Share': 'Sd\u00edlet', 'Display': 'Obrazovka', 'Now Playing': 'Pr\u00e1v\u011b hraje', 'Controls': 'Ovl\u00e1d\u00e1n\u00ed',
+      'Lyrics & Sound': 'Texty a zvuk', 'Story World': 'P\u0159\u00edb\u011bhov\u00fd sv\u011bt', 'Find & Legal': 'Hled\u00e1n\u00ed a informace',
+      'Archive': 'Archiv', 'Collections': 'Kolekce', 'Actions': 'Akce',
+      'Bookshelf': 'Police s knihami', 'Chapters': 'Kapitoly', 'Show or Hide Chapters': 'Zobrazit nebo skr\u00fdt kapitoly',
+      'Story Arcs': 'P\u0159\u00edb\u011bhov\u00e9 oblouky', 'Overview': 'P\u0159ehled', 'Current Book Overview': 'P\u0159ehled aktu\u00e1ln\u00ed knihy',
+      'Library Totals': 'Rozsah knihovny', 'Totals': 'Statistiky',
+      'Saved Offline Books': 'Knihy ulo\u017een\u00e9 offline', 'Saved Books': 'Offline knihy',
+      'Switch Book Pages or Vertical Scroll': 'P\u0159epnout str\u00e1nky nebo posun', 'Book Pages': 'Str\u00e1nky',
+      'Text Size & Color Theme': 'Velikost p\u00edsma a barvy', 'Full-Screen Window': 'Cel\u00e1 obrazovka', 'Full Screen': 'Cel\u00e1 obrazovka',
+      'Search Inside This Book': 'Hledat v t\u00e9to knize', 'Search Book': 'Hledat v knize',
+      'Bookmarks': 'Z\u00e1lo\u017eky', 'Bookmarks & Notes': 'Z\u00e1lo\u017eky a pozn\u00e1mky',
+      'Highlights & Notes': 'Zv\u00fdrazn\u011bn\u00ed a pozn\u00e1mky', 'Notes': 'Pozn\u00e1mky',
+      'Reading Journal': '\u010cten\u00e1\u0159sk\u00fd den\u00edk', 'Journal': 'Den\u00edk',
+      'About RaggieSoft Book Reader': 'O aplikaci RaggieSoft Book Reader', 'All Books': 'V\u0161echny knihy',
+      'Story Crossroads Shelf': 'Police Story Crossroads', 'Crossroads': 'Crossroads',
+      'The Great Beyond Shelf': 'Police The Great Beyond', 'Great Beyond': 'Great Beyond',
+      'Table of Illustrations': 'Seznam ilustrac\u00ed', 'Illustrations': 'Ilustrace',
+      'Open The Listening Room': 'Otev\u0159\u00edt The Listening Room', 'Open RaggieSoft Backstage': 'Otev\u0159\u00edt RaggieSoft Backstage',
+      'Reading Comfort Guide': 'Pr\u016fvodce pohodln\u00fdm \u010dten\u00edm', 'Comfort Guide': 'Pohodl\u00ed',
+      'About Ocean View Archives': 'O edici Ocean View Archives',
+      'Browse Albums': 'Proch\u00e1zet alba', 'Albums': 'Alba',
+      'Story & Custom Playlists': 'P\u0159\u00edb\u011bhov\u00e9 a vlastn\u00ed seznamy',
+      'The Listening Room Radio': 'R\u00e1dio The Listening Room', 'Radio': 'R\u00e1dio',
+      'Saved Offline Music...': 'Hudba ulo\u017een\u00e1 offline...',
+      'Favorite Songs & Albums...': 'Obl\u00edben\u00e9 skladby a alba...', 'Favorites': 'Obl\u00edben\u00e9',
+      'Album Add-Ons...': 'Dopl\u0148ky alb...', 'Add-Ons': 'Dopl\u0148ky',
+      'Backup & Restore Collection...': 'Z\u00e1lohovat a obnovit sb\u00edrku...', 'Backup': 'Z\u00e1loha',
+      'Share Page or Song Link...': 'Sd\u00edlet odkaz...',
+      'Listening Stage (Full Screen)': 'Poslechov\u00e1 sc\u00e9na (cel\u00e1 obrazovka)', 'Stage': 'Sc\u00e9na',
+      'Color Theme & Preferences': 'Barevn\u00fd motiv a nastaven\u00ed',
+      'Play or Pause': 'P\u0159ehr\u00e1t nebo pozastavit', 'Play/Pause': 'P\u0159ehr\u00e1t/Pauza',
+      'Previous Song': 'P\u0159edchoz\u00ed skladba', 'Previous': 'P\u0159edchoz\u00ed',
+      'Next Song': 'Dal\u0161\u00ed skladba', 'Next': 'Dal\u0161\u00ed',
+      'Sing-Along Lyrics & Queue': 'Synchronizovan\u00e9 texty a fronta', 'Lyrics': 'Texty',
+      'Switch Sound Preset': 'Zm\u011bnit zvukov\u00fd profil', 'Sound': 'Zvuk',
+      'Switch Audio Streaming Quality': 'Zm\u011bnit kvalitu poslechu', 'Quality': 'Kvalita',
+      'Cycle Sleep Timer': '\u010casova\u010d vypnut\u00ed', 'Sleep Timer': '\u010casova\u010d',
+      'Open RaggieSoft Book Reader': 'Otev\u0159\u00edt RaggieSoft Book Reader', 'Books': 'Knihy',
+      'Behind the Music & Process': 'Z\u00e1kulis\u00ed tvorby hudby', 'Behind Music': 'Z\u00e1kulis\u00ed',
+      'Search Songs & Albums...': 'Hledat skladby a alba...', 'Search': 'Hledat',
+      'Privacy & Offline Storage': 'Soukrom\u00ed a offline \u00falo\u017ei\u0161t\u011b', 'Privacy': 'Soukrom\u00ed',
+      'About & Work of Fiction Notice': 'O projektu a upozorn\u011bn\u00ed na fikci',
+      'Archive Home': 'Domovsk\u00e1 str\u00e1nka archivu', 'Story Arc Playlists': 'Seznamy p\u0159\u00edb\u011bhov\u00fdch oblouk\u016f',
+      'Saved Favorites & Backup...': 'Obl\u00edben\u00e9 a z\u00e1loha...',
+      'Save Archive for Offline Reading': 'Ulo\u017eit archiv pro \u010dten\u00ed offline', 'Save Offline': 'Ulo\u017eit offline',
+      'Appearance & Color Palette...': 'Vzhled a barevn\u00e1 paleta...',
+      'Book Reader': '\u010cte\u010dka knih', 'Listening Room': 'Poslechov\u00e1 m\u00edstnost',
+      'Open Story Crossroads': 'Otev\u0159\u00edt Story Crossroads',
+      'Find Dossiers & Guides...': 'Hledat spisy a pr\u016fvodce...',
+      'Install App Guide': 'N\u00e1vod k instalaci', 'Install': 'Instalovat',
+      'Universal World-Building Guides': 'Pr\u016fvodci sv\u011btotvorbou'
+    },
+    'la': {
+      'File': 'Scapus', 'Library': 'Bibliotheca', 'Catalog': 'Index', 'Music': 'Musica',
+      'Edit': 'Recensere', 'View': 'Species', 'Appearance': 'Species', 'Go': 'Ire',
+      'Reading': 'Lectio', 'Playback': 'Auditio', 'Companion': 'Socia', 'Tools': 'Instrumenta',
+      'Settings': 'Placita', 'Window': 'Fenestra', 'Help': 'Auxilium',
+      'Home': 'Domus', 'Browse': 'Lustrare', 'Story Routes': 'Viae fabularum', 'Playlists': 'Ordines',
+      'Insights': 'Summae', 'Offline': 'Sine nexu', 'Reading & Appearance': 'Lectio et species',
+      'Comfort': 'Commoditas', 'Find': 'Quaerere', 'Saved': 'Servata', 'About': 'De opere',
+      'Artwork': 'Imagines', 'Companion Apps': 'Instrumenta socia', 'My Collection': 'Collectio mea',
+      'Share': 'Partiri', 'Display': 'Ostentus', 'Now Playing': 'Nunc canitur', 'Controls': 'Moderamina',
+      'Lyrics & Sound': 'Verba et sonus', 'Story World': 'Orbis fabularum', 'Find & Legal': 'Inquisitio et nota',
+      'Archive': 'Tabularium', 'Collections': 'Collectiones', 'Actions': 'Actiones',
+      'Bookshelf': 'Pluteus', 'Chapters': 'Capita', 'Show or Hide Chapters': 'Ostendere vel celare capita',
+      'Story Arcs': 'Cursus fabularum', 'Overview': 'Conspectus', 'Current Book Overview': 'Conspectus libri',
+      'Library Totals': 'Summae bibliothecae', 'Totals': 'Summae',
+      'Saved Offline Books': 'Libri sine nexu servati', 'Saved Books': 'Libri servati',
+      'Switch Book Pages or Vertical Scroll': 'Mutare paginas vel volumen', 'Book Pages': 'Paginae',
+      'Text Size & Color Theme': 'Magnitudo litterarum et colores', 'Full-Screen Window': 'Plenum album', 'Full Screen': 'Plenum',
+      'Search Inside This Book': 'Quaerere in hoc libro', 'Search Book': 'Quaerere',
+      'Bookmarks': 'Signacula', 'Bookmarks & Notes': 'Signacula et adnotationes',
+      'Highlights & Notes': 'Notae et lumina', 'Notes': 'Adnotationes',
+      'Reading Journal': 'Commentarii lectionis', 'Journal': 'Commentarii',
+      'About RaggieSoft Book Reader': 'De lectore librorum', 'All Books': 'Omnes libri',
+      'Story Crossroads Shelf': 'Pluteus Story Crossroads', 'Crossroads': 'Crossroads',
+      'The Great Beyond Shelf': 'Pluteus The Great Beyond', 'Great Beyond': 'Great Beyond',
+      'Table of Illustrations': 'Index imaginum', 'Illustrations': 'Imagines',
+      'Open The Listening Room': 'Aperire The Listening Room', 'Open RaggieSoft Backstage': 'Aperire RaggieSoft Backstage',
+      'Reading Comfort Guide': 'Ratio commodae lectionis', 'Comfort Guide': 'Commoditas',
+      'About Ocean View Archives': 'De Ocean View Archives',
+      'Browse Albums': 'Lustrare alba musica', 'Albums': 'Alba',
+      'Story & Custom Playlists': 'Ordines fabularum et proprii',
+      'The Listening Room Radio': 'Radiophonia Listening Room', 'Radio': 'Radiophonia',
+      'Saved Offline Music...': 'Musica sine nexu servata...',
+      'Favorite Songs & Albums...': 'Carmina et alba dilecta...', 'Favorites': 'Dilecta',
+      'Album Add-Ons...': 'Additamenta alborum...', 'Add-Ons': 'Additamenta',
+      'Backup & Restore Collection...': 'Servare et restituere...', 'Backup': 'Tutela',
+      'Share Page or Song Link...': 'Partiri vinculum...',
+      'Listening Stage (Full Screen)': 'Scaena auditionis', 'Stage': 'Scaena',
+      'Color Theme & Preferences': 'Colores et placita',
+      'Play or Pause': 'Canere vel sistere', 'Play/Pause': 'Canere/Sistere',
+      'Previous Song': 'Carmen prius', 'Previous': 'Prius',
+      'Next Song': 'Carmen proximum', 'Next': 'Proximum',
+      'Sing-Along Lyrics & Queue': 'Verba carminis et ordo', 'Lyrics': 'Verba',
+      'Switch Sound Preset': 'Mutare habitum soni', 'Sound': 'Sonus',
+      'Switch Audio Streaming Quality': 'Mutare gradum soni', 'Quality': 'Gradus',
+      'Cycle Sleep Timer': 'Horologium quietis', 'Sleep Timer': 'Quies',
+      'Open RaggieSoft Book Reader': 'Aperire RaggieSoft Book Reader', 'Books': 'Libri',
+      'Behind the Music & Process': 'Post scaenam musicae', 'Behind Music': 'Post scaenam',
+      'Search Songs & Albums...': 'Quaerere carmina et alba...', 'Search': 'Quaerere',
+      'Privacy & Offline Storage': 'Secretum et memoria localis', 'Privacy': 'Secretum',
+      'About & Work of Fiction Notice': 'De opere et nota fabulae fictae',
+      'Archive Home': 'Domus tabularii', 'Story Arc Playlists': 'Ordines cursuum fabularum',
+      'Saved Favorites & Backup...': 'Dilecta et tutela...',
+      'Save Archive for Offline Reading': 'Servare tabularium sine nexu', 'Save Offline': 'Servare',
+      'Appearance & Color Palette...': 'Species et colores...',
+      'Book Reader': 'Lector librorum', 'Listening Room': 'Auditorium',
+      'Open Story Crossroads': 'Aperire Story Crossroads',
+      'Find Dossiers & Guides...': 'Quaerere commentarios...',
+      'Install App Guide': 'Ratio instituendi', 'Install': 'Instituere',
+      'Universal World-Building Guides': 'Commentarii orbium fictorum'
     }
   };
 
@@ -186,6 +922,7 @@
     'signpost': '<path d="M9 2.2v13.6"/><polygon points="4.6,3.8 13,3.8 14.8,5.5 13,7.2 4.6,7.2"/><polygon points="13.4,8.6 5,8.6 3.2,10.3 5,12 13.4,12"/>',
     'font-aa': '<path d="M3.2 14.2L6.8 4.2l3.6 10M4.5 11h4.6M12.2 8.2v6M12.2 11.2a2.2 2.2 0 1 1 2.8 2.2"/>',
     'moon-theme': '<path d="M13.6 11.6A5.8 5.8 0 0 1 6.4 4.4a5.8 5.8 0 1 0 7.2 7.2z"/>',
+    'download': '<path d="M9 3v8.5M5.6 8.4L9 11.8l3.4-3.4M3.4 14.8h11.2"/>',
     'download-offline': '<path d="M9 3v8.5M5.6 8.4L9 11.8l3.4-3.4M3.4 14.8h11.2"/>',
     'bars-menu': '<path d="M3 5h12M3 9h12M3 13h12"/>',
     'close-x': '<path d="M4.2 4.2l9.6 9.6M13.8 4.2l-9.6 9.6"/>'
@@ -356,6 +1093,17 @@
         }
       }
     };
+  }
+
+  /* Listen for live network-wide 9-language switches (`rs:locale-change` from `raggiesoft-network.js` / `raggiesoft-settings.js`)! */
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('rs:locale-change', function () {
+      for (var i = 0; i < mountedShells.length; i++) {
+        if (mountedShells[i]._config.family !== 'studio') {
+          mountedShells[i].render();
+        }
+      }
+    });
   }
 
   /* Listen for live Windows `HWND_BROADCAST` updates forwarded from C++20/WPF `WebView2`! */
@@ -626,8 +1374,71 @@
         this.dispatchEvent(new CustomEvent('rs-shell-mode-change', { bubbles: true, detail: detail }));
       }
 
+      _locale() {
+        if (this._config.family === 'studio') return 'en-us';
+        return detectConsumerLocale();
+      }
+
+      _tr(rawText) {
+        var str = String(rawText == null ? '' : rawText);
+        if (!str || this._config.family === 'studio') return str;
+        var loc = this._locale();
+        if (loc === 'en-us') return str;
+        var dict = CONSUMER_PHRASE_I18N[loc];
+        if (dict && dict[str]) return dict[str];
+        return str;
+      }
+
+      _cmdText(cmd, field) {
+        if (!cmd) return '';
+        var loc = this._locale();
+        if (this._config.family !== 'studio' && cmd.i18n && cmd.i18n[loc] && cmd.i18n[loc][field]) {
+          return String(cmd.i18n[loc][field]);
+        }
+        return this._tr(cmd[field] || '');
+      }
+
       _copy() {
-        return COPY_BY_FAMILY[this._config.family === 'studio' ? 'studio' : 'consumer'];
+        if (this._config.family === 'studio') {
+          var st = COPY_BY_FAMILY.studio;
+          return {
+            uiPillLabel: st.uiPillLabel,
+            uiPillTitle: st.uiPillTitle,
+            viewMenuUiSubmenu: st.viewMenuUiSubmenu,
+            chooserTitle: st.chooserTitle,
+            chooserSubtitle: st.chooserSubtitle,
+            searchPlaceholder: st.searchPlaceholder,
+            quickJumpTitle: st.quickJumpTitle,
+            shortcutBadge: st.shortcutBadge,
+            focusMenuLabel: st.focusMenuLabel,
+            focusExitLabel: st.focusExitLabel,
+            ribbonExpandLabel: st.ribbonExpandLabel,
+            ribbonCompactLabel: st.ribbonCompactLabel,
+            chkExpandedLabel: st.chkExpandedLabel,
+            chkShowMenuLabel: st.chkShowMenuLabel,
+            applyAppPrefix: st.applyAppPrefix,
+            applyAllLabel: st.applyAllLabel,
+            cancelLabel: 'Cancel',
+            actionsLabel: 'Actions',
+            toggleMenuLabel: 'Toggle Menu',
+            closeLabel: 'Close',
+            noMatchesLabel: 'No matching items.',
+            moreOptionsPrefix: 'More options for ',
+            modes: st.modes
+          };
+        }
+        var base = COPY_BY_FAMILY.consumer;
+        var loc = this._locale();
+        var ov = CONSUMER_COPY_I18N[loc];
+        if (!ov) return base;
+        var merged = {};
+        var bKeys = Object.keys(base);
+        for (var i = 0; i < bKeys.length; i++) {
+          var k = bKeys[i];
+          merged[k] = ov[k] != null ? ov[k] : base[k];
+        }
+        merged.modes = ov.modes || base.modes;
+        return merged;
       }
 
       _buildMenus() {
@@ -731,9 +1542,11 @@
 
       _renderCommandButton(cmd, opts) {
         var o = opts || {};
+        var copy = this._copy();
         var isLarge = Boolean(o.largeRibbon);
         var showLabel = Boolean(o.showLabel || isLarge || cmd.primary);
-        var lbl = cmd.shortLabel || cmd.label || '';
+        var lbl = this._cmdText(cmd, 'shortLabel') || this._cmdText(cmd, 'label') || '';
+        var fullLbl = this._cmdText(cmd, 'label') || lbl;
         var iconSz = isLarge ? 22 : 16;
         var classes = ['rs-shell-btn'];
         if (cmd.primary) classes.push('rs-shell-btn--primary');
@@ -741,7 +1554,7 @@
         var hasSplit = Array.isArray(cmd.splitIds) && cmd.splitIds.length > 0;
         if (hasSplit) classes.push('rs-shell-btn--has-split');
 
-        var tip = cmd.tooltip || cmd.label || lbl;
+        var tip = this._cmdText(cmd, 'tooltip') || fullLbl || lbl;
         if (cmd.shortcut && tip.indexOf(cmd.shortcut) === -1) {
           tip += ' (' + cmd.shortcut + ')';
         }
@@ -760,13 +1573,13 @@
           var splitOpen = this._openSplitId === cmd.id;
           var arrCls = 'rs-shell-split-arrow' + (cmd.primary ? ' rs-shell-split-arrow--primary' : '');
           html += '<button type="button" class="' + arrCls + '" data-rs-split="' + escapeHtml(cmd.id) + '"';
-          html += ' aria-label="More options for ' + escapeHtml(lbl) + '" aria-expanded="' + (splitOpen ? 'true' : 'false') + '">&#9662;</button>';
+          html += ' aria-label="' + escapeHtml((copy.moreOptionsPrefix || 'More options for ') + lbl) + '" aria-expanded="' + (splitOpen ? 'true' : 'false') + '">&#9662;</button>';
           html += '<div class="rs-shell-menu-popup" role="menu"' + (splitOpen ? '' : ' hidden') + '>';
           for (var s = 0; s < cmd.splitIds.length; s++) {
             var sub = this._findCommandById(cmd.splitIds[s]);
             if (!sub) continue;
             html += '<button type="button" class="rs-shell-menu-item" role="menuitem" data-rs-cmd="' + escapeHtml(sub.id) + '"' + (sub.disabled ? ' disabled' : '') + '>';
-            html += '<span class="rs-shell-menu-item-left">' + (sub.icon ? renderIconSvg(sub.icon, 15) : '') + '<span>' + escapeHtml(sub.label) + '</span></span>';
+            html += '<span class="rs-shell-menu-item-left">' + (sub.icon ? renderIconSvg(sub.icon, 15) : '') + '<span>' + escapeHtml(this._cmdText(sub, 'label')) + '</span></span>';
             if (sub.shortcut) html += '<span class="rs-shell-menu-shortcut">' + escapeHtml(sub.shortcut) + '</span>';
             html += '</button>';
           }
@@ -794,7 +1607,7 @@
           var grp = menus[m];
           var isOpen = this._openMenuIdx === m;
           html += '<li class="rs-shell-menu-wrap" role="none">';
-          html += '<button type="button" class="rs-shell-menu-trigger" role="menuitem" aria-haspopup="true" aria-expanded="' + (isOpen ? 'true' : 'false') + '" data-rs-menu-idx="' + m + '">' + escapeHtml(grp.title) + '</button>';
+          html += '<button type="button" class="rs-shell-menu-trigger" role="menuitem" aria-haspopup="true" aria-expanded="' + (isOpen ? 'true' : 'false') + '" data-rs-menu-idx="' + m + '">' + escapeHtml(this._tr(grp.title)) + '</button>';
           html += '<div class="rs-shell-menu-popup" role="menu"' + (isOpen ? '' : ' hidden') + '>';
 
           for (var i = 0; i < grp.items.length; i++) {
@@ -803,7 +1616,7 @@
             html += '<button type="button" class="rs-shell-menu-item" role="menuitem" data-rs-cmd="' + escapeHtml(item.id) + '"' + (item.disabled ? ' disabled' : '') + '>';
             html += '<span class="rs-shell-menu-item-left">' +
               (item.checked ? '<span aria-hidden="true">&#10003;</span>' : (item.icon ? renderIconSvg(item.icon, 15) : '')) +
-              '<span>' + escapeHtml(item.label) + '</span></span>';
+              '<span>' + escapeHtml(this._cmdText(item, 'label')) + '</span></span>';
             if (item.shortcut) html += '<span class="rs-shell-menu-shortcut">' + escapeHtml(item.shortcut) + '</span>';
             html += '</button>';
           }
@@ -878,11 +1691,11 @@
           var shownClassic = 0;
           for (var c = 0; c < cmds.length; c++) {
             var cmd = cmds[c];
+            var onClassic = cmd.classicToolbar != null ? Boolean(cmd.classicToolbar) : Boolean(cmd.toolbar);
             if (cmd.classicToolbar === false) continue;
-            if (!cmd.classicToolbar && !cmd.primary && cmd.menu && cmd.classicToolbar !== undefined) continue;
-            if (cmd.classicToolbar || cmd.primary) {
-              if (cmd.dividerBefore && shownClassic > 0) html += '<span class="rs-shell-divider" role="separator"></span>';
-              html += this._renderCommandButton(cmd, { showLabel: Boolean(cmd.classicShowLabel || cmd.primary) });
+            if (onClassic || cmd.primary) {
+              if ((cmd.dividerBefore || cmd.separatorBefore) && shownClassic > 0) html += '<span class="rs-shell-divider" role="separator"></span>';
+              html += this._renderCommandButton(cmd, { showLabel: Boolean(cmd.classicShowLabel || cmd.toolbar || cmd.primary) });
               shownClassic++;
             }
           }
@@ -896,14 +1709,15 @@
           html += '<div class="rs-shell-toolbar-group">';
           for (var fc = 0; fc < cmds.length; fc++) {
             var fCmd = cmds[fc];
-            if (fCmd.compactStrip && !fCmd.compactRight) {
-              html += this._renderCommandButton(fCmd, { showLabel: Boolean(fCmd.compactShowLabel) });
+            var onCompact = Boolean(fCmd.compactStrip || fCmd.quickStrip);
+            if (onCompact && !fCmd.compactRight) {
+              html += this._renderCommandButton(fCmd, { showLabel: Boolean(fCmd.compactShowLabel || fCmd.quickStrip) });
             }
           }
           html += '</div><div class="rs-shell-toolbar-group">';
           for (var fr = 0; fr < cmds.length; fr++) {
             var rCmd = cmds[fr];
-            if ((rCmd.compactStrip && rCmd.compactRight) || rCmd.primary) {
+            if (((rCmd.compactStrip || rCmd.quickStrip) && rCmd.compactRight) || rCmd.primary) {
               html += this._renderCommandButton(rCmd, { showLabel: true });
             }
           }
@@ -926,7 +1740,7 @@
           html += '<div class="rs-shell-tablist" role="tablist" aria-label="Command Categories">';
           for (var t = 0; t < tabs.length; t++) {
             var isSel = tabs[t] === this._activeRibbonTab;
-            html += '<button type="button" class="rs-shell-tab" role="tab" aria-selected="' + (isSel ? 'true' : 'false') + '" data-rs-ribbon-tab="' + escapeHtml(tabs[t]) + '">' + escapeHtml(tabs[t]) + '</button>';
+            html += '<button type="button" class="rs-shell-tab" role="tab" aria-selected="' + (isSel ? 'true' : 'false') + '" data-rs-ribbon-tab="' + escapeHtml(tabs[t]) + '">' + escapeHtml(this._tr(tabs[t])) + '</button>';
           }
           html += '</div></div>';
           html += '<div class="rs-shell-menubar-right">';
@@ -957,7 +1771,7 @@
               for (var ci = 0; ci < clusters[cl].list.length; ci++) {
                 html += this._renderCommandButton(clusters[cl].list[ci], { largeRibbon: true, showLabel: true });
               }
-              html += '</div><div class="rs-shell-ribbon-cluster-caption">' + escapeHtml(clusters[cl].name) + '</div></div>';
+              html += '</div><div class="rs-shell-ribbon-cluster-caption">' + escapeHtml(this._tr(clusters[cl].name)) + '</div></div>';
             }
           } else {
             html += '<div class="rs-shell-toolbar-group">';
@@ -981,11 +1795,11 @@
           : '<span class="rs-shell-brand-badge" style="border-right:0">' + renderIconSvg(this._config.brandIcon || 'ui-layout', 17) + '<span>' + escapeHtml(this._config.appName) + '</span></span>';
         html += '<div class="rs-shell-mobile-actions">';
         html += '<button type="button" class="rs-shell-mobile-iconbtn" data-rs-open-jump="true" aria-label="' + escapeHtml(copy.quickJumpTitle) + '">' + renderIconSvg('search', 18) + '</button>';
-        html += '<button type="button" class="rs-shell-mobile-iconbtn" data-rs-mobile-drawer-btn="true" aria-expanded="' + (this._mobileDrawerOpen ? 'true' : 'false') + '" aria-label="Toggle Menu">' + renderIconSvg(this._mobileDrawerOpen ? 'close-x' : 'bars-menu', 19) + '</button>';
+        html += '<button type="button" class="rs-shell-mobile-iconbtn" data-rs-mobile-drawer-btn="true" aria-expanded="' + (this._mobileDrawerOpen ? 'true' : 'false') + '" aria-label="' + escapeHtml(copy.toggleMenuLabel || 'Toggle Menu') + '">' + renderIconSvg(this._mobileDrawerOpen ? 'close-x' : 'bars-menu', 19) + '</button>';
         html += '</div></div>';
 
         html += '<div class="rs-shell-mobile-drawer" data-open="' + (this._mobileDrawerOpen ? 'true' : 'false') + '">';
-        html += '<div class="rs-shell-mobile-section-title">Actions</div><div class="rs-shell-mobile-grid">';
+        html += '<div class="rs-shell-mobile-section-title">' + escapeHtml(copy.actionsLabel || 'Actions') + '</div><div class="rs-shell-mobile-grid">';
         for (var mc = 0; mc < cmds.length; mc++) {
           html += this._renderCommandButton(cmds[mc], { showLabel: true });
         }
@@ -997,7 +1811,7 @@
         /* D. EMBEDDED `<dialog>` 1: QUICK JUMP PALETTE */
         html += '<dialog class="rs-shell-dialog" data-rs-jump-dialog aria-label="' + escapeHtml(copy.quickJumpTitle) + '">';
         html += '<div class="rs-shell-dialog-header"><h2 class="rs-shell-dialog-title">' + escapeHtml(copy.quickJumpTitle) + '</h2>';
-        html += '<button type="button" class="rs-shell-btn" data-rs-close-dialog="jump" aria-label="Close">' + renderIconSvg('close-x', 16) + '</button></div>';
+        html += '<button type="button" class="rs-shell-btn" data-rs-close-dialog="jump" aria-label="' + escapeHtml(copy.closeLabel || 'Close') + '">' + renderIconSvg('close-x', 16) + '</button></div>';
         html += '<div class="rs-shell-dialog-body">';
         html += '<input type="search" class="rs-shell-search-input" data-rs-jump-input placeholder="' + escapeHtml(copy.searchPlaceholder) + '" autocomplete="off" />';
         html += '<ul class="rs-shell-jump-list" data-rs-jump-list role="listbox"></ul>';
@@ -1006,7 +1820,7 @@
         /* E. EMBEDDED `<dialog>` 2: LIBREOFFICE-STYLE LAYOUT / UI CHOOSER */
         html += '<dialog class="rs-shell-dialog" data-rs-chooser-dialog aria-label="' + escapeHtml(copy.chooserTitle) + '">';
         html += '<div class="rs-shell-dialog-header"><h2 class="rs-shell-dialog-title">' + escapeHtml(copy.chooserTitle) + '</h2>';
-        html += '<button type="button" class="rs-shell-btn" data-rs-close-dialog="chooser" aria-label="Close">' + renderIconSvg('close-x', 16) + '</button></div>';
+        html += '<button type="button" class="rs-shell-btn" data-rs-close-dialog="chooser" aria-label="' + escapeHtml(copy.closeLabel || 'Close') + '">' + renderIconSvg('close-x', 16) + '</button></div>';
         html += '<div class="rs-shell-dialog-body">';
         html += '<p style="margin:0 0 12px;font-size:0.85rem;color:var(--rs-shell-text-muted)">' + escapeHtml(copy.chooserSubtitle) + '</p>';
         html += '<div class="rs-shell-mode-cards">';
@@ -1025,7 +1839,7 @@
         html += '<div class="rs-shell-dialog-footer">';
         html += '<button type="button" class="rs-shell-btn rs-shell-btn--primary" data-rs-apply-scope="app">' + escapeHtml(copy.applyAppPrefix + this._config.appName) + '</button>';
         html += '<button type="button" class="rs-shell-btn" style="border-color:var(--rs-shell-border)" data-rs-apply-scope="all">' + escapeHtml(copy.applyAllLabel) + '</button>';
-        html += '<button type="button" class="rs-shell-btn" data-rs-close-dialog="chooser">Cancel</button>';
+        html += '<button type="button" class="rs-shell-btn" data-rs-close-dialog="chooser">' + escapeHtml(copy.cancelLabel || 'Cancel') + '</button>';
         html += '</div></dialog>';
 
         html += '</div>';
@@ -1163,33 +1977,37 @@
         var entries = [];
         var views = this._config.views || [];
         for (var v = 0; v < views.length; v++) {
+          var vTitle = this._tr(views[v].title);
+          var vCat = this._tr(views[v].category || 'View');
           entries.push({
-            label: views[v].title,
-            category: views[v].category || 'View',
+            label: vTitle,
+            category: vCat,
             icon: views[v].icon || 'dialog-window',
             shortcut: '',
-            haystack: ((views[v].category || '') + ' ' + views[v].title + ' ' + (views[v].keywords || '')).toLowerCase(),
+            haystack: ((views[v].category || '') + ' ' + vCat + ' ' + views[v].title + ' ' + vTitle + ' ' + (views[v].keywords || '')).toLowerCase(),
             cmd: views[v]
           });
         }
         var cmds = this._config.commands || [];
         for (var c = 0; c < cmds.length; c++) {
           if (cmds[c].disabled) continue;
+          var cLbl = this._cmdText(cmds[c], 'label') || this._cmdText(cmds[c], 'shortLabel');
+          var cCat = this._tr(cmds[c].menu || cmds[c].ribbonTab || 'Action');
           entries.push({
-            label: cmds[c].label || cmds[c].shortLabel,
-            category: cmds[c].menu || cmds[c].ribbonTab || 'Action',
+            label: cLbl,
+            category: cCat,
             icon: cmds[c].icon || 'play-build',
             shortcut: cmds[c].shortcut || '',
-            haystack: ((cmds[c].menu || '') + ' ' + (cmds[c].label || '') + ' ' + (cmds[c].tooltip || '')).toLowerCase(),
+            haystack: ((cmds[c].menu || '') + ' ' + cCat + ' ' + (cmds[c].label || '') + ' ' + cLbl + ' ' + (cmds[c].tooltip || '')).toLowerCase(),
             cmd: cmds[c]
           });
         }
         entries.push({
           label: copy.chooserTitle + '...',
-          category: 'View',
+          category: this._tr('View'),
           icon: 'ui-layout',
           shortcut: '',
-          haystack: 'view layout style user interface ribbon compact classic toolbar',
+          haystack: 'view layout style user interface ribbon compact classic toolbar ' + copy.chooserTitle.toLowerCase(),
           cmd: { id: '__rs_ui_chooser__' }
         });
 
@@ -1211,7 +2029,7 @@
             if (e.shortcut) out += '<span class="rs-shell-menu-shortcut">' + escapeHtml(e.shortcut) + '</span>';
             out += '</button></li>';
           }
-          list.innerHTML = out || '<li style="padding:12px;color:var(--rs-shell-text-muted);font-size:0.85rem">No matching items.</li>';
+          list.innerHTML = out || '<li style="padding:12px;color:var(--rs-shell-text-muted);font-size:0.85rem">' + escapeHtml(copy.noMatchesLabel || 'No matching items.') + '</li>';
 
           var btns = list.querySelectorAll('[data-rs-jump-idx]');
           for (var b = 0; b < btns.length; b++) {
