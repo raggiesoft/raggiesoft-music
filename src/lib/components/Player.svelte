@@ -51,7 +51,6 @@
 	import { buildSongFamilyComparisonQueue, getRelatedSongs } from '#lib/data/musicData.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
-	import LanguageSwitcherPill from '#lib/components/LanguageSwitcherPill.svelte';
 
 	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 
@@ -455,7 +454,6 @@
 							Disc {player.currentTrack.disc} • Track {player.currentTrack.track}
 						</span>
 					{/if}
-					<LanguageSwitcherPill variant="header" />
 					<button
 						onclick={() => (player.isExpanded = false)}
 						class="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -1879,11 +1877,6 @@
 					</svg>
 				</button>
 			{/if}
-
-			<!-- Always-Visible 1-Click 9-Language Switcher (Opens upward cleanly above the bottom audio deck) -->
-			<div class="hidden sm:inline-flex">
-				<LanguageSwitcherPill variant="player" />
-			</div>
 
 			<!-- Lore / Lyrics Drawer Toggle Button -->
 			<button

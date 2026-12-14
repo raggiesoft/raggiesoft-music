@@ -38,7 +38,6 @@
 	import { listenerVault, getCompanionNovelInfo } from '#lib/listenerVault.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
-	import LanguageSwitcherPill from '#lib/components/LanguageSwitcherPill.svelte';
 	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
 
 	// Active right-hand pane mode inside the stage (`'lyrics'` or `'story'`)
@@ -713,8 +712,6 @@
 						Share
 					</button>
 				{/if}
-
-				<LanguageSwitcherPill variant="stage" />
 
 				<button
 					type="button"
