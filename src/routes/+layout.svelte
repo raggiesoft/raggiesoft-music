@@ -52,7 +52,7 @@
 	// SvelteKit routing helpers: `resolve()` builds safe internal URLs, `goto()`
 	// performs client-side SPA transitions without reloading audio, and `page`
 	// is a reactive state object holding the current URL, route `params`, and `data`.
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 
@@ -66,6 +66,7 @@
 	import { listenerVault } from '#lib/listenerVault.svelte.js';
 	import { player } from '#lib/player.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
+	import { musicI18n } from '#lib/i18n.svelte.js';
 
 	// Persistent UI components rendered once at the bottom of the root layout.
 	import Player from '#lib/components/Player.svelte';
@@ -200,15 +201,20 @@
 		return 'DSP Verification & Official Catalog Registry ↗';
 	});
 
+	afterNavigate(() => {
+		musicI18n.scheduleApply();
+	});
+
 	// Browser-only initialization hook: runs once when the layout mounts on screen.
 	onMount(() => {
-		// 1. Hydrate user preferences from `localStorage` and attach OS dark/light listeners.
+		// 1. Hydrate user preferences from `localStorage` and attach OS dark/light & 9-language listeners.
 		themeManager.init();
 		dspManager.init();
 		playlistManager.init();
 		offlineAudioManager.init();
 		listenerVault.init();
 		player.initPreferences();
+		musicI18n.init();
 
 		// 1B. Bind `<rs-ui-shell>` command & Focus Mode events so the portfolio-wide
 		//     Switchable UI Shell drives client-side SvelteKit routes & player actions

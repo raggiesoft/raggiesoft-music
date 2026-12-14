@@ -115,6 +115,41 @@
 					if (isPwa) {
 						root.classList.add('is-pwa-standalone');
 					}
+
+					// 4. Zero-FOUC 9-language `lang` & Valdauràn `notranslate` protection before first paint
+					var locCookie = '';
+					var cParts = (document.cookie || '').split(';');
+					for (var ci = 0; ci < cParts.length; ci++) {
+						var kv = cParts[ci].trim();
+						if (kv.indexOf('rs_valdaura_locale=') === 0) {
+							locCookie = decodeURIComponent(kv.slice(19)).toLowerCase();
+							break;
+						}
+					}
+					var activeLoc = locCookie || (localStorage.getItem('rs_valdaura_locale') || 'en-us').toLowerCase();
+					var langMap = {
+						'en-us': 'en-US',
+						'x-valdauran': 'x-valdauran',
+						'fr-ca': 'fr-CA',
+						'en-gb': 'en-GB',
+						'en-ca': 'en-CA',
+						'de': 'de-DE',
+						'fr': 'fr-FR',
+						'cs': 'cs-CZ',
+						'la': 'la'
+					};
+					if (langMap[activeLoc]) {
+						root.setAttribute('lang', langMap[activeLoc]);
+						root.setAttribute('data-site-locale', activeLoc);
+						if (activeLoc === 'x-valdauran') {
+							root.setAttribute('translate', 'no');
+							root.classList.add('notranslate');
+							var nt = document.createElement('meta');
+							nt.setAttribute('name', 'google');
+							nt.setAttribute('content', 'notranslate');
+							document.head.appendChild(nt);
+						}
+					}
 				} catch (e) {}
 			})();
 		</script>
@@ -232,22 +267,22 @@
 		<!-- Cross-Network Navigation Assets, Unified Settings Engine, Portfolio Switchable UI Shell & Async GA4 Telemetry -->
 		<link
 			rel="stylesheet"
-			href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261213h"
+			href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261214a"
 		/>
 		<link
 			rel="stylesheet"
-			href="https://assets.raggiesoft.com/common/css/raggiesoft-settings.css?v=20261213b"
+			href="https://assets.raggiesoft.com/common/css/raggiesoft-settings.css?v=20261214a"
 		/>
-		<link rel="stylesheet" href="/shell/raggiesoft-ui-shell.css?v=20261207a" />
+		<link rel="stylesheet" href="/shell/raggiesoft-ui-shell.css?v=20261214a" />
 		<script
-			src="https://assets.raggiesoft.com/common/js/raggiesoft-settings.js?v=20261213b"
+			src="https://assets.raggiesoft.com/common/js/raggiesoft-settings.js?v=20261214a"
 			defer
 		></script>
 		<script
-			src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261213h"
+			src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261214a"
 			defer
 		></script>
-		<script src="/shell/raggiesoft-ui-shell.js?v=20261207a" defer></script>
+		<script src="/shell/raggiesoft-ui-shell.js?v=20261214a" defer></script>
 		<script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
 		<script>
 			window.dataLayer = window.dataLayer || [];

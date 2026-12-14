@@ -115,6 +115,41 @@
 					if (isPwa) {
 						root.classList.add('is-pwa-standalone');
 					}
+
+					// 4. Zero-FOUC 9-language `lang` & Valdauràn `notranslate` protection before first paint
+					var locCookie = '';
+					var cParts = (document.cookie || '').split(';');
+					for (var ci = 0; ci < cParts.length; ci++) {
+						var kv = cParts[ci].trim();
+						if (kv.indexOf('rs_valdaura_locale=') === 0) {
+							locCookie = decodeURIComponent(kv.slice(19)).toLowerCase();
+							break;
+						}
+					}
+					var activeLoc = locCookie || (localStorage.getItem('rs_valdaura_locale') || 'en-us').toLowerCase();
+					var langMap = {
+						'en-us': 'en-US',
+						'x-valdauran': 'x-valdauran',
+						'fr-ca': 'fr-CA',
+						'en-gb': 'en-GB',
+						'en-ca': 'en-CA',
+						'de': 'de-DE',
+						'fr': 'fr-FR',
+						'cs': 'cs-CZ',
+						'la': 'la'
+					};
+					if (langMap[activeLoc]) {
+						root.setAttribute('lang', langMap[activeLoc]);
+						root.setAttribute('data-site-locale', activeLoc);
+						if (activeLoc === 'x-valdauran') {
+							root.setAttribute('translate', 'no');
+							root.classList.add('notranslate');
+							var nt = document.createElement('meta');
+							nt.setAttribute('name', 'google');
+							nt.setAttribute('content', 'notranslate');
+							document.head.appendChild(nt);
+						}
+					}
 				} catch (e) {}
 			})();
 		</script>
@@ -134,30 +169,30 @@
 		<meta property="og:locale" content="en_US" />
 		<meta property="og:logo" content="https://music.raggiesoft.com/icons/icon-512.png" />
 		<!--k0if7m--><meta name="description" content="Play free song samples from The Silver Gauntlet of Aethel, Book III: The Dawn of the Twins (Original Motion Picture Soundtrack), the 2017 story…"/> <link rel="canonical" href="https://music.raggiesoft.com/firelight/2017-silver-gauntlet-of-aethel-book-iii"/> <meta property="og:type" content="music.album"/> <meta property="og:site_name" content="The Listening Room — Engine Room Records"/> <meta property="og:url" content="https://music.raggiesoft.com/firelight/2017-silver-gauntlet-of-aethel-book-iii"/> <meta property="og:title" content="The Silver Gauntlet of Aethel, Book III: The Dawn of the…"/> <meta property="og:description" content="Play free song samples from The Silver Gauntlet of Aethel, Book III: The Dawn of the Twins (Original Motion Picture Soundtrack), the 2017 story…"/> <meta property="og:image" content="https://assets.raggiesoft.com/engine-room-records/artists/firelight/2017-silver-gauntlet-of-aethel-book-iii/social-preview.jpg?v=ede081e5"/> <meta property="og:image:secure_url" content="https://assets.raggiesoft.com/engine-room-records/artists/firelight/2017-silver-gauntlet-of-aethel-book-iii/social-preview.jpg?v=ede081e5"/> <meta property="og:image:type" content="image/jpeg"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta property="og:image:alt" content="The Silver Gauntlet of Aethel, Book III: The Dawn of the Twins (Original Motion Picture Soundtrack) by Firelight — Album Cover &amp; Lore on The Listening Room"/> <meta property="music:musician" content="https://music.raggiesoft.com/firelight"/> <meta property="music:release_date" content="2026-05-08"/> <meta name="twitter:card" content="summary_large_image"/> <meta name="twitter:title" content="The Silver Gauntlet of Aethel, Book III: The Dawn of the…"/> <meta name="twitter:description" content="Play free song samples from The Silver Gauntlet of Aethel, Book III: The Dawn of the Twins (Original Motion Picture Soundtrack), the 2017 story…"/> <meta name="twitter:image" content="https://assets.raggiesoft.com/engine-room-records/artists/firelight/2017-silver-gauntlet-of-aethel-book-iii/social-preview.jpg?v=ede081e5"/> <meta name="twitter:image:alt" content="The Silver Gauntlet of Aethel, Book III: The Dawn of the Twins (Original Motion Picture Soundtrack) by Firelight — Album Cover &amp; Lore on The Listening Room"/>  <!----><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"MusicAlbum","@id":"https://music.raggiesoft.com/firelight/2017-silver-gauntlet-of-aethel-book-iii#album","name":"The Silver Gauntlet of Aethel, Book III: The Dawn of the Twins (Original Motion Picture Soundtrack)","url":"https://music.raggiesoft.com/firelight/2017-silver-gauntlet-of-aethel-book-iii","image":"https://assets.raggiesoft.com/engine-room-records/artists/firelight/2017-silver-gauntlet-of-aethel-book-iii/album-art.jpg","description":"Original 2026 Soundtrack / 80s Rock / Orchestral release written and produced by Michael P. Ragsdale under Engine Room Records (2017 story setting for Firelight). Free 128 kbps song samples available on The Listening Room with full high-resolution streaming on official music platforms. The epic conclusion to the definitive 3-disc 'Leviathan Cut' soundtrack for the Aethel Saga. Book III: The Dawn of the Twins brings the orchestral score and soaring rock anthems to their triumphant finale.","disambiguatingDescription":"Original 2026 Engine Room Records release by Michael P. Ragsdale; the 2017 narrative date, Firelight band lore, and any in-universe record label references (such as Apex Records or OmniCorp) belong to the fictional RaggieSoft story universe.","genre":"Soundtrack / 80s Rock / Orchestral","inLanguage":"en-US","albumProductionType":"https://schema.org/SoundtrackAlbum","albumReleaseType":"https://schema.org/AlbumRelease","byArtist":{"@type":"MusicGroup","@id":"https://music.raggiesoft.com/firelight#artist","name":"Firelight","url":"https://music.raggiesoft.com/firelight"},"numTracks":10,"datePublished":"2026-05-08","temporalCoverage":"2017-11-21","recordLabel":{"@id":"https://engineroom.raggiesoft.com/#organization"},"creator":{"@id":"https://michaelpragsdale.com/#michael-ragsdale"},"copyrightHolder":{"@id":"https://michaelpragsdale.com/#michael-ragsdale"},"copyrightYear":2026,"isPartOf":{"@id":"https://music.raggiesoft.com/#website"}},{"@type":"BreadcrumbList","@id":"https://music.raggiesoft.com/firelight/2017-silver-gauntlet-of-aethel-book-iii#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://music.raggiesoft.com/"},{"@type":"ListItem","position":2,"name":"Discography","item":"https://music.raggiesoft.com/discography"},{"@type":"ListItem","position":3,"name":"Firelight","item":"https://music.raggiesoft.com/firelight"},{"@type":"ListItem","position":4,"name":"The Silver Gauntlet of Aethel, Book III: The Dawn of the Twins (Original Motion Picture Soundtrack)","item":"https://music.raggiesoft.com/firelight/2017-silver-gauntlet-of-aethel-book-iii"}]}]}</script><!----><!----><title>The Silver Gauntlet of Aethel, Book III: The Dawn of the Twins (Original Motion Picture Soundtrack) by Firelight: Free Samples, Lyrics &amp; Stream</title>
-		<link href="/_app/immutable/entry/start.UXjVlGLl.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/start.-WQroswR.js" rel="modulepreload">
 		<link href="/_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CRzLMJPS.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/lQ0CUT7J.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/C-Wq5GTU.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/paKKl98b.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/unMU5RqR.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DP5dfwlf.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CXdiNXUl.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DxgbMuMP.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/y1R-HHTJ.js" rel="modulepreload">
-		<link href="/_app/immutable/entry/app.bYbg5Vks.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/0.rgrVzWaK.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.du3GFDlZ.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.CAK6kYpl.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Cc2Csi4g.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/SDhuZkqL.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/Do0B8G5-.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/BbEMUe2F.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/Cdpyhbli.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/6WdLcFAQ.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Bh4PHEhn.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/D-GeXQtS.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/COaJjRuk.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/Dc58i28r.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/D_6HFxpc.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DyoJTaZm.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/udqG2EDy.js" rel="modulepreload">
-		<link href="/_app/immutable/nodes/5.bdGTWqSo.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/5.4opkFVHV.js" rel="modulepreload">
 		<link href="/_app/immutable/chunks/CLD3L2jP.js" rel="modulepreload">
-		<link href="/_app/immutable/chunks/MGarapkQ.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DT5WiNQi.js" rel="modulepreload">
 		<link href="/_app/immutable/assets/0.BnCaM5EG.css" rel="stylesheet">
 
 		<!-- PWA Manifest, Standards-Compliant Web App Meta & Dynamic OS Theme Colors -->
@@ -257,22 +292,22 @@
 		<!-- Cross-Network Navigation Assets, Unified Settings Engine, Portfolio Switchable UI Shell & Async GA4 Telemetry -->
 		<link
 			rel="stylesheet"
-			href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261213h"
+			href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261214a"
 		/>
 		<link
 			rel="stylesheet"
-			href="https://assets.raggiesoft.com/common/css/raggiesoft-settings.css?v=20261213b"
+			href="https://assets.raggiesoft.com/common/css/raggiesoft-settings.css?v=20261214a"
 		/>
-		<link rel="stylesheet" href="/shell/raggiesoft-ui-shell.css?v=20261207a" />
+		<link rel="stylesheet" href="/shell/raggiesoft-ui-shell.css?v=20261214a" />
 		<script
-			src="https://assets.raggiesoft.com/common/js/raggiesoft-settings.js?v=20261213b"
+			src="https://assets.raggiesoft.com/common/js/raggiesoft-settings.js?v=20261214a"
 			defer
 		></script>
 		<script
-			src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261213h"
+			src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261214a"
 			defer
 		></script>
-		<script src="/shell/raggiesoft-ui-shell.js?v=20261207a" defer></script>
+		<script src="/shell/raggiesoft-ui-shell.js?v=20261214a" defer></script>
 		<script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
 		<script>
 			window.dataLayer = window.dataLayer || [];
@@ -938,16 +973,16 @@
 			
 			<script>
 				{
-					__sveltekit_pxgl0z = {
+					__sveltekit_1ls3l00 = {
 						base: "",
-						version: "1797215946377"
+						version: "1797217349315"
 					};
 
 					const element = document.currentScript.parentElement;
 
-					import("/_app/immutable/entry/start.UXjVlGLl.js").then(async (kit) => {
-						kit.init(__sveltekit_pxgl0z);
-						const app = await import("/_app/immutable/entry/app.bYbg5Vks.js");
+					import("/_app/immutable/entry/start.-WQroswR.js").then(async (kit) => {
+						kit.init(__sveltekit_1ls3l00);
+						const app = await import("/_app/immutable/entry/app.du3GFDlZ.js");
 						kit.start(app, element, {
 							node_ids: [0, 5],
 							data: [null,null],
