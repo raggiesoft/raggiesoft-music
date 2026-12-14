@@ -94,19 +94,10 @@
 			artistSlug: 'the-stardust-engine',
 			albumSlug: '1996-ad-astra-single',
 			fileName: '1-01-escape-velocity-ad-astra',
-			defaultSceneIdx: 10,
+			defaultSceneIdx: 5,
 			pillLabel: 'The Stardust Engine • Ad Astra (15:33)',
 			bookLabel: 'Escape Velocity: Ad Astra',
 			bookSlug: 'ad-astra'
-		},
-		{
-			artistSlug: 'the-stardust-engine',
-			albumSlug: '2016-live-at-the-crucible',
-			fileName: '2-01-escape-velocity-ad-astra',
-			defaultSceneIdx: 12,
-			pillLabel: 'The Stardust Engine • Ad Astra (Live)',
-			bookLabel: 'The Eleventh Child',
-			bookSlug: 'aubrie'
 		},
 		{
 			artistSlug: 'the-stardust-engine',
@@ -233,7 +224,7 @@
 				const locLyrics = musicI18n.trackLyricsText(tr);
 				const lyricHit = Boolean(
 					(tr.lyrics && tr.lyrics.toLowerCase().includes(q)) ||
-					(locLyrics && locLyrics.toLowerCase().includes(q))
+						(locLyrics && locLyrics.toLowerCase().includes(q))
 				);
 				if (titleHit || artistHit || albumHit || lyricHit) {
 					let score = 0;
@@ -447,11 +438,9 @@
 					The Listening Room
 				</h1>
 				<p class="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">
-					{musicI18n
-						.t(
-							'Stream full albums in High Quality, sing along with synchronized lyrics, and watch illustrated Story Cinema scenes across 40 Engine Room Records albums.'
-						)
-						.replace('40', String(catalogStats.albumCount))}
+					{musicI18n.t(
+						'Stream full albums in High Quality, sing along with synchronized lyrics, and watch illustrated Story Cinema scenes across 40 Engine Room Records albums.'
+					).replace('40', String(catalogStats.albumCount))}
 				</p>
 			</div>
 

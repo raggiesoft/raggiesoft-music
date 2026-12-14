@@ -650,37 +650,12 @@ function parseStageTimestamp(raw) {
 }
 
 /**
- * Supported scene-aware Ken Burns camera motion presets for Story Cinema still plates.
- * Why define an explicit allowlist?
- *   Keeping motion names validated at build time guarantees every cue maps cleanly to
- *   a GPU-accelerated CSS `@keyframes` rule in `ListeningStageModal.svelte`:
- *     - `'push-in'`       : Steady theatrical dolly-in toward the focal subject
- *     - `'pull-out'`      : Wide reveal pullback expanding the scene horizon
- *     - `'climb'`         : Vertical rocket-ascent camera climb (`Ignition` / liftoff)
- *     - `'descend'`       : Atmospheric re-entry / planetary glide downward (`Re-entry`)
- *     - `'float'`         : Weightless `0.00G` orbital sway (`Sanctuary Zero-G`)
- *     - `'pan-left'`      : Smooth widescreen lateral pan right-to-left
- *     - `'pan-right'`     : Smooth widescreen lateral pan left-to-right
- *     - `'drift-up-right'`: Diagonal deep-space nebula glide
- */
-const VALID_STAGE_MOTIONS = new Set([
-	'push-in',
-	'pull-out',
-	'climb',
-	'descend',
-	'float',
-	'pan-left',
-	'pan-right',
-	'drift-up-right'
-]);
-
-/**
  * Normalizes a `stageMedia` array (either hand-authored in `tracks.json` or auto-harvested
  * from connected Ocean View Archives novel chapters) into a sorted timeline of image/video cues.
  *
  * @param {Array<any> | undefined} rawList
  * @param {string} durationStr
- * @returns {Array<{ start: number, end?: number, kind: 'image' | 'video', motion?: string, src: string, poster?: string, alt: string, kicker: string, caption: string, bookUrl?: string, bookSlug?: string, ogHero?: boolean, ogFocusY?: number }>}
+ * @returns {Array<{ start: number, end?: number, kind: 'image' | 'video', src: string, poster?: string, alt: string, kicker: string, caption: string, bookUrl?: string, bookSlug?: string }>}
  */
 function normalizeStageMediaCues(rawList, durationStr) {
 	if (!Array.isArray(rawList) || rawList.length === 0) return [];
@@ -711,132 +686,23 @@ function normalizeStageMediaCues(rawList, durationStr) {
 				: idx * stepSec;
 			const end = item.end !== undefined ? parseStageTimestamp(item.end) : undefined;
 			const kind = item.kind === 'video' ? 'video' : 'image';
-			const rawMotion = item.motion ? String(item.motion).trim().toLowerCase() : '';
-			const motion = VALID_STAGE_MOTIONS.has(rawMotion) ? rawMotion : '';
-			const hasOgFocusY = typeof item.ogFocusY === 'number' && Number.isFinite(item.ogFocusY);
 			return {
 				start: Math.round(start * 100) / 100,
 				...(end !== undefined && end > start ? { end: Math.round(end * 100) / 100 } : {}),
 				kind,
-				...(motion ? { motion } : {}),
 				src,
 				...(poster ? { poster } : {}),
 				alt: String(item.alt || item.caption || 'Story scene illustration').trim(),
 				kicker: String(item.kicker || '').trim(),
 				caption: String(item.caption || '').trim(),
 				...(bookUrl ? { bookUrl } : {}),
-				...(item.bookSlug ? { bookSlug: String(item.bookSlug).trim() } : {}),
-				...(item.ogHero === true ? { ogHero: true } : {}),
-				...(hasOgFocusY ? { ogFocusY: item.ogFocusY } : {})
+				...(item.bookSlug ? { bookSlug: String(item.bookSlug).trim() } : {})
 			};
 		})
 		.filter((x) => x !== null);
 
 	cleaned.sort((a, b) => a.start - b.start);
 	return cleaned;
-}
-
-/**
- * Enforces the Permanent Single-ISRC Story Cinema Lockstep Rule across all albums:
- *   - In the music industry, an ISRC (International Standard Recording Code) uniquely
- *     identifies a specific sound recording. When the exact same studio recording
- *     appears on multiple releases (e.g., a single, a studio album, and a compilation),
- *     those entries share the exact same ISRC—which means they ARE the exact same song
- *     and MUST display the exact same Story Cinema slideshow!
- *   - If two tracks sharing an ISRC both define non-empty `stageMedia` arrays that
- *     disagree with each other, this function throws a fatal build error so catalog
- *     drift can never ship silently.
- *   - If one track defines `stageMedia` and a sibling release sharing that ISRC omitted
- *     `stageMedia`, this function automatically propagates the canonical slideshow onto
- *     every sibling track sharing that ISRC.
- *
- * @param {Array<Record<string, any>>} catalog
- */
-function enforceIsrcSlideshowLockstep(catalog) {
-	/** @type {Map<string, Array<{ album: Record<string, any>, track: Record<string, any> }>>} */
-	const tracksByIsrc = new Map();
-
-	for (const album of catalog) {
-		for (const track of album.tracks || []) {
-			const normIsrc = String(track.isrc || '')
-				.trim()
-				.toUpperCase();
-			if (!normIsrc) continue;
-			if (!tracksByIsrc.has(normIsrc)) {
-				tracksByIsrc.set(normIsrc, []);
-			}
-			tracksByIsrc.get(normIsrc)?.push({ album, track });
-		}
-	}
-
-	/**
-	 * Produces a deterministic JSON signature for comparing two normalized `stageMedia`
-	 * arrays byte-for-byte across albums sharing an ISRC.
-	 * @param {Array<Record<string, any>>} cues
-	 * @returns {string}
-	 */
-	const buildSlideshowSignature = (cues) =>
-		JSON.stringify(
-			cues.map((c) => ({
-				start: c.start,
-				end: c.end ?? null,
-				kind: c.kind,
-				motion: c.motion || '',
-				src: c.src,
-				poster: c.poster || '',
-				alt: c.alt,
-				kicker: c.kicker,
-				caption: c.caption,
-				bookSlug: c.bookSlug || '',
-				bookUrl: c.bookUrl || ''
-			}))
-		);
-
-	let verifiedSharedGroups = 0;
-	let propagatedSiblings = 0;
-
-	for (const [isrc, entries] of tracksByIsrc.entries()) {
-		if (entries.length < 2) continue;
-
-		const withSlides = entries.filter(
-			(e) => Array.isArray(e.track.stageMedia) && e.track.stageMedia.length > 0
-		);
-		if (withSlides.length === 0) continue;
-
-		const canonicalEntry = withSlides[0];
-		const canonicalSig = buildSlideshowSignature(canonicalEntry.track.stageMedia);
-
-		// 1. Verify zero conflict across all entries that explicitly defined `stageMedia`
-		for (let i = 1; i < withSlides.length; i++) {
-			const otherEntry = withSlides[i];
-			const otherSig = buildSlideshowSignature(otherEntry.track.stageMedia);
-			if (otherSig !== canonicalSig) {
-				const leftId = `${canonicalEntry.album.artistSlug}/${canonicalEntry.album.slug}/${canonicalEntry.track.fileName}`;
-				const rightId = `${otherEntry.album.artistSlug}/${otherEntry.album.slug}/${otherEntry.track.fileName}`;
-				throw new Error(
-					`❌ ISRC SLIDESHOW LOCKSTEP VIOLATION for ISRC ${isrc}: "${leftId}" (${canonicalEntry.track.stageMedia.length} slides) and "${rightId}" (${otherEntry.track.stageMedia.length} slides) share the same ISRC and MUST use the exact same Story Cinema slideshow!`
-				);
-			}
-		}
-
-		// 2. Auto-propagate canonical `stageMedia` onto any sibling track sharing this ISRC
-		for (const entry of entries) {
-			if (!Array.isArray(entry.track.stageMedia) || entry.track.stageMedia.length === 0) {
-				entry.track.stageMedia = JSON.parse(JSON.stringify(canonicalEntry.track.stageMedia));
-				entry.track.hasCustomStageProduction = true;
-				propagatedSiblings += 1;
-				console.log(
-					`🔗 Propagated ISRC ${isrc} Story Cinema slideshow (${canonicalEntry.track.stageMedia.length} scenes) -> ${entry.album.artistSlug}/${entry.album.slug}/${entry.track.fileName}`
-				);
-			}
-		}
-
-		verifiedSharedGroups += 1;
-	}
-
-	console.log(
-		`🎬 Verified ISRC Story Cinema Lockstep across ${verifiedSharedGroups} multi-album recording group(s) (${propagatedSiblings} sibling release(s) auto-synced).`
-	);
 }
 
 /**
@@ -1299,7 +1165,8 @@ function buildCatalog() {
 					!/\binstrumental\b/i.test(`${trackTitle} ${trackVersion}`);
 				const hasJapaneseScriptInLyrics = /[\u3040-\u30ff\u4e00-\u9faf]/.test(lyrics || '');
 				const sungLanguage = String(
-					t.sungLanguage || (isJapaneseVocalDefault || hasJapaneseScriptInLyrics ? 'ja' : 'en-US')
+					t.sungLanguage ||
+						(isJapaneseVocalDefault || hasJapaneseScriptInLyrics ? 'ja' : 'en-US')
 				).trim();
 
 				const trackId = `${artistSlug}-${albumSlug}-${discNum}-${trackNum}`;
@@ -1641,9 +1508,6 @@ function buildCatalog() {
 		return val;
 	};
 	normalizeRaggieSoftUrls(catalog);
-
-	// Enforce & synchronize Story Cinema slideshows across every album sharing an ISRC
-	enforceIsrcSlideshowLockstep(catalog);
 
 	// Write initial catalog so `generate-song-og-cards.py` can read compiled `stageMedia` & titles
 	fs.mkdirSync(path.dirname(outputPath), { recursive: true });
