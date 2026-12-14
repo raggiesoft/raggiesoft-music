@@ -38,6 +38,7 @@
 	import { listenerVault, getCompanionNovelInfo } from '#lib/listenerVault.svelte.js';
 	import { formatStardustMarkdown } from '#lib/data/musicData.js';
 	import { shareManager } from '#lib/share.svelte.js';
+	import LanguageSwitcherPill from '#lib/components/LanguageSwitcherPill.svelte';
 	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
 
 	// Active right-hand pane mode inside the stage (`'lyrics'` or `'story'`)
@@ -663,6 +664,8 @@
 					</button>
 				{/if}
 
+				<LanguageSwitcherPill variant="stage" />
+
 				<button
 					type="button"
 					onclick={() => player.toggleStage(false)}
@@ -1081,12 +1084,13 @@
 								{@const isUpNextAfterPause =
 									lyricState.isVocalPause && tIdx === lyricState.upcomingVocalIndex}
 
-								{#if item.kind === 'pause' && item.isSyntheticGap}
+								{#if item.kind === 'pause'}
 									<!--
-										Synthesized Apple Music `. .. ...` Vocal-Pause Row:
-										Glides open smoothly (`grid-rows-[0fr]` -> `grid-rows-[1fr]`) ONLY during
-										`>= 3.0s` untimed instrumental breaks between vocals, leaving ZERO extra
-										blank margin when collapsed so static lyric reading stays clean!
+										Pure Apple Music `. .. ...` Vocal-Pause Row:
+										Appears ONLY while playback is actively inside an instrumental intro,
+										turnaround, or solo before upcoming vocals (`grid-rows-[0fr]` -> `grid-rows-[1fr]`),
+										with ZERO text labels (`Intro`, `Guitar Solo`, `Outro`, etc.), and disappears
+										cleanly the instant the singer starts singing again!
 									-->
 									<div
 										id="stage-timeline-{item.id}"
@@ -1123,63 +1127,6 @@
 											</button>
 										</div>
 									</div>
-								{:else if item.kind === 'pause'}
-									<!--
-										Explicit Instrumental Intro / Solo Break Before Upcoming Vocals
-										(e.g. `Instrumental Intro` or `Guitar Solo`):
-										Clickable anytime to jump straight to the solo, and animates the progressive
-										Apple Music `. .. ...` three-dot vocal-return countdown while active!
-									-->
-									<button
-										type="button"
-										id="stage-timeline-{item.id}"
-										aria-current={isCurrent ? 'true' : undefined}
-										aria-label="{item.label ||
-											'Instrumental break'} — short musical break before next lyrics"
-										onclick={() => {
-											player.seek(item.seekTime);
-											if (!player.isPlaying) player.play();
-										}}
-										class="flex w-full items-center rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
-											? isCurrent
-												? 'my-1.5 bg-rose-600/18 px-3 py-2.5 shadow-sm'
-												: 'my-1 px-3 py-1.5 opacity-70 hover:bg-slate-800/60 hover:opacity-100'
-											: isCurrent
-												? 'my-2 bg-blue-600/18 px-4 py-3 shadow-sm'
-												: 'my-1.5 px-4 py-2 opacity-70 hover:bg-slate-800/60 hover:opacity-100'}"
-									>
-										<VocalPauseDots
-											dotFills={lyricState.dotFills}
-											activeDotIndex={lyricState.activeDotIndex}
-											isActive={isCurrent}
-											isPlaying={player.isPlaying}
-											imminent={lyricState.isImminentVocalEntry}
-											{prefersReducedMotion}
-											size={isCinemaFocusMode ? 'md' : 'lg'}
-											accent={isCinemaFocusMode ? 'rose' : 'blue'}
-											label={item.label}
-										/>
-									</button>
-								{:else if item.kind === 'outro'}
-									<!-- Trailing musical outro after the final vocal line (no countdown dots since vocals are finished) -->
-									<button
-										type="button"
-										id="stage-timeline-{item.id}"
-										aria-current={isCurrent ? 'true' : undefined}
-										onclick={() => {
-											player.seek(item.seekTime);
-											if (!player.isPlaying) player.play();
-										}}
-										class="block w-full rounded-xl text-left italic transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
-											? isCurrent
-												? 'my-1.5 bg-rose-600/15 px-3 py-2 text-xs font-semibold text-rose-200'
-												: 'my-1 px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-800/60 hover:text-slate-300'
-											: isCurrent
-												? 'my-2 bg-blue-600/15 px-4 py-2.5 text-sm font-semibold text-blue-200'
-												: 'my-1.5 px-4 py-2 text-xs font-medium text-slate-500 hover:bg-slate-800/60 hover:text-slate-300 sm:text-sm'}"
-									>
-										&#9834; {item.label || item.text}
-									</button>
 								{:else}
 									<!-- Standard Sung / Spoken Lyric Line -->
 									<button

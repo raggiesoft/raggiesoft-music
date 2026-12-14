@@ -9,29 +9,25 @@
 	 *   Why do sing-along lyrics need a vocal-pause indicator?
 	 *     When a song enters an instrumental intro, a multi-bar turnaround between
 	 *     a chorus and the next verse, or a guitar/synthesizer solo, the singer stops
-	 *     singing for several seconds. Without a visual bridge, karaoke highlights
-	 *     suddenly disappear—leaving listeners unsure whether synced lyrics froze or
-	 *     when the next vocal phrase starts.
+	 *     singing for several seconds. Just like Apple Music, this component renders
+	 *     ONLY three progressive dots (`.` -> `..` -> `...`) with zero stage-direction
+	 *     text—appearing smoothly during the break and disappearing as soon as the
+	 *     next vocal line begins!
 	 *
-	 *   How does this component solve that (inspired by Apple Music)?
-	 *     1. Three Progressive Dots (`.` -> `..` -> `...`):
-	 *        Divides the entire instrumental break (`0%` to `100%`, from the end of
-	 *        the previous lyric line right up to the downbeat of the next lyric line)
-	 *        into three equal stages (`dotFills = [dot1, dot2, dot3]`):
+	 *   How the Three Dots Count Toward the Next Vocal Line:
+	 *     1. Three Progressive Stages (`.` -> `..` -> `...`):
+	 *        Divides the instrumental break (`0%` to `100%`, from the end of the
+	 *        previous sung line right up to the downbeat of the next sung line)
+	 *        into three equal thirds (`dotFills = [dot1, dot2, dot3]`):
 	 *          - First third (`0%–33%`): Dot 1 lights up (`.`) while Dots 2 & 3 rest
 	 *            at a soft track opacity so you see the full 3-beat runway ahead.
 	 *          - Middle third (`33%–67%`): Dots 1 & 2 light up (`..`).
 	 *          - Final third (`67%–100%`): All 3 dots light up (`...`), giving a
 	 *            gentle brightness lift during the final 1.5 seconds (`imminent`)
 	 *            so you can take a breath right before the next lyric line hits!
-	 *     2. Optional Clean Musical Cue Label:
-	 *        When an instrumental break comes from a named solo or intro in the
-	 *        timing sheet (such as `Guitar Solo` or `16-Bit Synthesizer Solo`), we
-	 *        tuck that clean, bracket-free label quietly beside the dots without
-	 *        cluttering the lyric sheet with raw `[square brackets]`.
-	 *     3. Motion-Safe Accessibility (`WCAG 2.1 AA` & `prefers-reduced-motion`):
-	 *        - Uses pure CSS circles (`aria-hidden="true"` on decorative dots while
-	 *          the parent button provides a plain-English screen-reader label).
+	 *     2. Motion-Safe Accessibility (`WCAG 2.1 AA` & `prefers-reduced-motion`):
+	 *        - Uses pure CSS circles (`aria-hidden="true"` on decorative spans while
+	 *          the wrapping button provides a plain-English screen-reader label).
 	 *        - Automatically rests calmly without pulsing whenever audio playback is
 	 *          paused (`!isPlaying`) or when the operating system's Reduce Motion
 	 *          preference (`prefersReducedMotion`) is active.
@@ -54,9 +50,7 @@
 		/** @type {'sm' | 'md' | 'lg'} Dot sizing preset (`sm` = drawer/compact, `md` = Cinema Focus rail, `lg` = Split/Cover Stage) */
 		size = 'md',
 		/** @type {'rose' | 'blue' | 'emerald'} Accent glow family matching the surrounding view */
-		accent = 'blue',
-		/** @type {string} Optional clean musical cue caption (e.g. `'Guitar Solo'`) */
-		label = ''
+		accent = 'blue'
 	} = $props();
 
 	// Map the `size` prop (`'sm' | 'md' | 'lg'`) to Tailwind width/height & spacing classes
@@ -78,51 +72,34 @@
 </script>
 
 <!--
-	Visual Layout:
-	- Left-aligned inline flex row (`inline-flex flex-wrap items-center`) so the three dots
-	  sit on the exact same left reading margin as the upcoming lyric words right below them!
-	- `aria-hidden="true"` keeps assistive screen readers from reading empty spans aloud;
-	  the wrapping interactive `<button>` provides the friendly plain-English accessible name.
+	Pure Apple Music Three-Dot Row:
+	- Left-aligned inline flex row (`inline-flex items-center`) so the three dots sit on
+	  the exact same left reading margin as the upcoming lyric words right below them!
+	- Zero text labels (`Intro`, `Guitar Solo`, `Outro`, etc.) are ever rendered here.
 -->
-<span class="inline-flex flex-wrap items-center gap-3" aria-hidden="true">
-	<span class="inline-flex items-center {gapClass}">
-		{#each [0, 1, 2] as dotIdx (dotIdx)}
-			{@const rawFill = isActive ? Math.max(0, Math.min(1, Number(dotFills[dotIdx] ?? 0))) : 0}
-			{@const dotOpacity = isActive ? (rawFill > 0 ? 0.35 + rawFill * 0.65 : 0.22) : 0.28}
-			{@const isCountingDot = isActive && dotIdx === activeDotIndex}
-			{@const shouldPulse =
-				isActive && isPlaying && !prefersReducedMotion && (isCountingDot || imminent)}
-			<span
-				class="inline-block rounded-full bg-white transition-[opacity,transform,box-shadow] duration-250 ease-out motion-reduce:transition-none {dotSizeClass} {imminent &&
-				isActive
-					? imminentGlowClass
-					: ''} {shouldPulse ? 'er-vocal-pause-dot-pulse' : ''}"
-				style="opacity: {dotOpacity.toFixed(3)}; transform: scale({isActive
-					? imminent
-						? 1.16
-						: rawFill >= 0.99
-							? 1.05
-							: rawFill > 0
-								? 0.94 + rawFill * 0.12
-								: 0.84
-					: 0.82}); animation-delay: {dotIdx * 140}ms;"
-			></span>
-		{/each}
-	</span>
-
-	{#if label}
+<span class="inline-flex items-center {gapClass}" aria-hidden="true">
+	{#each [0, 1, 2] as dotIdx (dotIdx)}
+		{@const rawFill = isActive ? Math.max(0, Math.min(1, Number(dotFills[dotIdx] ?? 0))) : 0}
+		{@const dotOpacity = isActive ? (rawFill > 0 ? 0.35 + rawFill * 0.65 : 0.22) : 0.22}
+		{@const isCountingDot = isActive && dotIdx === activeDotIndex}
+		{@const shouldPulse =
+			isActive && isPlaying && !prefersReducedMotion && (isCountingDot || imminent)}
 		<span
-			class="text-xs font-semibold tracking-wide transition-colors duration-200 {isActive
-				? accent === 'rose'
-					? 'text-rose-200/90'
-					: accent === 'emerald'
-						? 'text-emerald-200/90'
-						: 'text-blue-200/90'
-				: 'text-slate-400'}"
-		>
-			{label}
-		</span>
-	{/if}
+			class="inline-block rounded-full bg-white transition-[opacity,transform,box-shadow] duration-250 ease-out motion-reduce:transition-none {dotSizeClass} {imminent &&
+			isActive
+				? imminentGlowClass
+				: ''} {shouldPulse ? 'er-vocal-pause-dot-pulse' : ''}"
+			style="opacity: {dotOpacity.toFixed(3)}; transform: scale({isActive
+				? imminent
+					? 1.16
+					: rawFill >= 0.99
+						? 1.05
+						: rawFill > 0
+							? 0.94 + rawFill * 0.12
+							: 0.84
+				: 0.82}); animation-delay: {dotIdx * 140}ms;"
+		></span>
+	{/each}
 </span>
 
 <style>

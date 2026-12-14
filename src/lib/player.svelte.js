@@ -153,17 +153,15 @@ export const VOCAL_PAUSE_GAP_THRESHOLD_SEC = 3.0;
 
 /**
  * @typedef {Object} SyncedLyricTimelineItem
- * @property {string} id - Stable DOM-safe row ID (`'cue-0'`, `'gap-intro'`, `'gap-after-34'`)
- * @property {'lyric' | 'pause' | 'outro'} kind - `'lyric'` = sung/spoken line, `'pause'` = instrumental break before vocals, `'outro'` = trailing instrumental outro after final vocals
- * @property {boolean} isSyntheticGap - `true` when synthesized from an untimed `>= 3.0s` gap (glides open only while active!)
- * @property {number} cueIndex - Index in raw `cues` (`-1` for synthetic gap rows)
+ * @property {string} id - Stable DOM-safe row ID (`'cue-1'`, `'pause-intro'`, `'pause-before-35'`)
+ * @property {'lyric' | 'pause'} kind - `'lyric'` = sung/spoken line, `'pause'` = active-only `. .. ...` break before upcoming vocals
+ * @property {number} cueIndex - Index in raw `cues` (`-1` for vocal-pause rows)
  * @property {number} start - Active slice start timestamp in seconds
  * @property {number} end - Active slice end timestamp in seconds
  * @property {number} seekTime - Exact timestamp jumped to when the listener clicks this row
  * @property {number} pauseWindowStart - Start of the full contiguous non-vocal break (`0%` of `. .. ...`)
  * @property {number} pauseWindowEnd - Exact timestamp when the next vocal line begins (`100%` of `. .. ...`)
- * @property {string} text - Raw lyric text
- * @property {string} label - Clean bracket-free musical note (e.g. `'Guitar Solo'`, or `''` for untimed breaks)
+ * @property {string} text - Raw lyric text (`''` on vocal-pause rows)
  */
 
 /**
@@ -220,21 +218,17 @@ export function cleanInstrumentalLabel(rawText) {
 }
 
 /**
- * Transforms raw `.vtt` cues (`[{ start, end, text }]`) into an Apple Music-ready
- * sing-along timeline uniting:
- *   1. Sung/spoken lyric lines (`kind: 'lyric'`),
- *   2. Explicit instrumental solos/intros/interludes before upcoming vocals (`kind: 'pause'`,
- *      merging back-to-back instrumental cues into one continuous `[pauseWindowStart, pauseWindowEnd]`
- *      countdown so `. -> .. -> ...` never resets mid-solo!),
- *   3. Synthesized vocal-pause rows (`kind: 'pause', isSyntheticGap: true`) wherever
- *      two vocal lines (or `0:00` and the first vocal line) are separated by `>= 3.0s`
- *      of untimed instrumental music, and
- *   4. Trailing instrumental outros after all vocals have finished (`kind: 'outro'`,
- *      shown without vocal-return countdown dots so listeners aren't misled into expecting
- *      another verse).
- *
- * Purely instrumental recordings (tracks with zero vocal cues) keep all movement cards
- * as `kind: 'lyric'` so descriptive soundscape blueprints remain intact.
+ * Transforms raw `.vtt` cues (`[{ start, end, text }]`) into a pure Apple Music-style
+ * sing-along timeline:
+ *   1. Keeps ONLY real sung/spoken vocal lines (`kind: 'lyric'`) — zero stage-direction
+ *      text (`[Instrumental Intro]`, `[Guitar Solo]`, `[Outro]`, etc.) ever appears in
+ *      the synced karaoke list!
+ *   2. Inserts a single active-only, text-free `. .. ...` vocal-pause slot (`kind: 'pause'`)
+ *      before any vocal line preceded by either one or more instrumental cues OR an
+ *      untimed `>= 3.0s` instrumental break, spanning the full non-vocal window
+ *      `[prevVocalEnd, nextVocalStart]`.
+ *   3. Omits trailing `[Outro]` markers after the final vocal line (and returns `[]` on
+ *      purely instrumental recordings so Stage View shows its clean instrumental state).
  *
  * @param {Array<{ start: number, end: number, text: string }>} cues
  * @returns {Array<SyncedLyricTimelineItem>}
@@ -242,138 +236,57 @@ export function cleanInstrumentalLabel(rawText) {
 export function buildSyncedLyricTimeline(cues) {
 	if (!Array.isArray(cues) || cues.length === 0) return [];
 
-	const vocalFlags = cues.map((c) => !isInstrumentalBreakCue(c.text));
-	const hasAnyVocals = vocalFlags.some(Boolean);
+	/** @type {number[]} */
+	const vocalIndices = [];
+	for (let i = 0; i < cues.length; i++) {
+		if (!isInstrumentalBreakCue(cues[i].text)) {
+			vocalIndices.push(i);
+		}
+	}
 
-	// Purely instrumental track safeguard: keep every movement cue visible as-is
-	if (!hasAnyVocals) {
-		return cues.map((c, i) => ({
-			id: `cue-${i}`,
-			kind: /** @type {'lyric'} */ ('lyric'),
-			isSyntheticGap: false,
-			cueIndex: i,
-			start: c.start,
-			end: c.end,
-			seekTime: c.start,
-			pauseWindowStart: c.start,
-			pauseWindowEnd: c.end,
-			text: c.text,
-			label: ''
-		}));
+	if (vocalIndices.length === 0) {
+		return [];
 	}
 
 	/** @type {Array<SyncedLyricTimelineItem>} */
 	const timeline = [];
 
-	for (let i = 0; i < cues.length; i++) {
-		const cue = cues[i];
-		const isVocal = vocalFlags[i];
+	for (let k = 0; k < vocalIndices.length; k++) {
+		const cueIdx = vocalIndices[k];
+		const cue = cues[cueIdx];
+		const prevVocalCueIdx = k > 0 ? vocalIndices[k - 1] : -1;
+		const prevVocalEnd = prevVocalCueIdx >= 0 ? cues[prevVocalCueIdx].end : 0;
+		const hasExplicitInstrumentalBetween = k === 0 ? cueIdx > 0 : cueIdx > prevVocalCueIdx + 1;
+		const gapDuration = cue.start - prevVocalEnd;
 
-		// Locate surrounding vocal anchors (`prevVocalIdx` before `i`, `nextVocalAfterIdx` after `i`)
-		let prevVocalIdx = -1;
-		for (let p = i - 1; p >= 0; p--) {
-			if (vocalFlags[p]) {
-				prevVocalIdx = p;
-				break;
-			}
-		}
-		let nextVocalAfterIdx = -1;
-		for (let n = i + 1; n < cues.length; n++) {
-			if (vocalFlags[n]) {
-				nextVocalAfterIdx = n;
-				break;
-			}
-		}
-
-		if (isVocal) {
-			// Check for an untimed `>= 3.0s` instrumental intro or inter-lyric instrumental break
-			if (i === 0 && cue.start >= VOCAL_PAUSE_GAP_THRESHOLD_SEC) {
-				timeline.push({
-					id: 'gap-intro',
-					kind: 'pause',
-					isSyntheticGap: true,
-					cueIndex: -1,
-					start: 0,
-					end: cue.start,
-					seekTime: 0,
-					pauseWindowStart: 0,
-					pauseWindowEnd: cue.start,
-					text: '',
-					label: ''
-				});
-			} else if (
-				i > 0 &&
-				vocalFlags[i - 1] &&
-				cue.start - cues[i - 1].end >= VOCAL_PAUSE_GAP_THRESHOLD_SEC
-			) {
-				const gapStart = cues[i - 1].end;
-				const gapEnd = cue.start;
-				timeline.push({
-					id: `gap-after-${i - 1}`,
-					kind: 'pause',
-					isSyntheticGap: true,
-					cueIndex: -1,
-					start: gapStart,
-					end: gapEnd,
-					seekTime: gapStart,
-					pauseWindowStart: gapStart,
-					pauseWindowEnd: gapEnd,
-					text: '',
-					label: ''
-				});
-			}
-
+		if (
+			gapDuration > 0.1 &&
+			(hasExplicitInstrumentalBetween || gapDuration >= VOCAL_PAUSE_GAP_THRESHOLD_SEC)
+		) {
 			timeline.push({
-				id: `cue-${i}`,
-				kind: 'lyric',
-				isSyntheticGap: false,
-				cueIndex: i,
-				start: cue.start,
-				end: cue.end,
-				seekTime: cue.start,
-				pauseWindowStart: cue.start,
-				pauseWindowEnd: cue.end,
-				text: cue.text,
-				label: ''
-			});
-		} else if (nextVocalAfterIdx === -1) {
-			// Trailing instrumental outro after the final vocal line of the song
-			timeline.push({
-				id: `cue-${i}`,
-				kind: 'outro',
-				isSyntheticGap: false,
-				cueIndex: i,
-				start: cue.start,
-				end: cue.end,
-				seekTime: cue.start,
-				pauseWindowStart: cue.start,
-				pauseWindowEnd: cue.end,
-				text: cue.text,
-				label: cleanInstrumentalLabel(cue.text)
-			});
-		} else {
-			// Explicit instrumental intro, interlude, or solo followed by upcoming vocals!
-			const pauseWindowStart = prevVocalIdx >= 0 ? Math.min(cues[prevVocalIdx].end, cue.start) : 0;
-			const pauseWindowEnd = Math.max(cue.end, cues[nextVocalAfterIdx].start);
-			const isFirstInBlock = i === 0 || vocalFlags[i - 1];
-			const isLastInBlock = i + 1 < cues.length && vocalFlags[i + 1];
-			const sliceStart = isFirstInBlock ? pauseWindowStart : cues[i - 1].end;
-			const sliceEnd = isLastInBlock ? pauseWindowEnd : cue.end;
-
-			timeline.push({
-				id: `cue-${i}`,
+				id: k === 0 ? 'pause-intro' : `pause-before-${cueIdx}`,
 				kind: 'pause',
-				isSyntheticGap: false,
-				cueIndex: i,
-				start: sliceStart,
-				end: sliceEnd,
-				seekTime: cue.start,
-				pauseWindowStart,
-				pauseWindowEnd,
-				text: cue.text,
-				label: cleanInstrumentalLabel(cue.text)
+				cueIndex: -1,
+				start: prevVocalEnd,
+				end: cue.start,
+				seekTime: prevVocalEnd,
+				pauseWindowStart: prevVocalEnd,
+				pauseWindowEnd: cue.start,
+				text: ''
 			});
 		}
+
+		timeline.push({
+			id: `cue-${cueIdx}`,
+			kind: 'lyric',
+			cueIndex: cueIdx,
+			start: cue.start,
+			end: cue.end,
+			seekTime: cue.start,
+			pauseWindowStart: cue.start,
+			pauseWindowEnd: cue.end,
+			text: cue.text
+		});
 	}
 
 	return timeline;
@@ -650,10 +563,10 @@ export class AudioPlayer {
 
 	activeCueIndex = $derived.by(() => {
 		const item = this.lyricPlaybackState.activeItem;
-		if (item && item.cueIndex >= 0 && item.cueIndex < this.cues.length) {
+		if (item && item.kind === 'lyric' && item.cueIndex >= 0 && item.cueIndex < this.cues.length) {
 			return item.cueIndex;
 		}
-		return this.cues.findIndex((c) => this.currentTime >= c.start && this.currentTime <= c.end);
+		return -1;
 	});
 
 	activeCue = $derived(

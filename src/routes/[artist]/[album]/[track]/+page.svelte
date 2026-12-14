@@ -1190,10 +1190,7 @@
 											imminent={pageLyricState.isImminentVocalEntry}
 											size="md"
 											accent="emerald"
-											label={currItem?.label || ''}
 										/>
-									{:else if currItem?.kind === 'outro'}
-										<span class="italic">&#9834; {currItem.label || currItem.text}</span>
 									{:else if currItem}
 										&#9834; {currItem.text.replace(/\s+/g, ' ')}
 									{:else}
@@ -1216,7 +1213,7 @@
 							{#each pageTimeline as item, tIdx (item.id)}
 								{@const isCueActive = isActiveInPlayer && tIdx === pageLyricState.activeIndex}
 								{@const isCueNext = tIdx === pageLyricState.upcomingVocalIndex}
-								{#if item.kind === 'pause' && item.isSyntheticGap}
+								{#if item.kind === 'pause'}
 									<div
 										data-page-timeline-id={item.id}
 										aria-hidden={!isCueActive}
@@ -1232,9 +1229,6 @@
 												onclick={() => seekOrPlayFromCue(item.seekTime)}
 												class="flex w-full items-center gap-3 rounded-lg border border-emerald-500/40 bg-emerald-950/50 px-3 py-2 text-left"
 											>
-												<span class="shrink-0 font-mono text-[11px] text-emerald-300/80">
-													{player.formatTime(item.start)}
-												</span>
 												<VocalPauseDots
 													dotFills={pageLyricState.dotFills}
 													activeDotIndex={pageLyricState.activeDotIndex}
@@ -1247,49 +1241,6 @@
 											</button>
 										</div>
 									</div>
-								{:else if item.kind === 'pause'}
-									<button
-										type="button"
-										data-page-timeline-id={item.id}
-										aria-current={isCueActive ? 'true' : undefined}
-										aria-label="{item.label ||
-											'Instrumental break'} — short musical break before next lyrics"
-										onclick={() => seekOrPlayFromCue(item.seekTime)}
-										class="my-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 {isCueActive
-											? 'border border-emerald-500/50 bg-emerald-950/60 shadow-sm'
-											: 'opacity-75 hover:bg-slate-900 hover:opacity-100'}"
-									>
-										<span class="shrink-0 font-mono text-[11px] text-slate-400">
-											{player.formatTime(item.seekTime)}
-										</span>
-										<VocalPauseDots
-											dotFills={pageLyricState.dotFills}
-											activeDotIndex={pageLyricState.activeDotIndex}
-											isActive={isCueActive}
-											isPlaying={isActiveInPlayer && player.isPlaying}
-											imminent={pageLyricState.isImminentVocalEntry}
-											size="md"
-											accent="emerald"
-											label={item.label}
-										/>
-									</button>
-								{:else if item.kind === 'outro'}
-									<button
-										type="button"
-										data-page-timeline-id={item.id}
-										aria-current={isCueActive ? 'true' : undefined}
-										onclick={() => seekOrPlayFromCue(item.seekTime)}
-										class="my-1 flex w-full items-baseline gap-3 rounded-lg px-3 py-1.5 text-left italic transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 {isCueActive
-											? 'border border-emerald-500/40 bg-emerald-950/50 font-semibold text-emerald-200'
-											: 'text-slate-500 hover:bg-slate-900 hover:text-slate-300'}"
-									>
-										<span class="shrink-0 font-mono text-[11px] text-slate-500">
-											{player.formatTime(item.seekTime)}
-										</span>
-										<span class="text-xs leading-relaxed sm:text-sm">
-											&#9834; {item.label || item.text}
-										</span>
-									</button>
 								{:else}
 									<button
 										type="button"

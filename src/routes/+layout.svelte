@@ -76,6 +76,7 @@
 	import LinerBookletModal from '#lib/components/LinerBookletModal.svelte';
 	import OfflineAndVaultModal from '#lib/components/OfflineAndVaultModal.svelte';
 	import ShareModal from '#lib/components/ShareModal.svelte';
+	import LanguageSwitcherPill from '#lib/components/LanguageSwitcherPill.svelte';
 
 	// SVELTE 5 RUNE — `$props()`:
 	// Every layout receives a special `children` snippet prop representing the
@@ -1136,6 +1137,9 @@
 					</svg>
 					<span class="hidden sm:inline">Search</span>
 				</button>
+
+				<!-- 9-Language Quick Switcher Pill (Desktop / Tablet & Standalone PWA Header) -->
+				<LanguageSwitcherPill variant="header" />
 
 				<!--
 					Single Mobile Hamburger Menu Toggle (`< 768px`, hidden on `md:` and wider):

@@ -880,7 +880,7 @@
 								>
 									{#each player.lyricTimeline as item, idx (item.id)}
 										{@const isActive = idx === drawerLyricState.activeIndex}
-										{#if item.kind === 'pause' && item.isSyntheticGap}
+										{#if item.kind === 'pause'}
 											<div
 												id="drawer-timeline-{item.id}"
 												aria-hidden={!isActive}
@@ -911,47 +911,6 @@
 													</button>
 												</div>
 											</div>
-										{:else if item.kind === 'pause'}
-											<button
-												type="button"
-												id="drawer-timeline-{item.id}"
-												aria-current={isActive ? 'true' : undefined}
-												aria-label="{item.label ||
-													'Instrumental break'} — short musical break before next lyrics"
-												onclick={() => {
-													player.seek(item.seekTime);
-													if (audioElement) audioElement.currentTime = item.seekTime;
-												}}
-												class="my-1 flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left transition-all duration-200 hover:bg-slate-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {isActive
-													? 'border-l-4 border-blue-500 bg-blue-950/30 shadow-sm'
-													: 'opacity-70 hover:opacity-100'}"
-											>
-												<VocalPauseDots
-													dotFills={drawerLyricState.dotFills}
-													activeDotIndex={drawerLyricState.activeDotIndex}
-													{isActive}
-													isPlaying={player.isPlaying}
-													imminent={drawerLyricState.isImminentVocalEntry}
-													size="sm"
-													accent="blue"
-													label={item.label}
-												/>
-											</button>
-										{:else if item.kind === 'outro'}
-											<button
-												type="button"
-												id="drawer-timeline-{item.id}"
-												aria-current={isActive ? 'true' : undefined}
-												onclick={() => {
-													player.seek(item.seekTime);
-													if (audioElement) audioElement.currentTime = item.seekTime;
-												}}
-												class="my-1 block w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-xs italic transition-all duration-200 hover:bg-slate-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {isActive
-													? 'border-l-4 border-blue-500 bg-blue-950/30 font-semibold text-blue-200'
-													: 'text-slate-500 hover:text-slate-300'}"
-											>
-												&#9834; {item.label || item.text}
-											</button>
 										{:else}
 											<button
 												type="button"
@@ -1664,7 +1623,6 @@
 							imminent={player.lyricPlaybackState.isImminentVocalEntry}
 							size="sm"
 							accent="emerald"
-							label={player.lyricPlaybackState.activeItem?.label || ''}
 						/>
 					</button>
 				{:else if player.activeCue?.text}
