@@ -2066,11 +2066,25 @@
           });
         }
 
-        /* Language Switcher Pill Trigger */
+        /* Language Switcher Pill Trigger (Click opens 9-language menu; Alt/Option+Click cycles instantly) */
         var langToggle = this.querySelector('[data-rs-toggle-lang]');
         if (langToggle) {
           langToggle.addEventListener('click', function (ev) {
             ev.stopPropagation();
+            if (ev.altKey) {
+              var cur = self._locale();
+              var curIdx = 0;
+              for (var li = 0; li < CONSUMER_LOCALE_OPTIONS.length; li++) {
+                if (CONSUMER_LOCALE_OPTIONS[li].code === cur) {
+                  curIdx = li;
+                  break;
+                }
+              }
+              var nextLoc = CONSUMER_LOCALE_OPTIONS[(curIdx + 1) % CONSUMER_LOCALE_OPTIONS.length].code;
+              self._langMenuOpen = false;
+              setConsumerLocale(nextLoc);
+              return;
+            }
             self._openMenuIdx = -1;
             self._openSplitId = '';
             self._langMenuOpen = !self._langMenuOpen;

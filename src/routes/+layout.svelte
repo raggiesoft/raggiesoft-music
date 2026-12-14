@@ -392,11 +392,17 @@
 		}
 
 		// 3. Register `/sw.js` Service Worker so The Listening Room can be installed as
-		//    an offline-capable Progressive Web App (PWA) on phones and desktops.
+		//    an offline-capable Progressive Web App (PWA) on phones and desktops, and
+		//    proactively check for fresh app-shell updates on launch.
 		if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-			navigator.serviceWorker.register('/sw.js').catch((err) => {
-				console.warn('PWA service worker registration failed:', err);
-			});
+			navigator.serviceWorker
+				.register('/sw.js')
+				.then((reg) => {
+					reg.update().catch(() => {});
+				})
+				.catch((err) => {
+					console.warn('PWA service worker registration failed:', err);
+				});
 		}
 
 		// 4. Cross-PWA Incoming Link Consumer (Launch Handler API: `window.launchQueue`):
@@ -616,8 +622,8 @@
 		</div>
 	</nav>
 
-	<!-- Desktop & Tablet Switchable UI Shell (`>= 768px`: Classic Toolbar, Compact Bar, Category Tabs, & Listening Focus) -->
-	<div id="rs-music-desktop-shell-wrap" class="hidden md:block">
+	<!-- Desktop & Tablet Switchable UI Shell (`>= 768px`: Sticky top bar with 1-click Language Pill, Classic Toolbar, Compact Bar, Category Tabs, & Listening Focus) -->
+	<div id="rs-music-desktop-shell-wrap" class="sticky top-0 z-40 hidden md:block">
 		<rs-ui-shell
 			id="rs-music-ui-shell"
 			app-slug="listening-room"
@@ -1299,7 +1305,9 @@
 
 			<!-- Standalone PWA / Mobile 9-Language Quick Selector (Always reachable even when `.rs-network-bar` is hidden!) -->
 			<div class="mt-3 border-t border-slate-800/80 pt-3" data-no-ui-i18n="true">
-				<div class="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+				<div
+					class="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-slate-400 uppercase"
+				>
 					<span>🌐</span>
 					<span>{musicI18n.t('Choose Language')}</span>
 				</div>

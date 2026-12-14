@@ -13,14 +13,16 @@
  *     the shared `.raggiesoft.com` network language cookie (`rs_valdaura_locale`)
  *     and the `rs:locale-change` browser event!
  *
- *   Why UI Chrome Only (Leaving Song Titles, Band Names & Lyrics Untouched)?
- *     Just as a record player's buttons ("Play", "Queue", "Lyrics", "Radio")
- *     speak the listener's preferred language while the songs themselves stay
- *     in the language they were sung in, this module strictly skips song lyrics
- *     (`[id^="stage-timeline-"]`, `[id^="drawer-timeline-"]`,
- *     `[data-page-timeline-id]`, `.er-lyrics-prose`), authored liner-note prose
- *     (`.er-lore-prose`), and self-localized Web Components (`rs-settings-panel`,
- *     `rs-ui-shell`, `.rs-network-bar`).
+ *   Phase 1 vs. Phase 2 Catalog Translation Roadmap:
+ *     - Phase 1 (Live Now): UI chrome buttons ("Play", "Queue", "Lyrics", "Radio")
+ *       speak all 9 languages while song titles, band names, and lyrics remain
+ *       untouched (`[id^="stage-timeline-"]`, `[id^="drawer-timeline-"]`,
+ *       `[data-page-timeline-id]`, `.er-lyrics-prose`, `.er-lore-prose`).
+ *     - Phase 2 Roadmap TODO: All songs across all Engine Room Records bands get
+ *       official 9-language translations of their song titles/names and lyrics
+ *       (`en-us`, `x-valdauran`, `fr-ca`, `en-gb`, `en-ca`, `de`, `fr`, `cs`, `la`),
+ *       while Suno audio remains rendered in `en-US` (unless a specific track
+ *       calls for another sung language, such as Japanese songs).
  *
  *   How Static Phrases + Dynamic Pattern Rules Work Together:
  *     1. `MUSIC_UI_PHRASES` translates exact labels, headings, buttons, tooltips,

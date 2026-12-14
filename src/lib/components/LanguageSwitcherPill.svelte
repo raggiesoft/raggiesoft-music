@@ -27,7 +27,7 @@
 	import { MUSIC_LOCALE_OPTIONS, musicI18n } from '#lib/i18n.svelte.js';
 
 	let {
-		/** @type {'header' | 'stage'} Visual surface preset */
+		/** @type {'header' | 'stage' | 'player'} Visual surface preset ('player' opens upward above the bottom deck) */
 		variant = 'header'
 	} = $props();
 
@@ -37,6 +37,22 @@
 	let activeOption = $derived(
 		MUSIC_LOCALE_OPTIONS.find((opt) => opt.code === musicI18n.locale) || MUSIC_LOCALE_OPTIONS[0]
 	);
+
+	/**
+	 * Opens the 9-language quick menu on normal click, or cycles immediately to
+	 * the next language when `Alt`/`Option`-clicked.
+	 * @param {MouseEvent} event
+	 */
+	function handleTriggerClick(event) {
+		if (event.altKey) {
+			const idx = MUSIC_LOCALE_OPTIONS.findIndex((opt) => opt.code === musicI18n.locale);
+			const nextOpt = MUSIC_LOCALE_OPTIONS[(idx + 1) % MUSIC_LOCALE_OPTIONS.length];
+			musicI18n.setLocale(nextOpt.code);
+			isOpen = false;
+			return;
+		}
+		isOpen = !isOpen;
+	}
 
 	/**
 	 * Applies the chosen language across The Listening Room and closes the popover.
@@ -74,17 +90,19 @@
 <div bind:this={wrapperEl} class="relative inline-flex" data-no-ui-i18n="true">
 	<button
 		type="button"
-		onclick={() => (isOpen = !isOpen)}
+		onclick={handleTriggerClick}
 		aria-haspopup="listbox"
 		aria-expanded={isOpen}
 		aria-label="{musicI18n.t('Language')}: {activeOption.label}"
 		title="{musicI18n.t('Language')}: {activeOption.label}"
 		class={variant === 'stage'
 			? 'inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400'
-			: 'inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-2 py-1 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:px-2.5'}
+			: variant === 'player'
+				? 'inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-800/85 px-2 py-1 text-[11px] font-bold text-slate-200 transition hover:border-blue-400 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
+				: 'inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-2 py-1 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:px-2.5'}
 	>
 		<svg
-			class="h-3.5 w-3.5 text-blue-400"
+			class="h-3.5 w-3.5 shrink-0 text-blue-400"
 			fill="none"
 			viewBox="0 0 24 24"
 			stroke="currentColor"
@@ -98,13 +116,19 @@
 			/>
 		</svg>
 		<span>{activeOption.shortBadge}</span>
+		<span class="text-[10px] text-slate-400" aria-hidden="true"
+			>{variant === 'player' ? '▴' : '▾'}</span
+		>
 	</button>
 
 	{#if isOpen}
 		<div
 			role="listbox"
 			aria-label={musicI18n.t('Choose Language')}
-			class="absolute top-full right-0 z-[1200] mt-1.5 w-52 rounded-xl border border-slate-700/90 bg-slate-900/98 p-1.5 shadow-2xl backdrop-blur-xl"
+			class="absolute right-0 z-[1200] w-52 rounded-xl border border-slate-700/90 bg-slate-900/98 p-1.5 shadow-2xl backdrop-blur-xl {variant ===
+			'player'
+				? 'bottom-full mb-2'
+				: 'top-full mt-1.5'}"
 		>
 			{#each MUSIC_LOCALE_OPTIONS as opt (opt.code)}
 				{@const isSelected = opt.code === musicI18n.locale}

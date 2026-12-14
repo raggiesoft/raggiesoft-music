@@ -54,6 +54,7 @@
 	} from '#lib/data/musicData.js';
 	import StoreButton from '#lib/components/StoreButton.svelte';
 	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
+	import LanguageSwitcherPill from '#lib/components/LanguageSwitcherPill.svelte';
 
 	// `bind:this={audioElement}` binds the invisible `<audio>` HTML tag below directly to this `$state` variable.
 	// `isScrubbing` + `scrubTime` hold temporary slider position while the user drags the progress bar
@@ -442,12 +443,13 @@
 					</button>
 				</div>
 
-				<div class="flex items-center gap-3">
+				<div class="flex items-center gap-2.5">
 					{#if player.currentTrack.disc && player.currentTrack.track}
 						<span class="font-mono text-xs text-slate-400">
 							Disc {player.currentTrack.disc} • Track {player.currentTrack.track}
 						</span>
 					{/if}
+					<LanguageSwitcherPill variant="header" />
 					<button
 						onclick={() => (player.isExpanded = false)}
 						class="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -1856,6 +1858,11 @@
 					</svg>
 				</button>
 			{/if}
+
+			<!-- Always-Visible 1-Click 9-Language Switcher (Opens upward cleanly above the bottom audio deck) -->
+			<div class="hidden sm:inline-flex">
+				<LanguageSwitcherPill variant="player" />
+			</div>
 
 			<!-- Lore / Lyrics Drawer Toggle Button -->
 			<button
