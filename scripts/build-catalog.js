@@ -694,6 +694,10 @@ function normalizeStageMediaCues(rawList, durationStr) {
 				alt: String(item.alt || item.caption || 'Story scene illustration').trim(),
 				kicker: String(item.kicker || '').trim(),
 				caption: String(item.caption || '').trim(),
+				...(item.motion ? { motion: String(item.motion).trim() } : {}),
+				...(item.phaseGroup ? { phaseGroup: String(item.phaseGroup).trim() } : {}),
+				...(item.aspect ? { aspect: String(item.aspect).trim() } : {}),
+				...(item.sourceAspect ? { sourceAspect: String(item.sourceAspect).trim() } : {}),
 				...(bookUrl ? { bookUrl } : {}),
 				...(item.bookSlug ? { bookSlug: String(item.bookSlug).trim() } : {})
 			};
@@ -1166,6 +1170,8 @@ function buildCatalog() {
 										label: String(s.label || 'Story Cinema').trim(),
 										shortLabel: String(s.shortLabel || s.label || 'Story Cinema').trim(),
 										description: String(s.description || '').trim(),
+										...(s.aspect ? { aspect: String(s.aspect).trim() } : {}),
+										...(s.sourceAspect ? { sourceAspect: String(s.sourceAspect).trim() } : {}),
 										socialPreview: String(
 											s.socialPreview ||
 												`${CDN_BASE}/${artistSlug}/${albumSlug}/og/${trackSlug}--${showId}-og.jpg`
@@ -1226,6 +1232,7 @@ function buildCatalog() {
 					vttVerified,
 					...(trackSocialPreview ? { socialPreview: trackSocialPreview } : {}),
 					...(hasExplicitStageMedia ? { hasCustomStageProduction: true } : {}),
+					...(t.stageAspect ? { stageAspect: String(t.stageAspect).trim() } : {}),
 					...(stageMedia.length > 0 ? { stageMedia } : {}),
 					...(stageShows.length > 1 ? { stageShows } : {}),
 					isPlayable: Boolean(hasPhysicalMp3 || hasPhysicalHqMp3),

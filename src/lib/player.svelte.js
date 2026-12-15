@@ -544,6 +544,7 @@ export class AudioPlayer {
 		sungLanguage: 'en-US',
 		i18n: /** @type {Record<string, any> | undefined} */ (undefined),
 		hasCustomStageProduction: false,
+		stageAspect: '',
 		stageMedia: /** @type {Array<any>} */ ([]),
 		stageShows: /** @type {Array<any>} */ ([]),
 		activeStageShowId: '',
@@ -1635,6 +1636,7 @@ export class AudioPlayer {
 			this.currentTrack.chapterUrl = track.chapterUrl || '';
 			this.currentTrack.storySummary = track.storySummary || '';
 			this.currentTrack.pov = track.pov || '';
+			this.currentTrack.stageAspect = track.stageAspect || '';
 			this.currentTrack.stageShows = Array.isArray(track.stageShows) ? track.stageShows : [];
 			this.currentTrack.activeStageShowId =
 				track.activeStageShowId ||
@@ -1723,6 +1725,7 @@ export class AudioPlayer {
 			sungLanguage: track.sungLanguage || 'en-US',
 			i18n: track.i18n || undefined,
 			hasCustomStageProduction: Boolean(track.hasCustomStageProduction),
+			stageAspect: track.stageAspect || '',
 			stageMedia: Array.isArray(track.stageMedia) ? track.stageMedia : [],
 			stageShows: Array.isArray(track.stageShows) ? track.stageShows : [],
 			activeStageShowId:

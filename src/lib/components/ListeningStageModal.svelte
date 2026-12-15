@@ -720,6 +720,40 @@
 			: null
 	);
 
+	// Resolve active slideshow edition (`stageShows`) and viewport aspect ratio (`16:9` vs `4:3`).
+	// When `isFourByThreeStage` is active over a `16:9` source image (`sourceAspect !== '4:3'`),
+	// Story Cinema activates Live Telecine 4:3 Pan & Scan—gliding the 4:3 CRT television viewport
+	// horizontally across the full unclipped 16:9 frame on the GPU compositor!
+	let activeStageShow = $derived.by(() => {
+		if (availableStageShows.length === 0) return null;
+		const desiredId = String(player.currentTrack?.activeStageShowId || '').trim();
+		return availableStageShows.find((s) => s.id === desiredId) || availableStageShows[0] || null;
+	});
+
+	let activeStageAspect = $derived(
+		String(
+			activeSlide?.aspect ||
+				activeStageShow?.aspect ||
+				player.currentTrack?.stageAspect ||
+				'16:9'
+		).trim()
+	);
+
+	let isFourByThreeStage = $derived(activeStageAspect === '4:3');
+
+	/**
+	 * Returns true when a slide is a 16:9 widescreen plate playing inside a 4:3 Pan & Scan
+	 * viewport (as opposed to an already pre-cropped native `sourceAspect: '4:3'` file).
+	 * @param {Record<string, any> | null | undefined} slide
+	 */
+	function isTelecine16x9Slide(slide) {
+		if (!isFourByThreeStage) return false;
+		const srcAspect = String(
+			slide?.sourceAspect || activeStageShow?.sourceAspect || '16:9'
+		).trim();
+		return srcAspect !== '4:3';
+	}
+
 	let isShowingCinemaFrame = $derived(
 		hasStoryCinema && (visualMode === 'theater' || visualMode === 'cinema')
 	);
@@ -736,14 +770,42 @@
 
 	/**
 	 * Maps a Story Cinema cue's `motion` field to its GPU-accelerated CSS `@keyframes` class.
+	 * When `telecineMode` is true (a 16:9 frame inside a 4:3 CRT viewport), uses wide-travel
+	 * horizontal telecine Pan & Scan keyframes so the 4:3 TV window sweeps smoothly across
+	 * the left and right wings of the 16:9 artwork without ever clipping to black.
 	 * @param {Record<string, any> | null | undefined} slide
 	 * @param {number} sIdx
+	 * @param {boolean} [telecineMode]
 	 * @returns {string}
 	 */
-	function resolveSlideMotionClass(slide, sIdx) {
-		const raw = String(slide?.motion || '')
+	function resolveSlideMotionClass(slide, sIdx, telecineMode = false) {
+		// Multi-phase shots (e.g. 3-phase VHS intro: Phase 1 PLAY ▶ + Chyron -> Phase 2 Chyron ->
+		// Phase 3 Clean VHS) lock all sibling cues in the same `phaseGroup` to the group root's
+		// exact motion preset so the camera glides continuously with zero reset when overlays fade!
+		let targetSlide = slide;
+		let targetIdx = sIdx;
+		const group = String(slide?.phaseGroup || '').trim();
+		if (group) {
+			const rootIdx = stageMediaCues.findIndex((c) => String(c?.phaseGroup || '').trim() === group);
+			if (rootIdx >= 0) {
+				targetSlide = stageMediaCues[rootIdx];
+				targetIdx = rootIdx;
+			}
+		}
+		const raw = String(targetSlide?.motion || '')
 			.trim()
 			.toLowerCase();
+		if (telecineMode) {
+			if (raw === 'pan-left' || raw === 'telecine-left') return 'er-stage-telecine-pan-left';
+			if (raw === 'pan-right' || raw === 'telecine-right') return 'er-stage-telecine-pan-right';
+			if (raw === 'push-in' || raw === 'climb') {
+				return targetIdx % 2 === 0 ? 'er-stage-telecine-push-right' : 'er-stage-telecine-push-left';
+			}
+			if (raw === 'pull-out' || raw === 'descend') {
+				return targetIdx % 2 === 0 ? 'er-stage-telecine-pull-left' : 'er-stage-telecine-pull-right';
+			}
+			return targetIdx % 2 === 0 ? 'er-stage-telecine-pan-right' : 'er-stage-telecine-pan-left';
+		}
 		const preset =
 			raw === 'push-in' ||
 			raw === 'pull-out' ||
@@ -754,8 +816,20 @@
 			raw === 'pan-right' ||
 			raw === 'drift-up-right'
 				? raw
-				: FALLBACK_STAGE_MOTION_CYCLE[sIdx % FALLBACK_STAGE_MOTION_CYCLE.length];
+				: FALLBACK_STAGE_MOTION_CYCLE[targetIdx % FALLBACK_STAGE_MOTION_CYCLE.length];
 		return `er-stage-motion-${preset}`;
+	}
+
+	/**
+	 * Returns true when `slide` is either currently visible OR shares the active slide's
+	 * `phaseGroup`—keeping all phases of a multi-phase shot pixel-synchronized in real time!
+	 * @param {Record<string, any> | null | undefined} slide
+	 * @param {number} sIdx
+	 */
+	function isSlideMotionRunning(slide, sIdx) {
+		if (sIdx === activeSlideIdx) return true;
+		const activeGroup = String(activeSlide?.phaseGroup || '').trim();
+		return Boolean(activeGroup && String(slide?.phaseGroup || '').trim() === activeGroup);
 	}
 
 	// Keep the active chapter pill centered in the horizontal chapter strip
@@ -1553,10 +1627,16 @@
 			>
 				{#if hasStoryCinema && activeSlide}
 					<div
-						class="relative aspect-video max-h-full w-full max-w-full overflow-hidden bg-slate-950 shadow-2xl"
+						class="relative mx-auto max-h-full max-w-full overflow-hidden bg-slate-950 shadow-2xl {isFourByThreeStage
+							? 'aspect-[4/3] ring-1 ring-slate-700/80'
+							: 'aspect-video w-full'}"
+						style={isFourByThreeStage
+							? 'aspect-ratio: 4 / 3; width: min(100%, calc(100dvh * 4 / 3)); max-height: 100%;'
+							: 'aspect-ratio: 16 / 9; width: min(100%, calc(100dvh * 16 / 9)); max-height: 100%;'}
 					>
 						{#each stageMediaCues as slide, sIdx (sIdx)}
 							{@const isSlideVisible = sIdx === activeSlideIdx}
+							{@const isTelecine = isTelecine16x9Slide(slide)}
 							{#if slide.kind === 'video'}
 								{#if isSlideVisible}
 									<video
@@ -1579,12 +1659,18 @@
 									loading="eager"
 									decoding="async"
 									fetchpriority={sIdx === 0 || isSlideVisible ? 'high' : 'auto'}
-									class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none {isSlideVisible
+									class="object-cover transition-opacity duration-300 motion-reduce:transition-none {isTelecine
+										? 'er-stage-telecine-16x9-in-4x3'
+										: 'absolute inset-0 h-full w-full'} {isSlideVisible
 										? 'z-[2] opacity-100'
-										: 'pointer-events-none z-[1] opacity-0'} {isSlideVisible &&
-									!prefersReducedMotion
-										? resolveSlideMotionClass(slide, sIdx)
-										: ''} {isSlideVisible && !prefersReducedMotion && !player.isPlaying
+										: 'pointer-events-none z-[1] opacity-0'} {isSlideMotionRunning(
+										slide,
+										sIdx
+									) && !prefersReducedMotion
+										? resolveSlideMotionClass(slide, sIdx, isTelecine)
+										: ''} {isSlideMotionRunning(slide, sIdx) &&
+									!prefersReducedMotion &&
+									!player.isPlaying
 										? 'er-stage-motion-paused'
 										: ''}"
 								/>
@@ -1733,14 +1819,24 @@
 							<div
 								data-cinema-tap-toggle="true"
 								onclick={handleCinemaFrameSurfaceClick}
-								class="er-cinema-dark-scope relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/90 bg-slate-950 shadow-2xl {isCompactLandscape
+								class="er-cinema-dark-scope relative mx-auto w-full overflow-hidden rounded-2xl border border-slate-700/90 bg-slate-950 shadow-2xl {isFourByThreeStage
+									? 'aspect-[4/3]'
+									: 'aspect-video'} {isCompactLandscape
 									? 'max-h-[72dvh]'
 									: isCinemaFocusMode
-										? 'max-w-5xl lg:max-h-[54dvh]'
+										? isFourByThreeStage
+											? 'lg:max-h-[58dvh]'
+											: 'max-w-5xl lg:max-h-[54dvh]'
 										: ''}"
+								style={isFourByThreeStage
+									? isCompactLandscape
+										? 'max-width: min(100%, calc(72dvh * 4 / 3));'
+										: 'max-width: min(100%, calc(58dvh * 4 / 3));'
+									: undefined}
 							>
 								{#each stageMediaCues as slide, sIdx (sIdx)}
 									{@const isSlideVisible = sIdx === activeSlideIdx}
+									{@const isTelecine = isTelecine16x9Slide(slide)}
 									{#if slide.kind === 'video'}
 										{#if isSlideVisible}
 											<video
@@ -1763,12 +1859,18 @@
 											loading="eager"
 											decoding="async"
 											fetchpriority={sIdx === 0 || isSlideVisible ? 'high' : 'auto'}
-											class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none {isSlideVisible
+											class="object-cover transition-opacity duration-300 motion-reduce:transition-none {isTelecine
+												? 'er-stage-telecine-16x9-in-4x3'
+												: 'absolute inset-0 h-full w-full'} {isSlideVisible
 												? 'z-[2] opacity-100'
-												: 'pointer-events-none z-[1] opacity-0'} {isSlideVisible &&
-											!prefersReducedMotion
-												? resolveSlideMotionClass(slide, sIdx)
-												: ''} {isSlideVisible && !prefersReducedMotion && !player.isPlaying
+												: 'pointer-events-none z-[1] opacity-0'} {isSlideMotionRunning(
+												slide,
+												sIdx
+											) && !prefersReducedMotion
+												? resolveSlideMotionClass(slide, sIdx, isTelecine)
+												: ''} {isSlideMotionRunning(slide, sIdx) &&
+											!prefersReducedMotion &&
+											!player.isPlaying
 												? 'er-stage-motion-paused'
 												: ''}"
 										/>
@@ -3037,6 +3139,104 @@
 	}
 	.er-stage-motion-drift-up-right {
 		animation: erStageMotionDriftUpRight 18s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+
+	/* ============================================================================
+	 * LIVE TELECINE 4:3 PAN & SCAN OVER UNCLIPPED 16:9 VHS ARTWORK
+	 * ============================================================================
+	 * A 16:9 frame has width = (16/9) / (4/3) = 133.3333% of a 4:3 container's width
+	 * at 100% height. Positioning the <img> at `left: -16.6667%; width: 133.3333%`
+	 * preserves 100% of the left and right wings unclipped outside the 4:3 TV frame
+	 * (`±12.5%` of image width), allowing GPU `translate3d` to pan horizontally
+	 * across the entire widescreen scene at 60/120 fps without revealing black bars!
+	 * ============================================================================ */
+	.er-stage-telecine-16x9-in-4x3 {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: -16.6667%;
+		width: 133.3333%;
+		height: 100%;
+		max-width: none;
+	}
+
+	@keyframes erStageTelecinePanRight {
+		0% {
+			transform: scale(1.02) translate3d(10.8%, -0.2%, 0);
+		}
+		100% {
+			transform: scale(1.02) translate3d(-10.8%, 0.2%, 0);
+		}
+	}
+
+	@keyframes erStageTelecinePanLeft {
+		0% {
+			transform: scale(1.02) translate3d(-10.8%, 0.2%, 0);
+		}
+		100% {
+			transform: scale(1.02) translate3d(10.8%, -0.2%, 0);
+		}
+	}
+
+	@keyframes erStageTelecinePushRight {
+		0% {
+			transform: scale(1.01) translate3d(8.5%, 0, 0);
+		}
+		100% {
+			transform: scale(1.065) translate3d(-8.5%, -0.4%, 0);
+		}
+	}
+
+	@keyframes erStageTelecinePushLeft {
+		0% {
+			transform: scale(1.01) translate3d(-8.5%, 0, 0);
+		}
+		100% {
+			transform: scale(1.065) translate3d(8.5%, -0.4%, 0);
+		}
+	}
+
+	@keyframes erStageTelecinePullLeft {
+		0% {
+			transform: scale(1.065) translate3d(-8.5%, -0.4%, 0);
+		}
+		100% {
+			transform: scale(1.01) translate3d(8.5%, 0, 0);
+		}
+	}
+
+	@keyframes erStageTelecinePullRight {
+		0% {
+			transform: scale(1.065) translate3d(8.5%, -0.4%, 0);
+		}
+		100% {
+			transform: scale(1.01) translate3d(-8.5%, 0, 0);
+		}
+	}
+
+	.er-stage-telecine-pan-right {
+		animation: erStageTelecinePanRight 16s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-telecine-pan-left {
+		animation: erStageTelecinePanLeft 16s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-telecine-push-right {
+		animation: erStageTelecinePushRight 17s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-telecine-push-left {
+		animation: erStageTelecinePushLeft 17s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-telecine-pull-left {
+		animation: erStageTelecinePullLeft 17s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.er-stage-telecine-pull-right {
+		animation: erStageTelecinePullRight 17s ease-in-out infinite alternate;
 		will-change: transform;
 	}
 
