@@ -1496,9 +1496,10 @@ function buildCatalog() {
 	runSongOgCardGenerator();
 
 	// Stamp deterministic 8-char SHA-256 content-hash `?v=<hash>` cache-busters onto
-	// every physical `socialPreview` file (`og/<trackSlug>-og.jpg` & album `social-preview.*`)
-	// so browsers, PWA caches, Cloudflare edge nodes, and social link unfurlers
-	// immediately fetch updated Album-Sleeve / Story Cinema cards instead of stale cached URLs!
+	// every physical album cover (`album-art.*`), band logo (`band-logo.*`), playlist
+	// cover, Story Cinema scene plate (`stageMedia` / `stageShows`), `.vtt` lyric cue
+	// file, and `socialPreview` card so installed PWAs, browsers, Cloudflare edge nodes,
+	// and social unfurlers immediately fetch updated artwork instead of 30-day cached URLs!
 	stampSocialPreviewContentHashes(catalog, assetsDir);
 
 	// Write final hash-versioned catalog to `src/lib/data/musicCatalog.json`
@@ -1552,8 +1553,36 @@ function withAssetContentHash(rawUrl, assetsRootDir, digestMemo) {
 }
 
 /**
- * Walks all albums and tracks in `catalog` after `generate-song-og-cards.py` runs
- * and stamps `?v=<sha256_8>` onto every `album.socialPreview` and `track.socialPreview`.
+ * Rewrites `https://assets.raggiesoft.com/.../*.{jpg,jpeg,png,webp,svg,vtt}` URLs
+ * inside a local source or JSON manifest file in-place with deterministic `?v=<8-hex>`
+ * SHA-256 content hashes (writing to disk only when at least one URL digest changed).
+ *
+ * @param {string} targetFilePath
+ * @param {string} assetsRootDir
+ * @param {Map<string, string>} digestMemo
+ * @returns {boolean}
+ */
+function stampCdnUrlsInFile(targetFilePath, assetsRootDir, digestMemo) {
+	if (!fs.existsSync(targetFilePath)) return false;
+	const original = fs.readFileSync(targetFilePath, 'utf-8');
+	const cdnUrlRegex =
+		/https:\/\/assets\.raggiesoft\.com\/[A-Za-z0-9_./%-]+\.(?:jpg|jpeg|png|webp|svg|vtt)(?:\?v=[0-9a-fA-F]{6,16})?/g;
+	const updated = original.replace(cdnUrlRegex, (matchedUrl) =>
+		withAssetContentHash(matchedUrl, assetsRootDir, digestMemo)
+	);
+	if (updated !== original) {
+		fs.writeFileSync(targetFilePath, updated, 'utf-8');
+		return true;
+	}
+	return false;
+}
+
+/**
+ * Walks all albums, tracks, Story Cinema slideshows, and playlist manifests after
+ * `generate-song-og-cards.py` runs and stamps `?v=<sha256_8>` onto every physical
+ * CDN visual/caption asset (`album.artwork`, `album.artistLogo`, `album.artistSocialPreview`,
+ * `album.socialPreview`, `album.artistWatermarkLogo`, `track.socialPreview`, `track.vttUrl`,
+ * `track.stageMedia`, `track.stageShows`, and playlist `cover.jpg` / `social-preview.jpg`).
  *
  * @param {Array<Record<string, any>>} catalog
  * @param {string} assetsArtistsDir
@@ -1562,9 +1591,45 @@ function stampSocialPreviewContentHashes(catalog, assetsArtistsDir) {
 	const assetsRootDir = path.resolve(assetsArtistsDir, '../..');
 	/** @type {Map<string, string>} */
 	const digestMemo = new Map();
+	let versionedAlbums = 0;
 	let versionedTracks = 0;
+	let versionedSlides = 0;
+
+	/**
+	 * Stamps `?v=<sha256_8>` onto every visual cue inside a `stageMedia` array.
+	 * @param {Array<Record<string, any>> | undefined} mediaList
+	 */
+	const stampMediaCues = (mediaList) => {
+		if (!Array.isArray(mediaList)) return;
+		for (const cue of mediaList) {
+			if (!cue || typeof cue !== 'object') continue;
+			if (cue.src) {
+				cue.src = withAssetContentHash(cue.src, assetsRootDir, digestMemo);
+				if (String(cue.src).includes('?v=')) versionedSlides += 1;
+			}
+			if (cue.poster) {
+				cue.poster = withAssetContentHash(cue.poster, assetsRootDir, digestMemo);
+			}
+		}
+	};
 
 	for (const album of catalog) {
+		if (album.artwork) {
+			album.artwork = withAssetContentHash(album.artwork, assetsRootDir, digestMemo);
+			if (String(album.artwork).includes('?v=')) {
+				versionedAlbums += 1;
+			}
+		}
+		if (album.artistLogo) {
+			album.artistLogo = withAssetContentHash(album.artistLogo, assetsRootDir, digestMemo);
+		}
+		if (album.artistSocialPreview) {
+			album.artistSocialPreview = withAssetContentHash(
+				album.artistSocialPreview,
+				assetsRootDir,
+				digestMemo
+			);
+		}
 		if (album.socialPreview) {
 			album.socialPreview = withAssetContentHash(album.socialPreview, assetsRootDir, digestMemo);
 		}
@@ -1582,22 +1647,47 @@ function stampSocialPreviewContentHashes(catalog, assetsArtistsDir) {
 					versionedTracks += 1;
 				}
 			}
-			// Stamp deterministic `?v=<sha256_8>` cache-busters onto per-slideshow OG cards too!
+			if (track.vttUrl) {
+				track.vttUrl = withAssetContentHash(track.vttUrl, assetsRootDir, digestMemo);
+			}
+			stampMediaCues(track.stageMedia);
+			// Stamp deterministic `?v=<sha256_8>` cache-busters onto per-slideshow OG cards & media cues too!
 			if (Array.isArray(track.stageShows)) {
 				for (const show of track.stageShows) {
-					if (show && show.socialPreview) {
+					if (!show) continue;
+					if (show.socialPreview) {
 						show.socialPreview = withAssetContentHash(
 							show.socialPreview,
 							assetsRootDir,
 							digestMemo
 						);
 					}
+					stampMediaCues(show.media);
 				}
 			}
 		}
 	}
+
+	// Keep curated playlist artwork & Home Hero Spotlight plates stamped in 1:1 SHA-256 lockstep
+	const projectRoot = path.resolve(__dirname, '..');
+	stampCdnUrlsInFile(path.join(projectRoot, 'src/lib/playlists.svelte.js'), assetsRootDir, digestMemo);
+	stampCdnUrlsInFile(path.join(projectRoot, 'src/routes/+page.svelte'), assetsRootDir, digestMemo);
+	const playlistsAssetsDir = path.resolve(assetsArtistsDir, '../playlists');
+	if (fs.existsSync(playlistsAssetsDir)) {
+		stampCdnUrlsInFile(path.join(playlistsAssetsDir, 'playlists.json'), assetsRootDir, digestMemo);
+		for (const entry of fs.readdirSync(playlistsAssetsDir, { withFileTypes: true })) {
+			if (entry.isDirectory()) {
+				stampCdnUrlsInFile(
+					path.join(playlistsAssetsDir, entry.name, 'playlist.json'),
+					assetsRootDir,
+					digestMemo
+				);
+			}
+		}
+	}
+
 	console.log(
-		`🔖 Stamped SHA-256 ?v= cache-busters onto ${versionedTracks} song OpenGraph card URLs.`
+		`🔖 Stamped SHA-256 ?v= cache-busters onto ${versionedAlbums} album covers, ${versionedTracks} song OG cards, and ${versionedSlides} Story Cinema frames.`
 	);
 }
 

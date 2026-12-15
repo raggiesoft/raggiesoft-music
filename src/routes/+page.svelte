@@ -51,6 +51,7 @@
 		allArtists,
 		buildMusicVideoQueueItem,
 		catalogStats,
+		fetchFreshCatalog,
 		formatAlbumQueue,
 		getMusicVideos
 	} from '#lib/data/musicData.js';
@@ -97,7 +98,7 @@
 			summary:
 				"Follow the five-chapter starship evolution as one continuous Story Cinema movie—from Aunt Martha's Progress Street basement blueprints through the X-1 and X-2 prototypes, the wheelchair-accessible cruiser U.S.S. Ad Astra, and 65,000 fans aboard the flagship U.S.S. Aethelgard.",
 			image:
-				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-03-appalachian-night-liftoff.jpg'
+				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-03-appalachian-night-liftoff.jpg?v=bcff04ad'
 		},
 		{
 			id: 'brothers-keeper',
@@ -113,7 +114,7 @@
 			summary:
 				"Ryan and Cassidy introduce the most candid, personal song their family ever wrote before stepping into ten heartfelt 35mm film and clean Story Cinema scenes from Star City General Hospital and Aunt Martha's Progress Street farmhouse.",
 			image:
-				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-07-unbolted-armrest-acoustic-piano-duet.jpg'
+				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-07-unbolted-armrest-acoustic-piano-duet.jpg?v=bd532509'
 		},
 		{
 			id: 'syntax-error',
@@ -129,7 +130,7 @@
 			summary:
 				'Experience Crimson Node’s signature twenty-scene widescreen Story Cinema film synchronized beat-for-beat with sing-along lyrics.',
 			image:
-				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/crimson-node/syntax-error-06-crimson-node-studio.jpg'
+				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/crimson-node/syntax-error-06-crimson-node-studio.jpg?v=092bcc99'
 		}
 	];
 
@@ -452,16 +453,11 @@
 	onMount(() => {
 		savedSession = player.checkSavedSession();
 
-		fetch('https://assets.raggiesoft.com/engine-room-records/catalog.json', { cache: 'no-cache' })
-			.then((res) => (res.ok ? res.json() : null))
-			.then((remoteData) => {
-				if (Array.isArray(remoteData) && remoteData.length > 0) {
-					currentCatalog = remoteData;
-				}
-			})
-			.catch(() => {
-				// Retain bundled offline catalog
-			});
+		fetchFreshCatalog().then((remoteData) => {
+			if (remoteData) {
+				currentCatalog = remoteData;
+			}
+		});
 	});
 </script>
 
@@ -1194,7 +1190,7 @@
 		>
 			<div class="flex min-w-0 items-center gap-3">
 				<img
-					src="https://assets.raggiesoft.com/raggiesoft-books/images/pwa-icons/icon-192.png?v=20261207"
+					src="https://assets.raggiesoft.com/raggiesoft-books/images/pwa-icons/icon-192.png?v=9175f4da"
 					alt="RaggieSoft Book Reader Icon"
 					width="40"
 					height="40"
@@ -1226,7 +1222,7 @@
 		>
 			<div class="flex min-w-0 items-center gap-3">
 				<img
-					src="https://assets.raggiesoft.com/raggiesoft-backstage/images/pwa-icons/icon-192.png?v=20261207"
+					src="https://assets.raggiesoft.com/raggiesoft-backstage/images/pwa-icons/icon-192.png?v=9e898d44"
 					alt="RaggieSoft Backstage Icon"
 					width="40"
 					height="40"

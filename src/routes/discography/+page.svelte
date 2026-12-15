@@ -40,6 +40,7 @@
 		allArtists,
 		albumTypeDefinitions,
 		catalogStats,
+		fetchFreshCatalog,
 		formatAlbumQueue,
 		formatReleaseDate
 	} from '#lib/data/musicData.js';
@@ -77,6 +78,13 @@
 			if (type) activeTypeFilter = type;
 			if (status) activeStatusFilter = status;
 		}
+
+		// Refresh live CDN `catalog.json` with cache-busting & downgrade protection
+		fetchFreshCatalog().then((remoteData) => {
+			if (remoteData) {
+				currentCatalog = remoteData;
+			}
+		});
 	});
 
 	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));

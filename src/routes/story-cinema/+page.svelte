@@ -46,6 +46,7 @@
 	import {
 		allAlbums,
 		buildMusicVideoQueueItem,
+		fetchFreshCatalog,
 		getMusicVideos,
 		parseDurationToSeconds
 	} from '#lib/data/musicData.js';
@@ -360,18 +361,13 @@
 			}
 		}
 
-		// Background-fetch the live CDN `catalog.json` so newly published Story Cinema
-		// plates appear right away without waiting for a PWA reinstall
-		fetch('https://assets.raggiesoft.com/engine-room-records/catalog.json', { cache: 'no-cache' })
-			.then((res) => (res.ok ? res.json() : null))
-			.then((remoteData) => {
-				if (Array.isArray(remoteData) && remoteData.length > 0) {
-					currentCatalog = remoteData;
-				}
-			})
-			.catch(() => {
-				// Offline mode: keep the pre-bundled `allAlbums` catalog
-			});
+		// Background-fetch the live CDN `catalog.json` with cache-busting so newly published
+		// Story Cinema plates and album covers appear right away without waiting for a reinstall
+		fetchFreshCatalog().then((remoteData) => {
+			if (remoteData) {
+				currentCatalog = remoteData;
+			}
+		});
 	});
 </script>
 

@@ -1870,3 +1870,36 @@ export function buildMusicVideoQueueItem(videoEntry, editionId = '') {
 	}
 	return base;
 }
+
+/**
+ * Fetches the live CDN `catalog.json` manifest with a minute-bucketed `?cb=` query
+ * parameter and `{ cache: 'no-store' }` so browser HTTP caches and Service Workers
+ * never serve a stale `catalog.json`, while guarding against edge-cache downgrades
+ * (never replacing `allAlbums` with an older payload that lacks `?v=` artwork hashes
+ * or contains fewer releases).
+ *
+ * @returns {Promise<Album[] | null>}
+ */
+export async function fetchFreshCatalog() {
+	try {
+		const cacheBucket = Math.floor(Date.now() / 60000);
+		const res = await fetch(
+			`https://assets.raggiesoft.com/engine-room-records/catalog.json?cb=${cacheBucket}`,
+			{ cache: 'no-store' }
+		);
+		if (!res.ok) return null;
+		const remoteData = await res.json();
+		if (!Array.isArray(remoteData) || remoteData.length < allAlbums.length) {
+			return null;
+		}
+		// Never allow a pre-hash cached `catalog.json` to overwrite hash-busted `allAlbums` artwork!
+		const bundledHasArtworkHash = allAlbums.some((a) => String(a?.artwork || '').includes('?v='));
+		const remoteHasArtworkHash = remoteData.some((a) => String(a?.artwork || '').includes('?v='));
+		if (bundledHasArtworkHash && !remoteHasArtworkHash) {
+			return null;
+		}
+		return remoteData;
+	} catch {
+		return null;
+	}
+}

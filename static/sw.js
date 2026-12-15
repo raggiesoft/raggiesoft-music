@@ -34,8 +34,8 @@
 // Versioned app-shell & static bundle caches (rotated automatically on app updates
 // so installed Safari Web Apps and PWAs immediately flush stale HTML/bundle caches
 // while preserving `OFFLINE_AUDIO_CACHE` untouched!).
-const CACHE_NAME = 'err-pwa-v18';
-const STATIC_CACHE = 'err-static-v18';
+const CACHE_NAME = 'err-pwa-v19';
+const STATIC_CACHE = 'err-static-v19';
 
 // Persistent user-saved offline music, cover artwork, and synchronized lyric cache.
 // CRITICAL: Kept in `PROTECTED_CACHES` so app updates never delete saved albums!
@@ -143,14 +143,28 @@ async function buildRangeResponse(request, cachedResponse) {
 // ============================================================================
 // LIFECYCLE EVENT 1: `install`
 // Pre-caches core app-shell icons, root HTML, and UI shell scripts.
+// IMPORTANT: Uses `{ cache: 'reload' }` on every precache `Request` so the
+// installing Service Worker bypasses Safari/Chromium's browser HTTP disk cache
+// instead of copying a stale `/` HTML document into the newly rotated cache!
 // ============================================================================
 self.addEventListener('install', (event) => {
 	event.waitUntil(
 		caches.open(CACHE_NAME).then((cache) => {
-			return cache.addAll(PRECACHE_ASSETS);
+			return Promise.all(
+				PRECACHE_ASSETS.map((assetUrl) =>
+					cache.add(new Request(assetUrl, { cache: 'reload' }))
+				)
+			);
 		})
 	);
 	self.skipWaiting();
+});
+
+// Allow client pages to explicitly request immediate activation if a worker ever waits.
+self.addEventListener('message', (event) => {
+	if (event.data && event.data.type === 'SKIP_WAITING') {
+		self.skipWaiting();
+	}
 });
 
 // ============================================================================
@@ -177,9 +191,12 @@ self.addEventListener('fetch', (event) => {
 	const request = event.request;
 	const url = new URL(request.url);
 
-	// Bypass non-GET calls, manifest updates, and crawler verification files.
+	// Bypass non-GET calls, deployment version probes (`/_app/version.json`), manifest updates,
+	// and crawler verification files so update checks ALWAYS hit the live server directly!
 	if (
 		request.method !== 'GET' ||
+		url.pathname === '/_app/version.json' ||
+		url.pathname === '/_app/env.js' ||
 		url.pathname === '/manifest.json' ||
 		url.pathname === '/robots.txt' ||
 		url.pathname === '/sitemap.xml' ||
@@ -267,10 +284,11 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// 1. HTML Page Navigations: Network-First with offline Cache fallback.
+	// 1. HTML Page Navigations: Network-First (`cache: 'no-cache'` to bypass browser HTTP disk cache)
+	//    with offline Cache Storage fallback when disconnected.
 	if (request.mode === 'navigate') {
 		event.respondWith(
-			fetch(request)
+			fetch(request, { cache: 'no-cache' })
 				.then((response) => {
 					if (response.ok) {
 						const copy = response.clone();

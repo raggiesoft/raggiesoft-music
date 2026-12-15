@@ -104,9 +104,9 @@ export const curatedPlaylists = [
 		badge: 'Official 5-Chapter Story Cinema Movie',
 		isStoryCinemaMovie: true,
 		artwork:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/cover.jpg',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/cover.jpg?v=0e50b262',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg?v=1485d2b1',
 		description:
 			"Experience the complete five-chapter aerospace evolution of the U.S.S. Ad Astra and U.S.S. Aethelgard as one continuous 42-minute Story Cinema slideshow movie—beginning in autumn 1986 around the drafting table in Aunt Martha's Progress Street NE basement recording studio, rolling out the riveted-aluminum sub-orbital Draft 1 (X-1 Stardust), calibrating orbital zero-gravity resonance in Draft 2 (X-2 Stardust), retrofitting the production cruiser U.S.S. Ad Astra for Ryan's manual wheelchair in Escape Velocity, and welcoming 65,000 Forger Nation fans aboard the stadium-scale flagship U.S.S. Aethelgard.",
 		storyParagraphs: [
@@ -216,9 +216,9 @@ export const curatedPlaylists = [
 		artistSlug: 'the-stardust-engine',
 		year: '2004–2007 (Set at CPI, 2004–2005)',
 		badge: 'Official Story Playlist & Book Soundtrack',
-		artwork: 'https://assets.raggiesoft.com/engine-room-records/playlists/john-and-erin/cover.jpg',
+		artwork: 'https://assets.raggiesoft.com/engine-room-records/playlists/john-and-erin/cover.jpg?v=73bcdc6e',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/john-and-erin/social-preview.jpg',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/john-and-erin/social-preview.jpg?v=14b39c20',
 		description:
 			"Follow the complete five-song story of fraternal twins John and Erin (portrayed by Ryan and Cassidy O'Connell) across Commonwealth Polytechnic Institute's hilly Blacksburg campus—from a fatal CD track skip at a Kincaid Hall speed-dating event and an executive rescue in the chaotic bus lineup along Commonwealth Mall to finding sanctuary and completing the circle of sibling protection.",
 		storyParagraphs: [
@@ -321,9 +321,9 @@ export const curatedPlaylists = [
 		year: '1997–2011 (1997 Hard Reset • 2001 Midnight Drivers • 2011 Starfield Calibration)',
 		badge: 'Official Sonic Architecture & Lore Playlist',
 		artwork:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/cosmic-tidal-lock-sound/cover.jpg',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/cosmic-tidal-lock-sound/cover.jpg?v=32bd7e1f',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/cosmic-tidal-lock-sound/social-preview.jpg',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/cosmic-tidal-lock-sound/social-preview.jpg?v=2c02b0f9',
 		description:
 			"Experience the 20-track evolution of Cassidy O'Connell's signature 'Cosmic Tidal Lock Sound™'—anchored by her brother and safe person Ryan O'Connell. Opening with 1997's catalyst track 'Moon 1 (Tidal Lock)', visiting 2001's retro-engineered 'Terminal Velvet' (created in 2001 to thematically represent a 1986 song Apex Records would have cut before Cassidy had a name for the style), ascending through the three-part 'Apoapsis Suite' and her 15-minute autobiographical resume masterpiece 'Escape Velocity (Ad Astra)', and culminating in all 14 tracks of 2011's 'Starfield Calibration'.",
 		storyParagraphs: [

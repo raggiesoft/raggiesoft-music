@@ -22,6 +22,8 @@
  * ============================================================================
  */
 
+import { allAlbums } from '#lib/data/musicData.js';
+
 // Must match `OFFLINE_AUDIO_CACHE` inside `static/sw.js`!
 export const OFFLINE_AUDIO_CACHE_NAME = 'err-offline-audio-v1';
 const MANIFEST_STORAGE_KEY = 'engine_room_offline_manifest_v1';
@@ -109,7 +111,26 @@ class OfflineAudioManager {
 			if (raw) {
 				const parsed = JSON.parse(raw);
 				if (Array.isArray(parsed)) {
-					this.items = parsed;
+					// Rehydrate saved album artwork URLs against the latest `allAlbums` SHA-256 `?v=`
+					// digests so previously saved offline albums display refreshed sleeve art immediately.
+					let didRefreshArtwork = false;
+					this.items = parsed.map((item) => {
+						if (item && item.kind === 'album' && typeof item.key === 'string') {
+							const slugPair = item.key.replace(/^album:/i, '');
+							const [artistSlug, albumSlug] = slugPair.split('/');
+							const freshAlbum = allAlbums.find(
+								(a) => a.artistSlug === artistSlug && a.slug === albumSlug
+							);
+							if (freshAlbum?.artwork && freshAlbum.artwork !== item.artwork) {
+								didRefreshArtwork = true;
+								return { ...item, artwork: freshAlbum.artwork };
+							}
+						}
+						return item;
+					});
+					if (didRefreshArtwork) {
+						this.persistManifest();
+					}
 				}
 			}
 		} catch (err) {

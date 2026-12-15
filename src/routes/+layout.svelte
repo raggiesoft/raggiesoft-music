@@ -391,14 +391,40 @@
 			/** @type {any} */ (window).initRaggieSoftNetworkMenu();
 		}
 
-		// 3. Register `/sw.js` Service Worker so The Listening Room can be installed as
-		//    an offline-capable Progressive Web App (PWA) on phones and desktops, and
-		//    proactively check for fresh app-shell updates on launch.
+		// 3. Register `/sw.js` Service Worker with `{ updateViaCache: 'none' }` so installed
+		//    Safari Web Apps and PWAs ALWAYS bypass browser HTTP caching when checking `/sw.js`,
+		//    re-check on window focus/visibility, and automatically refresh an idle PWA window
+		//    once when a newly deployed Service Worker claims control (`controllerchange`).
 		if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+			const hadExistingController = Boolean(navigator.serviceWorker.controller);
+			let hasReloadedForSwUpgrade = false;
+
+			navigator.serviceWorker.addEventListener('controllerchange', () => {
+				// Only auto-reload when upgrading an already-installed Service Worker (`hadExistingController`),
+				// never on a brand-new visitor's first visit, and never interrupt active song playback!
+				if (!hadExistingController || hasReloadedForSwUpgrade) return;
+				if (player.isPlaying) return;
+				hasReloadedForSwUpgrade = true;
+				try {
+					const guardKey = 'rs_music_sw_reload_ts';
+					const lastReloadTs = Number(sessionStorage.getItem(guardKey) || '0');
+					if (Date.now() - lastReloadTs < 15000) return;
+					sessionStorage.setItem(guardKey, String(Date.now()));
+				} catch {
+					// Proceed cleanly if sessionStorage is restricted
+				}
+				window.location.reload();
+			});
+
 			navigator.serviceWorker
-				.register('/sw.js')
+				.register('/sw.js', { updateViaCache: 'none' })
 				.then((reg) => {
 					reg.update().catch(() => {});
+					document.addEventListener('visibilitychange', () => {
+						if (document.visibilityState === 'visible') {
+							reg.update().catch(() => {});
+						}
+					});
 				})
 				.catch((err) => {
 					console.warn('PWA service worker registration failed:', err);
