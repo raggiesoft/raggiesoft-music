@@ -62,6 +62,16 @@ export async function handle({ event, resolve }) {
 		});
 	}
 
+	// Case 2b: Legacy `/videos` (or `/videos/...`) Music Videos route (renamed to canonical `/story-cinema`)
+	// Sends an HTTP 301 Moved Permanently redirect while preserving `?artist=...` and `?filter=...` query params.
+	if (/^\/videos(\/.*)?$/i.test(pathname)) {
+		const target = `/story-cinema${event.url.search || ''}`;
+		return new Response(null, {
+			status: 301,
+			headers: { Location: target }
+		});
+	}
+
 	// Case 3: All canonical URLs pass straight through to SvelteKit's normal page renderer
 	return resolve(event);
 }

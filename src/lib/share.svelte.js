@@ -621,20 +621,31 @@ class ShareController {
 			return;
 		}
 
-		// 7. Fallback: Share the current page (`/radio`, `/discography`, `/playlists`, or `/`)
+		// 7. Fallback: Share the current page (`/radio`, `/story-cinema`, `/discography`, `/playlists`, or `/`)
 		const pathname = pageState?.url?.pathname || '/';
 		const isRadio = pathname.startsWith('/radio');
+		const isStoryCinema = pathname.startsWith('/story-cinema');
 		this.openModal({
-			title: isRadio ? 'The Listening Room Radio' : 'The Listening Room',
+			title: isRadio
+				? 'The Listening Room Radio'
+				: isStoryCinema
+					? 'Story Cinema — The Listening Room'
+					: 'The Listening Room',
 			subtitle: 'Engine Room Records',
 			description: isRadio
 				? 'Tune in to continuous, commercial-free shuffle broadcasts across the entire Engine Room Records catalog.'
-				: 'Stream free song previews, sing along with synchronized lyrics, and watch illustrated Story Cinema scenes across Engine Room Records.',
+				: isStoryCinema
+					? 'Watch official Story Cinema visual films across Engine Room Records with multi-chapter movies, retro VHS & 35mm editions, and synchronized sing-along lyrics.'
+					: 'Stream free song previews, sing along with synchronized lyrics, and watch illustrated Story Cinema scenes across Engine Room Records.',
 			url: toPublicMusicUrl(pathname),
 			socialPreview: isRadio
 				? `${PUBLIC_MUSIC_ORIGIN}/og-radio.jpg`
-				: `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
-			sharePrompt: 'Share The Listening Room with friends and fellow music fans.'
+				: isStoryCinema
+					? 'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg'
+					: `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
+			sharePrompt: isStoryCinema
+				? 'Share the Engine Room Records Story Cinema theater with friends.'
+				: 'Share The Listening Room with friends and fellow music fans.'
 		});
 	}
 

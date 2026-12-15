@@ -1629,7 +1629,7 @@ export function getArtistShowcaseSlideshow(artistSlug, catalog = allAlbums) {
  * @returns {string}
  */
 export function cleanVideoEditionPillLabel(rawLabel) {
-	return String(rawLabel || 'Official Video')
+	return String(rawLabel || 'Story Cinema')
 		.replace(/\s*\(\d+\s*(?:pages?|scenes?)\)\s*$/i, '')
 		.trim();
 }
@@ -1738,8 +1738,8 @@ export function getMusicVideos(catalog = allAlbums) {
 				) {
 					existing.editions = track.stageShows.map((show) => ({
 						id: show.id,
-						label: show.label || show.shortLabel || 'Music Video',
-						shortLabel: show.shortLabel || show.label || 'Music Video',
+						label: show.label || show.shortLabel || 'Story Cinema',
+						shortLabel: show.shortLabel || show.label || 'Story Cinema',
 						pillLabel: cleanVideoEditionPillLabel(show.shortLabel || show.label),
 						description: show.description || '',
 						aspect: String(show.aspect || track.stageAspect || '16:9').trim(),
@@ -1769,8 +1769,8 @@ export function getMusicVideos(catalog = allAlbums) {
 				Array.isArray(track.stageShows) && track.stageShows.length > 1
 					? track.stageShows.map((show) => ({
 							id: show.id,
-							label: show.label || show.shortLabel || 'Music Video',
-							shortLabel: show.shortLabel || show.label || 'Music Video',
+							label: show.label || show.shortLabel || 'Story Cinema',
+							shortLabel: show.shortLabel || show.label || 'Story Cinema',
 							pillLabel: cleanVideoEditionPillLabel(show.shortLabel || show.label),
 							description: show.description || '',
 							aspect: String(show.aspect || track.stageAspect || '16:9').trim(),
@@ -1782,9 +1782,9 @@ export function getMusicVideos(catalog = allAlbums) {
 					: [
 							{
 								id: '',
-								label: 'Official Music Video',
-								shortLabel: 'Official Video',
-								pillLabel: 'Official Video',
+								label: 'Official Story Cinema',
+								shortLabel: 'Story Cinema',
+								pillLabel: 'Story Cinema',
 								description: '',
 								aspect: String(track.stageAspect || '16:9').trim(),
 								sceneCount: track.stageMedia.length,

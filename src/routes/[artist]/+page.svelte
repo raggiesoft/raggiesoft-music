@@ -528,13 +528,13 @@
 
 						{#if artistVideos.length > 0}
 							<a
-								href="#music-videos"
+								href="#story-cinema"
 								class="flex items-center gap-2 rounded-xl border border-rose-500/50 bg-rose-950/65 px-4 py-3 text-sm font-bold text-rose-100 shadow-md shadow-rose-950/30 transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
 							>
 								<svg class="h-4 w-4 fill-current text-rose-300" viewBox="0 0 24 24" aria-hidden="true">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								<span>Music Videos ({artistVideos.length})</span>
+								<span>Story Cinema ({artistVideos.length})</span>
 							</a>
 						{/if}
 
@@ -893,8 +893,8 @@
 							</svg>
 							<span>
 								{artistShowcasePlaylist
-									? 'Watch Feature Music Video (Ch. 1)'
-									: 'Watch Music Video & Sing Along'}
+									? 'Watch Story Cinema Movie (Ch. 1)'
+									: 'Watch Story Cinema & Sing Along'}
 							</span>
 						</button>
 
@@ -973,29 +973,33 @@
 	{/if}
 
 	<!-- =================================================================== -->
-	<!-- DEDICATED MUSIC VIDEOS SECTION FOR THIS ARTIST                      -->
+	<!-- DEDICATED STORY CINEMA SECTION FOR THIS ARTIST                      -->
 	<!-- =================================================================== -->
 	{#if artistVideos.length > 0 && activeFilterCount === 0}
-		<section id="music-videos" aria-labelledby="artist-music-videos-heading" class="scroll-mt-24 space-y-5">
+		<section
+			id="story-cinema"
+			aria-labelledby="artist-story-cinema-heading"
+			class="scroll-mt-24 space-y-5"
+		>
 			<div
 				class="flex flex-col gap-3 border-b border-slate-800/80 pb-3.5 sm:flex-row sm:items-end sm:justify-between"
 			>
 				<div>
 					<div class="flex flex-wrap items-center gap-2">
 						<h2
-							id="artist-music-videos-heading"
+							id="artist-story-cinema-heading"
 							class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
 						>
-							Music Videos by {artist.name}
+							Story Cinema by {artist.name}
 						</h2>
 						<span
 							class="rounded-full border border-rose-500/40 bg-rose-950/60 px-2.5 py-0.5 font-mono text-xs font-bold text-rose-200"
 						>
-							{artistVideos.length} {artistVideos.length === 1 ? 'Video' : 'Videos'}
+							{artistVideos.length} Story Cinema
 						</span>
 					</div>
 					<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-						Watch official illustrated music videos with synchronized sing-along lyrics{artistVideos.some(
+						Watch illustrated Story Cinema visual films with synchronized sing-along lyrics{artistVideos.some(
 							(v) => v.editions.length > 1
 						)
 							? ' and switchable retro VHS, 35mm film, and widescreen editions'
@@ -1012,14 +1016,14 @@
 						<svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
 							<path d="M8 5v14l11-7z" />
 						</svg>
-						<span>Play All {artistVideos.length} Music Videos</span>
+						<span>Play All {artistVideos.length} Story Cinema</span>
 					</button>
 
 					<a
-						href="{resolve('/videos')}?artist={artist.slug}"
+						href="{resolve('/story-cinema')}?artist={artist.slug}"
 						class="rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-200 transition-colors hover:border-rose-400/60 hover:text-white"
 					>
-						Music Videos Theater &rarr;
+						Story Cinema Theater &rarr;
 					</a>
 				</div>
 			</div>
@@ -1027,7 +1031,7 @@
 			<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 				{#each displayedArtistVideos as video (video.key)}
 					{@const activeEdition = getActiveArtistVideoEdition(video)}
-					{@const copyKey = `artist-video:${artist.slug}:${video.key}:${activeEdition.id || 'default'}`}
+					{@const copyKey = `artist-cinema:${artist.slug}:${video.key}:${activeEdition.id || 'default'}`}
 					<article
 						class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/70 shadow-xl transition-all hover:border-rose-500/45 hover:bg-slate-900"
 					>
@@ -1036,7 +1040,7 @@
 							<div class="relative aspect-video w-full overflow-hidden bg-slate-950">
 								<img
 									src={activeEdition.thumbnailUrl}
-									alt="Music video scene from {video.title} by {artist.name}"
+									alt="Story Cinema scene from {video.title} by {artist.name}"
 									width="640"
 									height="360"
 									loading="lazy"
@@ -1065,7 +1069,7 @@
 										<span
 											class="rounded-md border border-indigo-400/60 bg-indigo-950/90 px-2 py-0.5 text-[10px] font-extrabold text-indigo-200 backdrop-blur-md"
 										>
-											{video.editions.length} Video Cuts
+											{video.editions.length} Editions
 										</span>
 									{/if}
 								</div>
@@ -1095,7 +1099,7 @@
 									class="absolute inset-0 flex items-center justify-center bg-slate-950/10 opacity-95 transition-opacity group-hover:bg-slate-950/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-inset"
 									aria-label="Watch {video.title}{video.editions.length > 1
 										? ` (${activeEdition.pillLabel})`
-										: ''} Music Video by {artist.name}"
+										: ''} Story Cinema by {artist.name}"
 								>
 									<span
 										class="flex h-12 w-12 items-center justify-center rounded-full bg-rose-600/95 text-white shadow-xl shadow-rose-600/40 transition-transform group-hover:scale-110"
@@ -1116,7 +1120,7 @@
 								<div
 									class="flex flex-wrap items-center gap-1.5 border-b border-slate-800/80 bg-slate-950/75 px-3.5 py-2.5"
 									role="group"
-									aria-label="Choose video edition for {video.title}"
+									aria-label="Choose Story Cinema edition for {video.title}"
 								>
 									<span
 										class="mr-0.5 text-[10px] font-extrabold tracking-wider text-indigo-300 uppercase"
@@ -1185,7 +1189,9 @@
 									<path d="M8 5v14l11-7z" />
 								</svg>
 								<span>
-									Watch{video.editions.length > 1 ? ` (${activeEdition.pillLabel})` : ' Video'}
+									Watch{video.editions.length > 1
+										? ` (${activeEdition.pillLabel})`
+										: ' Story Cinema'}
 								</span>
 							</button>
 
@@ -1199,7 +1205,7 @@
 								copyKey
 									? 'border-emerald-500 bg-emerald-600 text-white'
 									: 'border-slate-700 bg-slate-800/90 text-slate-200 hover:border-rose-400/60 hover:text-white'}"
-								title="Copy direct shareable link for this Music Video"
+								title="Copy direct shareable link for this Story Cinema song"
 							>
 								{shareManager.quickCopiedKey === copyKey ? '✓ Copied!' : 'Copy Link'}
 							</button>
@@ -1229,8 +1235,8 @@
 						class="rounded-xl border border-rose-500/45 bg-rose-950/50 px-5 py-2.5 text-xs font-extrabold text-rose-100 transition-colors hover:border-rose-400 hover:bg-rose-900/60 hover:text-white sm:text-sm"
 					>
 						{showAllArtistVideos
-							? 'Show Featured Video Highlights (6)'
-							: `Show All ${artistVideos.length} Music Videos by ${artist.name}`}
+							? 'Show Featured Story Cinema (6)'
+							: `Show All ${artistVideos.length} Story Cinema Songs by ${artist.name}`}
 					</button>
 				</div>
 			{/if}

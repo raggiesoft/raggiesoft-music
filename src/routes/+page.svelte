@@ -5,33 +5,42 @@
 	 * FILE: src/routes/+page.svelte
 	 * URL SERVED: https://music.raggiesoft.com/ (The Listening Room Home Hub)
 	 * ============================================================================
-	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS:
-	 * Because this `+page.svelte` sits directly inside `src/routes/`, it serves the
-	 * root landing screen (`/`) of The Listening Room across the web app and the
-	 * desktop application (`ListeningRoom.exe`).
+	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS (100-LEVEL GUIDE):
+	 *   What is this file?
+	 *     Because this `+page.svelte` sits directly inside `src/routes/`, SvelteKit
+	 *     pre-renders and hydrates it as the root landing page (`/`) of **The
+	 *     Listening Room** across both the web application (`music.raggiesoft.com`)
+	 *     and the Windows/macOS desktop application (`ListeningRoom.exe`).
 	 *
-	 * WHY THIS LANDING PAGE IS ORGANIZED INTO FIVE CALM, BREATHABLE SHELVES:
-	 * Visitors arriving at a music and music-video hub should immediately see what
-	 * to watch or play within three seconds—without wading through walls of tabs,
-	 * dozens of tiny thumbnail strips, or six competing buttons per card:
-	 *   1. Clean Welcome Header, Continue-Listening Pill & Instant Search:
-	 *      A warm time-of-day greeting, `<h1>The Listening Room</h1>`, an inline
-	 *      1-click Resume pill whenever a previous session exists, and one clean
-	 *      search bar across every song, album, lyric, and music video.
-	 *   2. Featured Music Video Hero (3 Curated Spotlights, 2 Clear Actions):
-	 *      A widescreen 16:9 centerpiece spotlighting *From Blueprints to the Stars:
-	 *      U.S.S. Ad Astra*, *Brother's Keeper*, and *The Illusion: Syntax Error*
-	 *      with two focused buttons: "Watch Music Video" and "Browse Music Videos".
-	 *   3. Official Music Videos Shelf (6 Widescreen 16:9 Cards):
-	 *      One-click widescreen cards across Engine Room Records bands—including
-	 *      multi-edition badges for songs offering Retro VHS, 35mm Film, and
-	 *      Widescreen cuts—paired with a direct link to `/videos`.
-	 *   4. Featured Albums & Story Playlists (6 Square Album Covers + 3 Story Suites):
-	 *      Clean album-cover grid with instant hover/tap play buttons, followed by
-	 *      the three official narrative playlists.
-	 *   5. Explore by Band & Companion Experiences:
-	 *      All 8 Engine Room Records bands in a clean 4-column grid, plus a calm
-	 *      3-card footer row for The Listening Room Radio, Book Reader, and Backstage.
+	 *   Why is this landing page organized into five calm, breathable shelves?
+	 *     Visitors arriving at a music and Story Cinema hub should immediately spot
+	 *     what to watch or stream within three seconds—without scrolling past tall
+	 *     banner boxes, seven competing tabs, or six buttons per card:
+	 *       1. Clean Welcome Header, Continue-Listening Pill & Instant Search:
+	 *          A warm time-of-day greeting, `<h1>The Listening Room</h1>`, an inline
+	 *          1-click Resume pill whenever a saved listening session exists, and a
+	 *          unified instant search bar across songs, Story Cinema, albums, and lyrics.
+	 *       2. Featured Story Cinema Hero (3 Curated Spotlights, 2 Clear Actions):
+	 *          A widescreen `16:9` marquee spotlighting *From Blueprints to the Stars:
+	 *          The U.S.S. Ad Astra*, *Brother's Keeper*, and *The Illusion: Syntax Error*
+	 *          with two focused buttons: "Watch Story Cinema" and "All Story Cinema".
+	 *       3. Official Story Cinema Shelf (6 Widescreen `16:9` Cards):
+	 *          One-click widescreen cards across Engine Room Records bands—including
+	 *          multi-edition badges for songs offering 1980s `4:3` VHS, 1990s 35mm
+	 *          Film, and Widescreen cuts—paired with a direct link to `/story-cinema`.
+	 *       4. Featured Albums & Story Playlists (6 Square Album Covers + 3 Story Suites):
+	 *          Clean `1:1` album-cover grid with instant hover/tap play buttons,
+	 *          followed by the three official Story Playlists.
+	 *       5. Explore by Band & Companion Experiences:
+	 *          All 8 Engine Room Records bands in a clean 4-column grid, plus a calm
+	 *          3-tile footer row for The Listening Room Radio, Book Reader, and Backstage.
+	 *
+	 *   Inputs & Outputs:
+	 *     - Inputs: `allAlbums`, `allArtists`, `catalogStats`, `getMusicVideos(...)`,
+	 *       `getAllCuratedPlaylists(...)`, and `player.checkSavedSession()`.
+	 *     - Outputs: Semantic accessible HTML5 landmarks (`<section aria-labelledby>`),
+	 *       complete OpenGraph (`<= 60` char `og:title`, `<= 155` char `og:description`)
+	 *       and Twitter Card tags, and 1-click full-screen Story Cinema & album queues.
 	 * ============================================================================
 	 */
 	import { onMount } from 'svelte';
@@ -47,15 +56,17 @@
 	} from '#lib/data/musicData.js';
 	import { getAllCuratedPlaylists, getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
 
-	// Reactive catalog state: starts with build-time `allAlbums` and refreshes from
-	// live `catalog.json` inside `onMount` when online.
+	// Svelte 5 `$state(...)` reactive variables: starts with build-time `allAlbums`
+	// so static HTML prerendering succeeds immediately, then refreshes from the live
+	// CDN `catalog.json` inside `onMount` when the listener is online.
 	let currentCatalog = $state(allAlbums);
 	let savedSession = $state(/** @type {any} */ (null));
 	let homeQuery = $state('');
 	let activeHeroIdx = $state(0);
 
-	// Derive all deduplicated Music Videos & official Story Playlists
-	let allMusicVideos = $derived(getMusicVideos(currentCatalog));
+	// `$derived(...)` automatically recomputes deduplicated Story Cinema songs and
+	// curated Story Playlists whenever `currentCatalog` updates.
+	let allStoryCinema = $derived(getMusicVideos(currentCatalog));
 	let storyPlaylists = $derived(getAllCuratedPlaylists(currentCatalog));
 
 	// Dynamic time-of-day greeting computed from the visitor's local 24-hour clock
@@ -66,26 +77,26 @@
 		return 'Good evening, Listener';
 	});
 
-	// Three calm, high-impact hero spotlights (zero 7-tab wall, zero 28-thumbnail clutter!)
+	// Three calm, high-impact Story Cinema hero spotlights
 	const HERO_SPOTLIGHT_SPECS = [
 		{
 			id: 'ad-astra-movie',
-			pill: '5-Chapter Feature Video',
-			badge: 'Feature Music Video • 5 Chapters • 42:11',
+			pill: '5-Chapter Story Cinema',
+			badge: 'Story Cinema Feature • 5 Chapters • 42:11',
 			kind: 'playlist',
 			playlistSlug: 'ad-astra-evolution',
 			title: 'From Blueprints to the Stars: The U.S.S. Ad Astra',
 			artist: 'The Stardust Engine',
 			artistSlug: 'the-stardust-engine',
 			summary:
-				"Follow the five-chapter starship evolution as one continuous widescreen music video—from Aunt Martha's Progress Street basement blueprints through the X-1 and X-2 prototypes, the wheelchair-accessible cruiser U.S.S. Ad Astra, and 65,000 fans aboard the flagship U.S.S. Aethelgard.",
+				"Follow the five-chapter starship evolution as one continuous Story Cinema movie—from Aunt Martha's Progress Street basement blueprints through the X-1 and X-2 prototypes, the wheelchair-accessible cruiser U.S.S. Ad Astra, and 65,000 fans aboard the flagship U.S.S. Aethelgard.",
 			image:
-				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-03-night-liftoff-appalachian-ridge.jpg'
+				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-03-appalachian-night-liftoff.jpg'
 		},
 		{
 			id: 'brothers-keeper',
 			pill: "Brother's Keeper",
-			badge: 'Dual Video Editions • 35mm Film & Clean Cinema',
+			badge: 'Dual Story Cinema • 35mm Film & Clean Cinema',
 			kind: 'video',
 			artistSlug: 'the-stardust-engine',
 			albumSlug: '2008-our-own-frequency',
@@ -94,14 +105,14 @@
 			title: "Brother's Keeper",
 			artist: 'The Stardust Engine',
 			summary:
-				"Ryan and Cassidy introduce the most candid, personal song their family ever wrote before stepping into ten heartfelt 35mm film and clean cinema scenes from Star City General Hospital and Aunt Martha's Progress Street farmhouse.",
+				"Ryan and Cassidy introduce the most candid, personal song their family ever wrote before stepping into ten heartfelt 35mm film and clean Story Cinema scenes from Star City General Hospital and Aunt Martha's Progress Street farmhouse.",
 			image:
 				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-07-unbolted-armrest-acoustic-piano-duet.jpg'
 		},
 		{
 			id: 'syntax-error',
 			pill: 'The Illusion: Syntax Error',
-			badge: 'Official Music Video • 20 Synchronized Scenes',
+			badge: 'Story Cinema • 20 Synchronized Scenes',
 			kind: 'video',
 			artistSlug: 'crimson-node',
 			albumSlug: '2002-crimson-node',
@@ -110,7 +121,7 @@
 			title: 'The Illusion: Syntax Error',
 			artist: 'Crimson Node',
 			summary:
-				'Experience Crimson Node’s signature twenty-scene widescreen music video synchronized beat-for-beat with karaoke sing-along lyrics.',
+				'Experience Crimson Node’s signature twenty-scene widescreen Story Cinema film synchronized beat-for-beat with sing-along lyrics.',
 			image: ''
 		}
 	];
@@ -131,31 +142,32 @@
 						'https://music.raggiesoft.com/og-image.jpg'
 				};
 			}
-			const matchedVideo = allMusicVideos.find(
+			const matchedCinema = allStoryCinema.find(
 				(v) =>
 					v.artistSlug === spec.artistSlug &&
 					v.album.slug === spec.albumSlug &&
 					v.track.slug === spec.trackSlug
 			);
 			const matchedEdition =
-				matchedVideo?.editions.find((e) => e.id === spec.showId) || matchedVideo?.editions[0];
+				matchedCinema?.editions.find((e) => e.id === spec.showId) || matchedCinema?.editions[0];
 			return {
 				...spec,
 				playlist: null,
-				videoEntry: matchedVideo || null,
+				videoEntry: matchedCinema || null,
 				posterUrl:
 					spec.image ||
 					matchedEdition?.thumbnailUrl ||
-					matchedVideo?.album.socialPreview ||
+					matchedCinema?.album.socialPreview ||
 					'https://music.raggiesoft.com/og-image.jpg'
 			};
 		});
 	});
 
+	// Active spotlight currently selected in the 3-pill hero tablist
 	let activeHero = $derived(heroSpotlights[activeHeroIdx] || heroSpotlights[0]);
 
-	// Curated 6-card Music Videos shelf representing distinct styles & bands across the label
-	const FEATURED_VIDEO_TARGETS = [
+	// Curated 6-card Story Cinema shelf representing distinct visual styles & bands across the label
+	const FEATURED_CINEMA_TARGETS = [
 		{
 			artistSlug: 'the-stardust-engine',
 			albumSlug: '1987-electric-color',
@@ -194,11 +206,12 @@
 		}
 	];
 
-	let featuredMusicVideos = $derived.by(() => {
+	// Match each target specification against `allStoryCinema` so thumbnails & durations stay live
+	let featuredStoryCinema = $derived.by(() => {
 		/** @type {Array<{ video: import('#lib/data/musicData.js').MusicVideoEntry, edition: import('#lib/data/musicData.js').MusicVideoEdition }>} */
 		const picks = [];
-		for (const target of FEATURED_VIDEO_TARGETS) {
-			const v = allMusicVideos.find(
+		for (const target of FEATURED_CINEMA_TARGETS) {
+			const v = allStoryCinema.find(
 				(item) =>
 					item.artistSlug === target.artistSlug &&
 					item.album.slug === target.albumSlug &&
@@ -229,7 +242,7 @@
 			const found = currentCatalog.find((a) => a.slug === slug && a.status !== 'coming-soon');
 			if (found) resolved.push(found);
 		}
-		// Fill up to 6 if any slug wasn't found
+		// Fill up to 6 albums automatically if any slug wasn't found
 		if (resolved.length < 6) {
 			for (const alb of currentCatalog) {
 				if (resolved.length >= 6) break;
@@ -241,21 +254,21 @@
 		return resolved;
 	});
 
-	// Per-artist Music Video counts so every Band card shows both Releases and Videos!
-	let videoCountByArtist = $derived.by(() => {
+	// Per-artist Story Cinema counts so every Band card displays both Albums and Story Cinema!
+	let cinemaCountByArtist = $derived.by(() => {
 		/** @type {Record<string, number>} */
 		const counts = {};
-		for (const v of allMusicVideos) {
+		for (const v of allStoryCinema) {
 			counts[v.artistSlug] = (counts[v.artistSlug] || 0) + 1;
 		}
 		return counts;
 	});
 
-	// Instant inline search across Songs, Music Videos, Albums, and Lyrics (shown only while typing)
+	// Instant inline search across Songs, Story Cinema, Albums, and Lyrics (shown only while typing)
 	let quickSearchResults = $derived.by(() => {
 		const q = homeQuery.trim().toLowerCase();
 		if (!q) return [];
-		/** @type {Array<{ album: any, track: any, hasVideo: boolean, score: number }>} */
+		/** @type {Array<{ album: any, track: any, hasCinema: boolean, score: number }>} */
 		const hits = [];
 		for (const alb of currentCatalog) {
 			for (const tr of alb.tracks || []) {
@@ -264,14 +277,14 @@
 				const albumHit = (alb.title || '').toLowerCase().includes(q);
 				const lyricHit = Boolean(tr.lyrics && tr.lyrics.toLowerCase().includes(q));
 				if (titleHit || artistHit || albumHit || lyricHit) {
-					const hasVideo = Array.isArray(tr.stageMedia) && tr.stageMedia.length > 0;
+					const hasCinema = Array.isArray(tr.stageMedia) && tr.stageMedia.length > 0;
 					let score = 0;
 					if (titleHit) score += 10;
-					if (hasVideo) score += 4;
+					if (hasCinema) score += 4;
 					if (tr.vttUrl) score += 3;
 					if (tr.isPlayable) score += 2;
 					if (lyricHit) score += 1;
-					hits.push({ album: alb, track: tr, hasVideo, score });
+					hits.push({ album: alb, track: tr, hasCinema, score });
 				}
 			}
 		}
@@ -279,7 +292,7 @@
 	});
 
 	/**
-	 * Launches the active Hero Spotlight straight into Full-Screen Music Video playback.
+	 * Launches the active Hero Spotlight straight into Full-Screen Story Cinema playback.
 	 */
 	function launchActiveHero() {
 		const spot = activeHero;
@@ -295,24 +308,25 @@
 	}
 
 	/**
-	 * Launches a card from the Featured Music Videos shelf inside the full Music Videos queue.
+	 * Launches a card from the Featured Story Cinema shelf inside the full Story Cinema queue
+	 * so playback flows seamlessly into the next Story Cinema song when finished.
 	 *
 	 * @param {import('#lib/data/musicData.js').MusicVideoEntry} video
 	 * @param {string} [editionId='']
 	 */
-	function watchShelfMusicVideo(video, editionId = '') {
-		const queue = allMusicVideos.map((v) =>
+	function watchShelfStoryCinema(video, editionId = '') {
+		const queue = allStoryCinema.map((v) =>
 			v.key === video.key ? buildMusicVideoQueueItem(v, editionId) : buildMusicVideoQueueItem(v)
 		);
 		const idx = Math.max(
 			0,
-			allMusicVideos.findIndex((v) => v.key === video.key)
+			allStoryCinema.findIndex((v) => v.key === video.key)
 		);
 		player.launchStoryCinemaQueue(queue, idx, 0, true);
 	}
 
 	/**
-	 * Plays an album from Track 1 (preserving continuous playback if the same recording is active).
+	 * Plays an album from Track 1 (preserving seamless continuity if the same recording ISRC is active).
 	 *
 	 * @param {import('#lib/data/musicData.js').Album} album
 	 */
@@ -331,7 +345,7 @@
 	}
 
 	/**
-	 * Plays a search-result song (opening the full-screen stage if `openStage` is true).
+	 * Plays a search-result song (opening the full-screen Story Cinema stage if `openStage` is true).
 	 *
 	 * @param {any} album
 	 * @param {any} track
@@ -352,7 +366,7 @@
 	}
 
 	/**
-	 * Resumes the listener's previous audio session in one click.
+	 * Resumes the listener's saved audio session in one click.
 	 */
 	function handleResumeSession() {
 		player.resumeLastSession();
@@ -360,7 +374,8 @@
 	}
 
 	/**
-	 * Hands off companion links natively when running inside `ListeningRoom.exe` on Windows.
+	 * Hands off companion Book Reader and Backstage links natively via WebView2 IPC
+	 * when running inside `ListeningRoom.exe` on Windows, or follows normal links in web browsers.
 	 *
 	 * @param {MouseEvent} event
 	 * @param {'books' | 'backstage'} property
@@ -378,6 +393,7 @@
 		}
 	}
 
+	// Browser mount lifecycle: check for a resumable session and refresh catalog from CDN
 	onMount(() => {
 		savedSession = player.checkSavedSession();
 
@@ -394,11 +410,15 @@
 	});
 </script>
 
+<!--
+	Route-specific SEO, Canonical URL, OpenGraph (`<= 60` char `og:title`, `<= 155` char
+	`og:description`), and Twitter Card metadata for `https://music.raggiesoft.com/`.
+-->
 <svelte:head>
-	<title>The Listening Room | Music, Music Videos &amp; Sing-Along Lyrics</title>
+	<title>The Listening Room | Music, Story Cinema &amp; Sing-Along Lyrics</title>
 	<meta
 		name="description"
-		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch official Music Videos, and sing along with synchronized lyrics in The Listening Room."
+		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch Story Cinema visual films, and sing along with synchronized lyrics in The Listening Room."
 	/>
 	<link rel="canonical" href="https://music.raggiesoft.com/" />
 
@@ -406,10 +426,10 @@
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
 	<meta property="og:url" content="https://music.raggiesoft.com/" />
-	<meta property="og:title" content="The Listening Room — Music &amp; Official Music Videos" />
+	<meta property="og:title" content="The Listening Room — Music &amp; Story Cinema" />
 	<meta
 		property="og:description"
-		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch official Music Videos, and sing along with synchronized lyrics in The Listening Room."
+		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch Story Cinema visual films, and sing along with synchronized lyrics in The Listening Room."
 	/>
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
@@ -418,21 +438,21 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="The Listening Room — Music &amp; Official Music Videos Hub by Engine Room Records"
+		content="The Listening Room — Music &amp; Story Cinema Hub by Engine Room Records"
 	/>
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:site" content="@RaggieSoft" />
-	<meta name="twitter:title" content="The Listening Room — Music &amp; Official Music Videos" />
+	<meta name="twitter:title" content="The Listening Room — Music &amp; Story Cinema" />
 	<meta
 		name="twitter:description"
-		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch official Music Videos, and sing along with synchronized lyrics in The Listening Room."
+		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch Story Cinema visual films, and sing along with synchronized lyrics in The Listening Room."
 	/>
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta
 		name="twitter:image:alt"
-		content="The Listening Room — Music &amp; Official Music Videos Hub by Engine Room Records"
+		content="The Listening Room — Music &amp; Story Cinema Hub by Engine Room Records"
 	/>
 </svelte:head>
 
@@ -450,7 +470,7 @@
 					The Listening Room
 				</h1>
 				<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-					Stream full albums, watch official music videos, and sing along across {currentCatalog.length}
+					Stream full albums, watch Story Cinema visual films, and sing along across {currentCatalog.length}
 					Engine Room Records releases.
 				</p>
 			</div>
@@ -493,10 +513,10 @@
 			{/if}
 		</div>
 
-		<!-- Sleek Unified Search Bar -->
+		<!-- Sleek Unified Search Bar Across Songs, Story Cinema, Albums & Lyrics -->
 		<div>
 			<label for="home-search-input" class="sr-only">
-				Search songs, music videos, bands, albums, or lyrics
+				Search songs, Story Cinema, bands, albums, or lyrics
 			</label>
 			<div class="relative">
 				<div
@@ -515,7 +535,7 @@
 					id="home-search-input"
 					type="search"
 					bind:value={homeQuery}
-					placeholder="Search any song, music video, band, or lyric..."
+					placeholder="Search any song, Story Cinema film, band, or lyric..."
 					class="w-full rounded-2xl border border-slate-800 bg-slate-900/80 py-3 pr-16 pl-11 text-sm text-white placeholder-slate-400 transition-colors focus:border-blue-500 focus:bg-slate-950 focus:ring-1 focus:ring-blue-500 focus:outline-none"
 				/>
 				{#if homeQuery}
@@ -566,13 +586,13 @@
 
 								<div class="flex shrink-0 items-center gap-1.5">
 									{#if hit.track.isPlayable}
-										{#if hit.hasVideo}
+										{#if hit.hasCinema}
 											<button
 												type="button"
 												onclick={() => playSearchHit(hit.album, hit.track, true)}
 												class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-rose-500"
 											>
-												▶ Video
+												▶ Story Cinema
 											</button>
 										{/if}
 										<button
@@ -594,8 +614,8 @@
 							All Albums
 						</a>
 						or
-						<a href={resolve('/videos')} class="font-semibold text-rose-300 underline">
-							Music Videos
+						<a href={resolve('/story-cinema')} class="font-semibold text-rose-300 underline">
+							Story Cinema
 						</a>.
 					</p>
 				{/if}
@@ -604,7 +624,7 @@
 	</section>
 
 	<!-- =================================================================== -->
-	<!-- 2. FEATURED MUSIC VIDEO SPOTLIGHT (CLEAN 2-BUTTON HERO)             -->
+	<!-- 2. FEATURED STORY CINEMA SPOTLIGHT (CLEAN 2-BUTTON HERO)            -->
 	<!-- =================================================================== -->
 	{#if activeHero}
 		<section
@@ -634,7 +654,7 @@
 							type="button"
 							onclick={launchActiveHero}
 							class="absolute inset-0 flex items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-400 focus-visible:ring-inset"
-							aria-label="Watch {activeHero.title} by {activeHero.artist}"
+							aria-label="Watch {activeHero.title} Story Cinema by {activeHero.artist}"
 						>
 							<span
 								class="flex h-14 w-14 items-center justify-center rounded-full bg-rose-600/95 text-white shadow-2xl shadow-rose-600/50 transition-transform group-hover:scale-110"
@@ -657,7 +677,7 @@
 					<div
 						class="flex flex-wrap items-center gap-1.5"
 						role="tablist"
-						aria-label="Featured Music Video Spotlights"
+						aria-label="Featured Story Cinema Spotlights"
 					>
 						{#each heroSpotlights as spot, idx (spot.id)}
 							<button
@@ -703,7 +723,7 @@
 						</p>
 					</div>
 
-					<!-- Strictly 2 Clear Buttons: Watch Now + Browse Music Videos -->
+					<!-- Strictly 2 Clear Buttons: Watch Story Cinema + All Story Cinema -->
 					<div class="flex flex-wrap items-center gap-3 pt-1">
 						<button
 							type="button"
@@ -713,14 +733,14 @@
 							<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
 								<path d="M8 5v14l11-7z" />
 							</svg>
-							<span>Watch Music Video</span>
+							<span>Watch Story Cinema</span>
 						</button>
 
 						<a
-							href={resolve('/videos')}
+							href={resolve('/story-cinema')}
 							class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-sm font-bold text-slate-100 transition-colors hover:border-rose-400/60 hover:bg-slate-800 hover:text-white"
 						>
-							<span>All Music Videos ({allMusicVideos.length}) &rarr;</span>
+							<span>All Story Cinema ({allStoryCinema.length}) &rarr;</span>
 						</a>
 					</div>
 				</div>
@@ -729,40 +749,40 @@
 	{/if}
 
 	<!-- =================================================================== -->
-	<!-- 3. OFFICIAL MUSIC VIDEOS SHELF (6 CLEAN WIDESCREEN CARDS)           -->
+	<!-- 3. STORY CINEMA SHELF (6 CLEAN WIDESCREEN CARDS)                    -->
 	<!-- =================================================================== -->
-	{#if featuredMusicVideos.length > 0}
-		<section aria-labelledby="home-music-videos-heading" class="space-y-4">
+	{#if featuredStoryCinema.length > 0}
+		<section aria-labelledby="home-story-cinema-heading" class="space-y-4">
 			<div class="flex flex-wrap items-end justify-between gap-2">
 				<div>
 					<h2
-						id="home-music-videos-heading"
+						id="home-story-cinema-heading"
 						class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
 					>
-						Official Music Videos
+						Story Cinema
 					</h2>
 					<p class="mt-0.5 text-xs text-slate-400 sm:text-sm">
-						Watch illustrated music videos with synchronized sing-along lyrics and retro VHS &amp;
-						35mm editions
+						Watch illustrated Story Cinema visual films with synchronized sing-along lyrics and
+						retro VHS &amp; 35mm editions
 					</p>
 				</div>
 				<a
-					href={resolve('/videos')}
+					href={resolve('/story-cinema')}
 					class="text-xs font-bold text-rose-300 transition-colors hover:text-rose-200 sm:text-sm"
 				>
-					See All {allMusicVideos.length} Music Videos &rarr;
+					See All {allStoryCinema.length} Story Cinema &rarr;
 				</a>
 			</div>
 
 			<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-				{#each featuredMusicVideos as { video, edition } (video.key)}
+				{#each featuredStoryCinema as { video, edition } (video.key)}
 					<article
 						class="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/65 shadow-lg transition-all hover:border-rose-500/45 hover:bg-slate-900"
 					>
 						<div class="relative aspect-video w-full overflow-hidden bg-slate-950">
 							<img
 								src={edition.thumbnailUrl}
-								alt="Music video scene from {video.title} by {video.artist}"
+								alt="Story Cinema scene from {video.title} by {video.artist}"
 								width="640"
 								height="360"
 								loading="lazy"
@@ -785,7 +805,7 @@
 									<span
 										class="rounded-md border border-indigo-400/60 bg-indigo-950/90 px-2 py-0.5 text-[10px] font-extrabold text-indigo-200 backdrop-blur-md"
 									>
-										{video.editions.length} Video Cuts
+										{video.editions.length} Editions
 									</span>
 								{:else}
 									<span
@@ -804,9 +824,9 @@
 
 							<button
 								type="button"
-								onclick={() => watchShelfMusicVideo(video, edition.id)}
+								onclick={() => watchShelfStoryCinema(video, edition.id)}
 								class="absolute inset-0 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-inset"
-								aria-label="Watch {video.title} Music Video by {video.artist}"
+								aria-label="Watch {video.title} Story Cinema by {video.artist}"
 							>
 								<span
 									class="flex h-11 w-11 items-center justify-center rounded-full bg-rose-600/95 text-white shadow-xl shadow-rose-600/40 transition-transform group-hover:scale-110"
@@ -975,7 +995,7 @@
 									<span
 										class="block text-[10px] font-extrabold tracking-wider text-amber-300 uppercase"
 									>
-										{pl.isStoryCinemaMovie ? '5-Chapter Video Movie' : `${pl.tracks.length} Songs`}
+										{pl.isStoryCinemaMovie ? '5-Chapter Story Cinema' : `${pl.tracks.length} Songs`}
 									</span>
 									<p class="truncate text-sm font-extrabold text-white hover:text-amber-200">
 										{pl.title}
@@ -1018,13 +1038,13 @@
 				Bands of Engine Room Records
 			</h2>
 			<span class="text-xs text-slate-400">
-				Select any band for albums, music videos, lyrics, and story history
+				Select any band for albums, Story Cinema, lyrics, and story history
 			</span>
 		</div>
 
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 			{#each allArtists as band (band.slug)}
-				{@const vidCount = videoCountByArtist[band.slug] || 0}
+				{@const cinemaCount = cinemaCountByArtist[band.slug] || 0}
 				<a
 					href={resolve('/[artist]', { artist: band.slug })}
 					class="group flex items-center justify-between rounded-2xl border border-slate-800/90 bg-slate-900/60 p-3.5 transition-all hover:border-blue-500/50 hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -1052,8 +1072,8 @@
 								{band.name}
 							</h3>
 							<p class="truncate text-xs text-slate-400">
-								{band.albumCount} {band.albumCount === 1 ? 'Album' : 'Albums'}{#if vidCount > 0}
-									<span class="text-rose-300"> &bull; {vidCount} Videos</span>
+								{band.albumCount} {band.albumCount === 1 ? 'Album' : 'Albums'}{#if cinemaCount > 0}
+									<span class="text-rose-300"> &bull; {cinemaCount} Story Cinema</span>
 								{:else}
 									<span> &bull; {band.trackCount} Songs</span>
 								{/if}
@@ -1089,11 +1109,15 @@
 			class="group flex items-center justify-between gap-3.5 rounded-2xl border border-slate-800 bg-slate-900/65 p-4 transition-colors hover:border-red-500/45 hover:bg-slate-900"
 		>
 			<div class="min-w-0">
-				<span class="flex items-center gap-1.5 text-[10px] font-extrabold tracking-wider text-red-400 uppercase">
+				<span
+					class="flex items-center gap-1.5 text-[10px] font-extrabold tracking-wider text-red-400 uppercase"
+				>
 					<span class="h-2 w-2 rounded-full bg-red-500" aria-hidden="true"></span>
 					<span>Non-Stop Broadcast</span>
 				</span>
-				<span class="mt-0.5 block truncate text-sm font-extrabold text-white group-hover:text-red-200">
+				<span
+					class="mt-0.5 block truncate text-sm font-extrabold text-white group-hover:text-red-200"
+				>
 					The Listening Room Radio
 				</span>
 				<span class="block truncate text-xs text-slate-400">

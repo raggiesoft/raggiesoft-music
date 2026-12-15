@@ -667,12 +667,12 @@
 							"primary": true
 						},
 						{
-							"id": "nav-videos",
+							"id": "nav-story-cinema",
 							"menu": "Music",
-							"label": "Music Videos",
-							"shortLabel": "Videos",
+							"label": "Story Cinema",
+							"shortLabel": "Story Cinema",
 							"icon": "scorm-slide",
-							"href": "/videos",
+							"href": "/story-cinema",
 							"ribbonTab": "Music",
 							"ribbonGroup": "Browse",
 							"classicToolbar": true,
@@ -1046,7 +1046,7 @@
 						href={resolve('/discography')}
 						class="rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 {currentPath !==
 							'/' &&
-						!currentPath.startsWith('/videos') &&
+						!currentPath.startsWith('/story-cinema') &&
 						!currentPath.startsWith('/playlists') &&
 						!currentPath.startsWith('/settings') &&
 						!currentPath.startsWith('/radio') &&
@@ -1060,14 +1060,14 @@
 					</a>
 
 					<a
-						href={resolve('/videos')}
+						href={resolve('/story-cinema')}
 						class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 {currentPath.startsWith(
-							'/videos'
+							'/story-cinema'
 						)
 							? 'bg-rose-600 text-white shadow-sm'
 							: 'text-slate-300 hover:bg-slate-800 hover:text-white'}"
 					>
-						<span>Music Videos</span>
+						<span>Story Cinema</span>
 					</a>
 
 					<a
@@ -1252,15 +1252,15 @@
 					💿 Discography
 				</a>
 				<a
-					href={resolve('/videos')}
+					href={resolve('/story-cinema')}
 					onclick={() => (mobileMenuOpen = false)}
 					class="flex items-center gap-2 rounded-lg border px-3 py-2.5 {currentPath.startsWith(
-						'/videos'
+						'/story-cinema'
 					)
 						? 'border-rose-500 bg-rose-600/20 text-rose-200'
 						: 'border-slate-800 bg-slate-900/90 text-slate-200'}"
 				>
-					🎬 Music Videos
+					🎬 Story Cinema
 				</a>
 				<a
 					href={resolve('/playlists')}
