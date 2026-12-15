@@ -527,6 +527,9 @@
 <div
 	class="flex min-h-screen max-w-full flex-col overflow-x-clip bg-slate-950 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] text-slate-100 selection:bg-blue-600 selection:text-white"
 >
+	<!-- Accessible Keyboard Skip Link (WCAG 2.1 AA 2.4.1 / Section 508): First Tab stop jumps past navbars straight to #main-content -->
+	<a href="#main-content" class="rs-skip-link er-skip-link">Skip to main content</a>
+
 	<!-- Omnidirectional RaggieSoft Ecosystem Network Bar (Hidden on mobile < 768px via raggiesoft-network.css?v=20261121e) -->
 	<nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network">
 		<div class="rs-network-bar-inner">
@@ -1338,8 +1341,12 @@
 		</div>
 	</header>
 
-	<!-- Main Page Slot (Routes render here) -->
-	<main class="mx-auto w-full max-w-7xl flex-grow overflow-x-clip px-4 py-8 sm:px-6 lg:px-8">
+	<!-- Main Page Slot (Routes render here; id="main-content" and tabindex="-1" serve as the keyboard Skip Link target) -->
+	<main
+		id="main-content"
+		tabindex="-1"
+		class="mx-auto w-full max-w-7xl flex-grow overflow-x-clip px-4 py-8 outline-none sm:px-6 lg:px-8"
+	>
 		<!-- Global Dual Timelines & DSP Verification Disclaimer (Displayed at the top of EVERY page) -->
 		<aside
 			class="mb-6 rounded-2xl border border-amber-500/40 bg-amber-950/35 px-4 py-3 text-xs leading-relaxed text-amber-100 shadow-md sm:px-5 sm:py-3.5"
