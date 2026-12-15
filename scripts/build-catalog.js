@@ -340,6 +340,11 @@ function writeXmlSitemaps(catalog) {
 			includeCatalogMod: true
 		},
 		{
+			loc: `${SITE_ORIGIN}/artists`,
+			files: [path.join(projectRoot, 'src/routes/artists/+page.svelte')],
+			includeCatalogMod: true
+		},
+		{
 			loc: `${SITE_ORIGIN}/discography`,
 			files: [path.join(projectRoot, 'src/routes/discography/+page.svelte')],
 			includeCatalogMod: true

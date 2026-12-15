@@ -301,6 +301,9 @@
   }
 
   function isEnglishOnlyHost() {
+    /* Option 2 Network Language Policy: all `<rs-ui-shell>` consumer and studio properties
+     * operate strictly in `en-US` (only `valdaura.` and `pieralta.` offer an opt-in in-universe
+     * `Valdauràn` toggle inside their own worldbuilding headers). */
     return true;
   }
 
@@ -1061,6 +1064,7 @@
     'globe': '<circle cx="9" cy="9" r="6.6"/><ellipse cx="9" cy="9" rx="3" ry="6.6"/><path d="M2.6 9h12.8"/>',
     'rocket': '<polygon points="9,2.4 14.8,14.2 9,11.4 3.2,14.2"/>',
     'cd-disc': '<circle cx="9" cy="9" r="6.6"/><circle cx="9" cy="9" r="2"/>',
+    'artists-group': '<circle cx="6.6" cy="6.2" r="2.5"/><path d="M2.4 14.6c0-2.4 1.9-4.2 4.2-4.2s4.2 1.8 4.2 4.2"/><circle cx="12.4" cy="6.8" r="2"/><path d="M11.3 10.9c2 0 3.7 1.4 3.7 3.7"/>',
     'signpost': '<path d="M9 2.2v13.6"/><polygon points="4.6,3.8 13,3.8 14.8,5.5 13,7.2 4.6,7.2"/><polygon points="13.4,8.6 5,8.6 3.2,10.3 5,12 13.4,12"/>',
     'font-aa': '<path d="M3.2 14.2L6.8 4.2l3.6 10M4.5 11h4.6M12.2 8.2v6M12.2 11.2a2.2 2.2 0 1 1 2.8 2.2"/>',
     'moon-theme': '<path d="M13.6 11.6A5.8 5.8 0 0 1 6.4 4.4a5.8 5.8 0 1 0 7.2 7.2z"/>',
@@ -1454,6 +1458,27 @@
         this.render();
       }
 
+      /**
+       * Marks a single navigation command (`cmd.id === activeId`) as the active
+       * current-page route (`cmd.active = true`, `aria-current="page"`) and re-renders
+       * the toolbar/menu chrome cleanly without reloading the page or audio stream.
+       */
+      setActiveCommand(activeId) {
+        var targetId = String(activeId || '');
+        var cmds = this._config.commands || [];
+        var changed = false;
+        for (var i = 0; i < cmds.length; i++) {
+          var nextActive = Boolean(targetId && cmds[i].id === targetId);
+          if (Boolean(cmds[i].active) !== nextActive) {
+            cmds[i].active = nextActive;
+            changed = true;
+          }
+        }
+        if (changed) {
+          this.render();
+        }
+      }
+
       getActiveMode() {
         return resolveEffectiveMode(
           this._prefs,
@@ -1681,7 +1706,15 @@
         if (typeof this._config.onCommand === 'function') {
           this._config.onCommand(cmd);
         }
-        this.dispatchEvent(new CustomEvent('rs-shell-command', { bubbles: true, detail: cmd }));
+        var cmdEvent = new CustomEvent('rs-shell-command', {
+          bubbles: true,
+          cancelable: true,
+          detail: cmd
+        });
+        this.dispatchEvent(cmdEvent);
+        if (cmdEvent.defaultPrevented) {
+          return;
+        }
 
         /* Forward `F1` help requests to Windows `WebView2` native viewer if hosted in desktop app */
         if (cmd.nativeHelpTopic &&
@@ -1725,12 +1758,14 @@
         var o = opts || {};
         var copy = this._copy();
         var isLarge = Boolean(o.largeRibbon);
-        var showLabel = Boolean(o.showLabel || isLarge || cmd.primary);
+        var isActive = Boolean(cmd.active);
+        var isHighlighted = Boolean(cmd.primary || isActive);
+        var showLabel = Boolean(o.showLabel || isLarge || isHighlighted);
         var lbl = this._cmdText(cmd, 'shortLabel') || this._cmdText(cmd, 'label') || '';
         var fullLbl = this._cmdText(cmd, 'label') || lbl;
         var iconSz = isLarge ? 22 : 16;
         var classes = ['rs-shell-btn'];
-        if (cmd.primary) classes.push('rs-shell-btn--primary');
+        if (isHighlighted) classes.push('rs-shell-btn--primary');
         if (isLarge) classes.push('rs-shell-btn--ribbon-large');
         var hasSplit = Array.isArray(cmd.splitIds) && cmd.splitIds.length > 0;
         if (hasSplit) classes.push('rs-shell-btn--has-split');
@@ -1743,6 +1778,7 @@
         var html = '<span class="rs-shell-btn-group">';
         html += '<button type="button" class="' + classes.join(' ') + '" data-rs-cmd="' + escapeHtml(cmd.id) + '"';
         html += ' title="' + escapeHtml(tip) + '" aria-label="' + escapeHtml(tip) + '"';
+        if (isActive) html += ' aria-current="page"';
         if (cmd.checked) html += ' aria-pressed="true"';
         if (cmd.disabled) html += ' disabled';
         html += '>';
@@ -1752,7 +1788,7 @@
 
         if (hasSplit) {
           var splitOpen = this._openSplitId === cmd.id;
-          var arrCls = 'rs-shell-split-arrow' + (cmd.primary ? ' rs-shell-split-arrow--primary' : '');
+          var arrCls = 'rs-shell-split-arrow' + (isHighlighted ? ' rs-shell-split-arrow--primary' : '');
           html += '<button type="button" class="' + arrCls + '" data-rs-split="' + escapeHtml(cmd.id) + '"';
           html += ' aria-label="' + escapeHtml((copy.moreOptionsPrefix || 'More options for ') + lbl) + '" aria-expanded="' + (splitOpen ? 'true' : 'false') + '">&#9662;</button>';
           html += '<div class="rs-shell-menu-popup" role="menu"' + (splitOpen ? '' : ' hidden') + '>';
@@ -1794,9 +1830,9 @@
           for (var i = 0; i < grp.items.length; i++) {
             var item = grp.items[i];
             if (item.separatorBefore && i > 0) html += '<div class="rs-shell-menu-sep" role="separator"></div>';
-            html += '<button type="button" class="rs-shell-menu-item" role="menuitem" data-rs-cmd="' + escapeHtml(item.id) + '"' + (item.disabled ? ' disabled' : '') + '>';
+            html += '<button type="button" class="rs-shell-menu-item" role="menuitem" data-rs-cmd="' + escapeHtml(item.id) + '"' + (item.active ? ' aria-current="page"' : '') + (item.disabled ? ' disabled' : '') + '>';
             html += '<span class="rs-shell-menu-item-left">' +
-              (item.checked ? '<span aria-hidden="true">&#10003;</span>' : (item.icon ? renderIconSvg(item.icon, 15) : '')) +
+              ((item.checked || item.active) ? '<span aria-hidden="true">&#10003;</span>' : (item.icon ? renderIconSvg(item.icon, 15) : '')) +
               '<span>' + escapeHtml(this._cmdText(item, 'label')) + '</span></span>';
             if (item.shortcut) html += '<span class="rs-shell-menu-shortcut">' + escapeHtml(item.shortcut) + '</span>';
             html += '</button>';

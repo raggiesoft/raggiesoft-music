@@ -759,6 +759,17 @@
 	);
 	let isCinemaFocusMode = $derived(hasStoryCinema && visualMode === 'theater');
 
+	// Dynamic vertical height reserve (in `rem`) for non-fullscreen Desktop (`lg:`) Stage View
+	// so the 16:9 / 4:3 Story Cinema frame + optional Slideshow/Chapter/Page strips + Story Beat
+	// card ALWAYS fit cleanly between the visible top header bar and bottom transport deck!
+	let desktopCinemaReserveRem = $derived(
+		13.5 +
+			5.25 +
+			(showStageVersionPicker ? 2.65 : 0) +
+			(isMultiChapterCinema ? 2.55 : 0) +
+			(stageMediaCues.length > 1 ? 2.55 : 0)
+	);
+
 	const FALLBACK_STAGE_MOTION_CYCLE = [
 		'push-in',
 		'pan-right',
@@ -1812,14 +1823,17 @@
 				    widescreen theater grid with zero outer scrollbar!
 			-->
 			<div
-				class="er-stage-safe-canvas-top mx-auto flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-hidden px-3 pt-2 pb-2 lg:grid lg:grid-cols-12 lg:gap-5 lg:px-7 lg:pt-16 lg:pb-36 {isCompactLandscape
-					? 'grid grid-cols-12 gap-3'
+				class="er-stage-safe-canvas-top mx-auto flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-hidden pb-2 lg:grid lg:grid-cols-12 lg:gap-5 lg:pb-34 {isCompactLandscape
+					? 'grid grid-cols-12 gap-3 pb-24'
 					: ''} {isCinemaFocusMode ? 'max-w-[94rem]' : 'max-w-7xl'}"
 			>
-				<!-- Visual Column: Pinned Top on Portrait Phone, Left Column on Landscape/Desktop -->
+				<!-- Visual Column: Pinned Top on Portrait Phone, Left Column on Landscape/Desktop.
+				     Uses `min-h-0` + inner `my-auto` instead of `justify-center` so vertical centering
+				     clamps `margin-top >= 0` on compact laptop screens and NEVER pushes the top of
+				     Story Cinema upward behind the Stage header bar! -->
 				<div
-					class="flex shrink-0 flex-col items-center justify-center gap-2 {isCompactLandscape
-						? 'col-span-7 min-h-0'
+					class="flex min-h-0 shrink-0 flex-col items-center justify-start gap-2 lg:overflow-y-auto {isCompactLandscape
+						? 'col-span-7'
 						: ''} {isCinemaFocusMode
 						? 'lg:col-span-8'
 						: isShowingCinemaFrame
@@ -1827,7 +1841,7 @@
 							: 'lg:col-span-5'}"
 				>
 					{#if isShowingCinemaFrame && activeSlide}
-						<div class="flex w-full flex-col items-center gap-1.5 lg:gap-2">
+						<div class="my-auto flex w-full flex-col items-center gap-1.5 lg:gap-2">
 							<!-- 16:9 Story Cinema Frame (Dark Cinema Scope keeps photo badges crisp in Light & Dark modes) -->
 							<!-- svelte-ignore a11y_click_events_have_key_events -->
 							<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -1835,19 +1849,15 @@
 								data-cinema-tap-toggle="true"
 								onclick={handleCinemaFrameSurfaceClick}
 								class="er-cinema-dark-scope relative mx-auto w-full overflow-hidden rounded-2xl border border-slate-700/90 bg-slate-950 shadow-2xl {isFourByThreeStage
-									? 'aspect-[4/3]'
-									: 'aspect-video'} {isCompactLandscape
-									? 'max-h-[72dvh]'
-									: isCinemaFocusMode
-										? isFourByThreeStage
-											? 'lg:max-h-[58dvh]'
-											: 'max-w-5xl lg:max-h-[54dvh]'
-										: ''}"
-								style={isFourByThreeStage
-									? isCompactLandscape
-										? 'max-width: min(100%, calc(72dvh * 4 / 3));'
-										: 'max-width: min(100%, calc(58dvh * 4 / 3));'
-									: undefined}
+									? 'er-stage-nonfs-frame-4x3 aspect-[4/3]'
+									: 'er-stage-nonfs-frame-16x9 aspect-video'} {isCompactLandscape
+									? 'max-h-[60dvh]'
+									: ''}"
+								style={isCompactLandscape
+									? isFourByThreeStage
+										? 'max-width: min(100%, calc(60dvh * 4 / 3));'
+										: 'max-width: min(100%, calc(60dvh * 16 / 9));'
+									: `--er-desktop-frame-max-h: calc(100dvh - ${desktopCinemaReserveRem}rem);`}
 							>
 								{#each stageMediaCues as slide, sIdx (sIdx)}
 									{@const isSlideVisible = sIdx === activeSlideIdx}
@@ -3272,5 +3282,18 @@
 
 	.er-stage-motion-paused {
 		animation-play-state: paused;
+	}
+
+	/* Proportional non-fullscreen Desktop (`lg:`) Story Cinema frame sizing so both
+	 * height AND width scale in exact 16:9 or 4:3 lockstep below the visible header bar. */
+	@media (min-width: 1024px) {
+		.er-stage-nonfs-frame-16x9 {
+			max-height: max(13.5rem, var(--er-desktop-frame-max-h, 52dvh));
+			max-width: min(64rem, 100%, calc(max(13.5rem, var(--er-desktop-frame-max-h, 52dvh)) * 16 / 9));
+		}
+		.er-stage-nonfs-frame-4x3 {
+			max-height: max(13.5rem, var(--er-desktop-frame-max-h, 56dvh));
+			max-width: min(100%, calc(max(13.5rem, var(--er-desktop-frame-max-h, 56dvh)) * 4 / 3));
+		}
 	}
 </style>

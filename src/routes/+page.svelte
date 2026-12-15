@@ -526,8 +526,8 @@
 				</p>
 			</div>
 
-			{#if savedSession?.track?.audioUrl}
-				<!-- Compact Inline Continue-Listening Pill (Shown only when a saved session exists) -->
+			{#if !player.currentTrack.audioUrl && savedSession?.track?.audioUrl}
+				<!-- Compact Inline Continue-Listening Pill (Shown only when idle and a saved session exists) -->
 				<div
 					class="flex items-center justify-between gap-3 rounded-2xl border border-blue-500/30 bg-slate-900/85 px-3.5 py-2.5 shadow-lg lg:max-w-md"
 				>
@@ -1091,9 +1091,12 @@
 			>
 				Bands of Engine Room Records
 			</h2>
-			<span class="text-xs text-slate-400">
-				Select any band for albums, Story Cinema, lyrics, and story history
-			</span>
+			<a
+				href={resolve('/artists')}
+				class="text-xs font-bold text-blue-400 transition-colors hover:text-blue-300"
+			>
+				Browse All {allArtists.length} Artists &rarr;
+			</a>
 		</div>
 
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

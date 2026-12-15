@@ -830,7 +830,7 @@ export function buildArtistJsonLdScript(artist, artistAlbums) {
 
 	const breadcrumb = createBreadcrumbNode(pageUrl, [
 		{ name: 'Home', url: `${SITE_ORIGIN}/` },
-		{ name: 'Discography', url: `${SITE_ORIGIN}/discography` },
+		{ name: 'Artists', url: `${SITE_ORIGIN}/artists` },
 		{ name: artist.name, url: pageUrl }
 	]);
 

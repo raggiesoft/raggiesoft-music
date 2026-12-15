@@ -94,8 +94,68 @@
 
 	// SVELTE 5 RUNE — `$derived(...)`:
 	// Automatically recomputes `currentPath` whenever the user navigates to a new URL,
-	// letting our `<nav>` links highlight whichever section is currently active.
+	// letting our `<nav>` links and `<rs-ui-shell>` highlight whichever section is active.
 	let currentPath = $derived(page.url?.pathname || '/');
+
+	const EDITORIAL_ROOT_PREFIXES = [
+		'/artists',
+		'/discography',
+		'/story-cinema',
+		'/playlists',
+		'/radio',
+		'/settings',
+		'/behind-the-scenes',
+		'/privacy',
+		'/terms',
+		'/studio',
+		'/404'
+	];
+
+	// Computes which top-level navigation command (`Home • Artists • Albums • Story Cinema • ...`)
+	// should highlight for the active route across both `<rs-ui-shell>` and mobile menus.
+	let activeShellNavId = $derived.by(() => {
+		const path = currentPath.replace(/\/+$/, '') || '/';
+		if (path === '/') return 'nav-home';
+		if (path.startsWith('/story-cinema')) return 'nav-story-cinema';
+		if (path.startsWith('/playlists')) return 'nav-playlists';
+		if (path.startsWith('/radio')) return 'nav-radio';
+		if (path.startsWith('/settings')) return 'nav-settings';
+		if (path.startsWith('/behind-the-scenes')) return 'nav-bts';
+		if (path.startsWith('/privacy')) return 'nav-privacy';
+		if (path.startsWith('/terms')) return 'nav-terms';
+		if (path.startsWith('/discography')) return 'nav-discography';
+		if (path === '/artists') return 'nav-artists';
+
+		const isEditorial = EDITORIAL_ROOT_PREFIXES.some(
+			(prefix) => path === prefix || path.startsWith(`${prefix}/`)
+		);
+		if (!isEditorial) {
+			const segments = path.split('/').filter(Boolean);
+			if (segments.length === 1) return 'nav-artists';
+			if (segments.length >= 2) return 'nav-discography';
+		}
+		return '';
+	});
+
+	// Keep `<rs-ui-shell>`'s highlighted toolbar/menu button (`aria-current="page"`)
+	// synchronized with SvelteKit's live `activeShellNavId` across every SPA transition.
+	$effect(() => {
+		if (typeof document === 'undefined') return;
+		const navId = activeShellNavId;
+		const syncActiveNav = () => {
+			const shellEl = /** @type {any} */ (document.getElementById('rs-music-ui-shell'));
+			if (shellEl && typeof shellEl.setActiveCommand === 'function') {
+				shellEl.setActiveCommand(navId);
+			}
+		};
+		syncActiveNav();
+		if (typeof customElements !== 'undefined' && !customElements.get('rs-ui-shell')) {
+			customElements
+				.whenDefined('rs-ui-shell')
+				.then(syncActiveNav)
+				.catch(() => {});
+		}
+	});
 
 	// Context-aware metadata for the Global Dual Timelines & DSP Verification Disclaimer:
 	// Child routes (`/[artist]`, `/[artist]/[album]`, `/[artist]/[album]/[track]`)
@@ -225,10 +285,13 @@
 		const shellEl = document.getElementById('rs-music-ui-shell');
 		const handleShellCommand = (/** @type {Event} */ evt) => {
 			const detail = /** @type {CustomEvent} */ (evt).detail || {};
-			const cmdId = detail.id || '';
-			const cmd = detail.command || {};
+			// `<rs-ui-shell>` dispatches the command object directly as `evt.detail`
+			const cmd = detail.command || detail;
+			const cmdId = detail.id || cmd.id || '';
 
 			// Handle client-side internal route links smoothly via SvelteKit `goto()`
+			// and call `evt.preventDefault()` so `<rs-ui-shell>` NEVER runs `window.location.href`
+			// (which would trigger a full-page reload and clear active song playback!).
 			if (cmd.href && !cmd.external && String(cmd.href).startsWith('/')) {
 				evt.preventDefault();
 				goto(resolve(/** @type {any} */ (cmd.href)));
@@ -296,9 +359,26 @@
 			}
 		};
 
+		const handleShellInternalAnchorClick = (/** @type {MouseEvent} */ evt) => {
+			if (evt.defaultPrevented || evt.button !== 0 || evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) {
+				return;
+			}
+			const targetEl = evt.target instanceof Element ? evt.target : null;
+			const anchor = /** @type {HTMLAnchorElement | null} */ (
+				targetEl ? targetEl.closest('a.rs-shell-brand-badge[href]') : null
+			);
+			if (!anchor) return;
+			const rawHref = anchor.getAttribute('href') || '';
+			if (rawHref.startsWith('/') && !rawHref.startsWith('//')) {
+				evt.preventDefault();
+				goto(resolve(/** @type {any} */ (rawHref)));
+			}
+		};
+
 		if (shellEl) {
 			shellEl.addEventListener('rs-shell-command', handleShellCommand);
 			shellEl.addEventListener('rs-shell-mode-change', handleShellModeChange);
+			shellEl.addEventListener('click', handleShellInternalAnchorClick);
 		}
 
 		// 1C. Windows `ListeningRoom.exe` Native C++20 `WebView2` Bridge Listener:
@@ -525,6 +605,7 @@
 			if (shellEl) {
 				shellEl.removeEventListener('rs-shell-command', handleShellCommand);
 				shellEl.removeEventListener('rs-shell-mode-change', handleShellModeChange);
+				shellEl.removeEventListener('click', handleShellInternalAnchorClick);
 			}
 			window.removeEventListener('message', handleDesktopBridgeMessage);
 			if (desktopWebView && typeof desktopWebView.removeEventListener === 'function') {
@@ -592,7 +673,7 @@
 						</li>
 						<li>
 							<a href="https://engineroom.raggiesoft.com/artists"
-								><span aria-hidden="true">🎸</span><span>All Artists Directory (7)</span></a
+								><span aria-hidden="true">🎸</span><span>All Artists Directory (8)</span></a
 							>
 						</li>
 						<li>
@@ -676,7 +757,23 @@
 							"ribbonGroup": "Browse",
 							"classicToolbar": true,
 							"classicShowLabel": true,
-							"compactStrip": true
+							"compactStrip": true,
+							"compactShowLabel": true,
+							"active": true
+						},
+						{
+							"id": "nav-artists",
+							"menu": "Music",
+							"label": "Browse Artists & Bands",
+							"shortLabel": "Artists",
+							"icon": "artists-group",
+							"href": "/artists",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactShowLabel": true
 						},
 						{
 							"id": "nav-discography",
@@ -690,7 +787,7 @@
 							"classicToolbar": true,
 							"classicShowLabel": true,
 							"compactStrip": true,
-							"primary": true
+							"compactShowLabel": true
 						},
 						{
 							"id": "nav-story-cinema",
@@ -703,7 +800,8 @@
 							"ribbonGroup": "Browse",
 							"classicToolbar": true,
 							"classicShowLabel": true,
-							"compactStrip": true
+							"compactStrip": true,
+							"compactShowLabel": true
 						},
 						{
 							"id": "nav-playlists",
@@ -716,7 +814,8 @@
 							"ribbonGroup": "Browse",
 							"classicToolbar": true,
 							"classicShowLabel": true,
-							"compactStrip": true
+							"compactStrip": true,
+							"compactShowLabel": true
 						},
 						{
 							"id": "nav-radio",
@@ -729,7 +828,8 @@
 							"ribbonGroup": "Browse",
 							"classicToolbar": true,
 							"classicShowLabel": true,
-							"compactStrip": true
+							"compactStrip": true,
+							"compactShowLabel": true
 						},
 						{
 							"id": "music-offline",
@@ -1069,27 +1169,43 @@
 					{/if}
 
 					<a
-						href={resolve('/discography')}
-						class="rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 {currentPath !==
-							'/' &&
-						!currentPath.startsWith('/story-cinema') &&
-						!currentPath.startsWith('/playlists') &&
-						!currentPath.startsWith('/settings') &&
-						!currentPath.startsWith('/radio') &&
-						!currentPath.startsWith('/behind-the-scenes') &&
-						!currentPath.startsWith('/privacy') &&
-						!currentPath.startsWith('/terms')
+						href={resolve('/')}
+						aria-current={activeShellNavId === 'nav-home' ? 'page' : undefined}
+						class="rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 {activeShellNavId ===
+						'nav-home'
 							? 'bg-blue-600 text-white shadow-sm'
 							: 'text-slate-300 hover:bg-slate-800 hover:text-white'}"
 					>
-						Discography
+						Home
+					</a>
+
+					<a
+						href={resolve('/artists')}
+						aria-current={activeShellNavId === 'nav-artists' ? 'page' : undefined}
+						class="rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 {activeShellNavId ===
+						'nav-artists'
+							? 'bg-blue-600 text-white shadow-sm'
+							: 'text-slate-300 hover:bg-slate-800 hover:text-white'}"
+					>
+						Artists
+					</a>
+
+					<a
+						href={resolve('/discography')}
+						aria-current={activeShellNavId === 'nav-discography' ? 'page' : undefined}
+						class="rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 {activeShellNavId ===
+						'nav-discography'
+							? 'bg-blue-600 text-white shadow-sm'
+							: 'text-slate-300 hover:bg-slate-800 hover:text-white'}"
+					>
+						Albums
 					</a>
 
 					<a
 						href={resolve('/story-cinema')}
-						class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 {currentPath.startsWith(
-							'/story-cinema'
-						)
+						aria-current={activeShellNavId === 'nav-story-cinema' ? 'page' : undefined}
+						class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 {activeShellNavId ===
+						'nav-story-cinema'
 							? 'bg-rose-600 text-white shadow-sm'
 							: 'text-slate-300 hover:bg-slate-800 hover:text-white'}"
 					>
@@ -1260,29 +1376,42 @@
 				<a
 					href={resolve('/')}
 					onclick={() => (mobileMenuOpen = false)}
-					class="flex items-center gap-2 rounded-lg border px-3 py-2.5 {currentPath === '/'
+					aria-current={activeShellNavId === 'nav-home' ? 'page' : undefined}
+					class="flex items-center gap-2 rounded-lg border px-3 py-2.5 {activeShellNavId ===
+					'nav-home'
 						? 'border-blue-500 bg-blue-600/20 text-blue-300'
 						: 'border-slate-800 bg-slate-900/90 text-slate-200'}"
 				>
 					🏠 Home
 				</a>
 				<a
-					href={resolve('/discography')}
+					href={resolve('/artists')}
 					onclick={() => (mobileMenuOpen = false)}
-					class="flex items-center gap-2 rounded-lg border px-3 py-2.5 {currentPath.startsWith(
-						'/discography'
-					)
+					aria-current={activeShellNavId === 'nav-artists' ? 'page' : undefined}
+					class="flex items-center gap-2 rounded-lg border px-3 py-2.5 {activeShellNavId ===
+					'nav-artists'
 						? 'border-blue-500 bg-blue-600/20 text-blue-300'
 						: 'border-slate-800 bg-slate-900/90 text-slate-200'}"
 				>
-					💿 Discography
+					🎸 Artists
+				</a>
+				<a
+					href={resolve('/discography')}
+					onclick={() => (mobileMenuOpen = false)}
+					aria-current={activeShellNavId === 'nav-discography' ? 'page' : undefined}
+					class="flex items-center gap-2 rounded-lg border px-3 py-2.5 {activeShellNavId ===
+					'nav-discography'
+						? 'border-blue-500 bg-blue-600/20 text-blue-300'
+						: 'border-slate-800 bg-slate-900/90 text-slate-200'}"
+				>
+					💿 Albums
 				</a>
 				<a
 					href={resolve('/story-cinema')}
 					onclick={() => (mobileMenuOpen = false)}
-					class="flex items-center gap-2 rounded-lg border px-3 py-2.5 {currentPath.startsWith(
-						'/story-cinema'
-					)
+					aria-current={activeShellNavId === 'nav-story-cinema' ? 'page' : undefined}
+					class="flex items-center gap-2 rounded-lg border px-3 py-2.5 {activeShellNavId ===
+					'nav-story-cinema'
 						? 'border-rose-500 bg-rose-600/20 text-rose-200'
 						: 'border-slate-800 bg-slate-900/90 text-slate-200'}"
 				>

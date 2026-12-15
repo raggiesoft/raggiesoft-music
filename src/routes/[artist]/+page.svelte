@@ -393,10 +393,10 @@
 			</a>
 			<span class="text-slate-600">/</span>
 			<a
-				href={resolve('/discography')}
+				href={resolve('/artists')}
 				class="transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 			>
-				Discography
+				Artists
 			</a>
 			<span class="text-slate-600">/</span>
 			<span class="font-semibold text-slate-200">{artist.name}</span>

@@ -40,19 +40,10 @@ export async function handle({ event, resolve }) {
 	// Extract the URL path (e.g., "/artists/the-stardust-engine"), defaulting to "/"
 	const pathname = event.url.pathname || '/';
 
-	// Case 1: Bare `/artists` or `/artists/` (case-insensitive `/i` regex)
-	// Redirects permanently (HTTP 301) to `/discography`, preserving any `?query=...` string
-	if (/^\/artists\/?$/i.test(pathname)) {
-		const target = `/discography${event.url.search || ''}`;
-		return new Response(null, {
-			status: 301,
-			headers: { Location: target }
-		});
-	}
-
-	// Case 2: Deep legacy `/artists/<anything>` URL (e.g., `/artists/the-stardust-engine/1997-hard-reset`)
-	// Strips the leading `/artists` prefix and any trailing slashes (`trailingSlash = 'never'`),
-	// then returns an HTTP 301 redirect pointing to the clean root-level canonical URL.
+	// Case 1: Deep legacy `/artists/<anything>` URL (e.g., `/artists/the-stardust-engine/1997-hard-reset`)
+	// Note: Bare `/artists` now resolves directly to the canonical Artists & Bands directory
+	// (`src/routes/artists/+page.svelte`), while `/artists/<slug>` strips the legacy prefix
+	// and returns an HTTP 301 redirect pointing to the root-level canonical artist/album URL.
 	if (/^\/artists\/.+/i.test(pathname)) {
 		const cleanPath = pathname.replace(/^\/artists\//i, '/').replace(/\/+$/, '') || '/';
 		const target = `${cleanPath}${event.url.search || ''}`;
