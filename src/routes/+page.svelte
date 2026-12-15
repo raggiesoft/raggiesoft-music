@@ -3,333 +3,380 @@
 	 * @license MIT
 	 * ============================================================================
 	 * FILE: src/routes/+page.svelte
-	 * URL SERVED: https://music.raggiesoft.com/ (Streamlined Home & Story Cinema Hub)
+	 * URL SERVED: https://music.raggiesoft.com/ (The Listening Room Home Hub)
 	 * ============================================================================
 	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS:
 	 * Because this `+page.svelte` sits directly inside `src/routes/`, it serves the
-	 * root Home screen (`/`) of The Listening Room across the web app and the
-	 * Windows desktop app (`ListeningRoom.exe`).
+	 * root landing screen (`/`) of The Listening Room across the web app and the
+	 * desktop application (`ListeningRoom.exe`).
 	 *
-	 * WHY THIS HOME SCREEN IS STREAMLINED & MUSIC-FIRST:
-	 * Instead of stacking ten competing full-width banners before a listener reaches
-	 * the music, this page is organized into five calm, breathable tiers:
-	 *   1. Unified Welcome Header + Inline Song & Sing-Along Search Bar:
-	 *      Time-of-day greeting, `<h1>The Listening Room</h1>`, quick links to
-	 *      `Engine Room Radio`, `All Albums`, and `Filter Menu`, an inline 1-click
-	 *      song/lyric search bar, and a slim 1-row `Jump Back In` bar when a prior
-	 *      listening session exists.
-	 *   2. Story Cinema & Sing-Along Centerpiece — "The Illusion: Syntax Error":
-	 *      Widescreen 16:9 interactive Story Cinema showcase (`fetchpriority="high"`
-	 *      for fast Core Web Vitals Largest Contentful Paint) with clickable scene
-	 *      thumbnails and a 1-click "Launch Story Cinema & Sing Along" trigger.
-	 *   3. Bands of Engine Room Records (Clean 8-Band Roster Grid):
-	 *      Direct SEO links to every band profile (`/[artist]`).
-	 *   4. Curated Story Picks (Balanced 2-Column Row):
-	 *      Side-by-side cards for the Featured Rock Opera (*Static & Silence*) and
-	 *      Featured Story Playlist (*Before the Distance: The Story of John & Erin*).
-	 *   5. Chronological Album Shelf + Calm Bottom Companion & About Section:
-	 *      Horizontal timeline shelf (`1978`–`2017`), followed by compact Companion
-	 *      links (*RaggieSoft Book Reader* & *RaggieSoft Backstage*), expandable
-	 *      Dual-Timeline & Creative Fiction notices, and `<ShareSection />`.
+	 * WHY THIS LANDING PAGE IS ORGANIZED INTO FIVE CALM, BREATHABLE SHELVES:
+	 * Visitors arriving at a music and music-video hub should immediately see what
+	 * to watch or play within three seconds—without wading through walls of tabs,
+	 * dozens of tiny thumbnail strips, or six competing buttons per card:
+	 *   1. Clean Welcome Header, Continue-Listening Pill & Instant Search:
+	 *      A warm time-of-day greeting, `<h1>The Listening Room</h1>`, an inline
+	 *      1-click Resume pill whenever a previous session exists, and one clean
+	 *      search bar across every song, album, lyric, and music video.
+	 *   2. Featured Music Video Hero (3 Curated Spotlights, 2 Clear Actions):
+	 *      A widescreen 16:9 centerpiece spotlighting *From Blueprints to the Stars:
+	 *      U.S.S. Ad Astra*, *Brother's Keeper*, and *The Illusion: Syntax Error*
+	 *      with two focused buttons: "Watch Music Video" and "Browse Music Videos".
+	 *   3. Official Music Videos Shelf (6 Widescreen 16:9 Cards):
+	 *      One-click widescreen cards across Engine Room Records bands—including
+	 *      multi-edition badges for songs offering Retro VHS, 35mm Film, and
+	 *      Widescreen cuts—paired with a direct link to `/videos`.
+	 *   4. Featured Albums & Story Playlists (6 Square Album Covers + 3 Story Suites):
+	 *      Clean album-cover grid with instant hover/tap play buttons, followed by
+	 *      the three official narrative playlists.
+	 *   5. Explore by Band & Companion Experiences:
+	 *      All 8 Engine Room Records bands in a clean 4-column grid, plus a calm
+	 *      3-card footer row for The Listening Room Radio, Book Reader, and Backstage.
 	 * ============================================================================
 	 */
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { player } from '#lib/player.svelte.js';
 	import {
-		ARTIST_STORY_CINEMA_SHOWCASES,
 		allAlbums,
 		allArtists,
+		buildMusicVideoQueueItem,
 		catalogStats,
 		formatAlbumQueue,
-		formatReleaseDate,
 		getMusicVideos
 	} from '#lib/data/musicData.js';
-	import { getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
-	import { shareManager } from '#lib/share.svelte.js';
-	import { musicI18n } from '#lib/i18n.svelte.js';
-	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
-	import StoreButton from '#lib/components/StoreButton.svelte';
-	import SearchFilterModal from '#lib/components/SearchFilterModal.svelte';
-	import ShareModal from '#lib/components/ShareModal.svelte';
-	import ShareSection from '#lib/components/ShareSection.svelte';
+	import { getAllCuratedPlaylists, getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
 
-	// Reactive `$state` & `$derived` state for the streamlined Home dashboard:
-	// `currentCatalog` starts with build-time `allAlbums` and refreshes from the
+	// Reactive catalog state: starts with build-time `allAlbums` and refreshes from
 	// live `catalog.json` inside `onMount` when online.
 	let currentCatalog = $state(allAlbums);
-	let rawFeaturedStoryPlaylist = $derived(
-		getCuratedPlaylistBySlug('john-and-erin', currentCatalog)
-	);
-	let featuredStoryPlaylist = $derived(
-		rawFeaturedStoryPlaylist ? musicI18n.playlist(rawFeaturedStoryPlaylist) : null
-	);
-	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 	let savedSession = $state(/** @type {any} */ (null));
-	let showSearchModal = $state(false);
-	let shareModalData = $state(/** @type {any} */ (null));
-	let homeSongQuery = $state('');
+	let homeQuery = $state('');
+	let activeHeroIdx = $state(0);
 
-	// Featured Story Cinema spotlight picks across all four Story Cinema bands on the roster!
-	// Slot 0 ("The Illusion: Syntax Error") is Crimson Node's flagship showcase, and Slot 1
-	// ("Escape Velocity (Ad Astra)" from Live at the Crucible) is The Stardust Engine's
-	// flagship showcase—letting listeners switch between every band's centerpiece in 1 click.
-	const STORY_CINEMA_SPOTLIGHTS = [
-		ARTIST_STORY_CINEMA_SHOWCASES['crimson-node'],
-		ARTIST_STORY_CINEMA_SHOWCASES['the-stardust-engine'],
+	// Derive all deduplicated Music Videos & official Story Playlists
+	let allMusicVideos = $derived(getMusicVideos(currentCatalog));
+	let storyPlaylists = $derived(getAllCuratedPlaylists(currentCatalog));
+
+	// Dynamic time-of-day greeting computed from the visitor's local 24-hour clock
+	let timeGreeting = $derived.by(() => {
+		const hour = new Date().getHours();
+		if (hour < 12) return 'Good morning, Listener';
+		if (hour < 18) return 'Good afternoon, Listener';
+		return 'Good evening, Listener';
+	});
+
+	// Three calm, high-impact hero spotlights (zero 7-tab wall, zero 28-thumbnail clutter!)
+	const HERO_SPOTLIGHT_SPECS = [
 		{
+			id: 'ad-astra-movie',
+			pill: '5-Chapter Feature Video',
+			badge: 'Feature Music Video • 5 Chapters • 42:11',
+			kind: 'playlist',
+			playlistSlug: 'ad-astra-evolution',
+			title: 'From Blueprints to the Stars: The U.S.S. Ad Astra',
+			artist: 'The Stardust Engine',
+			artistSlug: 'the-stardust-engine',
+			summary:
+				"Follow the five-chapter starship evolution as one continuous widescreen music video—from Aunt Martha's Progress Street basement blueprints through the X-1 and X-2 prototypes, the wheelchair-accessible cruiser U.S.S. Ad Astra, and 65,000 fans aboard the flagship U.S.S. Aethelgard.",
+			image:
+				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-03-night-liftoff-appalachian-ridge.jpg'
+		},
+		{
+			id: 'brothers-keeper',
+			pill: "Brother's Keeper",
+			badge: 'Dual Video Editions • 35mm Film & Clean Cinema',
+			kind: 'video',
+			artistSlug: 'the-stardust-engine',
+			albumSlug: '2008-our-own-frequency',
+			trackSlug: 'brother-s-keeper',
+			showId: '1990-35mm-film',
+			title: "Brother's Keeper",
+			artist: 'The Stardust Engine',
+			summary:
+				"Ryan and Cassidy introduce the most candid, personal song their family ever wrote before stepping into ten heartfelt 35mm film and clean cinema scenes from Star City General Hospital and Aunt Martha's Progress Street farmhouse.",
+			image:
+				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-07-unbolted-armrest-acoustic-piano-duet.jpg'
+		},
+		{
+			id: 'syntax-error',
+			pill: 'The Illusion: Syntax Error',
+			badge: 'Official Music Video • 20 Synchronized Scenes',
+			kind: 'video',
 			artistSlug: 'crimson-node',
 			albumSlug: '2002-crimson-node',
-			fileName: '1-14-the-clearance-protocol',
-			defaultSceneIdx: 2,
-			pillLabel: 'Crimson Node • Clearance Protocol',
-			bookLabel: 'Crimson Node',
-			bookSlug: 'crimson-node'
+			trackSlug: 'the-illusion-syntax-error',
+			showId: '',
+			title: 'The Illusion: Syntax Error',
+			artist: 'Crimson Node',
+			summary:
+				'Experience Crimson Node’s signature twenty-scene widescreen music video synchronized beat-for-beat with karaoke sing-along lyrics.',
+			image: ''
+		}
+	];
+
+	// Hydrate hero spotlights with live catalog artwork & playable objects
+	let heroSpotlights = $derived.by(() => {
+		return HERO_SPOTLIGHT_SPECS.map((spec) => {
+			if (spec.kind === 'playlist' && spec.playlistSlug) {
+				const pl = getCuratedPlaylistBySlug(spec.playlistSlug, currentCatalog);
+				return {
+					...spec,
+					playlist: pl,
+					videoEntry: null,
+					posterUrl:
+						spec.image ||
+						pl?.tracks?.[0]?.stageMedia?.[0]?.src ||
+						pl?.socialPreview ||
+						'https://music.raggiesoft.com/og-image.jpg'
+				};
+			}
+			const matchedVideo = allMusicVideos.find(
+				(v) =>
+					v.artistSlug === spec.artistSlug &&
+					v.album.slug === spec.albumSlug &&
+					v.track.slug === spec.trackSlug
+			);
+			const matchedEdition =
+				matchedVideo?.editions.find((e) => e.id === spec.showId) || matchedVideo?.editions[0];
+			return {
+				...spec,
+				playlist: null,
+				videoEntry: matchedVideo || null,
+				posterUrl:
+					spec.image ||
+					matchedEdition?.thumbnailUrl ||
+					matchedVideo?.album.socialPreview ||
+					'https://music.raggiesoft.com/og-image.jpg'
+			};
+		});
+	});
+
+	let activeHero = $derived(heroSpotlights[activeHeroIdx] || heroSpotlights[0]);
+
+	// Curated 6-card Music Videos shelf representing distinct styles & bands across the label
+	const FEATURED_VIDEO_TARGETS = [
+		{
+			artistSlug: 'the-stardust-engine',
+			albumSlug: '1987-electric-color',
+			trackSlug: 'electric-color',
+			preferredEditionId: 'apex-1987-vhs-4x3'
 		},
 		{
 			artistSlug: 'the-stardust-engine',
-			albumSlug: '2015-reignition',
-			fileName: '1-08-neon-on-the-huckleberry-trail',
-			defaultSceneIdx: 2,
-			pillLabel: 'The Stardust Engine • Huckleberry Trail',
-			bookLabel: 'The Stardust Engine',
-			bookSlug: 'stardust-engine'
+			albumSlug: '2008-our-own-frequency',
+			trackSlug: 'brother-s-keeper',
+			preferredEditionId: '1990-35mm-film'
 		},
-		ARTIST_STORY_CINEMA_SHOWCASES['the-paper-wall'],
+		{
+			artistSlug: 'the-stardust-engine',
+			albumSlug: '2011-starfield-calibration',
+			trackSlug: 'the-stardust-engine',
+			preferredEditionId: 'starfield-calibration'
+		},
+		{
+			artistSlug: 'the-stardust-engine',
+			albumSlug: '2016-live-at-the-crucible',
+			trackSlug: 'escape-velocity-ad-astra',
+			preferredEditionId: ''
+		},
+		{
+			artistSlug: 'crimson-node',
+			albumSlug: '2002-crimson-node',
+			trackSlug: 'the-illusion-syntax-error',
+			preferredEditionId: ''
+		},
 		{
 			artistSlug: 'the-paper-wall',
-			albumSlug: '2003-eleventh-child-book-1',
-			fileName: '1-09-the-anchor-holds-aubries-theme',
-			defaultSceneIdx: 0,
-			pillLabel: "The Paper Wall • Aubrie's Theme",
-			bookLabel: 'The Eleventh Child',
-			bookSlug: 'aubrie'
-		},
-		ARTIST_STORY_CINEMA_SHOWCASES['mana-canvas']
+			albumSlug: '2001-static-and-silence-book-2',
+			trackSlug: 'airside-sanctuary',
+			preferredEditionId: ''
+		}
 	];
 
-	let activeSpotlightIdx = $state(0);
-	let showcaseChapterIdx = $state(0);
-	let showcasePreviewIdx = $state(16);
-
-	let activeSpotlightDef = $derived(
-		STORY_CINEMA_SPOTLIGHTS[activeSpotlightIdx] || STORY_CINEMA_SPOTLIGHTS[0]
-	);
-
-	let activeShowcasePlaylist = $derived(
-		activeSpotlightDef?.playlistSlug
-			? getCuratedPlaylistBySlug(activeSpotlightDef.playlistSlug, currentCatalog)
-			: null
-	);
-
-	// Count all unique Music Videos across the catalog for the Home navigation pill & showcase badge
-	let totalMusicVideosCount = $derived(getMusicVideos(currentCatalog).length);
-
-	/**
-	 * Switches the Home Story Cinema centerpiece to another band's featured slideshow
-	 * and jumps to its signature preview frame.
-	 *
-	 * @param {number} idx
-	 */
-	function selectStoryCinemaSpotlight(idx) {
-		const def = STORY_CINEMA_SPOTLIGHTS[idx];
-		if (!def) return;
-		activeSpotlightIdx = idx;
-		showcaseChapterIdx = 0;
-		showcasePreviewIdx = def.defaultSceneIdx || 0;
-	}
-
-	/**
-	 * Switches the previewed chapter inside a multi-chapter Story Cinema Movie showcase.
-	 * @param {number} chIdx
-	 */
-	function selectShowcaseChapter(chIdx) {
-		showcaseChapterIdx = chIdx;
-		showcasePreviewIdx = 0;
-	}
-
-	let activeShowcaseChapterTrack = $derived(
-		activeShowcasePlaylist?.tracks?.length
-			? activeShowcasePlaylist.tracks[
-					Math.min(Math.max(0, showcaseChapterIdx), activeShowcasePlaylist.tracks.length - 1)
-				]
-			: null
-	);
-
-	// Resolve the active Story Cinema Showcase album & track
-	let showcaseAlbum = $derived(
-		activeShowcaseChapterTrack
-			? currentCatalog.find(
-					(a) =>
-						a.artistSlug === activeShowcaseChapterTrack.artistSlug &&
-						a.slug === activeShowcaseChapterTrack.albumSlug
-				) || currentCatalog[0]
-			: currentCatalog.find(
-					(a) =>
-						a.artistSlug === activeSpotlightDef.artistSlug &&
-						a.slug === activeSpotlightDef.albumSlug
-				) ||
-				currentCatalog.find(
-					(a) => a.artistSlug === 'crimson-node' && a.slug === '2002-crimson-node'
-				) ||
-				currentCatalog[0]
-	);
-
-	let showcaseTrack = $derived(
-		activeShowcaseChapterTrack ||
-			showcaseAlbum?.tracks?.find((t) => t.fileName === activeSpotlightDef.fileName) ||
-			showcaseAlbum?.tracks?.find((t) => Array.isArray(t.stageMedia) && t.stageMedia.length > 0) ||
-			showcaseAlbum?.tracks?.[0]
-	);
-
-	let showcaseScenes = $derived(
-		Array.isArray(showcaseTrack?.stageMedia) ? showcaseTrack.stageMedia : []
-	);
-
-	let activePreviewScene = $derived(
-		showcaseScenes.length > 0
-			? showcaseScenes[Math.min(Math.max(0, showcasePreviewIdx), showcaseScenes.length - 1)]
-			: null
-	);
-
-	// Precache and decode all 7 Story Cinema plates for the Syntax Error showcase as soon as
-	// the Home screen mounts so clicking scenes or launching Story Cinema has zero loading stall!
-	$effect(() => {
-		if (showcaseScenes.length > 0) {
-			player.precacheStageMedia(showcaseScenes);
+	let featuredMusicVideos = $derived.by(() => {
+		/** @type {Array<{ video: import('#lib/data/musicData.js').MusicVideoEntry, edition: import('#lib/data/musicData.js').MusicVideoEdition }>} */
+		const picks = [];
+		for (const target of FEATURED_VIDEO_TARGETS) {
+			const v = allMusicVideos.find(
+				(item) =>
+					item.artistSlug === target.artistSlug &&
+					item.album.slug === target.albumSlug &&
+					item.track.slug === target.trackSlug
+			);
+			if (!v) continue;
+			const ed =
+				v.editions.find((e) => e.id === target.preferredEditionId) || v.editions[0];
+			picks.push({ video: v, edition: ed });
 		}
+		return picks;
 	});
 
-	/**
-	 * Instant Home-screen song & lyric finder: lets listeners type any song title,
-	 * band name, or lyric phrase (like "Syntax Error") right in the top bar and open
-	 * full-screen synced Sing-Along lyrics or the Song Page in a single click!
-	 */
-	let homeQuickSongMatches = $derived.by(() => {
-		const q = homeSongQuery.trim().toLowerCase();
-		if (!q) return [];
-		/** @type {Array<{ album: any, track: any, score: number }>} */
-		const matches = [];
-		for (const alb of currentCatalog) {
-			for (const tr of alb.tracks || []) {
-				const locTitle = musicI18n.trackTitle(tr);
-				const titleHit =
-					(tr.title || '').toLowerCase().includes(q) || locTitle.toLowerCase().includes(q);
-				const artistHit = (alb.artist || '').toLowerCase().includes(q);
-				const albumHit = (alb.title || '').toLowerCase().includes(q);
-				const locLyrics = musicI18n.trackLyricsText(tr);
-				const lyricHit = Boolean(
-					(tr.lyrics && tr.lyrics.toLowerCase().includes(q)) ||
-					(locLyrics && locLyrics.toLowerCase().includes(q))
-				);
-				if (titleHit || artistHit || albumHit || lyricHit) {
-					let score = 0;
-					if (titleHit) score += 10;
-					if (Array.isArray(tr.stageMedia) && tr.stageMedia.length > 0) score += 4;
-					if (tr.vttUrl) score += 3;
-					if (tr.isPlayable) score += 2;
-					if (lyricHit) score += 1;
-					matches.push({ album: alb, track: tr, score });
+	// Curated 6-album shelf representing flagship releases across Engine Room Records bands
+	const FEATURED_ALBUM_SLUGS = [
+		'1987-electric-color',
+		'1997-hard-reset',
+		'2016-live-at-the-crucible',
+		'2002-crimson-node',
+		'2001-static-and-silence-book-1',
+		'2017-silver-gauntlet-of-aethel-book-i'
+	];
+
+	let featuredAlbumsShelf = $derived.by(() => {
+		/** @type {import('#lib/data/musicData.js').Album[]} */
+		const resolved = [];
+		for (const slug of FEATURED_ALBUM_SLUGS) {
+			const found = currentCatalog.find((a) => a.slug === slug && a.status !== 'coming-soon');
+			if (found) resolved.push(found);
+		}
+		// Fill up to 6 if any slug wasn't found
+		if (resolved.length < 6) {
+			for (const alb of currentCatalog) {
+				if (resolved.length >= 6) break;
+				if (alb.status !== 'coming-soon' && !resolved.some((r) => r.id === alb.id)) {
+					resolved.push(alb);
 				}
 			}
 		}
-		return matches.sort((a, b) => b.score - a.score).slice(0, 6);
+		return resolved;
+	});
+
+	// Per-artist Music Video counts so every Band card shows both Releases and Videos!
+	let videoCountByArtist = $derived.by(() => {
+		/** @type {Record<string, number>} */
+		const counts = {};
+		for (const v of allMusicVideos) {
+			counts[v.artistSlug] = (counts[v.artistSlug] || 0) + 1;
+		}
+		return counts;
+	});
+
+	// Instant inline search across Songs, Music Videos, Albums, and Lyrics (shown only while typing)
+	let quickSearchResults = $derived.by(() => {
+		const q = homeQuery.trim().toLowerCase();
+		if (!q) return [];
+		/** @type {Array<{ album: any, track: any, hasVideo: boolean, score: number }>} */
+		const hits = [];
+		for (const alb of currentCatalog) {
+			for (const tr of alb.tracks || []) {
+				const titleHit = (tr.title || '').toLowerCase().includes(q);
+				const artistHit = (alb.artist || '').toLowerCase().includes(q);
+				const albumHit = (alb.title || '').toLowerCase().includes(q);
+				const lyricHit = Boolean(tr.lyrics && tr.lyrics.toLowerCase().includes(q));
+				if (titleHit || artistHit || albumHit || lyricHit) {
+					const hasVideo = Array.isArray(tr.stageMedia) && tr.stageMedia.length > 0;
+					let score = 0;
+					if (titleHit) score += 10;
+					if (hasVideo) score += 4;
+					if (tr.vttUrl) score += 3;
+					if (tr.isPlayable) score += 2;
+					if (lyricHit) score += 1;
+					hits.push({ album: alb, track: tr, hasVideo, score });
+				}
+			}
+		}
+		return hits.sort((a, b) => b.score - a.score).slice(0, 6);
 	});
 
 	/**
-	 * Queues `album` starting at `track` (and optionally seeks to `seekSec`), starts
-	 * playback on explicit user click, and opens the Full-Screen Story Cinema &
-	 * Sing-Along Stage immediately!
+	 * Launches the active Hero Spotlight straight into Full-Screen Music Video playback.
+	 */
+	function launchActiveHero() {
+		const spot = activeHero;
+		if (!spot) return;
+		if (spot.playlist?.tracks?.length) {
+			player.launchStoryCinemaQueue(spot.playlist.tracks, 0, 0, true);
+			return;
+		}
+		if (spot.videoEntry) {
+			const item = buildMusicVideoQueueItem(spot.videoEntry, spot.showId || '');
+			player.launchStoryCinemaQueue([item], 0, 0, true);
+		}
+	}
+
+	/**
+	 * Launches a card from the Featured Music Videos shelf inside the full Music Videos queue.
+	 *
+	 * @param {import('#lib/data/musicData.js').MusicVideoEntry} video
+	 * @param {string} [editionId='']
+	 */
+	function watchShelfMusicVideo(video, editionId = '') {
+		const queue = allMusicVideos.map((v) =>
+			v.key === video.key ? buildMusicVideoQueueItem(v, editionId) : buildMusicVideoQueueItem(v)
+		);
+		const idx = Math.max(
+			0,
+			allMusicVideos.findIndex((v) => v.key === video.key)
+		);
+		player.launchStoryCinemaQueue(queue, idx, 0, true);
+	}
+
+	/**
+	 * Plays an album from Track 1 (preserving continuous playback if the same recording is active).
+	 *
+	 * @param {import('#lib/data/musicData.js').Album} album
+	 */
+	function playAlbum(album) {
+		const queue = formatAlbumQueue(album);
+		if (queue.length === 0) return;
+		const currentIsrc = (player.currentTrack.isrc || '').trim().toUpperCase();
+		let startIdx = 0;
+		if (currentIsrc) {
+			const matchIdx = queue.findIndex(
+				(t) => (t.isrc || '').trim().toUpperCase() === currentIsrc
+			);
+			if (matchIdx !== -1) startIdx = matchIdx;
+		}
+		player.loadQueue(queue, startIdx, true);
+	}
+
+	/**
+	 * Plays a search-result song (opening the full-screen stage if `openStage` is true).
 	 *
 	 * @param {any} album
 	 * @param {any} track
-	 * @param {number | null} [seekSec=null]
+	 * @param {boolean} [openStage=false]
 	 */
-	function launchSingAlongFromHome(album, track, seekSec = null) {
+	function playSearchHit(album, track, openStage = false) {
 		if (!album || !track?.isPlayable) return;
 		const queue = formatAlbumQueue(album);
 		const idx = queue.findIndex(
 			(item) => item.id === track.id || (item.isrc && item.isrc === track.isrc)
 		);
-		if (idx !== -1) {
-			player.launchStoryCinemaQueue(queue, idx, seekSec, true);
+		if (idx === -1) return;
+		if (openStage) {
+			player.launchStoryCinemaQueue(queue, idx, 0, true);
+		} else {
+			player.loadQueue(queue, idx, true);
 		}
 	}
 
 	/**
-	 * Launches the active Home Story Cinema Showcase:
-	 *   - When `fromBeginning` is `true` ("Launch Story Cinema & Sing Along"), multi-chapter
-	 *     Story Cinema Movies ALWAYS start at Chapter 1, Page 1 (`0:00`) and play all
-	 *     chapters continuously from start to finish!
-	 *   - When `fromBeginning` is `false` (tapping the play circle over a specific previewed
-	 *     Chapter & Page), launches the full multi-chapter movie queue at that previewed point.
-	 *
-	 * @param {boolean} [fromBeginning=true]
+	 * Resumes the listener's previous audio session in one click.
 	 */
-	function launchActiveHomeShowcase(fromBeginning = true) {
-		if (activeShowcasePlaylist?.tracks?.length) {
-			const startChapter = fromBeginning
-				? 0
-				: Math.min(Math.max(0, showcaseChapterIdx), activeShowcasePlaylist.tracks.length - 1);
-			const seekTo = fromBeginning ? 0 : activePreviewScene?.start || 0;
-			player.launchStoryCinemaQueue(activeShowcasePlaylist.tracks, startChapter, seekTo, true);
-			return;
-		}
-		launchSingAlongFromHome(
-			showcaseAlbum,
-			showcaseTrack,
-			fromBeginning ? 0 : activePreviewScene?.start || 0
-		);
+	function handleResumeSession() {
+		player.resumeLastSession();
+		savedSession = player.getSavedSession();
 	}
 
 	/**
-	 * Hands off to RaggieSoft Book Reader or RaggieSoft Backstage natively via
-	 * Windows `ListeningRoom.exe` desktop messaging when running in the desktop app,
-	 * or lets standard browser link navigation proceed cleanly.
+	 * Hands off companion links natively when running inside `ListeningRoom.exe` on Windows.
 	 *
 	 * @param {MouseEvent} event
 	 * @param {'books' | 'backstage'} property
-	 * @param {string} [subPath]
 	 */
-	function handleCompanionPropertyClick(event, property, subPath = '') {
+	function handleCompanionClick(event, property) {
 		if (typeof window === 'undefined') return;
 		const wv = /** @type {any} */ (window).chrome?.webview;
 		if (wv && typeof wv.postMessage === 'function') {
 			event.preventDefault();
 			if (property === 'books') {
-				wv.postMessage({ type: 'OPEN_IN_BOOK_READER', bookSlug: subPath, partPath: '' });
+				wv.postMessage({ type: 'OPEN_IN_BOOK_READER', bookSlug: '', partPath: '' });
 			} else {
-				wv.postMessage({ type: 'OPEN_IN_BACKSTAGE', slug: subPath });
+				wv.postMessage({ type: 'OPEN_IN_BACKSTAGE', slug: '' });
 			}
 		}
 	}
-
-	// Dynamic time-of-day greeting computed via `$derived.by()` from the 24-hour clock (`0`..`23`)
-	let timeGreeting = $derived.by(() => {
-		const hour = new Date().getHours();
-		if (hour < 12) return musicI18n.t('Good morning, Listener.');
-		if (hour < 18) return musicI18n.t('Good afternoon, Listener.');
-		return musicI18n.t('Good evening, Listener.');
-	});
-
-	// Featured Rock Opera spotlight album paired alongside our Featured Story Playlist
-	let spotlightAlbum = $derived.by(() => {
-		return (
-			currentCatalog.find((a) => a.slug === '2001-static-and-silence-book-1') ||
-			currentCatalog.find((a) => a.isRockOpera && a.status === 'released') ||
-			currentCatalog[0]
-		);
-	});
-
-	// Complete in-universe timeline sorted chronologically by full temporalCoverage (YYYY-MM-DD)
-	let timelineMilestones = $derived.by(() => {
-		return [...currentCatalog].sort((a, b) => {
-			const da = a.temporalCoverage || a.year || '9999';
-			const db = b.temporalCoverage || b.year || '9999';
-			if (da !== db) return da.localeCompare(db);
-			return a.slug.localeCompare(b.slug);
-		});
-	});
 
 	onMount(() => {
 		savedSession = player.checkSavedSession();
@@ -342,69 +389,16 @@
 				}
 			})
 			.catch(() => {
-				// Retain bundled catalog when offline
+				// Retain bundled offline catalog
 			});
 	});
-
-	/**
-	 * Plays an entire album sequentially, honoring continuous playback if the active
-	 * song shares the same recording ISRC.
-	 * @param {typeof currentCatalog[0]} album
-	 */
-	function playAlbum(album) {
-		const queue = formatAlbumQueue(album);
-		if (queue.length > 0) {
-			const currentIsrc = (player.currentTrack.isrc || '').trim().toUpperCase();
-			let targetIndex = 0;
-			if (currentIsrc) {
-				const matchingIndex = queue.findIndex(
-					(t) => (t.isrc || '').trim().toUpperCase() === currentIsrc
-				);
-				if (matchingIndex !== -1) {
-					targetIndex = matchingIndex;
-				}
-			}
-			player.loadQueue(queue, targetIndex, true);
-		}
-	}
-
-	/**
-	 * Resumes playback from the listener's previous session.
-	 */
-	function handleResumeSession() {
-		player.resumeLastSession();
-		savedSession = player.getSavedSession();
-	}
-
-	/**
-	 * Resumes the saved session and opens Full-Screen Sing-Along Stage immediately.
-	 */
-	function handleResumeSingAlong() {
-		player.resumeLastSession();
-		player.toggleStage(true);
-		savedSession = player.getSavedSession();
-	}
-
-	/**
-	 * Opens the Share Modal for an album or song showcase.
-	 * @param {import('#lib/data/musicData.js').Album} album
-	 */
-	function openShareModal(album) {
-		shareModalData = {
-			title: album.title,
-			subtitle: album.artist,
-			description: album.description,
-			url: `https://music.raggiesoft.com/${album.artistSlug}/${album.slug}`,
-			socialPreview: album.socialPreview
-		};
-	}
 </script>
 
 <svelte:head>
-	<title>The Listening Room | Free Song Samples, Lyrics &amp; Lossless Streaming</title>
+	<title>The Listening Room | Music, Music Videos &amp; Sing-Along Lyrics</title>
 	<meta
 		name="description"
-		content="Discover {catalogStats.albumCount} Engine Room Records albums: play free song samples, sing along with synced lyrics &amp; Story Cinema scenes, and stream lossless audio."
+		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch official Music Videos, and sing along with synchronized lyrics in The Listening Room."
 	/>
 	<link rel="canonical" href="https://music.raggiesoft.com/" />
 
@@ -412,10 +406,10 @@
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
 	<meta property="og:url" content="https://music.raggiesoft.com/" />
-	<meta property="og:title" content="The Listening Room — Free Song Samples &amp; Story Cinema" />
+	<meta property="og:title" content="The Listening Room — Music &amp; Official Music Videos" />
 	<meta
 		property="og:description"
-		content="Discover {catalogStats.albumCount} Engine Room Records albums: play free song samples, sing along with synced lyrics &amp; Story Cinema scenes, and stream lossless audio."
+		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch official Music Videos, and sing along with synchronized lyrics in The Listening Room."
 	/>
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
@@ -424,96 +418,89 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="The Listening Room — Music Discovery Hub by Engine Room Records"
+		content="The Listening Room — Music &amp; Official Music Videos Hub by Engine Room Records"
 	/>
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:site" content="@RaggieSoft" />
-	<meta name="twitter:title" content="The Listening Room — Free Song Samples &amp; Story Cinema" />
+	<meta name="twitter:title" content="The Listening Room — Music &amp; Official Music Videos" />
 	<meta
 		name="twitter:description"
-		content="Discover {catalogStats.albumCount} Engine Room Records albums: play free song samples, sing along with synced lyrics &amp; Story Cinema scenes, and stream lossless audio."
+		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch official Music Videos, and sing along with synchronized lyrics in The Listening Room."
 	/>
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta
 		name="twitter:image:alt"
-		content="The Listening Room — Music Discovery Hub by Engine Room Records"
+		content="The Listening Room — Music &amp; Official Music Videos Hub by Engine Room Records"
 	/>
 </svelte:head>
 
-<div class="space-y-10">
+<div class="space-y-12">
 	<!-- =================================================================== -->
-	<!-- 1. UNIFIED WELCOME HEADER + INLINE QUICK SONG & LYRIC SEARCH        -->
+	<!-- 1. CLEAN WELCOME HEADER + INLINE CONTINUE LISTENING & SEARCH        -->
 	<!-- =================================================================== -->
-	<section class="space-y-4 border-b border-slate-800/80 pb-6">
-		<div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-			<div class="max-w-2xl">
+	<section class="space-y-4">
+		<div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+			<div>
 				<p class="text-xs font-bold tracking-widest text-blue-400 uppercase">
 					{timeGreeting}
 				</p>
-				<h1 class="mt-1 text-3xl font-black tracking-tight text-white sm:text-4xl">
+				<h1 class="mt-0.5 text-3xl font-black tracking-tight text-white sm:text-4xl">
 					The Listening Room
 				</h1>
-				<p class="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">
-					{musicI18n
-						.t(
-							'Stream full albums in High Quality, sing along with synchronized lyrics, and watch illustrated Story Cinema scenes across 40 Engine Room Records albums.'
-						)
-						.replace('40', String(catalogStats.albumCount))}
+				<p class="mt-1 text-xs text-slate-400 sm:text-sm">
+					Stream full albums, watch official music videos, and sing along across {currentCatalog.length}
+					Engine Room Records releases.
 				</p>
 			</div>
 
-			<!-- Clean 3-Button Primary Navigation -->
-			<div class="flex flex-wrap items-center gap-2">
-				<button
-					type="button"
-					onclick={() => (showSearchModal = true)}
-					class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3.5 py-2 text-xs font-bold text-slate-200 transition-colors hover:border-blue-500/60 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm"
+			{#if savedSession?.track?.audioUrl}
+				<!-- Compact Inline Continue-Listening Pill (Shown only when a saved session exists) -->
+				<div
+					class="flex items-center justify-between gap-3 rounded-2xl border border-blue-500/30 bg-slate-900/85 px-3.5 py-2.5 shadow-lg lg:max-w-md"
 				>
-					<svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-							d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-						/>
-					</svg>
-					<span>Filter Catalog</span>
-				</button>
-
-				<a
-					href={resolve('/videos')}
-					class="flex items-center gap-2 rounded-xl border border-rose-500/45 bg-rose-950/60 px-3.5 py-2 text-xs font-bold text-rose-100 transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:text-sm"
-				>
-					<span>▶ Music Videos ({totalMusicVideosCount})</span>
-				</a>
-
-				<a
-					href={resolve('/radio')}
-					class="flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-950/60 px-3.5 py-2 text-xs font-bold text-red-200 transition-colors hover:border-red-400 hover:bg-red-900/60 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 sm:text-sm"
-				>
-					<span class="h-2 w-2 rounded-full bg-red-400" aria-hidden="true"></span>
-					<span>Engine Room Radio</span>
-				</a>
-
-				<a
-					href={resolve('/discography')}
-					class="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/25 transition-colors hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:text-sm"
-				>
-					<span>All Albums ({currentCatalog.length}) &rarr;</span>
-				</a>
-			</div>
+					<div class="flex min-w-0 items-center gap-3">
+						{#if savedSession.track.artwork}
+							<img
+								src={savedSession.track.artwork}
+								alt=""
+								aria-hidden="true"
+								width="40"
+								height="40"
+								decoding="async"
+								class="h-10 w-10 shrink-0 rounded-lg border border-slate-700/80 object-cover"
+							/>
+						{/if}
+						<div class="min-w-0">
+							<span class="block text-[10px] font-bold tracking-wider text-blue-400 uppercase">
+								Continue Listening
+							</span>
+							<p class="truncate text-xs font-bold text-white sm:text-sm">
+								{savedSession.track.title}
+								<span class="font-normal text-slate-400">&bull; {savedSession.track.artist}</span>
+							</p>
+						</div>
+					</div>
+					<button
+						type="button"
+						onclick={handleResumeSession}
+						class="shrink-0 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-extrabold text-white transition-colors hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+					>
+						▶ Resume
+					</button>
+				</div>
+			{/if}
 		</div>
 
-		<!-- Inline Quick Song & Sing-Along Search Input -->
+		<!-- Sleek Unified Search Bar -->
 		<div>
-			<label for="home-quick-song-input" class="sr-only">
-				Find any song, lyric, or band to sing along
+			<label for="home-search-input" class="sr-only">
+				Search songs, music videos, bands, albums, or lyrics
 			</label>
 			<div class="relative">
 				<div
-					class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"
+					class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"
 				>
 					<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 						<path
@@ -525,33 +512,33 @@
 					</svg>
 				</div>
 				<input
-					id="home-quick-song-input"
+					id="home-search-input"
 					type="search"
-					bind:value={homeSongQuery}
-					placeholder="Jump to any song or sing-along lyric (try &quot;Syntax Error&quot;, &quot;Ad Astra&quot;, or &quot;Static&quot;)..."
-					class="w-full rounded-xl border border-slate-800 bg-slate-900/85 py-2.5 pr-16 pl-10 text-sm text-white placeholder-slate-400 transition-colors focus:border-blue-500 focus:bg-slate-950 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+					bind:value={homeQuery}
+					placeholder="Search any song, music video, band, or lyric..."
+					class="w-full rounded-2xl border border-slate-800 bg-slate-900/80 py-3 pr-16 pl-11 text-sm text-white placeholder-slate-400 transition-colors focus:border-blue-500 focus:bg-slate-950 focus:ring-1 focus:ring-blue-500 focus:outline-none"
 				/>
-				{#if homeSongQuery}
+				{#if homeQuery}
 					<button
 						type="button"
-						onclick={() => (homeSongQuery = '')}
-						class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-semibold text-slate-400 hover:text-white"
+						onclick={() => (homeQuery = '')}
+						class="absolute inset-y-0 right-0 px-4 text-xs font-bold text-slate-400 hover:text-white"
 					>
 						Clear
 					</button>
 				{/if}
 			</div>
 
-			{#if homeSongQuery.trim()}
-				{#if homeQuickSongMatches.length > 0}
+			{#if homeQuery.trim()}
+				{#if quickSearchResults.length > 0}
 					<div class="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
-						{#each homeQuickSongMatches as item (item.album.id + '::' + item.track.id)}
+						{#each quickSearchResults as hit (hit.album.id + '::' + hit.track.id)}
 							<div
-								class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/90 p-2.5 transition-colors hover:border-blue-500/40"
+								class="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/95 p-2.5 transition-colors hover:border-blue-500/40"
 							>
-								<div class="flex min-w-0 flex-1 items-center gap-3">
+								<div class="flex min-w-0 items-center gap-3">
 									<img
-										src={item.album.artwork}
+										src={hit.album.artwork}
 										alt=""
 										aria-hidden="true"
 										width="40"
@@ -563,570 +550,178 @@
 									<div class="min-w-0">
 										<a
 											href={resolve('/[artist]/[album]/[track]', {
-												artist: item.album.artistSlug,
-												album: item.album.slug,
-												track: item.track.slug
+												artist: hit.album.artistSlug,
+												album: hit.album.slug,
+												track: hit.track.slug
 											})}
 											class="block truncate text-xs font-bold text-white hover:text-blue-300 hover:underline sm:text-sm"
 										>
-											{musicI18n.trackTitle(item.track)}{item.track.version
-												? ` (${musicI18n.trackVersion(item.track.version, item.track)})`
-												: ''}
+											{hit.track.title}{hit.track.version ? ` (${hit.track.version})` : ''}
 										</a>
-										<div class="truncate text-[11px] text-slate-400">
-											{item.album.artist} &bull; {item.album.title}
-											{#if Array.isArray(item.track.stageMedia) && item.track.stageMedia.length > 0}
-												<span class="ml-1 font-semibold text-rose-400">&bull; Story Cinema</span>
-											{:else if item.track.vttUrl}
-												<span class="ml-1 font-semibold text-emerald-400">&bull; Synced Lyrics</span
-												>
-											{/if}
-										</div>
+										<p class="truncate text-[11px] text-slate-400">
+											{hit.album.artist} &bull; {hit.album.title}
+										</p>
 									</div>
 								</div>
 
 								<div class="flex shrink-0 items-center gap-1.5">
-									{#if item.track.isPlayable}
+									{#if hit.track.isPlayable}
+										{#if hit.hasVideo}
+											<button
+												type="button"
+												onclick={() => playSearchHit(hit.album, hit.track, true)}
+												class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-rose-500"
+											>
+												▶ Video
+											</button>
+										{/if}
 										<button
 											type="button"
-											onclick={() => launchSingAlongFromHome(item.album, item.track)}
-											class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+											onclick={() => playSearchHit(hit.album, hit.track, false)}
+											class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-blue-500"
 										>
-											Sing Along
-										</button>
-										<button
-											type="button"
-											onclick={() =>
-												shareManager.copyTrackStageUrl(
-													item.track,
-													item.album,
-													`home-search-stage:${item.track.id}`
-												)}
-											class="rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors {shareManager.quickCopiedKey ===
-											`home-search-stage:${item.track.id}`
-												? 'border-emerald-500 bg-emerald-600 text-white'
-												: 'border-rose-500/45 bg-rose-950/45 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
-											title="Copy direct Stage View link for {item.track.title}"
-										>
-											{shareManager.quickCopiedKey === `home-search-stage:${item.track.id}`
-												? '✓ Stage Link'
-												: 'Stage Link'}
+											▶ Play
 										</button>
 									{/if}
-									<button
-										type="button"
-										onclick={() =>
-											shareManager.openForTrack(item.track, item.album, {
-												preferStage:
-													Array.isArray(item.track.stageMedia) && item.track.stageMedia.length > 0
-											})}
-										class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:text-white"
-										title="Share {item.track.title}"
-									>
-										Share
-									</button>
-									<a
-										href={resolve('/[artist]/[album]/[track]', {
-											artist: item.album.artistSlug,
-											album: item.album.slug,
-											track: item.track.slug
-										})}
-										class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:text-white"
-									>
-										Song &rarr;
-									</a>
 								</div>
 							</div>
 						{/each}
 					</div>
 				{:else}
 					<p class="mt-2.5 text-xs text-slate-400">
-						<span>{musicI18n.t(`No songs matched "${homeSongQuery.trim()}".`)}</span>
-						<button
-							type="button"
-							onclick={() => (showSearchModal = true)}
-							class="ml-1 font-semibold text-blue-400 underline hover:text-white"
-						>
-							{musicI18n.t('Filter Catalog')}
-						</button>
+						No matches for "{homeQuery.trim()}". Try browsing
+						<a href={resolve('/discography')} class="font-semibold text-blue-400 underline">
+							All Albums
+						</a>
+						or
+						<a href={resolve('/videos')} class="font-semibold text-rose-300 underline">
+							Music Videos
+						</a>.
 					</p>
 				{/if}
 			{/if}
 		</div>
-
-		<!-- Slim Single-Row Jump Back In Bar (Only shown when a prior listening session exists) -->
-		{#if savedSession && savedSession.track && savedSession.track.audioUrl}
-			<div
-				class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-500/25 bg-blue-950/25 px-3.5 py-2.5"
-			>
-				<div class="flex min-w-0 items-center gap-3">
-					{#if savedSession.track.artwork}
-						<img
-							src={savedSession.track.artwork}
-							alt=""
-							aria-hidden="true"
-							width="40"
-							height="40"
-							decoding="async"
-							class="h-10 w-10 shrink-0 rounded-lg border border-slate-700/80 object-cover"
-						/>
-					{/if}
-					<div class="min-w-0">
-						<span class="block text-[10px] font-bold tracking-wider text-blue-400 uppercase">
-							Jump Back In
-						</span>
-						<div class="truncate text-xs text-slate-200 sm:text-sm">
-							<strong class="font-bold text-white"
-								>{musicI18n.trackTitle(savedSession.track)}</strong
-							>
-							<span class="text-slate-400">
-								&bull; {savedSession.track.artist} ({savedSession.track.album})
-							</span>
-						</div>
-					</div>
-				</div>
-
-				<div class="flex shrink-0 items-center gap-2">
-					<button
-						type="button"
-						onclick={handleResumeSession}
-						class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-					>
-						<span>▶ Resume</span>
-					</button>
-					{#if savedSession.track.vttUrl}
-						<button
-							type="button"
-							onclick={handleResumeSingAlong}
-							class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-950/60 px-3 py-1.5 text-xs font-bold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-900/70 hover:text-white"
-						>
-							<span>Sing Along</span>
-						</button>
-					{/if}
-				</div>
-			</div>
-		{/if}
 	</section>
 
 	<!-- =================================================================== -->
-	<!-- 2. CENTERPIECE HERO: MULTI-BAND STORY CINEMA SHOWCASE               -->
+	<!-- 2. FEATURED MUSIC VIDEO SPOTLIGHT (CLEAN 2-BUTTON HERO)             -->
 	<!-- =================================================================== -->
-	{#if showcaseAlbum && showcaseTrack}
+	{#if activeHero}
 		<section
-			aria-labelledby="home-story-cinema-showcase-heading"
-			class="relative overflow-hidden rounded-3xl border border-rose-500/35 bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-rose-950/30 p-5 shadow-2xl sm:p-8"
+			aria-labelledby="home-hero-heading"
+			class="overflow-hidden rounded-3xl border border-slate-800/90 bg-gradient-to-br from-slate-900/95 via-slate-900/90 to-rose-950/30 p-5 shadow-2xl sm:p-7"
 		>
-			<!-- Multi-Band Story Cinema Switcher Bar -->
-			<div
-				class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4"
-			>
-				<div
-					class="flex flex-wrap items-center gap-1.5"
-					role="tablist"
-					aria-label="Featured Story Cinema Songs"
-				>
-					{#each STORY_CINEMA_SPOTLIGHTS as spot, sIdx (spot.artistSlug + '/' + spot.fileName)}
-						<button
-							type="button"
-							role="tab"
-							aria-selected={activeSpotlightIdx === sIdx}
-							onclick={() => selectStoryCinemaSpotlight(sIdx)}
-							class="rounded-full border px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {activeSpotlightIdx ===
-							sIdx
-								? 'border-rose-400 bg-rose-600 text-white shadow-sm shadow-rose-600/30'
-								: 'border-slate-700/80 bg-slate-950/70 text-slate-300 hover:border-rose-400/50 hover:text-white'}"
-						>
-							{spot.pillLabel}
-						</button>
-					{/each}
-				</div>
-				{#if totalMusicVideosCount > 1}
-					<a
-						href={resolve('/videos')}
-						class="rounded-full border border-rose-500/35 bg-rose-950/50 px-3 py-1 text-[11px] font-bold text-rose-200 transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white"
-					>
-						All {totalMusicVideosCount} Music Videos &rarr;
-					</a>
-				{/if}
-			</div>
-
 			<div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
-				<!-- Left 7 Columns: Widescreen 16:9 Interactive Story Cinema Frame + 7-Scene Strip -->
-				<div class="space-y-3 lg:col-span-7">
+				<!-- Left 7 Columns: Clean Widescreen 16:9 Frame -->
+				<div class="lg:col-span-7">
 					<div
 						class="group relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-2xl"
 					>
-						{#if showcaseScenes.length > 0}
-							{#each showcaseScenes as scene, idx (idx)}
-								{@const isActiveScene =
-									idx === Math.min(Math.max(0, showcasePreviewIdx), showcaseScenes.length - 1)}
-								<img
-									src={scene.poster || scene.src}
-									alt={isActiveScene ? musicI18n.sceneAlt(scene) : ''}
-									aria-hidden={!isActiveScene}
-									width="1280"
-									height="720"
-									loading="eager"
-									fetchpriority={isActiveScene ? 'high' : 'auto'}
-									decoding="async"
-									class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none {isActiveScene
-										? 'z-[2] opacity-100 group-hover:scale-[1.02]'
-										: 'pointer-events-none z-[1] opacity-0'}"
-								/>
-							{/each}
-						{:else}
-							<img
-								src={showcaseAlbum.socialPreview || showcaseAlbum.artwork}
-								alt="Story Cinema scene from {showcaseTrack.title} by {showcaseAlbum.artist}"
-								width="1280"
-								height="720"
-								fetchpriority="high"
-								decoding="async"
-								class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-							/>
-						{/if}
+						<img
+							src={activeHero.posterUrl}
+							alt="{activeHero.title} — {activeHero.artist}"
+							width="1280"
+							height="720"
+							fetchpriority="high"
+							decoding="async"
+							class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+						/>
 						<div
-							class="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent"
+							class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"
 						></div>
 
-						<!-- Top-Left Chapter & Page Badge -->
-						{#if activePreviewScene}
-							<div
-								class="absolute top-3 left-3 z-[4] flex flex-wrap items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-rose-200 backdrop-blur-md"
-							>
-								<span>
-									{#if activeShowcasePlaylist?.tracks?.length}
-										Chapter {Math.min(
-											showcaseChapterIdx + 1,
-											activeShowcasePlaylist.tracks.length
-										)} of {activeShowcasePlaylist.tracks.length} &bull; Page {Math.min(
-											showcasePreviewIdx + 1,
-											showcaseScenes.length
-										)} of {showcaseScenes.length}
-									{:else}
-										Page {Math.min(showcasePreviewIdx + 1, showcaseScenes.length)} of
-										{showcaseScenes.length}
-									{/if}
-								</span>
-								<span class="text-slate-500" aria-hidden="true">&bull;</span>
-								<span class="font-mono text-white">
-									{player.formatTime(activePreviewScene.start)}
-								</span>
-							</div>
-						{/if}
-
-						<!-- Bottom Caption Overlay + 1-Click Play Overlay -->
-						<div
-							class="absolute right-3 bottom-3 left-3 z-[4] flex items-end justify-between gap-3"
+						<button
+							type="button"
+							onclick={launchActiveHero}
+							class="absolute inset-0 flex items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-400 focus-visible:ring-inset"
+							aria-label="Watch {activeHero.title} by {activeHero.artist}"
 						>
-							<div class="min-w-0">
-								{#if activePreviewScene?.kicker}
-									<p class="truncate text-[11px] font-bold tracking-wider text-rose-300 uppercase">
-										{musicI18n.sceneKicker(activePreviewScene)}
-									</p>
-								{/if}
-								{#if activePreviewScene?.caption}
-									<p class="mt-0.5 line-clamp-2 text-xs leading-snug text-slate-100 sm:text-sm">
-										{musicI18n.sceneCaption(activePreviewScene)}
-									</p>
-								{/if}
-							</div>
-
-							<button
-								type="button"
-								onclick={() => launchActiveHomeShowcase(false)}
-								class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white shadow-xl shadow-rose-600/40 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-400"
-								aria-label="Play {showcaseTrack.title} in full-screen Story Cinema from this page"
+							<span
+								class="flex h-14 w-14 items-center justify-center rounded-full bg-rose-600/95 text-white shadow-2xl shadow-rose-600/50 transition-transform group-hover:scale-110"
 							>
 								<svg
-									class="h-6 w-6 translate-x-0.5 fill-current"
+									class="h-7 w-7 translate-x-0.5 fill-current"
 									viewBox="0 0 24 24"
 									aria-hidden="true"
 								>
 									<path d="M8 5v14l11-7z" />
 								</svg>
-							</button>
-						</div>
+							</span>
+						</button>
 					</div>
-
-					<!-- Interactive Chapter Selector Strip (when the active showcase is a multi-chapter Story Cinema Movie) -->
-					{#if activeShowcasePlaylist?.tracks?.length}
-						<div
-							class="flex scrollbar-thin items-center gap-1.5 overflow-x-auto pb-0.5"
-							role="tablist"
-							aria-label="Preview chapters in {activeShowcasePlaylist.title}"
-						>
-							{#each activeShowcasePlaylist.tracks as chTrack, cIdx (chTrack.id + '-' + cIdx)}
-								<button
-									type="button"
-									role="tab"
-									aria-selected={showcaseChapterIdx === cIdx}
-									onclick={() => selectShowcaseChapter(cIdx)}
-									class="shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 {showcaseChapterIdx ===
-									cIdx
-										? 'border-amber-400/80 bg-amber-500/20 text-amber-200 shadow-sm'
-										: 'border-slate-800 bg-slate-950/75 text-slate-300 hover:border-amber-400/50 hover:text-white'}"
-								>
-									Ch. {cIdx + 1} &bull; {chTrack.chapterShortTitle || musicI18n.trackTitle(chTrack)}
-								</button>
-							{/each}
-						</div>
-					{/if}
-
-					<!-- Interactive Page Filmstrip Preview (horizontally scrollable so thumbnails stay crisp!) -->
-					{#if showcaseScenes.length > 1}
-						<div
-							class="flex scrollbar-thin items-center gap-2 overflow-x-auto pb-1"
-							role="tablist"
-							aria-label="Preview Story Cinema pages for {showcaseTrack.title}"
-						>
-							{#each showcaseScenes as scene, idx (idx)}
-								<button
-									type="button"
-									role="tab"
-									aria-selected={showcasePreviewIdx === idx}
-									onclick={() => (showcasePreviewIdx = idx)}
-									class="group relative aspect-video w-24 shrink-0 overflow-hidden rounded-lg border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:w-28 {showcasePreviewIdx ===
-									idx
-										? 'border-rose-400 ring-2 ring-rose-500/40'
-										: 'border-slate-800 opacity-70 hover:border-slate-600 hover:opacity-100'}"
-									title="Preview Page {idx + 1} ({player.formatTime(
-										scene.start
-									)}) — {scene.kicker || scene.alt}"
-								>
-									<img
-										src={scene.poster || scene.src}
-										alt=""
-										aria-hidden="true"
-										width="160"
-										height="90"
-										loading="eager"
-										decoding="async"
-										class="h-full w-full object-cover"
-									/>
-									<span
-										class="absolute right-1 bottom-0.5 rounded bg-black/75 px-1 font-mono text-[9px] font-bold text-white"
-									>
-										{player.formatTime(scene.start)}
-									</span>
-								</button>
-							{/each}
-						</div>
-					{/if}
 				</div>
 
-				<!-- Right 5 Columns: Showcase Story Summary & One-Click Launch Actions -->
-				<div class="flex flex-col justify-between space-y-4 lg:col-span-5">
-					<div class="space-y-3">
-						<div class="flex flex-wrap items-center gap-2">
-							<span
-								class="rounded-full border border-rose-500/45 bg-rose-950/75 px-3 py-1 text-[11px] font-extrabold tracking-wider text-rose-200 uppercase"
+				<!-- Right 5 Columns: Calm Spotlight Details & 2 Clear Actions -->
+				<div class="flex flex-col justify-between space-y-5 lg:col-span-5">
+					<!-- Clean 3-Pill Spotlight Switcher -->
+					<div
+						class="flex flex-wrap items-center gap-1.5"
+						role="tablist"
+						aria-label="Featured Music Video Spotlights"
+					>
+						{#each heroSpotlights as spot, idx (spot.id)}
+							<button
+								type="button"
+								role="tab"
+								aria-selected={activeHeroIdx === idx}
+								onclick={() => (activeHeroIdx = idx)}
+								class="rounded-full border px-3 py-1 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {activeHeroIdx ===
+								idx
+									? 'border-rose-400 bg-rose-600 text-white'
+									: 'border-slate-700/80 bg-slate-950/70 text-slate-300 hover:border-rose-400/50 hover:text-white'}"
 							>
-								{activeSpotlightDef.showcaseBadge ||
-									`Story Cinema Showcase • ${showcaseScenes.length || 7} Pages`}
-							</span>
-							<span
-								class="rounded-full border border-emerald-500/35 bg-emerald-950/60 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300"
-							>
-								Synced Sing-Along
-							</span>
-						</div>
+								{spot.pill}
+							</button>
+						{/each}
+					</div>
 
-						<div>
-							<h2
-								id="home-story-cinema-showcase-heading"
-								class="text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl"
-							>
-								{#if activeShowcasePlaylist}
-									<a
-										href={resolve('/playlists/[slug]', {
-											slug: activeShowcasePlaylist.slug
-										})}
-										class="transition-colors hover:text-rose-300"
-									>
-										{activeSpotlightDef.showcaseTitle || activeShowcasePlaylist.title}
-									</a>
-								{:else}
-									<a
-										href={resolve('/[artist]/[album]/[track]', {
-											artist: showcaseAlbum.artistSlug,
-											album: showcaseAlbum.slug,
-											track: showcaseTrack.slug
-										})}
-										class="transition-colors hover:text-rose-300"
-									>
-										{musicI18n.trackTitle(showcaseTrack)}
-									</a>
-								{/if}
-							</h2>
-							<p class="mt-1 text-sm font-semibold text-slate-300">
-								<a
-									href={resolve('/[artist]', { artist: showcaseAlbum.artistSlug })}
-									class="font-bold text-rose-300 hover:underline"
-								>
-									{showcaseAlbum.artist}
-								</a>
-								<span class="text-slate-500">&bull;</span>
-								{#if activeShowcasePlaylist}
-									<span>
-										Chapter {showcaseChapterIdx + 1}: {musicI18n.trackTitle(showcaseTrack)}{showcaseTrack.version
-											? ` (${showcaseTrack.version})`
-											: ''}
-									</span>
-									<span class="text-slate-500">&bull;</span>
-									<span class="font-mono text-xs text-slate-400">
-										{activeShowcasePlaylist.formattedDuration}
-									</span>
-								{:else}
-									<a
-										href={resolve('/[artist]/[album]', {
-											artist: showcaseAlbum.artistSlug,
-											album: showcaseAlbum.slug
-										})}
-										class="hover:text-white hover:underline"
-									>
-										{showcaseAlbum.title} ({showcaseAlbum.year})
-									</a>
-									<span class="text-slate-500">&bull;</span>
-									<span class="font-mono text-xs text-slate-400">{showcaseTrack.duration}</span>
-								{/if}
-							</p>
-						</div>
+					<div class="space-y-2.5">
+						<span
+							class="inline-block rounded-full border border-rose-500/40 bg-rose-950/70 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-rose-200 uppercase"
+						>
+							{activeHero.badge}
+						</span>
 
-						<p class="line-clamp-4 text-sm leading-relaxed text-slate-300">
-							{#if activeSpotlightDef.showcaseDescription}
-								{activeSpotlightDef.showcaseDescription}
-							{:else if showcaseTrack.loreNote}
-								{musicI18n.trackLoreText(showcaseTrack)}
-							{:else}
-								{musicI18n.t(
-									'Experience a full widescreen Story Cinema slideshow synchronized beat-for-beat to the lyrics—chronicling Matt’s late-night basement sessions, Courtney’s forged chatroom handle, and the May 1999 turning point at Charlottesville High.'
-								)}
-							{/if}
+						<h2
+							id="home-hero-heading"
+							class="text-2xl font-black tracking-tight text-white sm:text-3xl"
+						>
+							{activeHero.title}
+						</h2>
+
+						<p class="text-sm font-bold text-rose-300">
+							<a
+								href={resolve('/[artist]', { artist: activeHero.artistSlug })}
+								class="hover:underline"
+							>
+								{activeHero.artist}
+							</a>
+						</p>
+
+						<p class="text-sm leading-relaxed text-slate-300">
+							{activeHero.summary}
 						</p>
 					</div>
 
-					<div class="space-y-3 pt-1">
-						<div class="flex flex-wrap items-center gap-2.5">
-							<button
-								type="button"
-								onclick={() => launchActiveHomeShowcase(true)}
-								class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-rose-600/30 transition-all hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-							>
-								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-									<path d="M8 5v14l11-7z" />
-								</svg>
-								<span>
-									{activeShowcasePlaylist
-										? 'Launch Story Cinema Movie (Ch. 1)'
-										: 'Launch Story Cinema & Sing Along'}
-								</span>
-							</button>
+					<!-- Strictly 2 Clear Buttons: Watch Now + Browse Music Videos -->
+					<div class="flex flex-wrap items-center gap-3 pt-1">
+						<button
+							type="button"
+							onclick={launchActiveHero}
+							class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-rose-600/30 transition-all hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+						>
+							<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M8 5v14l11-7z" />
+							</svg>
+							<span>Watch Music Video</span>
+						</button>
 
-							{#if activeShowcasePlaylist}
-								<a
-									href={resolve('/playlists/[slug]', {
-										slug: activeShowcasePlaylist.slug
-									})}
-									class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-rose-400/60 hover:bg-slate-800 hover:text-white sm:text-sm"
-								>
-									<span>All {activeShowcasePlaylist.tracks.length} Chapters &rarr;</span>
-								</a>
-							{:else}
-								<a
-									href={resolve('/[artist]/[album]/[track]', {
-										artist: showcaseAlbum.artistSlug,
-										album: showcaseAlbum.slug,
-										track: showcaseTrack.slug
-									})}
-									class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-rose-400/60 hover:bg-slate-800 hover:text-white sm:text-sm"
-								>
-									<span>Song &amp; Storyboard &rarr;</span>
-								</a>
-							{/if}
-
-							<button
-								type="button"
-								onclick={() =>
-									activeShowcasePlaylist
-										? shareManager.copyPlaylistStageUrl(
-												activeShowcasePlaylist.slug,
-												'home-showcase-stage'
-											)
-										: shareManager.copyTrackStageUrl(
-												showcaseTrack,
-												showcaseAlbum,
-												'home-showcase-stage'
-											)}
-								class="inline-flex items-center gap-1.5 rounded-xl border px-4 py-3 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:text-sm {shareManager.quickCopiedKey ===
-								'home-showcase-stage'
-									? 'border-emerald-500 bg-emerald-600 text-white'
-									: 'border-rose-500/50 bg-rose-950/60 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
-								title={activeShowcasePlaylist
-									? `Copy a direct link to the ${activeShowcasePlaylist.title} 5-chapter Story Cinema Movie`
-									: `Copy a direct link that opens ${showcaseTrack.title} straight into the Story Cinema Stage`}
-							>
-								<span>
-									{shareManager.quickCopiedKey === 'home-showcase-stage'
-										? activeShowcasePlaylist
-											? '✓ Movie Link Copied!'
-											: '✓ Stage Link Copied!'
-										: activeShowcasePlaylist
-											? 'Copy Movie Link'
-											: 'Copy Stage Link'}
-								</span>
-							</button>
-
-							<button
-								type="button"
-								onclick={() =>
-									activeShowcasePlaylist
-										? shareManager.openForPlaylist(activeShowcasePlaylist, {
-												preferStage: true
-											})
-										: shareManager.openForTrack(showcaseTrack, showcaseAlbum, {
-												preferStage: true,
-												activeSceneNumber:
-													showcaseScenes.length > 0
-														? Math.min(showcasePreviewIdx + 1, showcaseScenes.length)
-														: null
-											})}
-								class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs font-bold text-slate-100 transition-colors hover:border-blue-400 hover:bg-slate-800 hover:text-white sm:text-sm"
-								title="Share on Bluesky, Facebook, or clipboard"
-							>
-								<span>Share</span>
-							</button>
-						</div>
-
-						<div class="flex flex-wrap items-center gap-2.5">
-							<a
-								href={activePreviewScene?.bookUrl ||
-									`https://books.raggiesoft.com/${activeSpotlightDef.bookSlug}`}
-								target="_blank"
-								rel="noopener noreferrer"
-								onclick={(e) =>
-									handleCompanionPropertyClick(
-										e,
-										'books',
-										activePreviewScene?.bookSlug || activeSpotlightDef.bookSlug
-									)}
-								class="inline-flex items-center gap-1.5 rounded-xl border border-teal-500/40 bg-teal-950/45 px-3.5 py-2 text-xs font-bold text-teal-200 transition-colors hover:border-teal-400 hover:bg-teal-900/60 hover:text-white"
-							>
-								<span>Read {activeSpotlightDef.bookLabel} in Book Reader &nearr;</span>
-							</a>
-
-							<StoreButton
-								type="album"
-								size="small"
-								spotifyId={showcaseAlbum.spotifyId}
-								appleId={showcaseAlbum.appleId}
-								amazonId={showcaseAlbum.amazonId}
-								youtubeId={showcaseAlbum.youtubeId}
-								dspExempt={showcaseAlbum.dspExempt}
-								storeStandardUrl={showcaseAlbum.storeStandardUrl}
-								storeAudiophileUrl={showcaseAlbum.storeAudiophileUrl}
-							/>
-						</div>
+						<a
+							href={resolve('/videos')}
+							class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-sm font-bold text-slate-100 transition-colors hover:border-rose-400/60 hover:bg-slate-800 hover:text-white"
+						>
+							<span>All Music Videos ({allMusicVideos.length}) &rarr;</span>
+						</a>
 					</div>
 				</div>
 			</div>
@@ -1134,10 +729,288 @@
 	{/if}
 
 	<!-- =================================================================== -->
-	<!-- 3. BANDS OF ENGINE ROOM RECORDS (CLEAN 8-BAND ROSTER GRID)          -->
+	<!-- 3. OFFICIAL MUSIC VIDEOS SHELF (6 CLEAN WIDESCREEN CARDS)           -->
 	<!-- =================================================================== -->
-	<section aria-labelledby="home-bands-heading">
-		<div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+	{#if featuredMusicVideos.length > 0}
+		<section aria-labelledby="home-music-videos-heading" class="space-y-4">
+			<div class="flex flex-wrap items-end justify-between gap-2">
+				<div>
+					<h2
+						id="home-music-videos-heading"
+						class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+					>
+						Official Music Videos
+					</h2>
+					<p class="mt-0.5 text-xs text-slate-400 sm:text-sm">
+						Watch illustrated music videos with synchronized sing-along lyrics and retro VHS &amp;
+						35mm editions
+					</p>
+				</div>
+				<a
+					href={resolve('/videos')}
+					class="text-xs font-bold text-rose-300 transition-colors hover:text-rose-200 sm:text-sm"
+				>
+					See All {allMusicVideos.length} Music Videos &rarr;
+				</a>
+			</div>
+
+			<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+				{#each featuredMusicVideos as { video, edition } (video.key)}
+					<article
+						class="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/65 shadow-lg transition-all hover:border-rose-500/45 hover:bg-slate-900"
+					>
+						<div class="relative aspect-video w-full overflow-hidden bg-slate-950">
+							<img
+								src={edition.thumbnailUrl}
+								alt="Music video scene from {video.title} by {video.artist}"
+								width="640"
+								height="360"
+								loading="lazy"
+								decoding="async"
+								class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+							/>
+							<div
+								class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent"
+							></div>
+
+							<div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
+								{#if edition.aspect === '4:3'}
+									<span
+										class="rounded-md border border-amber-400/60 bg-amber-950/90 px-2 py-0.5 text-[10px] font-extrabold text-amber-200 backdrop-blur-md"
+									>
+										Retro VHS
+									</span>
+								{/if}
+								{#if video.editions.length > 1}
+									<span
+										class="rounded-md border border-indigo-400/60 bg-indigo-950/90 px-2 py-0.5 text-[10px] font-extrabold text-indigo-200 backdrop-blur-md"
+									>
+										{video.editions.length} Video Cuts
+									</span>
+								{:else}
+									<span
+										class="rounded-md border border-slate-700/80 bg-slate-950/85 px-2 py-0.5 text-[10px] font-extrabold text-rose-200 backdrop-blur-md"
+									>
+										{edition.sceneCount} Scenes
+									</span>
+								{/if}
+							</div>
+
+							<span
+								class="absolute right-2.5 bottom-2.5 rounded bg-black/85 px-2 py-0.5 font-mono text-[11px] font-bold text-white"
+							>
+								{video.duration}
+							</span>
+
+							<button
+								type="button"
+								onclick={() => watchShelfMusicVideo(video, edition.id)}
+								class="absolute inset-0 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-inset"
+								aria-label="Watch {video.title} Music Video by {video.artist}"
+							>
+								<span
+									class="flex h-11 w-11 items-center justify-center rounded-full bg-rose-600/95 text-white shadow-xl shadow-rose-600/40 transition-transform group-hover:scale-110"
+								>
+									<svg
+										class="h-5 w-5 translate-x-0.5 fill-current"
+										viewBox="0 0 24 24"
+										aria-hidden="true"
+									>
+										<path d="M8 5v14l11-7z" />
+									</svg>
+								</span>
+							</button>
+						</div>
+
+						<div class="flex flex-1 flex-col justify-between p-4">
+							<div>
+								<h3 class="truncate text-sm font-extrabold text-white sm:text-base">
+									<a
+										href={resolve('/[artist]/[album]/[track]', {
+											artist: video.artistSlug,
+											album: video.album.slug,
+											track: video.track.slug
+										})}
+										class="transition-colors hover:text-rose-300"
+									>
+										{video.title}{video.versionLabel ? ` (${video.versionLabel})` : ''}
+									</a>
+								</h3>
+								<p class="mt-0.5 truncate text-xs text-slate-400">
+									<a
+										href={resolve('/[artist]', { artist: video.artistSlug })}
+										class="font-semibold text-slate-300 hover:text-white hover:underline"
+									>
+										{video.artist}
+									</a>
+									<span> &bull; {video.album.title}</span>
+								</p>
+							</div>
+						</div>
+					</article>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
+	<!-- =================================================================== -->
+	<!-- 4. FEATURED ALBUMS & STORY PLAYLISTS                                -->
+	<!-- =================================================================== -->
+	<section aria-labelledby="home-albums-heading" class="space-y-6">
+		<div class="flex flex-wrap items-end justify-between gap-2">
+			<div>
+				<h2
+					id="home-albums-heading"
+					class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+				>
+					Featured Albums
+				</h2>
+				<p class="mt-0.5 text-xs text-slate-400 sm:text-sm">
+					Full studio albums, rock operas, and live stadium concerts in High Quality audio
+				</p>
+			</div>
+			<a
+				href={resolve('/discography')}
+				class="text-xs font-bold text-blue-400 transition-colors hover:text-blue-300 sm:text-sm"
+			>
+				Browse All {currentCatalog.length} Albums &rarr;
+			</a>
+		</div>
+
+		<!-- Clean 6-Cover Square Album Shelf -->
+		<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+			{#each featuredAlbumsShelf as album (album.id)}
+				<article
+					class="group flex flex-col rounded-2xl border border-slate-800/80 bg-slate-900/60 p-3 transition-all hover:border-blue-500/45 hover:bg-slate-900"
+				>
+					<div class="relative aspect-square w-full overflow-hidden rounded-xl bg-slate-950">
+						<a
+							href={resolve('/[artist]/[album]', {
+								artist: album.artistSlug,
+								album: album.slug
+							})}
+							class="block h-full w-full"
+						>
+							<img
+								src={album.artwork}
+								alt="Cover artwork for {album.title} by {album.artist}"
+								width="300"
+								height="300"
+								loading="lazy"
+								decoding="async"
+								class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+							/>
+						</a>
+						<button
+							type="button"
+							onclick={() => playAlbum(album)}
+							class="absolute right-2 bottom-2 flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/40 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+							aria-label="Play {album.title} by {album.artist}"
+						>
+							<svg class="h-4 w-4 translate-x-0.5 fill-current" viewBox="0 0 24 24">
+								<path d="M8 5v14l11-7z" />
+							</svg>
+						</button>
+					</div>
+
+					<div class="mt-2.5 min-w-0">
+						<h3 class="truncate text-xs font-extrabold text-white sm:text-sm" title={album.title}>
+							<a
+								href={resolve('/[artist]/[album]', {
+									artist: album.artistSlug,
+									album: album.slug
+								})}
+								class="hover:text-blue-400"
+							>
+								{album.title}
+							</a>
+						</h3>
+						<p class="mt-0.5 truncate text-[11px] text-slate-400">
+							<a
+								href={resolve('/[artist]', { artist: album.artistSlug })}
+								class="hover:text-slate-200 hover:underline"
+							>
+								{album.artist}
+							</a>
+						</p>
+					</div>
+				</article>
+			{/each}
+		</div>
+
+		<!-- Compact 3-Card Official Story Playlists Strip -->
+		{#if storyPlaylists.length > 0}
+			<div class="space-y-3 pt-2">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<h3 class="text-base font-extrabold tracking-tight text-white sm:text-lg">
+						Curated Story Playlists
+					</h3>
+					<a
+						href={resolve('/playlists')}
+						class="text-xs font-bold text-blue-400 transition-colors hover:text-blue-300"
+					>
+						Playlists &amp; Custom Queue Builder &rarr;
+					</a>
+				</div>
+
+				<div class="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+					{#each storyPlaylists as pl (pl.slug)}
+						<div
+							class="flex items-center justify-between gap-3.5 rounded-2xl border border-slate-800/90 bg-slate-900/65 p-3.5 transition-colors hover:border-amber-500/40 hover:bg-slate-900"
+						>
+							<a
+								href={resolve('/playlists/[slug]', { slug: pl.slug })}
+								class="flex min-w-0 flex-1 items-center gap-3.5"
+							>
+								<img
+									src={pl.artwork}
+									alt="Cover artwork for {pl.title}"
+									width="64"
+									height="64"
+									loading="lazy"
+									decoding="async"
+									class="h-14 w-14 shrink-0 rounded-xl border border-slate-700/80 object-cover shadow-md"
+								/>
+								<div class="min-w-0">
+									<span
+										class="block text-[10px] font-extrabold tracking-wider text-amber-300 uppercase"
+									>
+										{pl.isStoryCinemaMovie ? '5-Chapter Video Movie' : `${pl.tracks.length} Songs`}
+									</span>
+									<p class="truncate text-sm font-extrabold text-white hover:text-amber-200">
+										{pl.title}
+									</p>
+									<p class="truncate text-xs text-slate-400">{pl.formattedDuration}</p>
+								</div>
+							</a>
+
+							<button
+								type="button"
+								onclick={() =>
+									pl.isStoryCinemaMovie
+										? player.launchStoryCinemaQueue(pl.tracks, 0, 0, true)
+										: player.loadQueue(pl.tracks, 0, true)}
+								class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full {pl.isStoryCinemaMovie
+									? 'bg-rose-600 shadow-rose-600/30 hover:bg-rose-500'
+									: 'bg-amber-500 text-slate-950 hover:bg-amber-400'} text-white shadow-md transition-transform hover:scale-105"
+								aria-label="Play {pl.title}"
+							>
+								<svg class="h-4 w-4 translate-x-0.5 fill-current" viewBox="0 0 24 24">
+									<path d="M8 5v14l11-7z" />
+								</svg>
+							</button>
+						</div>
+					{/each}
+				</div>
+			</div>
+		{/if}
+	</section>
+
+	<!-- =================================================================== -->
+	<!-- 5. EXPLORE BY BAND (8 ARTISTS) + RADIO & COMPANION STRIP            -->
+	<!-- =================================================================== -->
+	<section aria-labelledby="home-bands-heading" class="space-y-4">
+		<div class="flex flex-wrap items-baseline justify-between gap-2">
 			<h2
 				id="home-bands-heading"
 				class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
@@ -1145,41 +1018,45 @@
 				Bands of Engine Room Records
 			</h2>
 			<span class="text-xs text-slate-400">
-				Select any band for full discography, lyrics, and story history
+				Select any band for albums, music videos, lyrics, and story history
 			</span>
 		</div>
 
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-			{#each allArtists as artist (artist.slug)}
+			{#each allArtists as band (band.slug)}
+				{@const vidCount = videoCountByArtist[band.slug] || 0}
 				<a
-					href={resolve('/[artist]', { artist: artist.slug })}
-					class="group flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 p-3.5 text-left transition-all hover:border-blue-600/60 hover:bg-slate-900 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+					href={resolve('/[artist]', { artist: band.slug })}
+					class="group flex items-center justify-between rounded-2xl border border-slate-800/90 bg-slate-900/60 p-3.5 transition-all hover:border-blue-500/50 hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 				>
 					<div class="flex min-w-0 items-center gap-3">
-						{#if artist.logo}
+						{#if band.logo}
 							<img
-								src={artist.logo}
-								alt="{artist.name} emblem"
+								src={band.logo}
+								alt="{band.name} emblem"
 								width="44"
 								height="44"
 								loading="lazy"
 								decoding="async"
-								class="h-11 w-11 shrink-0 rounded-lg border border-slate-800 bg-slate-950 object-contain p-0.5 shadow-md"
+								class="h-11 w-11 shrink-0 rounded-xl border border-slate-800 bg-slate-950 object-contain p-0.5 shadow-md"
 							/>
 						{:else}
 							<div
-								class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gradient-to-tr from-blue-700 to-indigo-700 font-bold text-white shadow-md"
+								class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-700 font-bold text-white shadow-md"
 							>
-								{artist.name.charAt(0)}
+								{band.name.charAt(0)}
 							</div>
 						{/if}
 						<div class="min-w-0">
 							<h3 class="truncate text-sm font-bold text-white group-hover:text-blue-400">
-								{artist.name}
+								{band.name}
 							</h3>
 							<p class="truncate text-xs text-slate-400">
-								{artist.albumCount}
-								{artist.albumCount === 1 ? 'Release' : 'Releases'} &bull; {artist.trackCount} Songs
+								{band.albumCount} {band.albumCount === 1 ? 'Album' : 'Albums'}{#if vidCount > 0}
+									<span class="text-rose-300"> &bull; {vidCount} Videos</span>
+								{:else}
+									<span> &bull; {band.trackCount} Songs</span>
+								{/if}
 							</p>
 						</div>
 					</div>
@@ -1202,446 +1079,94 @@
 		</div>
 	</section>
 
-	<!-- =================================================================== -->
-	<!-- 4. CURATED STORY PICKS (BALANCED 2-COLUMN ROCK OPERA & PLAYLIST)    -->
-	<!-- =================================================================== -->
-	{#if spotlightAlbum || featuredStoryPlaylist}
-		<section aria-labelledby="home-curated-picks-heading" class="space-y-3">
-			<div class="flex flex-wrap items-baseline justify-between gap-2">
-				<h2
-					id="home-curated-picks-heading"
-					class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
-				>
-					Featured Rock Opera &amp; Story Playlist
-				</h2>
-				<a
-					href={resolve('/playlists')}
-					class="text-xs font-semibold text-blue-400 hover:text-blue-300"
-				>
-					All Story Playlists &rarr;
-				</a>
-			</div>
-
-			<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-				{#if spotlightAlbum}
-					<article
-						class="flex flex-col justify-between gap-4 rounded-2xl border border-indigo-500/30 bg-slate-900/75 p-5 shadow-xl"
-					>
-						<div class="flex items-start gap-4">
-							<a
-								href={resolve('/[artist]/[album]', {
-									artist: spotlightAlbum.artistSlug,
-									album: spotlightAlbum.slug
-								})}
-								class="group h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-700/80 shadow-lg sm:h-28 sm:w-28"
-							>
-								<img
-									src={spotlightAlbum.artwork}
-									alt="Cover artwork for {spotlightAlbum.title}"
-									width="224"
-									height="224"
-									loading="lazy"
-									decoding="async"
-									class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-								/>
-							</a>
-							<div class="min-w-0 flex-1">
-								<span
-									class="inline-block rounded border border-indigo-500/40 bg-indigo-950/75 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-indigo-300 uppercase"
-								>
-									{musicI18n.t(
-										`Featured Rock Opera • ${formatReleaseDate(
-											spotlightAlbum.temporalCoverage,
-											spotlightAlbum.year
-										)}`
-									)}
-								</span>
-								<h3 class="mt-1.5 text-lg font-extrabold text-white sm:text-xl">
-									<a
-										href={resolve('/[artist]/[album]', {
-											artist: spotlightAlbum.artistSlug,
-											album: spotlightAlbum.slug
-										})}
-										class="hover:text-blue-400"
-									>
-										{spotlightAlbum.title}
-									</a>
-								</h3>
-								<p class="text-xs font-semibold text-blue-400">{spotlightAlbum.artist}</p>
-								<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-									{musicI18n.albumDescription(spotlightAlbum)}
-								</p>
-							</div>
-						</div>
-
-						<div class="flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3.5">
-							<button
-								type="button"
-								onclick={() => playAlbum(spotlightAlbum)}
-								class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-500"
-							>
-								<span>▶ Play Rock Opera</span>
-							</button>
-							<a
-								href={resolve('/[artist]/[album]', {
-									artist: spotlightAlbum.artistSlug,
-									album: spotlightAlbum.slug
-								})}
-								class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white"
-							>
-								Tracklist &amp; Lyrics ({spotlightAlbum.tracks.length}) &rarr;
-							</a>
-							<button
-								type="button"
-								onclick={() => openShareModal(spotlightAlbum)}
-								class="rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
-							>
-								Share
-							</button>
-						</div>
-					</article>
-				{/if}
-
-				{#if featuredStoryPlaylist}
-					<article
-						class="flex flex-col justify-between gap-4 rounded-2xl border border-amber-500/30 bg-slate-900/75 p-5 shadow-xl"
-					>
-						<div class="flex items-start gap-4">
-							<a
-								href={resolve('/playlists/[slug]', { slug: featuredStoryPlaylist.slug })}
-								class="group h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-amber-500/40 shadow-lg sm:h-28 sm:w-28"
-							>
-								<img
-									src={featuredStoryPlaylist.artwork}
-									alt={featuredStoryPlaylist.title}
-									width="224"
-									height="224"
-									loading="lazy"
-									decoding="async"
-									class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-								/>
-							</a>
-							<div class="min-w-0 flex-1">
-								<span
-									class="inline-block rounded border border-amber-500/40 bg-amber-950/75 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-amber-300 uppercase"
-								>
-									Story Playlist &bull; {featuredStoryPlaylist.tracks.length} Songs ({featuredStoryPlaylist.formattedDuration})
-								</span>
-								<h3 class="mt-1.5 text-lg font-extrabold text-white sm:text-xl">
-									<a
-										href={resolve('/playlists/[slug]', { slug: featuredStoryPlaylist.slug })}
-										class="hover:text-amber-300"
-									>
-										{featuredStoryPlaylist.title}
-									</a>
-								</h3>
-								<p class="text-xs font-semibold text-blue-400">
-									{featuredStoryPlaylist.subtitle}
-								</p>
-								<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-									{featuredStoryPlaylist.description}
-								</p>
-							</div>
-						</div>
-
-						<div class="flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3.5">
-							<button
-								type="button"
-								onclick={() => player.loadQueue(featuredStoryPlaylist.tracks, 0, true)}
-								class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-sm transition-colors hover:bg-amber-400"
-							>
-								<span>▶ Play Story Arc</span>
-							</button>
-							<a
-								href={resolve('/playlists/[slug]', { slug: featuredStoryPlaylist.slug })}
-								class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white"
-							>
-								Open Playlist &rarr;
-							</a>
-							{#if featuredStoryPlaylist.bookUrl}
-								<a
-									href={featuredStoryPlaylist.bookUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									onclick={(e) => handleCompanionPropertyClick(e, 'books', 'erin')}
-									class="rounded-xl border border-teal-500/40 bg-teal-950/40 px-3 py-2 text-xs font-semibold text-teal-200 transition-colors hover:bg-teal-900/50 hover:text-white"
-								>
-									Read Novel &nearr;
-								</a>
-							{/if}
-						</div>
-					</article>
-				{/if}
-			</div>
-		</section>
-	{/if}
-
-	<!-- =================================================================== -->
-	<!-- 5. IN-UNIVERSE CHRONOLOGICAL ALBUM SHELF                            -->
-	<!-- =================================================================== -->
-	<section aria-labelledby="home-timeline-heading">
-		<div class="mb-3 flex items-center justify-between">
-			<div>
-				<h2
-					id="home-timeline-heading"
-					class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
-				>
-					Chronological Album Timeline
-				</h2>
-				<p class="text-xs text-slate-400">
-					Browse all {timelineMilestones.length} releases in historical story order
-				</p>
-			</div>
-			<a
-				href={resolve('/discography')}
-				class="text-xs font-semibold text-blue-400 hover:text-blue-300"
-			>
-				Full Discography &rarr;
-			</a>
-		</div>
-
-		<div class="flex scrollbar-thin gap-4 overflow-x-auto pb-4">
-			{#each timelineMilestones as album (album.id)}
-				<div
-					class="flex w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 p-3.5 transition-all hover:border-slate-700 hover:shadow-lg"
-				>
-					<a
-						href={resolve('/[artist]/[album]', {
-							artist: album.artistSlug,
-							album: album.slug
-						})}
-						class="relative aspect-square w-full overflow-hidden rounded-xl"
-					>
-						<img
-							src={album.artwork}
-							alt="Cover artwork for {album.title}"
-							width="224"
-							height="224"
-							loading="lazy"
-							decoding="async"
-							class="h-full w-full object-cover transition-transform hover:scale-105"
-						/>
-						<span
-							class="absolute top-2 left-2 rounded bg-black/75 px-2 py-0.5 font-mono text-[11px] font-bold text-blue-300 backdrop-blur-md"
-						>
-							{album.temporalCoverage ? album.temporalCoverage.slice(0, 4) : album.year}
-						</span>
-					</a>
-
-					<div class="mt-3 flex flex-1 flex-col justify-between">
-						<div>
-							<h3 class="truncate text-sm font-bold text-white" title={album.title}>
-								<a
-									href={resolve('/[artist]/[album]', {
-										artist: album.artistSlug,
-										album: album.slug
-									})}
-									class="hover:text-blue-400"
-								>
-									{album.title}
-								</a>
-							</h3>
-							<a
-								href={resolve('/[artist]', { artist: album.artistSlug })}
-								class="mt-0.5 block truncate text-xs font-medium text-blue-400 hover:underline"
-							>
-								{album.artist}
-							</a>
-						</div>
-
-						<div class="mt-2.5 flex items-center justify-between border-t border-slate-800/80 pt-2">
-							<span class="text-[11px] text-slate-400">
-								{album.playableTrackCount}
-								{album.playableTrackCount === 1 ? 'Song' : 'Songs'}
-							</span>
-							{#if album.status !== 'coming-soon'}
-								<button
-									type="button"
-									onclick={() => playAlbum(album)}
-									class="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white shadow-md shadow-blue-600/30 transition-transform hover:scale-110"
-									aria-label="Play {album.title} in The Listening Room"
-								>
-									<svg class="h-3.5 w-3.5 translate-x-0.5 fill-current" viewBox="0 0 24 24">
-										<path d="M8 5v14l11-7z" />
-									</svg>
-								</button>
-							{:else}
-								<span class="text-[10px] font-semibold text-amber-400">In Studio</span>
-							{/if}
-						</div>
-					</div>
-				</div>
-			{/each}
-		</div>
-	</section>
-
-	<!-- =================================================================== -->
-	<!-- 6. CALM FOOTER COMPANION LINKS & TRANSPARENCY / FICTION NOTICE      -->
-	<!-- =================================================================== -->
+	<!-- Calm 3-Tile Radio & Companion Story Footer Row -->
 	<section
-		aria-labelledby="lr-companion-footer-heading"
-		class="space-y-4 border-t border-slate-800/80 pt-8"
+		aria-label="Radio and Companion Story Experiences"
+		class="grid grid-cols-1 gap-3.5 border-t border-slate-800/80 pt-8 md:grid-cols-3"
 	>
-		<div class="flex flex-wrap items-baseline justify-between gap-2">
-			<h2
-				id="lr-companion-footer-heading"
-				class="text-base font-extrabold tracking-tight text-white sm:text-lg"
-			>
-				Companion RaggieSoft Story Experiences
-			</h2>
-			<span class="text-xs text-slate-400">
-				Read the connected novels and behind-the-scenes bonus archives
-			</span>
-		</div>
-
-		<div class="grid gap-3 md:grid-cols-2">
-			<a
-				href="https://books.raggiesoft.com"
-				onclick={(e) => handleCompanionPropertyClick(e, 'books', '')}
-				class="group flex items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 transition-colors hover:border-teal-500/50 hover:bg-slate-900"
-			>
-				<div class="flex min-w-0 items-center gap-3.5">
-					<img
-						src="https://assets.raggiesoft.com/raggiesoft-books/images/pwa-icons/icon-192.png?v=20261207"
-						alt="RaggieSoft Book Reader Icon"
-						width="48"
-						height="48"
-						loading="lazy"
-						class="h-12 w-12 shrink-0 rounded-xl object-cover shadow-md"
-					/>
-					<div class="min-w-0">
-						<span class="block text-[10px] font-extrabold tracking-wider text-teal-400 uppercase">
-							Ocean View Archives
-						</span>
-						<span
-							class="block truncate text-sm font-extrabold text-white group-hover:text-teal-300"
-						>
-							RaggieSoft Book Reader
-						</span>
-						<span class="block truncate text-xs text-slate-400">
-							Read the novels and interactive Story Crossroads books paired with every band
-						</span>
-					</div>
-				</div>
-				<span class="shrink-0 text-xs font-bold text-teal-300 group-hover:text-white">
-					Open &rarr;
-				</span>
-			</a>
-
-			<a
-				href="https://backstage.raggiesoft.com"
-				onclick={(e) => handleCompanionPropertyClick(e, 'backstage', '')}
-				class="group flex items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 transition-colors hover:border-rose-500/50 hover:bg-slate-900"
-			>
-				<div class="flex min-w-0 items-center gap-3.5">
-					<img
-						src="https://assets.raggiesoft.com/raggiesoft-backstage/images/pwa-icons/icon-192.png?v=20261207"
-						alt="RaggieSoft Backstage Icon"
-						width="48"
-						height="48"
-						loading="lazy"
-						class="h-12 w-12 shrink-0 rounded-xl object-cover shadow-md"
-					/>
-					<div class="min-w-0">
-						<span class="block text-[10px] font-extrabold tracking-wider text-rose-400 uppercase">
-							Behind the Scenes
-						</span>
-						<span
-							class="block truncate text-sm font-extrabold text-white group-hover:text-rose-300"
-						>
-							RaggieSoft Backstage
-						</span>
-						<span class="block truncate text-xs text-slate-400">
-							Explore illustrated bonus scenes, band origin dossiers, and Story Arc playlists
-						</span>
-					</div>
-				</div>
-				<span class="shrink-0 text-xs font-bold text-rose-300 group-hover:text-white">
-					Open &rarr;
-				</span>
-			</a>
-		</div>
-
-		<!-- Compact, Always-Clear Creative Fiction Summary + Expandable Full Transparency Details -->
-		<!-- eslint-disable svelte/no-at-html-tags -->
-		<details
-			class="group rounded-2xl border border-slate-800/90 bg-slate-950/65 p-4 text-xs text-slate-300 sm:p-5"
+		<a
+			href={resolve('/radio')}
+			class="group flex items-center justify-between gap-3.5 rounded-2xl border border-slate-800 bg-slate-900/65 p-4 transition-colors hover:border-red-500/45 hover:bg-slate-900"
 		>
-			<summary
-				class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 font-semibold text-slate-200 focus:outline-none"
-			>
-				<span>
-					<strong class="text-white">{bannerCopy.homeAboutSummaryLabel}</strong>
-					{bannerCopy.homeAboutSummaryText}
+			<div class="min-w-0">
+				<span class="flex items-center gap-1.5 text-[10px] font-extrabold tracking-wider text-red-400 uppercase">
+					<span class="h-2 w-2 rounded-full bg-red-500" aria-hidden="true"></span>
+					<span>Non-Stop Broadcast</span>
 				</span>
-				<span class="text-blue-400 group-open:hidden">{musicI18n.t('Read Details ↓')}</span>
-				<span class="hidden text-blue-400 group-open:inline">{musicI18n.t('Hide Details ↑')}</span>
-			</summary>
+				<span class="mt-0.5 block truncate text-sm font-extrabold text-white group-hover:text-red-200">
+					The Listening Room Radio
+				</span>
+				<span class="block truncate text-xs text-slate-400">
+					Shuffle the catalog while keeping Rock Operas intact
+				</span>
+			</div>
+			<span class="shrink-0 text-xs font-bold text-red-300 group-hover:text-white">
+				Tune In &rarr;
+			</span>
+		</a>
 
-			<div class="mt-4 space-y-3 border-t border-slate-800/80 pt-4 leading-relaxed text-slate-300">
-				<p>{@html bannerCopy.homeTransparencyHtml}</p>
-				<p>{@html bannerCopy.homeClosedHtml}</p>
-				<p>
-					<strong class="text-amber-300">{bannerCopy.footerFictionLabel}</strong>
-					{bannerCopy.footerFictionBody}
-				</p>
-				<div class="flex flex-wrap items-center gap-4 pt-1">
-					<a
-						href={resolve('/behind-the-scenes')}
-						class="font-semibold text-blue-400 underline hover:text-white"
-					>
-						{bannerCopy.behindTheScenesLink}
-					</a>
-					<a
-						href="https://raggiesoft.com/about/ai-disclaimer"
-						target="_blank"
-						rel="noopener noreferrer nofollow"
-						class="font-semibold text-cyan-400 underline hover:text-white"
-					>
-						{musicI18n.t('AI & Creative Process ↗')}
-					</a>
-					<a
-						href="https://raggiesoft.com/in-memoriam"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="font-semibold text-amber-300 underline hover:text-white"
-					>
-						{bannerCopy.homeMemoriamLink}
-					</a>
+		<a
+			href="https://books.raggiesoft.com"
+			onclick={(e) => handleCompanionClick(e, 'books')}
+			class="group flex items-center justify-between gap-3.5 rounded-2xl border border-slate-800 bg-slate-900/65 p-4 transition-colors hover:border-teal-500/45 hover:bg-slate-900"
+		>
+			<div class="flex min-w-0 items-center gap-3">
+				<img
+					src="https://assets.raggiesoft.com/raggiesoft-books/images/pwa-icons/icon-192.png?v=20261207"
+					alt="RaggieSoft Book Reader Icon"
+					width="40"
+					height="40"
+					loading="lazy"
+					decoding="async"
+					class="h-10 w-10 shrink-0 rounded-xl object-cover shadow-md"
+				/>
+				<div class="min-w-0">
+					<span class="block text-[10px] font-extrabold tracking-wider text-teal-400 uppercase">
+						Ocean View Archives
+					</span>
+					<span class="block truncate text-sm font-extrabold text-white group-hover:text-teal-300">
+						RaggieSoft Book Reader
+					</span>
+					<span class="block truncate text-xs text-slate-400">
+						Read the novels connected to every band
+					</span>
 				</div>
 			</div>
-		</details>
-		<!-- eslint-enable svelte/no-at-html-tags -->
+			<span class="shrink-0 text-xs font-bold text-teal-300 group-hover:text-white">
+				Open &rarr;
+			</span>
+		</a>
+
+		<a
+			href="https://backstage.raggiesoft.com"
+			onclick={(e) => handleCompanionClick(e, 'backstage')}
+			class="group flex items-center justify-between gap-3.5 rounded-2xl border border-slate-800 bg-slate-900/65 p-4 transition-colors hover:border-rose-500/45 hover:bg-slate-900"
+		>
+			<div class="flex min-w-0 items-center gap-3">
+				<img
+					src="https://assets.raggiesoft.com/raggiesoft-backstage/images/pwa-icons/icon-192.png?v=20261207"
+					alt="RaggieSoft Backstage Icon"
+					width="40"
+					height="40"
+					loading="lazy"
+					decoding="async"
+					class="h-10 w-10 shrink-0 rounded-xl object-cover shadow-md"
+				/>
+				<div class="min-w-0">
+					<span class="block text-[10px] font-extrabold tracking-wider text-rose-400 uppercase">
+						Behind the Music
+					</span>
+					<span class="block truncate text-sm font-extrabold text-white group-hover:text-rose-300">
+						RaggieSoft Backstage
+					</span>
+					<span class="block truncate text-xs text-slate-400">
+						Bonus scenes and band story dossiers
+					</span>
+				</div>
+			</div>
+			<span class="shrink-0 text-xs font-bold text-rose-300 group-hover:text-white">
+				Open &rarr;
+			</span>
+		</a>
 	</section>
-
-	<!-- =================================================================== -->
-	<!-- 7. SHARE SECTION                                                    -->
-	<!-- =================================================================== -->
-	<ShareSection
-		title={musicI18n.t('The Listening Room')}
-		subtitle={musicI18n.t('Free Streaming • Synchronized Lyrics • Story Cinema')}
-		description={musicI18n.t(
-			'Share The Listening Room with friends—every album and song link includes a widescreen preview card and optional one-click Stage View.'
-		)}
-		url="https://music.raggiesoft.com/"
-		socialPreview="https://music.raggiesoft.com/og-image.jpg"
-	/>
 </div>
-
-<!-- Collapsible Search & Filter Modal -->
-<SearchFilterModal
-	isOpen={showSearchModal}
-	onClose={() => (showSearchModal = false)}
-	isStandaloneGlobal={true}
-/>
-
-<!-- Share Modal -->
-<ShareModal
-	isOpen={!!shareModalData}
-	onClose={() => (shareModalData = null)}
-	title={shareModalData?.title || ''}
-	subtitle={shareModalData?.subtitle || ''}
-	description={shareModalData?.description || ''}
-	url={shareModalData?.url || ''}
-	socialPreview={shareModalData?.socialPreview || ''}
-/>

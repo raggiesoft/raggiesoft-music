@@ -1347,57 +1347,76 @@
 		tabindex="-1"
 		class="mx-auto w-full max-w-7xl flex-grow overflow-x-clip px-4 py-8 outline-none sm:px-6 lg:px-8"
 	>
-		<!-- Global Dual Timelines & DSP Verification Disclaimer (Displayed at the top of EVERY page) -->
+		<!-- Slim, Collapsible 1-Line Story Timeline & Official Release Registry Bar -->
 		<aside
-			class="mb-6 rounded-2xl border border-amber-500/40 bg-amber-950/35 px-4 py-3 text-xs leading-relaxed text-amber-100 shadow-md sm:px-5 sm:py-3.5"
+			class="mb-6"
 			aria-label="Dual Timelines and DSP Copyright Verification Disclaimer"
 		>
-			<div class="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between">
-				<p class="font-extrabold tracking-wide text-amber-300 uppercase">
-					{bannerCopy.dualHeader}
-				</p>
-				<div class="flex flex-wrap items-center gap-3 text-[11px] font-bold">
-					<a
-						href={dspVerificationUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="text-amber-300 underline hover:text-white"
-					>
-						{dspVerificationLabel}
-					</a>
-					{#if activeArtistSlug}
-						<span class="text-amber-500/60" aria-hidden="true">&bull;</span>
+			<details
+				class="group rounded-xl border border-slate-800/90 bg-slate-900/60 px-3.5 py-2 text-xs text-slate-300 transition-colors open:border-amber-500/35 open:bg-amber-950/25 sm:px-4"
+			>
+				<summary
+					class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 focus:outline-none"
+				>
+					<span class="flex flex-wrap items-center gap-2">
+						<span class="font-bold tracking-wide text-amber-300/95">
+							Story Timeline &amp; Release Note
+						</span>
+						<span class="hidden text-slate-500 sm:inline" aria-hidden="true">&bull;</span>
+						<span class="hidden text-slate-400 sm:inline">
+							Fictional story dates vs. real-world recordings
+						</span>
+					</span>
+					<span class="font-semibold text-slate-400 transition-colors group-hover:text-white">
+						<span class="group-open:hidden">Details &darr;</span>
+						<span class="hidden group-open:inline">Hide &uarr;</span>
+					</span>
+				</summary>
+
+				<div class="mt-2.5 space-y-2 border-t border-slate-800/80 pt-2.5 leading-relaxed text-amber-100/95">
+					<!-- eslint-disable svelte/no-at-html-tags -->
+					<p>
+						{#if activeArtistName && activeAlbumTitle}
+							{@html bannerCopy.dualBodyAlbumHtml(
+								activeArtistName,
+								activeAlbumTitle,
+								musicI18n.formatDate(activeLoreDate),
+								musicI18n.formatDate(activeRealDate)
+							)}
+						{:else if activeArtistName}
+							{@html bannerCopy.dualBodyArtistHtml(activeArtistName)}
+						{:else}
+							{@html bannerCopy.dualBodyCatalogHtml}
+						{/if}
+					</p>
+					<!-- eslint-enable svelte/no-at-html-tags -->
+					<div class="flex flex-wrap items-center gap-3 text-[11px] font-bold">
 						<a
-							href="https://engineroom.raggiesoft.com/dsp-verification/"
+							href={dspVerificationUrl}
 							target="_blank"
 							rel="noopener noreferrer"
 							class="text-amber-300 underline hover:text-white"
 						>
-							{bannerCopy.officialRegistry}
+							{dspVerificationLabel}
 						</a>
-					{/if}
-					<span class="text-amber-500/60" aria-hidden="true">&bull;</span>
-					<a href={resolve('/behind-the-scenes')} class="text-amber-300 underline hover:text-white">
-						{bannerCopy.behindTheScenesLink}
-					</a>
+						{#if activeArtistSlug}
+							<span class="text-amber-500/60" aria-hidden="true">&bull;</span>
+							<a
+								href="https://engineroom.raggiesoft.com/dsp-verification/"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="text-amber-300 underline hover:text-white"
+							>
+								{bannerCopy.officialRegistry}
+							</a>
+						{/if}
+						<span class="text-amber-500/60" aria-hidden="true">&bull;</span>
+						<a href={resolve('/behind-the-scenes')} class="text-amber-300 underline hover:text-white">
+							{bannerCopy.behindTheScenesLink}
+						</a>
+					</div>
 				</div>
-			</div>
-			<!-- eslint-disable svelte/no-at-html-tags -->
-			<p class="mt-1 text-amber-100/95">
-				{#if activeArtistName && activeAlbumTitle}
-					{@html bannerCopy.dualBodyAlbumHtml(
-						activeArtistName,
-						activeAlbumTitle,
-						musicI18n.formatDate(activeLoreDate),
-						musicI18n.formatDate(activeRealDate)
-					)}
-				{:else if activeArtistName}
-					{@html bannerCopy.dualBodyArtistHtml(activeArtistName)}
-				{:else}
-					{@html bannerCopy.dualBodyCatalogHtml}
-				{/if}
-			</p>
-			<!-- eslint-enable svelte/no-at-html-tags -->
+			</details>
 		</aside>
 
 		<!--
