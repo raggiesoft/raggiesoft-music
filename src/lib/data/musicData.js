@@ -88,6 +88,7 @@ import rawCatalog from './musicCatalog.json';
  * @property {string} artist
  * @property {string} artistSlug
  * @property {string | null} [artistLogo]
+ * @property {string | null} [artistWatermarkLogo]
  * @property {string | null} [artistSocialPreview]
  * @property {string} [artistLoreUrl]
  * @property {string} [loreUrl]
@@ -484,7 +485,7 @@ export const catalogStats = {
  * Maps album-level metadata (including DSP and Fourthwall URLs) down to every individual track object.
  *
  * @param {Album} album
- * @returns {Array<Track & { album: string; albumSlug: string; artist: string; artistSlug: string; artistLogo: string | null; artistLoreUrl?: string; loreUrl?: string; artwork: string; socialPreview: string; year: string; temporalCoverage?: string; spotifyId?: string; appleId?: string; amazonId?: string; youtubeId?: string; storeStandardUrl?: string; storeAudiophileUrl?: string; dspExempt?: boolean; dspNotice?: string }>}
+ * @returns {Array<Track & { album: string; albumSlug: string; artist: string; artistSlug: string; artistLogo: string | null; artistWatermarkLogo?: string | null; artistLoreUrl?: string; loreUrl?: string; artwork: string; socialPreview: string; year: string; temporalCoverage?: string; spotifyId?: string; appleId?: string; amazonId?: string; youtubeId?: string; storeStandardUrl?: string; storeAudiophileUrl?: string; dspExempt?: boolean; dspNotice?: string }>}
  */
 export function formatAlbumQueue(album) {
 	return album.tracks
@@ -497,6 +498,7 @@ export function formatAlbumQueue(album) {
 			artist: album.artist,
 			artistSlug: album.artistSlug,
 			artistLogo: album.artistLogo || null,
+			artistWatermarkLogo: album.artistWatermarkLogo || null,
 			artistLoreUrl: album.artistLoreUrl || '',
 			loreUrl: album.loreUrl || '',
 			artwork: album.artwork,
@@ -976,6 +978,7 @@ export function formatSingleTrackForPlayer(track, album) {
 		artist: album.artist,
 		artistSlug: album.artistSlug,
 		artistLogo: album.artistLogo || null,
+		artistWatermarkLogo: album.artistWatermarkLogo || null,
 		artistLoreUrl: album.artistLoreUrl || '',
 		loreUrl: album.loreUrl || '',
 		artwork: album.artwork,

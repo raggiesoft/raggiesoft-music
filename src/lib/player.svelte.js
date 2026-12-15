@@ -509,6 +509,7 @@ export class AudioPlayer {
 		artist: '',
 		artistSlug: '',
 		artistLogo: '',
+		artistWatermarkLogo: '',
 		artistLoreUrl: '',
 		album: '',
 		albumSlug: '',
@@ -1594,6 +1595,8 @@ export class AudioPlayer {
 			this.currentTrack.artist = track.artist || this.currentTrack.artist;
 			this.currentTrack.artistSlug = track.artistSlug || this.currentTrack.artistSlug;
 			this.currentTrack.artistLogo = track.artistLogo || this.currentTrack.artistLogo || '';
+			this.currentTrack.artistWatermarkLogo =
+				track.artistWatermarkLogo ?? this.currentTrack.artistWatermarkLogo ?? '';
 			this.currentTrack.artistLoreUrl =
 				track.artistLoreUrl ?? this.currentTrack.artistLoreUrl ?? '';
 			this.currentTrack.album = track.album || this.currentTrack.album;
@@ -1690,6 +1693,7 @@ export class AudioPlayer {
 			artist: track.artist || 'Unknown Artist',
 			artistSlug: track.artistSlug || '',
 			artistLogo: track.artistLogo || '',
+			artistWatermarkLogo: track.artistWatermarkLogo || '',
 			artistLoreUrl: track.artistLoreUrl || '',
 			album: track.album || 'Unknown Album',
 			albumSlug: track.albumSlug || '',

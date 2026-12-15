@@ -790,12 +790,31 @@ function buildCatalog() {
 		else if (artistSlug === 'steel-horizon') artistName = 'Steel Horizon';
 		else if (artistSlug === 'the-hoshizora-ensemble') artistName = 'The Hoshizora Ensemble';
 
-		// Resolve artist logo if band-logo.png or band-logo.jpg exists
-		const artistLogo = fs.existsSync(path.join(artistDir, 'band-logo.png'))
+		// Resolve artist logo if band-logo.png or band-logo.jpg exists, and check PNG IHDR
+		// colorType (byte 25: 6 = RGBA, 4 = Gray+Alpha) so transparent cutouts like
+		// `the-stardust-engine/band-logo.png` render as a clean YouTube-style sliding Story
+		// Cinema corner bug without placing opaque RGB squares over other artists' slideshows!
+		const pngLogoPath = path.join(artistDir, 'band-logo.png');
+		const hasPngLogo = fs.existsSync(pngLogoPath);
+		const artistLogo = hasPngLogo
 			? `${CDN_BASE}/${artistSlug}/band-logo.png`
 			: fs.existsSync(path.join(artistDir, 'band-logo.jpg'))
 				? `${CDN_BASE}/${artistSlug}/band-logo.jpg`
 				: null;
+		let artistWatermarkLogo = null;
+		if (hasPngLogo) {
+			try {
+				const hdr = Buffer.alloc(26);
+				const fd = fs.openSync(pngLogoPath, 'r');
+				const bytesRead = fs.readSync(fd, hdr, 0, 26, 0);
+				fs.closeSync(fd);
+				if (bytesRead === 26 && (hdr[25] === 6 || hdr[25] === 4)) {
+					artistWatermarkLogo = `${CDN_BASE}/${artistSlug}/band-logo.png`;
+				}
+			} catch {
+				// Leave artistWatermarkLogo null if unreadable
+			}
+		}
 
 		// Resolve artist-level Open Graph 16:9 social preview banner if present
 		const artistSocialPreview = fs.existsSync(path.join(artistDir, 'social-preview.jpg'))
@@ -1330,6 +1349,7 @@ function buildCatalog() {
 				artist: artistName,
 				artistSlug,
 				artistLogo,
+				...(artistWatermarkLogo ? { artistWatermarkLogo } : {}),
 				artistSocialPreview,
 				artistLoreUrl,
 				loreUrl,
@@ -1542,6 +1562,13 @@ function stampSocialPreviewContentHashes(catalog, assetsArtistsDir) {
 	for (const album of catalog) {
 		if (album.socialPreview) {
 			album.socialPreview = withAssetContentHash(album.socialPreview, assetsRootDir, digestMemo);
+		}
+		if (album.artistWatermarkLogo) {
+			album.artistWatermarkLogo = withAssetContentHash(
+				album.artistWatermarkLogo,
+				assetsRootDir,
+				digestMemo
+			);
 		}
 		for (const track of album.tracks || []) {
 			if (track.socialPreview) {

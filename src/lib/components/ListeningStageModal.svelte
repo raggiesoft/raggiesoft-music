@@ -1730,6 +1730,21 @@
 								</button>
 							</div>
 						{/if}
+
+						<!-- YouTube-Style Sliding Bottom-Right Artist Watermark Bug (Fullscreen Cinema) -->
+						{#if player.currentTrack.artistWatermarkLogo}
+							<img
+								src={player.currentTrack.artistWatermarkLogo}
+								alt=""
+								aria-hidden="true"
+								width="112"
+								height="112"
+								decoding="async"
+								class="pointer-events-none absolute right-3 z-[3] aspect-square h-[11.5%] max-h-24 min-h-10 w-auto opacity-85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] transition-[bottom,opacity,transform] duration-300 ease-out select-none motion-reduce:transition-none sm:right-4 lg:right-5 {effectiveControlsVisible
+									? 'bottom-12 sm:bottom-32 lg:bottom-36'
+									: 'bottom-2.5 sm:bottom-4 lg:bottom-5'}"
+							/>
+						{/if}
 					</div>
 				{:else}
 					<!-- Centered Album Artwork when Fullscreen is used on a song without Story Cinema -->
@@ -1902,6 +1917,21 @@
 											</span>
 										</button>
 									</div>
+								{/if}
+
+								<!-- YouTube-Style Sliding Bottom-Right Artist Watermark Bug (Card / Cinema Focus) -->
+								{#if player.currentTrack.artistWatermarkLogo}
+									<img
+										src={player.currentTrack.artistWatermarkLogo}
+										alt=""
+										aria-hidden="true"
+										width="96"
+										height="96"
+										decoding="async"
+										class="pointer-events-none absolute right-2.5 z-[3] aspect-square h-[12%] max-h-16 min-h-9 w-auto opacity-85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.72)] transition-[bottom,opacity,transform] duration-300 ease-out select-none motion-reduce:transition-none sm:right-3.5 {effectiveControlsVisible
+											? 'bottom-15 sm:bottom-16'
+											: 'bottom-2.5 sm:bottom-3.5'}"
+									/>
 								{/if}
 
 								<!-- Auto-fading Bottom Action Controls inside the 16:9 Frame (Never occluded by top header!) -->
