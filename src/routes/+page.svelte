@@ -42,7 +42,8 @@
 		allArtists,
 		catalogStats,
 		formatAlbumQueue,
-		formatReleaseDate
+		formatReleaseDate,
+		getMusicVideos
 	} from '#lib/data/musicData.js';
 	import { getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
@@ -121,16 +122,8 @@
 			: null
 	);
 
-	// Count all playable Story Cinema tracks across the entire catalog for the live showcase badge
-	let totalStoryCinemaTracks = $derived.by(() => {
-		let count = 0;
-		for (const alb of currentCatalog) {
-			for (const tr of alb.tracks || []) {
-				if (Array.isArray(tr.stageMedia) && tr.stageMedia.length > 0) count++;
-			}
-		}
-		return count;
-	});
+	// Count all unique Music Videos across the catalog for the Home navigation pill & showcase badge
+	let totalMusicVideosCount = $derived(getMusicVideos(currentCatalog).length);
 
 	/**
 	 * Switches the Home Story Cinema centerpiece to another band's featured slideshow
@@ -490,6 +483,13 @@
 				</button>
 
 				<a
+					href={resolve('/videos')}
+					class="flex items-center gap-2 rounded-xl border border-rose-500/45 bg-rose-950/60 px-3.5 py-2 text-xs font-bold text-rose-100 transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:text-sm"
+				>
+					<span>▶ Music Videos ({totalMusicVideosCount})</span>
+				</a>
+
+				<a
 					href={resolve('/radio')}
 					class="flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-950/60 px-3.5 py-2 text-xs font-bold text-red-200 transition-colors hover:border-red-400 hover:bg-red-900/60 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 sm:text-sm"
 				>
@@ -740,12 +740,13 @@
 						</button>
 					{/each}
 				</div>
-				{#if totalStoryCinemaTracks > 1}
-					<span
-						class="rounded-full border border-rose-500/35 bg-rose-950/50 px-3 py-1 text-[11px] font-bold text-rose-200"
+				{#if totalMusicVideosCount > 1}
+					<a
+						href={resolve('/videos')}
+						class="rounded-full border border-rose-500/35 bg-rose-950/50 px-3 py-1 text-[11px] font-bold text-rose-200 transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white"
 					>
-						{totalStoryCinemaTracks} Story Cinema Songs Live
-					</span>
+						All {totalMusicVideosCount} Music Videos &rarr;
+					</a>
 				{/if}
 			</div>
 

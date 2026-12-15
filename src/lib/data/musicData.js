@@ -1583,3 +1583,290 @@ export function getArtistShowcaseSlideshow(artistSlug, catalog = allAlbums) {
 		)
 	};
 }
+
+/**
+ * @typedef {Object} MusicVideoEdition
+ * @property {string} id - Edition slug (`''` for single-edition videos, or `track.stageShows[].id` such as `'apex-1987-vhs-4x3'`).
+ * @property {string} label - Full display title of this video edition.
+ * @property {string} shortLabel - Compact badge label from `tracks.json`.
+ * @property {string} pillLabel - Crisp edition-switcher button label with trailing `(N Pages)` stripped.
+ * @property {string} description - Plain-English summary of this video cut.
+ * @property {string} aspect - Display aspect ratio (`'16:9'` or `'4:3'`).
+ * @property {number} sceneCount - Number of illustrated scenes/frames in this video edition.
+ * @property {string} thumbnailUrl - 16:9 scene still URL (preferring `ogHero: true`) for crisp video cards.
+ * @property {string} stagePath - Relative Listening Room path opening straight into full-screen video playback.
+ * @property {Array<any>} media - Normalized `stageMedia` scene array for this edition.
+ */
+
+/**
+ * @typedef {Object} MusicVideoEntry
+ * @property {string} key - Deduplicated recording key (uppercase ISRC, or `${album.slug}::${track.id}`).
+ * @property {Track} track - Canonical track object.
+ * @property {Album} album - Canonical parent album (studio/live/soundtrack prioritized over compilations).
+ * @property {string} artist - Display artist name.
+ * @property {string} artistSlug - URL-safe artist slug.
+ * @property {string | null} artistLogo - Band emblem URL.
+ * @property {string} title - Song title.
+ * @property {string} versionLabel - Optional mix/live/demo subtitle (empty for standard studio tracks).
+ * @property {string} year - 4-digit narrative release year.
+ * @property {string} sortDate - Full `temporalCoverage || year` string for chronological sorting.
+ * @property {string} duration - Formatted `m:ss` duration string.
+ * @property {number} durationSeconds - Integer duration in seconds.
+ * @property {boolean} hasSyncedLyrics - `true` when synchronized sing-along lyrics are attached.
+ * @property {boolean} isLive - `true` when recorded on a live concert album or tagged as live.
+ * @property {boolean} hasRetroVhs - `true` when at least one edition uses `4:3` VHS presentation.
+ * @property {string} songPath - Relative Song Page path (`/[artist]/[album]/[track]`).
+ * @property {MusicVideoEdition[]} editions - All available Music Video editions (`1` or `2+` cuts).
+ * @property {Array<{ albumTitle: string, albumSlug: string, year: string }>} alsoAppearsOn - Other albums sharing this exact recording ISRC.
+ * @property {any} playerTrack - Pre-formatted player queue item ready for `player.launchStoryCinemaQueue(...)`.
+ */
+
+/**
+ * Strips trailing page/scene count parentheticals (e.g., `" (7 Pages)"`) from an
+ * edition's `shortLabel` so edition switcher pills stay concise and scannable.
+ *
+ * @param {string} rawLabel
+ * @returns {string}
+ */
+export function cleanVideoEditionPillLabel(rawLabel) {
+	return String(rawLabel || 'Official Video')
+		.replace(/\s*\(\d+\s*(?:pages?|scenes?)\)\s*$/i, '')
+		.trim();
+}
+
+/**
+ * Selects the best representative 16:9 scene still from a video edition's `media`
+ * array (preferring a frame marked `ogHero: true`, or frame 2 when frame 1 is a
+ * studio introduction card, before falling back to frame 1 or album artwork).
+ *
+ * @param {Array<any>} media
+ * @param {Track | any} track
+ * @param {Album | any} album
+ * @returns {string}
+ */
+function pickMusicVideoThumbnail(media, track, album) {
+	const normalizeImg = (/** @type {string | undefined | null} */ raw) => {
+		const s = String(raw || '').trim();
+		if (!s) return '';
+		if (s.startsWith('/raggiesoft-books/') || s.startsWith('/engine-room-records/')) {
+			return `https://assets.raggiesoft.com${s}`;
+		}
+		return s;
+	};
+
+	if (Array.isArray(media) && media.length > 0) {
+		const hero = media.find((m) => m && m.ogHero && (m.poster || m.src));
+		if (hero) {
+			return normalizeImg(hero.poster || hero.src);
+		}
+		// If frame 0 is a studio intro plate and frame 1 exists, frame 1 showcases the era artwork
+		if (
+			media.length > 1 &&
+			String(media[0]?.src || '').includes('studio-intro') &&
+			(media[1]?.poster || media[1]?.src)
+		) {
+			return normalizeImg(media[1].poster || media[1].src);
+		}
+		const first = media[0];
+		if (first && (first.poster || first.src)) {
+			return normalizeImg(first.poster || first.src);
+		}
+	}
+	return normalizeImg(track?.socialPreview || album?.socialPreview || album?.artwork || '');
+}
+
+/**
+ * Collects every playable Music Video across the Engine Room Records catalog,
+ * deduplicating identical recording ISRCs across studio albums and compilations
+ * while preserving every distinct Music Video edition (`track.stageShows`) on
+ * multi-video songs (such as *"The Stardust Engine"*, *"Electric Color"*,
+ * *"Light Up the Night"*, and *"Brother's Keeper"*).
+ *
+ * @param {Album[]} [catalog=allAlbums]
+ * @returns {MusicVideoEntry[]}
+ */
+export function getMusicVideos(catalog = allAlbums) {
+	// Rank releases so original studio/single/live albums win ISRC deduplication
+	// ahead of compilation re-appearances (and 1996/1997 Ad Astra releases win ahead
+	// of 1995's raw Warehouse Tapes demo archival album for QZTB62697616).
+	const rankedAlbums = [...catalog].sort((a, b) => {
+		const rankAlbum = (/** @type {Album} */ alb) => {
+			if (alb.albumType === 'compilation') return 2;
+			if (alb.slug === '1995-the-warehouse-tapes') return 1;
+			return 0;
+		};
+		const rA = rankAlbum(a);
+		const rB = rankAlbum(b);
+		if (rA !== rB) return rA - rB;
+		const dA = a.temporalCoverage || a.year || '9999';
+		const dB = b.temporalCoverage || b.year || '9999';
+		if (dA !== dB) return dA.localeCompare(dB);
+		return a.slug.localeCompare(b.slug);
+	});
+
+	/** @type {Map<string, MusicVideoEntry>} */
+	const videoByKey = new Map();
+
+	for (const album of rankedAlbums) {
+		for (const track of album.tracks || []) {
+			if (!track.isPlayable || !track.audioUrl) continue;
+			if (!Array.isArray(track.stageMedia) || track.stageMedia.length === 0) continue;
+
+			const cleanIsrc = String(track.isrc || '')
+				.trim()
+				.toUpperCase();
+			const dedupeKey = cleanIsrc || `${album.slug}::${track.id}`;
+			const albumYear = String(album.temporalCoverage || album.year || '').slice(0, 4);
+
+			const existing = videoByKey.get(dedupeKey);
+			if (existing) {
+				if (
+					existing.album.slug !== album.slug &&
+					!existing.alsoAppearsOn.some((x) => x.albumSlug === album.slug)
+				) {
+					existing.alsoAppearsOn.push({
+						albumTitle: album.title,
+						albumSlug: album.slug,
+						year: albumYear || album.year || ''
+					});
+				}
+				// If a later album entry carries multi-show `stageShows` that the earlier one lacked, adopt them
+				if (
+					existing.editions.length <= 1 &&
+					Array.isArray(track.stageShows) &&
+					track.stageShows.length > 1
+				) {
+					existing.editions = track.stageShows.map((show) => ({
+						id: show.id,
+						label: show.label || show.shortLabel || 'Music Video',
+						shortLabel: show.shortLabel || show.label || 'Music Video',
+						pillLabel: cleanVideoEditionPillLabel(show.shortLabel || show.label),
+						description: show.description || '',
+						aspect: String(show.aspect || track.stageAspect || '16:9').trim(),
+						sceneCount: Array.isArray(show.media) ? show.media.length : 0,
+						thumbnailUrl: pickMusicVideoThumbnail(show.media, track, existing.album),
+						stagePath: `/${existing.artistSlug}/${existing.album.slug}/${existing.track.slug}/${show.id}`,
+						media: Array.isArray(show.media) ? show.media : existing.track.stageMedia || []
+					}));
+					existing.hasRetroVhs = existing.editions.some((e) => e.aspect === '4:3');
+				}
+				continue;
+			}
+
+			const songPath = `/${album.artistSlug}/${album.slug}/${track.slug}`;
+			const rawVersion = describeTrackVersion(track, album);
+			const genericVersionLabels = new Set([
+				'Studio Recording',
+				'Live Concert Recording',
+				'Anthology / Compilation',
+				'Soundtrack Recording'
+			]);
+			const versionLabel =
+				track.version || (!genericVersionLabels.has(rawVersion) ? rawVersion : '');
+
+			/** @type {MusicVideoEdition[]} */
+			const editions =
+				Array.isArray(track.stageShows) && track.stageShows.length > 1
+					? track.stageShows.map((show) => ({
+							id: show.id,
+							label: show.label || show.shortLabel || 'Music Video',
+							shortLabel: show.shortLabel || show.label || 'Music Video',
+							pillLabel: cleanVideoEditionPillLabel(show.shortLabel || show.label),
+							description: show.description || '',
+							aspect: String(show.aspect || track.stageAspect || '16:9').trim(),
+							sceneCount: Array.isArray(show.media) ? show.media.length : 0,
+							thumbnailUrl: pickMusicVideoThumbnail(show.media, track, album),
+							stagePath: `${songPath}/${show.id}`,
+							media: Array.isArray(show.media) ? show.media : track.stageMedia || []
+						}))
+					: [
+							{
+								id: '',
+								label: 'Official Music Video',
+								shortLabel: 'Official Video',
+								pillLabel: 'Official Video',
+								description: '',
+								aspect: String(track.stageAspect || '16:9').trim(),
+								sceneCount: track.stageMedia.length,
+								thumbnailUrl: pickMusicVideoThumbnail(track.stageMedia, track, album),
+								stagePath: `${songPath}?stage=1`,
+								media: track.stageMedia
+							}
+						];
+
+			const isLive =
+				album.albumType === 'live' ||
+				/\blive\b/i.test(`${track.title || ''} ${track.version || ''}`);
+
+			videoByKey.set(dedupeKey, {
+				key: dedupeKey,
+				track,
+				album,
+				artist: album.artist,
+				artistSlug: album.artistSlug,
+				artistLogo: album.artistLogo || null,
+				title: track.title,
+				versionLabel,
+				year: albumYear || album.year || '',
+				sortDate: album.temporalCoverage || album.year || '9999',
+				duration: track.duration || '0:00',
+				durationSeconds: parseDurationToSeconds(track.duration),
+				hasSyncedLyrics: Boolean(track.vttUrl),
+				isLive,
+				hasRetroVhs: editions.some((e) => e.aspect === '4:3'),
+				songPath,
+				editions,
+				alsoAppearsOn: [],
+				playerTrack: formatSingleTrackForPlayer(track, album)
+			});
+		}
+	}
+
+	// Return all unique Music Videos sorted chronologically in narrative timeline order
+	return Array.from(videoByKey.values()).sort((a, b) => {
+		if (a.sortDate !== b.sortDate) return a.sortDate.localeCompare(b.sortDate);
+		if (a.album.slug !== b.album.slug) return a.album.slug.localeCompare(b.album.slug);
+		if ((a.track.disc || 1) !== (b.track.disc || 1)) {
+			return (a.track.disc || 1) - (b.track.disc || 1);
+		}
+		return (a.track.track || 1) - (b.track.track || 1);
+	});
+}
+
+/**
+ * Returns all playable Music Videos for a single band (`artistSlug`), sorted in
+ * chronological story order, with a companion `featuredFirst` helper order
+ * available to callers when highlighting multi-edition and signature longform videos.
+ *
+ * @param {string} artistSlug
+ * @param {Album[]} [catalog=allAlbums]
+ * @returns {MusicVideoEntry[]}
+ */
+export function getMusicVideosByArtist(artistSlug, catalog = allAlbums) {
+	return getMusicVideos(catalog).filter((v) => v.artistSlug === artistSlug);
+}
+
+/**
+ * Hydrates a `MusicVideoEntry` into a player queue track object pinned to a
+ * specific video edition (`editionId`, e.g., `'apex-1987-vhs-4x3'`, `'1990-35mm-film'`,
+ * or `'ad-astra-draft-1'`) so `player.launchStoryCinemaQueue(...)` opens full-screen
+ * playback straight into that exact video cut and aspect ratio!
+ *
+ * @param {MusicVideoEntry} videoEntry
+ * @param {string} [editionId='']
+ * @returns {any}
+ */
+export function buildMusicVideoQueueItem(videoEntry, editionId = '') {
+	const base = { ...videoEntry.playerTrack };
+	const desiredId = String(editionId || '').trim();
+	if (videoEntry.editions.length > 1) {
+		const matched =
+			videoEntry.editions.find((e) => e.id === desiredId) || videoEntry.editions[0];
+		if (matched) {
+			base.activeStageShowId = matched.id;
+			base.stageMedia = matched.media;
+			base.stageAspect = matched.aspect || base.stageAspect || '16:9';
+		}
+	}
+	return base;
+}

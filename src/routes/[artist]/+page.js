@@ -44,6 +44,7 @@ import {
 	getArtistBySlug,
 	getArtistShowcaseSlideshow,
 	getFeaturedTracksForArtist,
+	getMusicVideosByArtist,
 	getRelatedArtists
 } from '#lib/data/musicData.js';
 
@@ -106,16 +107,20 @@ export function load({ params }) {
 	// Resolve this band's flagship Story Cinema showcase slideshow (if the band has one).
 	const showcaseSlideshow = getArtistShowcaseSlideshow(params.artist, allAlbums);
 
+	// Resolve all official Music Videos for this band (deduplicated by recording, preserving multi-video editions).
+	const artistVideos = getMusicVideosByArtist(params.artist, allAlbums);
+
 	// Pick up to 4 fellow Engine Room Records bands for cross-catalog discovery at the bottom.
 	const relatedArtists = getRelatedArtists(params.artist, 4);
 
 	// Return all pieces of data. In `[artist]/+page.svelte`, these arrive as:
-	// `data.artist`, `data.artistAlbums`, `data.featuredTracks`, `data.showcaseSlideshow`, and `data.relatedArtists`.
+	// `data.artist`, `data.artistAlbums`, `data.featuredTracks`, `data.showcaseSlideshow`, `data.artistVideos`, and `data.relatedArtists`.
 	return {
 		artist,
 		artistAlbums,
 		featuredTracks,
 		showcaseSlideshow,
+		artistVideos,
 		relatedArtists
 	};
 }

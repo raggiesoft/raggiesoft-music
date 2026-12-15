@@ -664,6 +664,19 @@
 							"primary": true
 						},
 						{
+							"id": "nav-videos",
+							"menu": "Music",
+							"label": "Music Videos",
+							"shortLabel": "Videos",
+							"icon": "scorm-slide",
+							"href": "/videos",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true
+						},
+						{
 							"id": "nav-playlists",
 							"menu": "Music",
 							"label": "Story & Custom Playlists",
@@ -1030,6 +1043,7 @@
 						href={resolve('/discography')}
 						class="rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 {currentPath !==
 							'/' &&
+						!currentPath.startsWith('/videos') &&
 						!currentPath.startsWith('/playlists') &&
 						!currentPath.startsWith('/settings') &&
 						!currentPath.startsWith('/radio') &&
@@ -1040,6 +1054,17 @@
 							: 'text-slate-300 hover:bg-slate-800 hover:text-white'}"
 					>
 						Discography
+					</a>
+
+					<a
+						href={resolve('/videos')}
+						class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 {currentPath.startsWith(
+							'/videos'
+						)
+							? 'bg-rose-600 text-white shadow-sm'
+							: 'text-slate-300 hover:bg-slate-800 hover:text-white'}"
+					>
+						<span>Music Videos</span>
 					</a>
 
 					<a
@@ -1222,6 +1247,17 @@
 						: 'border-slate-800 bg-slate-900/90 text-slate-200'}"
 				>
 					💿 Discography
+				</a>
+				<a
+					href={resolve('/videos')}
+					onclick={() => (mobileMenuOpen = false)}
+					class="flex items-center gap-2 rounded-lg border px-3 py-2.5 {currentPath.startsWith(
+						'/videos'
+					)
+						? 'border-rose-500 bg-rose-600/20 text-rose-200'
+						: 'border-slate-800 bg-slate-900/90 text-slate-200'}"
+				>
+					🎬 Music Videos
 				</a>
 				<a
 					href={resolve('/playlists')}

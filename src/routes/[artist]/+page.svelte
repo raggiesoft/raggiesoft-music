@@ -34,8 +34,8 @@
 	import {
 		albumTypeDefinitions,
 		allAlbums,
-		formatAlbumQueue,
-		formatReleaseDate
+		buildMusicVideoQueueItem,
+		formatAlbumQueue
 	} from '#lib/data/musicData.js';
 	import { getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
@@ -55,9 +55,89 @@
 	let artistAlbums = $derived(data.artistAlbums);
 	let featuredTracks = $derived(data.featuredTracks || []);
 	let showcaseSlideshow = $derived(data.showcaseSlideshow || null);
+	let artistVideos = $derived(data.artistVideos || []);
 	let relatedArtists = $derived(data.relatedArtists || []);
 	let seo = $derived(buildArtistSeoMeta(artist));
 	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
+
+	// Per-card active video edition selection (`video.key` -> `edition.id`) & expand toggle
+	let selectedArtistVideoEditions = $state(/** @type {Record<string, string>} */ ({}));
+	let showAllArtistVideos = $state(false);
+	$effect(() => {
+		// Reset expanded toggle when navigating between different artist profiles
+		const _slug = artist.slug;
+		if (_slug) {
+			showAllArtistVideos = false;
+		}
+	});
+
+	// Rank highlights first when collapsed (multi-edition cuts & extended story videos first),
+	// and switch to pure chronological story order when expanded to all videos!
+	let displayedArtistVideos = $derived.by(() => {
+		if (showAllArtistVideos || artistVideos.length <= 6) {
+			return artistVideos;
+		}
+		const ranked = [...artistVideos].sort((a, b) => {
+			const multiDiff = (b.editions.length > 1 ? 1 : 0) - (a.editions.length > 1 ? 1 : 0);
+			if (multiDiff !== 0) return multiDiff;
+			const maxScenesA = Math.max(...a.editions.map((e) => e.sceneCount));
+			const maxScenesB = Math.max(...b.editions.map((e) => e.sceneCount));
+			if (maxScenesB !== maxScenesA) return maxScenesB - maxScenesA;
+			return a.sortDate.localeCompare(b.sortDate);
+		});
+		return ranked.slice(0, 6);
+	});
+
+	/**
+	 * Resolves the currently selected video edition on an artist Music Video card.
+	 * @param {import('#lib/data/musicData.js').MusicVideoEntry} video
+	 */
+	function getActiveArtistVideoEdition(video) {
+		const chosen = selectedArtistVideoEditions[video.key];
+		if (chosen) {
+			const matched = video.editions.find((e) => e.id === chosen);
+			if (matched) return matched;
+		}
+		return video.editions[0];
+	}
+
+	/**
+	 * Selects an alternate video edition pill on an artist Music Video card.
+	 * @param {string} videoKey
+	 * @param {string} editionId
+	 */
+	function selectArtistVideoEdition(videoKey, editionId) {
+		selectedArtistVideoEditions = {
+			...selectedArtistVideoEditions,
+			[videoKey]: editionId
+		};
+	}
+
+	/**
+	 * Launches a specific Music Video (pinned to its selected edition) inside the
+	 * band's full chronological Music Video queue in full-screen stage view.
+	 * @param {import('#lib/data/musicData.js').MusicVideoEntry} targetVideo
+	 */
+	function watchArtistMusicVideo(targetVideo) {
+		const list = artistVideos.length > 0 ? artistVideos : [targetVideo];
+		const queue = list.map((item) => {
+			const ed = getActiveArtistVideoEdition(item);
+			return buildMusicVideoQueueItem(item, ed?.id || '');
+		});
+		const startIdx = Math.max(
+			0,
+			list.findIndex((item) => item.key === targetVideo.key)
+		);
+		player.launchStoryCinemaQueue(queue, startIdx, 0, true);
+	}
+
+	/**
+	 * Plays all Music Videos by this artist sequentially from the first video.
+	 */
+	function watchAllArtistMusicVideos() {
+		if (artistVideos.length === 0) return;
+		watchArtistMusicVideo(artistVideos[0]);
+	}
 
 	// Interactive preview chapter & page indices for the band's flagship Story Cinema Showcase card
 	let artistShowcaseChapterIdx = $state(0);
@@ -418,10 +498,10 @@
 					</p>
 
 					<!-- Explicit Fictional-Universe & Real-World Provenance Disclosure -->
-					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<div
 						class="mt-4 max-w-3xl rounded-2xl border border-slate-800/90 bg-slate-950/70 px-4 py-3 text-left text-xs leading-relaxed text-slate-300"
 					>
+						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 						{@html bannerCopy.artistProvenanceHtml(
 							artist.name,
 							musicI18n.artistYearsActive(artist)
@@ -444,6 +524,18 @@
 								</svg>
 								<span>Play Catalog ({artist.playableTrackCount} Songs)</span>
 							</button>
+						{/if}
+
+						{#if artistVideos.length > 0}
+							<a
+								href="#music-videos"
+								class="flex items-center gap-2 rounded-xl border border-rose-500/50 bg-rose-950/65 px-4 py-3 text-sm font-bold text-rose-100 shadow-md shadow-rose-950/30 transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+							>
+								<svg class="h-4 w-4 fill-current text-rose-300" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M8 5v14l11-7z" />
+								</svg>
+								<span>Music Videos ({artistVideos.length})</span>
+							</a>
 						{/if}
 
 						<a
@@ -801,8 +893,8 @@
 							</svg>
 							<span>
 								{artistShowcasePlaylist
-									? 'Launch Story Cinema Movie (Ch. 1)'
-									: 'Launch Story Cinema & Sing Along'}
+									? 'Watch Feature Music Video (Ch. 1)'
+									: 'Watch Music Video & Sing Along'}
 							</span>
 						</button>
 
@@ -877,6 +969,271 @@
 					</div>
 				</div>
 			</div>
+		</section>
+	{/if}
+
+	<!-- =================================================================== -->
+	<!-- DEDICATED MUSIC VIDEOS SECTION FOR THIS ARTIST                      -->
+	<!-- =================================================================== -->
+	{#if artistVideos.length > 0 && activeFilterCount === 0}
+		<section id="music-videos" aria-labelledby="artist-music-videos-heading" class="scroll-mt-24 space-y-5">
+			<div
+				class="flex flex-col gap-3 border-b border-slate-800/80 pb-3.5 sm:flex-row sm:items-end sm:justify-between"
+			>
+				<div>
+					<div class="flex flex-wrap items-center gap-2">
+						<h2
+							id="artist-music-videos-heading"
+							class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+						>
+							Music Videos by {artist.name}
+						</h2>
+						<span
+							class="rounded-full border border-rose-500/40 bg-rose-950/60 px-2.5 py-0.5 font-mono text-xs font-bold text-rose-200"
+						>
+							{artistVideos.length} {artistVideos.length === 1 ? 'Video' : 'Videos'}
+						</span>
+					</div>
+					<p class="mt-1 text-xs text-slate-400 sm:text-sm">
+						Watch official illustrated music videos with synchronized sing-along lyrics{artistVideos.some(
+							(v) => v.editions.length > 1
+						)
+							? ' and switchable retro VHS, 35mm film, and widescreen editions'
+							: ''}
+					</p>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-2">
+					<button
+						type="button"
+						onclick={watchAllArtistMusicVideos}
+						class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-rose-600/25 transition-colors hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+					>
+						<svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M8 5v14l11-7z" />
+						</svg>
+						<span>Play All {artistVideos.length} Music Videos</span>
+					</button>
+
+					<a
+						href="{resolve('/videos')}?artist={artist.slug}"
+						class="rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-200 transition-colors hover:border-rose-400/60 hover:text-white"
+					>
+						Music Videos Theater &rarr;
+					</a>
+				</div>
+			</div>
+
+			<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+				{#each displayedArtistVideos as video (video.key)}
+					{@const activeEdition = getActiveArtistVideoEdition(video)}
+					{@const copyKey = `artist-video:${artist.slug}:${video.key}:${activeEdition.id || 'default'}`}
+					<article
+						class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/70 shadow-xl transition-all hover:border-rose-500/45 hover:bg-slate-900"
+					>
+						<div>
+							<!-- 16:9 Scene Frame + Click-to-Watch Overlay -->
+							<div class="relative aspect-video w-full overflow-hidden bg-slate-950">
+								<img
+									src={activeEdition.thumbnailUrl}
+									alt="Music video scene from {video.title} by {artist.name}"
+									width="640"
+									height="360"
+									loading="lazy"
+									decoding="async"
+									class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+								/>
+								<div
+									class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent"
+								></div>
+
+								<div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
+									<span
+										class="rounded-md border border-slate-700/80 bg-slate-950/85 px-2 py-0.5 text-[10px] font-extrabold text-rose-200 backdrop-blur-md"
+									>
+										{activeEdition.sceneCount}
+										{activeEdition.sceneCount === 1 ? 'Scene' : 'Scenes'}
+									</span>
+									{#if activeEdition.aspect === '4:3'}
+										<span
+											class="rounded-md border border-amber-400/60 bg-amber-950/90 px-2 py-0.5 text-[10px] font-extrabold text-amber-200 backdrop-blur-md"
+										>
+											4:3 VHS
+										</span>
+									{/if}
+									{#if video.editions.length > 1}
+										<span
+											class="rounded-md border border-indigo-400/60 bg-indigo-950/90 px-2 py-0.5 text-[10px] font-extrabold text-indigo-200 backdrop-blur-md"
+										>
+											{video.editions.length} Video Cuts
+										</span>
+									{/if}
+								</div>
+
+								<div
+									class="absolute right-2.5 bottom-2.5 left-2.5 flex items-center justify-between gap-2"
+								>
+									{#if video.hasSyncedLyrics}
+										<span
+											class="rounded bg-emerald-950/85 px-2 py-0.5 text-[10px] font-bold text-emerald-300 backdrop-blur-md"
+										>
+											Synced Lyrics
+										</span>
+									{:else}
+										<span></span>
+									{/if}
+									<span
+										class="rounded bg-black/85 px-2 py-0.5 font-mono text-[11px] font-bold text-white"
+									>
+										{video.duration}
+									</span>
+								</div>
+
+								<button
+									type="button"
+									onclick={() => watchArtistMusicVideo(video)}
+									class="absolute inset-0 flex items-center justify-center bg-slate-950/10 opacity-95 transition-opacity group-hover:bg-slate-950/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-inset"
+									aria-label="Watch {video.title}{video.editions.length > 1
+										? ` (${activeEdition.pillLabel})`
+										: ''} Music Video by {artist.name}"
+								>
+									<span
+										class="flex h-12 w-12 items-center justify-center rounded-full bg-rose-600/95 text-white shadow-xl shadow-rose-600/40 transition-transform group-hover:scale-110"
+									>
+										<svg
+											class="h-6 w-6 translate-x-0.5 fill-current"
+											viewBox="0 0 24 24"
+											aria-hidden="true"
+										>
+											<path d="M8 5v14l11-7z" />
+										</svg>
+									</span>
+								</button>
+							</div>
+
+							<!-- Multi-Edition Switcher Pills -->
+							{#if video.editions.length > 1}
+								<div
+									class="flex flex-wrap items-center gap-1.5 border-b border-slate-800/80 bg-slate-950/75 px-3.5 py-2.5"
+									role="group"
+									aria-label="Choose video edition for {video.title}"
+								>
+									<span
+										class="mr-0.5 text-[10px] font-extrabold tracking-wider text-indigo-300 uppercase"
+									>
+										Edition:
+									</span>
+									{#each video.editions as ed (ed.id)}
+										{@const isSelected = activeEdition.id === ed.id}
+										<button
+											type="button"
+											aria-pressed={isSelected}
+											onclick={() => selectArtistVideoEdition(video.key, ed.id)}
+											class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 {isSelected
+												? 'border-indigo-400 bg-indigo-600 text-white shadow-sm'
+												: 'border-slate-700/80 bg-slate-900 text-slate-300 hover:border-indigo-400/60 hover:text-white'}"
+										>
+											{ed.pillLabel}
+										</button>
+									{/each}
+								</div>
+							{/if}
+
+							<div class="space-y-1.5 p-4">
+								<h3 class="text-base leading-snug font-extrabold text-white">
+									<a
+										href={resolve('/[artist]/[album]/[track]', {
+											artist: video.artistSlug,
+											album: video.album.slug,
+											track: video.track.slug
+										})}
+										class="transition-colors hover:text-rose-300"
+									>
+										{video.title}
+									</a>
+									{#if video.versionLabel && !video.title
+											.toLowerCase()
+											.includes(video.versionLabel.toLowerCase())}
+										<span class="ml-1 text-xs font-semibold text-rose-300">
+											({video.versionLabel})
+										</span>
+									{/if}
+								</h3>
+
+								<p class="text-xs text-slate-400">
+									<a
+										href={resolve('/[artist]/[album]', {
+											artist: video.artistSlug,
+											album: video.album.slug
+										})}
+										class="font-semibold text-slate-300 hover:text-white hover:underline"
+									>
+										{video.album.title}
+									</a>
+									<span> &bull; {video.year}</span>
+								</p>
+							</div>
+						</div>
+
+						<div class="flex flex-wrap items-center gap-2 border-t border-slate-800/80 px-4 py-3">
+							<button
+								type="button"
+								onclick={() => watchArtistMusicVideo(video)}
+								class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+							>
+								<svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M8 5v14l11-7z" />
+								</svg>
+								<span>
+									Watch{video.editions.length > 1 ? ` (${activeEdition.pillLabel})` : ' Video'}
+								</span>
+							</button>
+
+							<button
+								type="button"
+								onclick={() =>
+									shareManager.copyTrackStageUrl(video.track, video.album, copyKey, {
+										showId: activeEdition.id || null
+									})}
+								class="rounded-xl border px-3 py-2 text-xs font-bold transition-colors {shareManager.quickCopiedKey ===
+								copyKey
+									? 'border-emerald-500 bg-emerald-600 text-white'
+									: 'border-slate-700 bg-slate-800/90 text-slate-200 hover:border-rose-400/60 hover:text-white'}"
+								title="Copy direct shareable link for this Music Video"
+							>
+								{shareManager.quickCopiedKey === copyKey ? '✓ Copied!' : 'Copy Link'}
+							</button>
+
+							<button
+								type="button"
+								onclick={() =>
+									shareManager.openForTrack(video.track, video.album, {
+										preferStage: true,
+										showId: activeEdition.id || null
+									})}
+								class="rounded-xl border border-slate-800 bg-slate-950/80 px-2.5 py-2 text-xs font-semibold text-slate-300 transition-colors hover:border-blue-400 hover:text-white"
+								title="Open share options for {video.title}"
+							>
+								Share
+							</button>
+						</div>
+					</article>
+				{/each}
+			</div>
+
+			{#if artistVideos.length > 6}
+				<div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+					<button
+						type="button"
+						onclick={() => (showAllArtistVideos = !showAllArtistVideos)}
+						class="rounded-xl border border-rose-500/45 bg-rose-950/50 px-5 py-2.5 text-xs font-extrabold text-rose-100 transition-colors hover:border-rose-400 hover:bg-rose-900/60 hover:text-white sm:text-sm"
+					>
+						{showAllArtistVideos
+							? 'Show Featured Video Highlights (6)'
+							: `Show All ${artistVideos.length} Music Videos by ${artist.name}`}
+					</button>
+				</div>
+			{/if}
 		</section>
 	{/if}
 

@@ -489,6 +489,7 @@ function main() {
 			pathSegments.length >= 1 &&
 			![
 				'discography',
+				'videos',
 				'playlists',
 				'radio',
 				'behind-the-scenes',
