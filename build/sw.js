@@ -31,9 +31,11 @@
  * ============================================================================
  */
 
-// Versioned app-shell & static bundle caches (rotated automatically on app updates).
-const CACHE_NAME = 'err-pwa-v17';
-const STATIC_CACHE = 'err-static-v17';
+// Versioned app-shell & static bundle caches (rotated automatically on app updates
+// so installed Safari Web Apps and PWAs immediately flush stale HTML/bundle caches
+// while preserving `OFFLINE_AUDIO_CACHE` untouched!).
+const CACHE_NAME = 'err-pwa-v18';
+const STATIC_CACHE = 'err-static-v18';
 
 // Persistent user-saved offline music, cover artwork, and synchronized lyric cache.
 // CRITICAL: Kept in `PROTECTED_CACHES` so app updates never delete saved albums!
@@ -49,6 +51,7 @@ const PRECACHE_ASSETS = [
 	'/icons/icon-192.png?v=3',
 	'/icons/icon-512.png?v=3',
 	'/icons/apple-touch-icon.png',
+	'/og-image.jpg',
 	'/shell/raggiesoft-ui-shell.css?v=20261214d',
 	'/shell/raggiesoft-ui-shell.js?v=20261214d'
 ];
@@ -249,10 +252,17 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// 0B. Normalize legacy `/artists/<slug>` navigations to root `/<slug>` routes.
+	// 0B. Normalize legacy `/artists/<slug>` navigations to root `/<slug>` routes
+	//     and retired `/videos` navigations to `/story-cinema`.
 	if (request.mode === 'navigate' && /^\/artists\//i.test(url.pathname)) {
 		const targetUrl = new URL(url.href);
 		targetUrl.pathname = url.pathname.replace(/^\/artists\//i, '/');
+		event.respondWith(Response.redirect(targetUrl.href, 301));
+		return;
+	}
+	if (request.mode === 'navigate' && /^\/videos\/?$/i.test(url.pathname)) {
+		const targetUrl = new URL(url.href);
+		targetUrl.pathname = '/story-cinema';
 		event.respondWith(Response.redirect(targetUrl.href, 301));
 		return;
 	}
@@ -277,9 +287,11 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// 2. Immutable App Bundles (`/_app/**`, `/icons/**`, `/shell/**`): Cache-First.
+	// 2. Content-Hashed Immutable App Bundles (`/_app/immutable/**`, `/icons/**`, `/shell/**`): Cache-First.
+	//    IMPORTANT: Match `/_app/immutable/` (NOT `/_app/version.json` or `/_app/env.js`), so SvelteKit's
+	//    live deployment version polling always reaches the network first and never gets stuck on old chunks!
 	if (
-		url.pathname.includes('/_app/') ||
+		url.pathname.includes('/_app/immutable/') ||
 		url.pathname.startsWith('/icons/') ||
 		url.pathname.startsWith('/shell/')
 	) {

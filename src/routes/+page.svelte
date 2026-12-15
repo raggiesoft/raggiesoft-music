@@ -64,6 +64,12 @@
 	let homeQuery = $state('');
 	let activeHeroIdx = $state(0);
 
+	// Tracks per-spotlight fallback index (`spot.id` -> candidate index in `spot.posterCandidates`)
+	// so if any widescreen hero plate fails to load (e.g., offline airplane mode or transient
+	// CDN hiccup), the `<img onerror={...}>` handler steps cleanly through backup catalog/local
+	// posters—and hides broken raw alt text if completely offline with zero images cached!
+	let heroPosterStepById = $state(/** @type {Record<string, number>} */ ({}));
+
 	// `$derived(...)` automatically recomputes deduplicated Story Cinema songs and
 	// curated Story Playlists whenever `currentCatalog` updates.
 	let allStoryCinema = $derived(getMusicVideos(currentCatalog));
@@ -122,24 +128,50 @@
 			artist: 'Crimson Node',
 			summary:
 				'Experience Crimson Node’s signature twenty-scene widescreen Story Cinema film synchronized beat-for-beat with sing-along lyrics.',
-			image: ''
+			image:
+				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/crimson-node/syntax-error-06-crimson-node-studio.jpg'
 		}
 	];
 
-	// Hydrate hero spotlights with live catalog artwork & playable objects
+	/**
+	 * Builds an ordered, deduplicated list of candidate poster URLs for a hero spotlight
+	 * so runtime `onerror` recovery always has verified catalog and app-shell fallbacks.
+	 *
+	 * @param {Array<string | undefined | null>} urls
+	 * @returns {string[]}
+	 */
+	function uniquePosterUrls(urls) {
+		/** @type {string[]} */
+		const out = [];
+		for (const raw of urls) {
+			const clean = typeof raw === 'string' ? raw.trim() : '';
+			if (clean && !out.includes(clean)) {
+				out.push(clean);
+			}
+		}
+		return out;
+	}
+
+	// Hydrate hero spotlights with live catalog artwork, multi-step fallback URLs & playable objects
 	let heroSpotlights = $derived.by(() => {
 		return HERO_SPOTLIGHT_SPECS.map((spec) => {
 			if (spec.kind === 'playlist' && spec.playlistSlug) {
 				const pl = getCuratedPlaylistBySlug(spec.playlistSlug, currentCatalog);
+				const posterCandidates = uniquePosterUrls([
+					spec.image,
+					pl?.tracks?.[0]?.stageMedia?.[0]?.src,
+					pl?.socialPreview,
+					pl?.artwork,
+					'/og-image.jpg'
+				]);
+				const step = heroPosterStepById[spec.id] ?? 0;
 				return {
 					...spec,
 					playlist: pl,
 					videoEntry: null,
-					posterUrl:
-						spec.image ||
-						pl?.tracks?.[0]?.stageMedia?.[0]?.src ||
-						pl?.socialPreview ||
-						'https://music.raggiesoft.com/og-image.jpg'
+					posterCandidates,
+					posterExhausted: step >= posterCandidates.length,
+					posterUrl: posterCandidates[Math.min(step, posterCandidates.length - 1)] || '/og-image.jpg'
 				};
 			}
 			const matchedCinema = allStoryCinema.find(
@@ -150,18 +182,41 @@
 			);
 			const matchedEdition =
 				matchedCinema?.editions.find((e) => e.id === spec.showId) || matchedCinema?.editions[0];
+			const posterCandidates = uniquePosterUrls([
+				spec.image,
+				matchedEdition?.thumbnailUrl,
+				matchedCinema?.album.socialPreview,
+				matchedCinema?.album.artwork,
+				'/og-image.jpg'
+			]);
+			const step = heroPosterStepById[spec.id] ?? 0;
 			return {
 				...spec,
 				playlist: null,
 				videoEntry: matchedCinema || null,
-				posterUrl:
-					spec.image ||
-					matchedEdition?.thumbnailUrl ||
-					matchedCinema?.album.socialPreview ||
-					'https://music.raggiesoft.com/og-image.jpg'
+				posterCandidates,
+				posterExhausted: step >= posterCandidates.length,
+				posterUrl: posterCandidates[Math.min(step, posterCandidates.length - 1)] || '/og-image.jpg'
 			};
 		});
 	});
+
+	/**
+	 * Advances a Hero Spotlight to its next backup poster URL whenever an image request fails,
+	 * preventing WebKit/Chromium from rendering raw broken-image `alt` text inside the marquee.
+	 *
+	 * @param {{ id: string, posterCandidates: string[] }} spot
+	 */
+	function handleHeroPosterError(spot) {
+		if (!spot?.id) return;
+		const currentStep = heroPosterStepById[spot.id] ?? 0;
+		if (currentStep < spot.posterCandidates.length) {
+			heroPosterStepById = {
+				...heroPosterStepById,
+				[spot.id]: currentStep + 1
+			};
+		}
+	}
 
 	// Active spotlight currently selected in the 3-pill hero tablist
 	let activeHero = $derived(heroSpotlights[activeHeroIdx] || heroSpotlights[0]);
@@ -635,17 +690,20 @@
 				<!-- Left 7 Columns: Clean Widescreen 16:9 Frame -->
 				<div class="lg:col-span-7">
 					<div
-						class="group relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-2xl"
+						class="group relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-gradient-to-br from-slate-950 via-indigo-950/65 to-rose-950/55 shadow-2xl"
 					>
-						<img
-							src={activeHero.posterUrl}
-							alt="{activeHero.title} — {activeHero.artist}"
-							width="1280"
-							height="720"
-							fetchpriority="high"
-							decoding="async"
-							class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-						/>
+						{#if !activeHero.posterExhausted}
+							<img
+								src={activeHero.posterUrl}
+								alt="{activeHero.title} — {activeHero.artist}"
+								width="1280"
+								height="720"
+								fetchpriority="high"
+								decoding="async"
+								onerror={() => handleHeroPosterError(activeHero)}
+								class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+							/>
+						{/if}
 						<div
 							class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"
 						></div>

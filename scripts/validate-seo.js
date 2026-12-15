@@ -39,7 +39,81 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const BUILD_DIR = path.join(PROJECT_ROOT, 'build');
+const SRC_DIR = path.join(PROJECT_ROOT, 'src');
 const SITE_ORIGIN = 'https://music.raggiesoft.com';
+const CDN_ORIGIN = 'https://assets.raggiesoft.com/';
+// Local sibling monorepo path to `raggiesoft-assets/` (present on developer workstations
+// so build-time validation catches any typo'd or missing CDN image/media URL before deploy!).
+const LOCAL_ASSETS_DIR = path.resolve(PROJECT_ROOT, '../../../raggiesoft-assets');
+const HAS_LOCAL_ASSETS_DIR = fs.existsSync(LOCAL_ASSETS_DIR);
+
+/**
+ * Verifies that an image/media URL referenced in prerendered HTML or Svelte/JS source
+ * exists physically inside `raggiesoft-assets/` (for `https://assets.raggiesoft.com/...`)
+ * or `build/` (for root-relative `/...` or `https://music.raggiesoft.com/...` URLs).
+ *
+ * @param {string} rawUrl
+ * @param {string} contextLabel
+ * @param {string[]} errors
+ */
+function verifyAssetUrlExists(rawUrl, contextLabel, errors) {
+	if (!rawUrl || rawUrl.startsWith('data:')) return;
+	const cleanUrl = decodeEntities(rawUrl).split('#')[0].split('?')[0].trim();
+	if (!cleanUrl) return;
+
+	if (cleanUrl.startsWith(CDN_ORIGIN)) {
+		if (!HAS_LOCAL_ASSETS_DIR) return;
+		const relAssetPath = decodeURIComponent(cleanUrl.slice(CDN_ORIGIN.length));
+		const diskPath = path.join(LOCAL_ASSETS_DIR, relAssetPath);
+		if (!fs.existsSync(diskPath)) {
+			errors.push(`[${contextLabel}] Missing CDN asset file on disk: "${cleanUrl}" (expected ${diskPath})`);
+		}
+		return;
+	}
+
+	if (cleanUrl.startsWith(`${SITE_ORIGIN}/`)) {
+		const relBuildPath = decodeURIComponent(cleanUrl.slice(SITE_ORIGIN.length + 1));
+		const diskPath = path.join(BUILD_DIR, relBuildPath);
+		if (!fs.existsSync(diskPath)) {
+			errors.push(`[${contextLabel}] Missing site asset in build/: "${cleanUrl}"`);
+		}
+		return;
+	}
+
+	if (cleanUrl.startsWith('/') && !cleanUrl.startsWith('//')) {
+		const relBuildPath = decodeURIComponent(cleanUrl.slice(1));
+		const diskPath = path.join(BUILD_DIR, relBuildPath);
+		if (!fs.existsSync(diskPath)) {
+			errors.push(`[${contextLabel}] Missing local asset in build/: "${cleanUrl}"`);
+		}
+	}
+}
+
+/**
+ * Scans `src/` source files for literal `https://assets.raggiesoft.com/...` media URLs
+ * so even dynamically switched spotlights/tabs that aren't the default SSR tab are verified!
+ *
+ * @param {string} dir
+ * @param {string[]} errors
+ */
+function auditSourceLiteralCdnUrls(dir, errors) {
+	if (!HAS_LOCAL_ASSETS_DIR || !fs.existsSync(dir)) return;
+	const cdnLiteralRegex =
+		/https:\/\/assets\.raggiesoft\.com\/[A-Za-z0-9_./%-]+\.(?:jpg|jpeg|png|webp|svg|gif|mp3|vtt)/g;
+	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		const fullPath = path.join(dir, entry.name);
+		if (entry.isDirectory()) {
+			auditSourceLiteralCdnUrls(fullPath, errors);
+		} else if (entry.isFile() && /\.(?:svelte|js|mjs|ts)$/.test(entry.name)) {
+			const content = fs.readFileSync(fullPath, 'utf-8');
+			const relFile = path.relative(PROJECT_ROOT, fullPath).split(path.sep).join('/');
+			const matches = content.match(cdnLiteralRegex) || [];
+			for (const url of matches) {
+				verifyAssetUrlExists(url, `src:${relFile}`, errors);
+			}
+		}
+	}
+}
 
 // Build the set of routes expected to carry `<meta name="robots" content="noindex,...">`:
 // utility routes (`/settings`, `/studio`, `/404`) PLUS unrecorded story-only setlist stub tracks.
@@ -415,6 +489,7 @@ function main() {
 		// `<img>` audit across ALL pages
 		const imgTags = bodyWithoutScripts.match(/<img\b[^>]*>/gi) || [];
 		for (const imgTag of imgTags) {
+			const src = getAttr(imgTag, 'src');
 			const alt = getAttr(imgTag, 'alt');
 			const width = getAttr(imgTag, 'width');
 			const height = getAttr(imgTag, 'height');
@@ -422,6 +497,12 @@ function main() {
 			const role = getAttr(imgTag, 'role');
 			const fetchPriority = (getAttr(imgTag, 'fetchpriority') || '').toLowerCase();
 			const loading = (getAttr(imgTag, 'loading') || '').toLowerCase();
+
+			if (!src || !src.trim()) {
+				errors.push(`[${routePath}] <img> missing non-empty src attribute: ${imgTag}`);
+			} else {
+				verifyAssetUrlExists(src, routePath, errors);
+			}
 
 			if (alt === null) {
 				errors.push(`[${routePath}] <img> missing alt attribute: ${imgTag}`);
@@ -658,6 +739,8 @@ function main() {
 			);
 		} else if (ogImage !== twitterImage || ogImage !== ogImageSecure) {
 			errors.push(`[${routePath}] og:image / og:image:secure_url / twitter:image mismatch`);
+		} else {
+			verifyAssetUrlExists(ogImage, `${routePath} og:image`, errors);
 		}
 
 		// Song route OG image physical file & ?v=<sha256_8> cache-buster verification
@@ -817,6 +900,10 @@ function main() {
 			errors.push(`XML sitemap contains URL that is not an indexable built page: ${smUrl}`);
 		}
 	}
+
+	// Verify all literal `https://assets.raggiesoft.com/...` URLs inside `src/` (including
+	// client-switched Hero Spotlight tabs & dynamic shelves) exist physically on disk!
+	auditSourceLiteralCdnUrls(SRC_DIR, errors);
 
 	if (warnings.length > 0) {
 		for (const w of warnings) {
