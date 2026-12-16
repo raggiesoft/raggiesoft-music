@@ -2845,9 +2845,6 @@
 											: 'border-slate-600 bg-slate-800 text-slate-100 hover:border-indigo-400 hover:text-white'}"
 									>
 										<span>{menuShowItem.label}</span>
-										<span class="shrink-0 rounded-md bg-black/35 px-2 py-0.5 font-mono text-[11px]">
-											{menuShowItem.media.length} Pages
-										</span>
 									</button>
 								{/each}
 							</div>

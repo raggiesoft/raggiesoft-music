@@ -66,7 +66,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 # Bump `TEMPLATE_VERSION` whenever visual layout geometry or typography changes
 # so the incremental cache knows to re-render existing cards cleanly.
-TEMPLATE_VERSION = "style-a-v1.1"
+TEMPLATE_VERSION = "style-a-v2.0"
 
 # Standard OpenGraph / Twitter `summary_large_image` dimensions (1.905:1 widescreen).
 CARD_W = 1200
@@ -384,12 +384,23 @@ def render_style_a_scene_card(
     accent_rgb: tuple[int, int, int],
     badge_text: str,
     focus_y: float = 0.20,
+    left_badge_text: str = "STORY CINEMA™",
 ) -> Image.Image:
     """
-    Renders Style A: Full-bleed widescreen Story Cinema / novel scene with a
-    broadcast lower-third bar containing the Artist Emblem, `ARTIST • ALBUM`
-    eyebrow, bold `Song Title`, top-right Story Cinema pill, and corner brand mark.
+    Renders Style A (Layout A): Full-bleed widescreen Story Cinema™ poster card
+    designed to serve BOTH as the `1200x630` social OpenGraph card AND as the
+    primary widescreen thumbnail displayed inside The Listening Room:
+      - Top-Left Pill: `▶ STORY CINEMA™` (signature rose-crimson outline)
+      - Top-Right Pill: Edition / Era Name (`X-1 STARDUST PROTOTYPE`, `1987 4:3 BROADCAST VHS`, etc., with ZERO scene counts)
+      - Bottom-Left Lower-Third: `| ARTIST • ALBUM` eyebrow, bold `Song Title`, and `THE LISTENING ROOM • music.raggiesoft.com`
+      - Bottom-Right Corner: Clean, unboxed transparent `band-logo.png` medallion with soft alpha drop shadow
+      - Horizontal `52px` safe margin keeps 100% of pills, text, and logo uncropped inside both `1200x630` and `16:9` containers.
     """
+    safe_x = 52
+    top_y = 28
+    bot_margin = 28
+    rose_rgb = (244, 63, 94)
+
     scene = Image.open(scene_path).convert("RGBA")
     canvas = smart_cover_crop(scene, CARD_W, CARD_H, y_bias=focus_y)
     canvas.alpha_composite(_STYLE_A_GRADIENT)
@@ -397,93 +408,100 @@ def render_style_a_scene_card(
     overlay = Image.new("RGBA", (CARD_W, CARD_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
 
-    # 1. Top-Right Story Cinema / Music Video Pill Badge
-    if badge_text:
-        f_badge = load_ui_font(17, weight=720, width=104)
-        tb = d.textbbox((0, 0), badge_text, font=f_badge)
-        tw, th = tb[2] - tb[0], tb[3] - tb[1]
-        pad_x = 18
-        icon_space = 22
-        pill_w = pad_x * 2 + icon_space + tw
-        pill_h = 38
-        x1 = CARD_W - 36
-        x0 = x1 - pill_w
-        y0 = 30
-        y1 = y0 + pill_h
+    f_badge = load_ui_font(16, weight=760, width=104)
+    pill_h = 38
+    pad_x = 18
+    icon_space = 22
+
+    # 1A. Top-Left Story Cinema™ Brand Pill (`▶ STORY CINEMA™`)
+    if left_badge_text:
+        ltb = d.textbbox((0, 0), left_badge_text, font=f_badge)
+        ltw, lth = ltb[2] - ltb[0], ltb[3] - ltb[1]
+        lpill_w = pad_x * 2 + icon_space + ltw
+        lx0, ly0 = safe_x, top_y
+        lx1, ly1 = lx0 + lpill_w, ly0 + pill_h
         d.rounded_rectangle(
-            [x0, y0, x1, y1],
+            [lx0, ly0, lx1, ly1],
             radius=19,
-            fill=(10, 14, 22, 210),
-            outline=(*accent_rgb, 195),
+            fill=(10, 14, 22, 218),
+            outline=(*rose_rgb, 215),
             width=2,
         )
-        draw_play_triangle(d, x0 + pad_x + 6, (y0 + y1) / 2.0, 7.0, (*accent_rgb, 255))
+        draw_play_triangle(d, lx0 + pad_x + 6, (ly0 + ly1) / 2.0, 7.0, (*rose_rgb, 255))
         d.text(
-            (x0 + pad_x + icon_space, y0 + (pill_h - th) // 2 - tb[1]),
+            (lx0 + pad_x + icon_space, ly0 + (pill_h - lth) // 2 - ltb[1]),
+            left_badge_text,
+            font=f_badge,
+            fill=(255, 255, 255, 255),
+        )
+
+    # 1B. Top-Right Edition / Era Pill (Zero Scene Counts for Motion-Video Future-Proofing)
+    if badge_text:
+        rtb = d.textbbox((0, 0), badge_text, font=f_badge)
+        rtw, rth = rtb[2] - rtb[0], rtb[3] - rtb[1]
+        rpill_w = pad_x * 2 + rtw
+        rx1 = CARD_W - safe_x
+        rx0 = rx1 - rpill_w
+        ry0, ry1 = top_y, top_y + pill_h
+        d.rounded_rectangle(
+            [rx0, ry0, rx1, ry1],
+            radius=19,
+            fill=(10, 14, 22, 218),
+            outline=(*accent_rgb, 205),
+            width=2,
+        )
+        d.text(
+            (rx0 + pad_x, ry0 + (pill_h - rth) // 2 - rtb[1]),
             badge_text,
             font=f_badge,
             fill=(248, 250, 255, 255),
         )
 
-    # 2. Bottom-Left Artist Emblem Medallion
-    margin_x = 44
-    logo_box = 104
-    logo_y = CARD_H - 36 - logo_box
+    # 2. Bottom-Right Transparent Artist Emblem (`band-logo.png`, unboxed with soft drop shadow)
+    logo_size = 112
+    logo_x = CARD_W - safe_x - logo_size
+    logo_y = CARD_H - bot_margin - logo_size
     if emblem_im is not None:
-        med_pad = 8
-        d.rounded_rectangle(
-            [
-                margin_x - med_pad,
-                logo_y - med_pad,
-                margin_x + logo_box + med_pad,
-                logo_y + logo_box + med_pad,
-            ],
-            radius=24,
-            fill=(11, 15, 24, 188),
-            outline=(*accent_rgb, 148),
-            width=2,
-        )
-        resized_emblem = emblem_im.resize((logo_box, logo_box), Image.Resampling.LANCZOS)
-        overlay.alpha_composite(resized_emblem, (margin_x, logo_y))
-        text_x = margin_x + logo_box + 26
+        trimmed_emblem = crop_to_alpha_bounds(emblem_im, pad=4)
+        resized_emblem = trimmed_emblem.resize((logo_size, logo_size), Image.Resampling.LANCZOS)
+        shadow_alpha = resized_emblem.getchannel("A").filter(ImageFilter.GaussianBlur(radius=6))
+        shadow_layer = Image.new("RGBA", (logo_size, logo_size), (0, 0, 0, 185))
+        shadow_layer.putalpha(shadow_alpha)
+        overlay.alpha_composite(shadow_layer, (logo_x + 2, logo_y + 4))
+        overlay.alpha_composite(resized_emblem, (logo_x, logo_y))
+        max_text_w = logo_x - safe_x - 28
     else:
-        text_x = margin_x
+        max_text_w = CARD_W - safe_x * 2
 
-    # 3. Lower-Third Eyebrow (`ARTIST • ALBUM`) + Bold Song Title
-    right_col_reserve = 228
-    max_text_w = CARD_W - text_x - right_col_reserve
-
+    # 3. Bottom-Left Lower-Third (`| ARTIST • ALBUM` + Bold Song Title + Listening Room Signature)
+    text_x = safe_x
     eyebrow = f"{artist_name.upper()}   •   {album_name.upper()}"
-    f_eye, eye_fit = fit_single_line(d, eyebrow, max_text_w, start_size=19, min_size=13, weight=740)
-    f_title, title_fit = fit_single_line(d, song_title, max_text_w, start_size=46, min_size=26, weight=860)
+    sub_line = "THE LISTENING ROOM   •   music.raggiesoft.com"
+
+    f_eye, eye_fit = fit_single_line(d, eyebrow, max_text_w, start_size=18, min_size=13, weight=740)
+    f_title, title_fit = fit_single_line(d, song_title, max_text_w, start_size=48, min_size=26, weight=860)
+    f_sub = load_ui_font(14, weight=640, width=102)
 
     eb = d.textbbox((0, 0), eye_fit, font=f_eye)
     tb = d.textbbox((0, 0), title_fit, font=f_title)
-    eh = eb[3] - eb[1]
-    th = tb[3] - tb[1]
-    gap = 10
-    total_h = eh + gap + th
-    start_y = logo_y + (logo_box - total_h) // 2
+    sb = d.textbbox((0, 0), sub_line, font=f_sub)
+    eh, th, sh = eb[3] - eb[1], tb[3] - tb[1], sb[3] - sb[1]
+    gap1 = 8
+    gap2 = 10
+    total_h = eh + gap1 + th + gap2 + sh
+    start_y = CARD_H - bot_margin - total_h - 4
 
     d.rounded_rectangle([text_x, start_y + 2, text_x + 4, start_y + eh + 2], radius=2, fill=(*accent_rgb, 255))
-    d.text((text_x + 13, start_y - eb[1] + 1), eye_fit, font=f_eye, fill=(0, 0, 0, 195))
-    d.text((text_x + 12, start_y - eb[1]), eye_fit, font=f_eye, fill=(224, 232, 248, 246))
+    d.text((text_x + 13, start_y - eb[1] + 1), eye_fit, font=f_eye, fill=(0, 0, 0, 200))
+    d.text((text_x + 12, start_y - eb[1]), eye_fit, font=f_eye, fill=(224, 232, 248, 248))
 
-    ty = start_y + eh + gap
-    d.text((text_x + 2, ty - tb[1] + 2), title_fit, font=f_title, fill=(0, 0, 0, 215))
+    ty = start_y + eh + gap1
+    d.text((text_x + 2, ty - tb[1] + 2), title_fit, font=f_title, fill=(0, 0, 0, 220))
     d.text((text_x, ty - tb[1]), title_fit, font=f_title, fill=(255, 255, 255, 255))
 
-    # 4. Bottom-Right Brand Signature
-    f_brand = load_ui_font(14, weight=760, width=106)
-    f_sub = load_ui_font(14, weight=540)
-    b1 = "THE LISTENING ROOM"
-    b2 = "music.raggiesoft.com"
-    b1_box = d.textbbox((0, 0), b1, font=f_brand)
-    b2_box = d.textbbox((0, 0), b2, font=f_sub)
-    rx = CARD_W - 40
-    by_base = logo_y + logo_box - 22
-    d.text((rx - (b1_box[2] - b1_box[0]), by_base - 20 - b1_box[1]), b1, font=f_brand, fill=(*accent_rgb, 235))
-    d.text((rx - (b2_box[2] - b2_box[0]), by_base - b2_box[1]), b2, font=f_sub, fill=(186, 196, 216, 218))
+    sy = ty + th + gap2
+    d.text((text_x + 1, sy - sb[1] + 1), sub_line, font=f_sub, fill=(0, 0, 0, 195))
+    d.text((text_x, sy - sb[1]), sub_line, font=f_sub, fill=(*accent_rgb, 235))
 
     canvas.alpha_composite(overlay)
     return canvas.convert("RGB")
@@ -657,16 +675,14 @@ def select_track_hero_scene(
     if len(stage_media) == 0 and raw_track.get("ogApproved") is not True:
         return None, "", default_focus
 
-    has_video = any(str(c.get("kind") or "").lower() == "video" for c in stage_media)
-    scene_count = len(stage_media)
-    if has_video:
-        badge = "MUSIC VIDEO"
-    elif scene_count > 1:
-        badge = f"STORY CINEMA  •  {scene_count} SCENES"
-    elif scene_count == 1:
-        badge = "STORY SCENE"
+    stage_shows: list[dict[str, Any]] = list(track.get("stageShows") or [])
+    explicit_badge = str(raw_track.get("ogBadge") or track.get("ogBadge") or "").strip().upper()
+    if len(stage_shows) > 1:
+        badge = f"{len(stage_shows)} EDITIONS AVAILABLE"
+    elif explicit_badge:
+        badge = explicit_badge
     else:
-        badge = ""
+        badge = "OFFICIAL EDITION"
 
     # Tier 1: Explicit custom background image (`ogBackground` / `ogSceneSrc`)
     custom_bg = str(raw_track.get("ogBackground") or raw_track.get("ogSceneSrc") or "").strip()
@@ -725,17 +741,18 @@ def select_stage_show_hero_scene(
     if len(show_media) == 0:
         return None, "", show_focus
 
-    # Strip trailing `(N Pages)` / `(N Scenes)` from `shortLabel` so the top-right
-    # cinema pill badge clearly names the specific slideshow (`1987 NEON VIDEO  •  5 SCENES`).
-    raw_badge_base = str(show.get("shortLabel") or show.get("label") or "STORY CINEMA").strip()
+    # Strip any legacy trailing `(N Pages)` / `(N Scenes)` from `shortLabel` so the
+    # top-right edition pill carries ONLY the edition title (zero scene counts).
+    raw_badge_base = str(
+        raw_show.get("ogBadge") or show.get("shortLabel") or show.get("label") or "OFFICIAL EDITION"
+    ).strip()
     clean_badge_base = re.sub(
         r"\s*\(\d+\s*(?:pages?|scenes?)\)\s*$",
         "",
         raw_badge_base,
         flags=re.IGNORECASE,
     ).strip()
-    scene_word = "SCENE" if len(show_media) == 1 else "SCENES"
-    badge = f"{clean_badge_base.upper()}  •  {len(show_media)} {scene_word}"
+    badge = clean_badge_base.upper()
 
     custom_bg = str(raw_show.get("ogBackground") or raw_show.get("ogSceneSrc") or "").strip()
     if custom_bg:
@@ -1044,6 +1061,59 @@ def main() -> int:
         for existing in og_dir.glob("*-og.jpg"):
             if existing.name not in expected_filenames:
                 existing.unlink(missing_ok=True)
+
+    # Also render the 5-chapter Story Cinema™ Feature card (`engine-room-records/playlists/ad-astra-evolution/social-preview.jpg`)
+    # and the canonical `/story-cinema` Theater Hub card (`engine-room-records/images/og/story-cinema-og.jpg`) in Layout A!
+    err_root = assets_root / "engine-room-records"
+    stardust_logo_path = artists_root / "the-stardust-engine" / "band-logo.png"
+    stardust_emblem = load_keyed_artist_emblem(stardust_logo_path) if stardust_logo_path.is_file() else None
+    stardust_accent = ARTIST_ACCENTS["the-stardust-engine"]
+
+    playlist_dir = err_root / "playlists" / "ad-astra-evolution"
+    playlist_preview = playlist_dir / "social-preview.jpg"
+    playlist_clean = playlist_dir / "social-preview-clean.jpg"
+    if playlist_preview.is_file() and not playlist_clean.is_file():
+        playlist_clean.write_bytes(playlist_preview.read_bytes())
+    if playlist_clean.is_file():
+        pl_card = render_style_a_scene_card(
+            scene_path=playlist_clean,
+            emblem_im=stardust_emblem,
+            song_title="From Blueprints to the Stars: U.S.S. Ad Astra",
+            artist_name="The Stardust Engine",
+            album_name="5-Chapter Story Cinema™ Feature",
+            accent_rgb=stardust_accent,
+            badge_text="5 CHAPTERS  •  42:11",
+            focus_y=0.35,
+            left_badge_text="STORY CINEMA™ FEATURE",
+        )
+        pl_card.save(playlist_preview, format="JPEG", quality=92, optimize=True, progressive=True)
+
+    theater_scene = (
+        assets_root
+        / "raggiesoft-books"
+        / "images"
+        / "scenes"
+        / "ad-astra"
+        / "slides-x1-prototype"
+        / "x1-03-appalachian-night-liftoff.jpg"
+    )
+    theater_og_path = err_root / "images" / "og" / "story-cinema-og.jpg"
+    if theater_scene.is_file():
+        theater_og_path.parent.mkdir(parents=True, exist_ok=True)
+        err_logo_path = err_root / "images" / "logos" / "engine-room-records-logo.png"
+        err_emblem = load_keyed_artist_emblem(err_logo_path) if err_logo_path.is_file() else stardust_emblem
+        th_card = render_style_a_scene_card(
+            scene_path=theater_scene,
+            emblem_im=err_emblem,
+            song_title="Story Cinema™ Theater",
+            artist_name="Engine Room Records",
+            album_name="The Listening Room",
+            accent_rgb=stardust_accent,
+            badge_text="OFFICIAL THEATER",
+            focus_y=0.22,
+            left_badge_text="STORY CINEMA™",
+        )
+        th_card.save(theater_og_path, format="JPEG", quality=92, optimize=True, progressive=True)
 
     cache_path.write_text(json.dumps(new_cache, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(

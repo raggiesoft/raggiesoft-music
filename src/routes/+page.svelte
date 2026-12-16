@@ -97,13 +97,12 @@
 			artistSlug: 'the-stardust-engine',
 			summary:
 				"Follow the five-chapter starship evolution as one continuous Story Cinema™ feature—from Aunt Martha's Progress Street basement blueprints through the X-1 and X-2 prototypes, the wheelchair-accessible cruiser U.S.S. Ad Astra, and 65,000 fans aboard the flagship U.S.S. Aethelgard.",
-			image:
-				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-03-appalachian-night-liftoff.jpg?v=bcff04ad'
+			image: ''
 		},
 		{
 			id: 'brothers-keeper',
 			pill: "Brother's Keeper",
-			badge: 'Dual Story Cinema • 35mm Film & Clean Cinema',
+			badge: 'Dual Story Cinema™ • 35mm Film & Widescreen Cinema',
 			kind: 'video',
 			artistSlug: 'the-stardust-engine',
 			albumSlug: '2008-our-own-frequency',
@@ -112,14 +111,13 @@
 			title: "Brother's Keeper",
 			artist: 'The Stardust Engine',
 			summary:
-				"Ryan and Cassidy introduce the most candid, personal song their family ever wrote before stepping into ten heartfelt 35mm film and clean Story Cinema scenes from Star City General Hospital and Aunt Martha's Progress Street farmhouse.",
-			image:
-				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-brothers-keeper-35mm/bk90-07-unbolted-armrest-acoustic-piano-duet.jpg?v=bd532509'
+				"Ryan and Cassidy introduce the most candid, personal song their family ever wrote before stepping into heartfelt 1990s 35mm film and widescreen Story Cinema™ scenes from Star City General Hospital and Aunt Martha's Progress Street farmhouse.",
+			image: ''
 		},
 		{
 			id: 'syntax-error',
 			pill: 'The Illusion: Syntax Error',
-			badge: 'Story Cinema • 20 Synchronized Scenes',
+			badge: 'Story Cinema™ • Official Edition',
 			kind: 'video',
 			artistSlug: 'crimson-node',
 			albumSlug: '2002-crimson-node',
@@ -128,9 +126,8 @@
 			title: 'The Illusion: Syntax Error',
 			artist: 'Crimson Node',
 			summary:
-				'Experience Crimson Node’s signature twenty-scene widescreen Story Cinema film synchronized beat-for-beat with sing-along lyrics.',
-			image:
-				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/crimson-node/syntax-error-06-crimson-node-studio.jpg?v=092bcc99'
+				'Experience Crimson Node’s signature widescreen Story Cinema™ presentation synchronized beat-for-beat with sing-along lyrics.',
+			image: ''
 		}
 	];
 
@@ -160,7 +157,6 @@
 				const pl = getCuratedPlaylistBySlug(spec.playlistSlug, currentCatalog);
 				const posterCandidates = uniquePosterUrls([
 					spec.image,
-					pl?.tracks?.[0]?.stageMedia?.[0]?.src,
 					pl?.socialPreview,
 					pl?.artwork,
 					'/og-image.jpg'
@@ -683,26 +679,23 @@
 			class="overflow-hidden rounded-3xl border border-slate-800/90 bg-gradient-to-br from-slate-900/95 via-slate-900/90 to-rose-950/30 p-5 shadow-2xl sm:p-7"
 		>
 			<div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
-				<!-- Left 7 Columns: Clean Widescreen 16:9 Frame -->
+				<!-- Left 7 Columns: Stamped 1200x630 Story Cinema™ Poster Frame -->
 				<div class="lg:col-span-7">
 					<div
-						class="group relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-gradient-to-br from-slate-950 via-indigo-950/65 to-rose-950/55 shadow-2xl"
+						class="group relative aspect-[1200/630] w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-gradient-to-br from-slate-950 via-indigo-950/65 to-rose-950/55 shadow-2xl"
 					>
 						{#if !activeHero.posterExhausted}
 							<img
 								src={activeHero.posterUrl}
 								alt="{activeHero.title} — {activeHero.artist}"
-								width="1280"
-								height="720"
+								width="1200"
+								height="630"
 								fetchpriority="high"
 								decoding="async"
 								onerror={() => handleHeroPosterError(activeHero)}
 								class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
 							/>
 						{/if}
-						<div
-							class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"
-						></div>
 
 						<button
 							type="button"
@@ -833,53 +826,21 @@
 					<article
 						class="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/65 shadow-lg transition-all hover:border-rose-500/45 hover:bg-slate-900"
 					>
-						<div class="relative aspect-video w-full overflow-hidden bg-slate-950">
+						<div class="relative aspect-[1200/630] w-full overflow-hidden bg-slate-950">
 							<img
 								src={edition.thumbnailUrl}
-								alt="Story Cinema scene from {video.title} by {video.artist}"
-								width="640"
-								height="360"
+								alt="Story Cinema™ card for {video.title} by {video.artist}"
+								width="1200"
+								height="630"
 								loading="lazy"
 								decoding="async"
-								class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+								class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
 							/>
-							<div
-								class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent"
-							></div>
-
-							<div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
-								{#if edition.aspect === '4:3'}
-									<span
-										class="rounded-md border border-amber-400/60 bg-amber-950/90 px-2 py-0.5 text-[10px] font-extrabold text-amber-200 backdrop-blur-md"
-									>
-										Retro VHS
-									</span>
-								{/if}
-								{#if video.editions.length > 1}
-									<span
-										class="rounded-md border border-indigo-400/60 bg-indigo-950/90 px-2 py-0.5 text-[10px] font-extrabold text-indigo-200 backdrop-blur-md"
-									>
-										{video.editions.length} Editions
-									</span>
-								{:else}
-									<span
-										class="rounded-md border border-slate-700/80 bg-slate-950/85 px-2 py-0.5 text-[10px] font-extrabold text-rose-200 backdrop-blur-md"
-									>
-										{edition.sceneCount} Scenes
-									</span>
-								{/if}
-							</div>
-
-							<span
-								class="absolute right-2.5 bottom-2.5 rounded bg-black/85 px-2 py-0.5 font-mono text-[11px] font-bold text-white"
-							>
-								{video.duration}
-							</span>
 
 							<button
 								type="button"
 								onclick={() => watchShelfStoryCinema(video, edition.id)}
-								class="absolute inset-0 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-inset"
+								class="absolute inset-0 flex items-center justify-center bg-slate-950/0 transition-colors group-hover:bg-slate-950/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-inset"
 								aria-label="Watch {video.title} Story Cinema by {video.artist}"
 							>
 								<span
@@ -917,7 +878,7 @@
 									>
 										{video.artist}
 									</a>
-									<span> &bull; {video.album.title}</span>
+									<span> &bull; {video.album.title} &bull; {video.duration}</span>
 								</p>
 							</div>
 						</div>

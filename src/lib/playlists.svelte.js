@@ -93,20 +93,20 @@ const STORAGE_KEY = 'engine_room_user_playlists_v1';
 export const curatedPlaylists = [
 	{
 		slug: 'ad-astra-evolution',
-		title: 'From Blueprints to the Stars: The U.S.S. Ad Astra Story Cinema',
-		ogTitle: 'U.S.S. Ad Astra Story Cinema Movie — The Stardust Engine',
+		title: 'From Blueprints to the Stars: The U.S.S. Ad Astra Story Cinema™',
+		ogTitle: 'U.S.S. Ad Astra Story Cinema™ Feature — The Stardust Engine',
 		ogDescription:
-			'Watch the 5-chapter, 75-page Story Cinema movie tracing U.S.S. Ad Astra from 1986 basement blueprints to Caelum-IV.',
-		subtitle: 'A Five-Chapter Continuous Story Cinema Movie (75 Synchronized Pages • 1986–2016)',
+			'Watch the 5-chapter Story Cinema™ feature tracing U.S.S. Ad Astra from 1986 basement blueprints to Caelum-IV.',
+		subtitle: 'A Five-Chapter Continuous Story Cinema™ Feature (1986–2016)',
 		curator: "The Stardust Engine (Ryan, Cassidy, Holly, Evan & Tyler)",
 		artistSlug: 'the-stardust-engine',
-		year: '1986–2016 (5 Chapters • 75 Pages • 42 min 9 sec)',
-		badge: 'Official 5-Chapter Story Cinema Movie',
+		year: '1986–2016 (5 Chapters • 42 min 9 sec)',
+		badge: 'Official 5-Chapter Story Cinema™ Feature',
 		isStoryCinemaMovie: true,
 		artwork:
 			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/cover.jpg?v=0e50b262',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg?v=1485d2b1',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg?v=dc7d3e6c',
 		description:
 			"Experience the complete five-chapter aerospace evolution of the U.S.S. Ad Astra and U.S.S. Aethelgard as one continuous 42-minute Story Cinema™ feature—beginning in autumn 1986 around the drafting table in Aunt Martha's Progress Street NE basement recording studio, rolling out the riveted-aluminum sub-orbital Draft 1 (X-1 Stardust), calibrating orbital zero-gravity resonance in Draft 2 (X-2 Stardust), retrofitting the production cruiser U.S.S. Ad Astra for Ryan's manual wheelchair in Escape Velocity, and welcoming 65,000 Forger Nation fans aboard the stadium-scale flagship U.S.S. Aethelgard.",
 		storyParagraphs: [
@@ -138,8 +138,8 @@ export const curatedPlaylists = [
 				artistSlug: 'the-stardust-engine',
 				albumSlug: '2007-lost-sounds',
 				trackId: '1-01',
-				chapterShortTitle: 'Blueprints (1986)',
-				actLabel: 'Chapter 1 of 5 • Draft Blueprint (1986 Progress Street Basement • 9 Pages)',
+				chapterShortTitle: '1986 Blueprints',
+				actLabel: 'Chapter 1 of 5 • 1986 Progress Street Basement Blueprints',
 				chapterTitle: 'Cyanotype Blueprints, Copper Coils & The $1.00 Family Pact',
 				chapterUrl:
 					'https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989',
@@ -152,8 +152,8 @@ export const curatedPlaylists = [
 				albumSlug: '1987-electric-color',
 				trackId: '1-13',
 				stageShowId: 'ad-astra-draft-1',
-				chapterShortTitle: 'Draft 1 (X-1 Stardust)',
-				actLabel: 'Chapter 2 of 5 • Draft 1 Sub-Orbital Prototype (X-1 Stardust • 9 Pages)',
+				chapterShortTitle: 'X-1 Stardust Prototype',
+				actLabel: 'Chapter 2 of 5 • X-1 Stardust Sub-Orbital Prototype',
 				chapterTitle: 'Riveted Aluminum, Analog CRTs & Crossing the 100 km Kármán Line',
 				chapterUrl:
 					'https://books.raggiesoft.com/stardust-engine/book-1-analog-heart-teenager-in-the-valley-1978-1989/chapter-3-ignition-the-1-00-cross-license-the-apex-years-1986-1989/ignition-the-1-00-cross-license-the-apex-years-1986-1989',
@@ -166,8 +166,8 @@ export const curatedPlaylists = [
 				albumSlug: '2011-starfield-calibration',
 				trackId: '1-01',
 				stageShowId: 'ad-astra-draft-2',
-				chapterShortTitle: 'Draft 2 (X-2 Stardust)',
-				actLabel: 'Chapter 3 of 5 • Draft 2 Orbital & Zero-G Calibration (X-2 Stardust • 9 Pages)',
+				chapterShortTitle: 'X-2 Orbital Prototype',
+				actLabel: 'Chapter 3 of 5 • X-2 Stardust Orbital & Zero-G Calibration',
 				chapterTitle: 'Two-Tone Hull, First 0.00G Cabin Test & Locking Onto Caelum-IV',
 				chapterUrl:
 					'https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions',
@@ -179,9 +179,8 @@ export const curatedPlaylists = [
 				artistSlug: 'the-stardust-engine',
 				albumSlug: '1996-ad-astra-single',
 				trackId: '1-01',
-				chapterShortTitle: 'Final (U.S.S. Ad Astra)',
-				actLabel:
-					'Chapter 4 of 5 • Final Production Cruiser (U.S.S. Ad Astra ERR-1996 • 28 Pages)',
+				chapterShortTitle: 'U.S.S. Ad Astra',
+				actLabel: 'Chapter 4 of 5 • Production Cruiser U.S.S. Ad Astra (ERR-1996)',
 				chapterTitle: 'Wheelchair Tie-Down Retrofit, MECO & First Footsteps on Caelum-IV',
 				chapterUrl:
 					'https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-i-the-cage-industrial-park-road-subterranean-silo-alpha/industrial-park-road-subterranean-silo-alpha',
@@ -193,9 +192,8 @@ export const curatedPlaylists = [
 				artistSlug: 'the-stardust-engine',
 				albumSlug: '2016-live-at-the-crucible',
 				trackId: '2-01',
-				chapterShortTitle: 'Concert (U.S.S. Aethelgard)',
-				actLabel:
-					'Chapter 5 of 5 • Stadium Concert Flagship (U.S.S. Aethelgard ERR-2016 • 20 Pages)',
+				chapterShortTitle: 'U.S.S. Aethelgard Live',
+				actLabel: 'Chapter 5 of 5 • Stadium Concert Flagship U.S.S. Aethelgard (ERR-2016)',
 				chapterTitle: 'Bringing Jordan Fuller & 65,000 Forger Nation Fans to Sanctuary',
 				chapterUrl:
 					'https://books.raggiesoft.com/aubrie/era-8-college-freshman-sophomore-years-2014-2016/chapter-4-reignition-at-the-crucible-may-21-2016/part-4-act-iii-cosmic-tidal-lock-escape-velocity-ad-astra-moon-1',

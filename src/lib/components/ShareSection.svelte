@@ -272,7 +272,7 @@
 							<span
 								class="rounded-full border border-rose-500/45 bg-rose-950/70 px-2.5 py-0.5 text-[10px] font-bold text-rose-200"
 							>
-								Story Cinema &bull; {effectiveSceneCount} Synchronized {isPlaylistUrl ? 'Pages' : 'Scenes'}
+								Story Cinema™ Presentation
 							</span>
 						{/if}
 					</div>
@@ -315,7 +315,7 @@
 										: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
 								>
 									<span class="text-xs font-extrabold">
-										Direct Edition: {showOpt.label} ({showOpt.sceneCount} Scenes)
+										Direct Edition: {showOpt.label}
 									</span>
 									<span class="mt-0.5 font-mono text-[11px] text-slate-400">
 										{toPublicMusicUrl(showOpt.url).replace('https://', '')}

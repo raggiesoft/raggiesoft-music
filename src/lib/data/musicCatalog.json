@@ -745,7 +745,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/hq-mp3/1-01-electric-color.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/lyrics/1-01-electric-color.vtt?v=37e48fd3",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/electric-color-og.jpg?v=91cf18ca",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/electric-color-og.jpg?v=b41dcc7a",
         "hasCustomStageProduction": true,
         "stageAspect": "4:3",
         "stageMedia": [
@@ -833,11 +833,11 @@
         "stageShows": [
           {
             "id": "apex-1987-vhs-4x3",
-            "label": "1987 4:3 Broadcast VHS Tape (7 Pages)",
-            "shortLabel": "1987 4:3 VHS Tape (7 Pages)",
+            "label": "1987 4:3 Broadcast VHS Edition",
+            "shortLabel": "1987 4:3 Broadcast VHS",
             "description": "Off-air 1987 cable music-television VHS recording in 4:3 Telecine Pan & Scan—opening with the 3-phase VCR PLAY ▶ OSD and lower-third broadcast chyron dissolve, composite neon color bleed, zero Holly, and confiscated glasses.",
             "aspect": "4:3",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/electric-color--apex-1987-vhs-4x3-og.jpg?v=5442db83",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/electric-color--apex-1987-vhs-4x3-og.jpg?v=2917e31d",
             "media": [
               {
                 "start": 0,
@@ -923,11 +923,11 @@
           },
           {
             "id": "apex-1987-clean",
-            "label": "1987 Clean 16:9 Widescreen Master (5 Pages)",
-            "shortLabel": "1987 Clean 16:9 (5 Pages)",
+            "label": "1987 Studio Widescreen Edition",
+            "shortLabel": "1987 Studio Widescreen",
             "description": "Unfiltered full-width 16:9 studio film transfer of Apex Records’ summer 1987 neon synth-pop video.",
             "aspect": "16:9",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/electric-color--apex-1987-clean-og.jpg?v=7f8ffcb2",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/electric-color--apex-1987-clean-og.jpg?v=cf635604",
             "media": [
               {
                 "start": 0,
@@ -1142,7 +1142,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/hq-mp3/1-07-light-up-the-night.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/lyrics/1-07-light-up-the-night.vtt?v=ae0227d8",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/light-up-the-night-og.jpg?v=0fab185f",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/light-up-the-night-og.jpg?v=2b7543b0",
         "hasCustomStageProduction": true,
         "stageAspect": "4:3",
         "stageMedia": [
@@ -1241,11 +1241,11 @@
         "stageShows": [
           {
             "id": "apex-1987-vhs-4x3",
-            "label": "1987 4:3 Broadcast VHS Tape (8 Pages)",
-            "shortLabel": "1987 4:3 VHS Tape (8 Pages)",
+            "label": "1987 4:3 Broadcast VHS Edition",
+            "shortLabel": "1987 4:3 Broadcast VHS",
             "description": "Off-air 1987 cable music-television VHS recording of Apex Records’ million-dollar dud in 4:3 Telecine Pan & Scan—opening with the 3-phase VCR PLAY ▶ OSD and lower-third broadcast chyron dissolve.",
             "aspect": "4:3",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/light-up-the-night--apex-1987-vhs-4x3-og.jpg?v=2b0c89e1",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/light-up-the-night--apex-1987-vhs-4x3-og.jpg?v=7e22b43d",
             "media": [
               {
                 "start": 0,
@@ -1342,11 +1342,11 @@
           },
           {
             "id": "apex-1987-clean",
-            "label": "1987 Clean 16:9 Widescreen Master (6 Pages)",
-            "shortLabel": "1987 Clean 16:9 (6 Pages)",
+            "label": "1987 Studio Widescreen Edition",
+            "shortLabel": "1987 Studio Widescreen",
             "description": "Unfiltered full-width 16:9 studio film transfer of Apex Records’ big-budget 1987 blockbuster soundstage production.",
             "aspect": "16:9",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/light-up-the-night--apex-1987-clean-og.jpg?v=fcae456b",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/light-up-the-night--apex-1987-clean-og.jpg?v=0599d20a",
             "media": [
               {
                 "start": 0,
@@ -1572,7 +1572,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/hq-mp3/1-13-the-stardust-engine.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/lyrics/1-13-the-stardust-engine.vtt?v=b75f202a",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/the-stardust-engine-og.jpg?v=befa40bf",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/the-stardust-engine-og.jpg?v=b422abb1",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
@@ -1678,11 +1678,11 @@
         "stageShows": [
           {
             "id": "ad-astra-draft-1",
-            "label": "U.S.S. Ad Astra: Draft 1 (X-1 Stardust)",
-            "shortLabel": "Draft 1: X-1 Stardust (9 Pages)",
+            "label": "U.S.S. Ad Astra: X-1 Stardust Prototype",
+            "shortLabel": "X-1 Stardust Prototype",
             "description": "Pre-1990 Appalachian barn-hangar rollout and 105 km sub-orbital test flight of riveted prototype X-1 Stardust (Chapter 2 of the U.S.S. Ad Astra Story Cinema Movie).",
             "aspect": "16:9",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/the-stardust-engine--ad-astra-draft-1-og.jpg?v=570f1ee5",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/the-stardust-engine--ad-astra-draft-1-og.jpg?v=90453633",
             "media": [
               {
                 "start": 0,
@@ -1787,11 +1787,11 @@
           },
           {
             "id": "apex-1987-vhs-4x3",
-            "label": "1987 4:3 Broadcast VHS Tape (7 Pages)",
-            "shortLabel": "1987 4:3 VHS Tape (7 Pages)",
+            "label": "1987 4:3 Broadcast VHS Edition",
+            "shortLabel": "1987 4:3 Broadcast VHS",
             "description": "Off-air 1987 cable music-television VHS recording in 4:3 Telecine Pan & Scan—opening with the 3-phase VCR PLAY ▶ OSD and lower-third broadcast chyron dissolve over the chrome muscle-car V8 garage.",
             "aspect": "4:3",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/the-stardust-engine--apex-1987-vhs-4x3-og.jpg?v=ac457023",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/the-stardust-engine--apex-1987-vhs-4x3-og.jpg?v=c8dc3a43",
             "media": [
               {
                 "start": 0,
@@ -1877,11 +1877,11 @@
           },
           {
             "id": "apex-1987-video",
-            "label": "1987 Clean 16:9 Widescreen Master (5 Pages)",
-            "shortLabel": "1987 Clean 16:9 (5 Pages)",
+            "label": "1987 Studio Widescreen Edition",
+            "shortLabel": "1987 Studio Widescreen",
             "description": "What Apex Records wanted in 1987: no Holly, no prescription glasses, hairspray, a chrome muscle-car V8 under neon ENGINE & STARDUST signs, plastic hanging stars, and forced pop-couple staging.",
             "aspect": "16:9",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/the-stardust-engine--apex-1987-video-og.jpg?v=1f441127",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/the-stardust-engine--apex-1987-video-og.jpg?v=301db548",
             "media": [
               {
                 "start": 0,
@@ -3638,7 +3638,7 @@
     "temporalCoverage": "1995-10-03",
     "usReleaseDate": "",
     "datePublished": "2026-04-02",
-    "lastmod": "2026-12-14",
+    "lastmod": "2026-12-16",
     "genre": "80s Rock",
     "isRockOpera": false,
     "rockOperaSetId": "",
@@ -3723,7 +3723,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1995-the-warehouse-tapes/og/static-og.jpg?v=84f2420b",
         "isPlayable": true,
-        "lastmod": "2026-12-14"
+        "lastmod": "2026-12-16"
       },
       {
         "id": "the-stardust-engine-1995-the-warehouse-tapes-1-2",
@@ -3749,7 +3749,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1995-the-warehouse-tapes/og/garbage-og.jpg?v=6be38b97",
         "isPlayable": true,
-        "lastmod": "2026-12-14"
+        "lastmod": "2026-12-16"
       },
       {
         "id": "the-stardust-engine-1995-the-warehouse-tapes-1-3",
@@ -3775,7 +3775,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1995-the-warehouse-tapes/og/not-your-saint-og.jpg?v=0f0a74e2",
         "isPlayable": true,
-        "lastmod": "2026-12-14"
+        "lastmod": "2026-12-16"
       },
       {
         "id": "the-stardust-engine-1995-the-warehouse-tapes-1-4",
@@ -3801,7 +3801,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1995-the-warehouse-tapes/og/atmosphere-warehouse-demo-og.jpg?v=f5d05aee",
         "isPlayable": true,
-        "lastmod": "2026-12-14"
+        "lastmod": "2026-12-16"
       },
       {
         "id": "the-stardust-engine-1995-the-warehouse-tapes-1-5",
@@ -3827,7 +3827,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1995-the-warehouse-tapes/og/the-fortress-og.jpg?v=0854f4fd",
         "isPlayable": true,
-        "lastmod": "2026-12-14"
+        "lastmod": "2026-12-16"
       },
       {
         "id": "the-stardust-engine-1995-the-warehouse-tapes-1-6",
@@ -3851,7 +3851,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1995-the-warehouse-tapes/hq-mp3/1-06-escape-velocity-ad-astra.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1995-the-warehouse-tapes/lyrics/1-06-escape-velocity-ad-astra.vtt?v=f9c9ffe9",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1995-the-warehouse-tapes/og/escape-velocity-ad-astra-og.jpg?v=0e5599d9",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1995-the-warehouse-tapes/og/escape-velocity-ad-astra-og.jpg?v=cc7fad45",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
@@ -4164,7 +4164,7 @@
           }
         ],
         "isPlayable": true,
-        "lastmod": "2026-12-14"
+        "lastmod": "2026-12-16"
       }
     ]
   },
@@ -4269,7 +4269,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1996-ad-astra-single/hq-mp3/1-01-escape-velocity-ad-astra.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1996-ad-astra-single/lyrics/1-01-escape-velocity-ad-astra.vtt?v=f9c9ffe9",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1996-ad-astra-single/og/escape-velocity-ad-astra-og.jpg?v=88b6b0d1",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1996-ad-astra-single/og/escape-velocity-ad-astra-og.jpg?v=8c464e71",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
@@ -4854,7 +4854,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/hq-mp3/1-01-the-stardust-engine.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/lyrics/1-01-the-stardust-engine.vtt?v=b75f202a",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/the-stardust-engine-og.jpg?v=44b2652c",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/the-stardust-engine-og.jpg?v=cff40699",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
@@ -4960,11 +4960,11 @@
         "stageShows": [
           {
             "id": "ad-astra-draft-1",
-            "label": "U.S.S. Ad Astra: Draft 1 (X-1 Stardust)",
-            "shortLabel": "Draft 1: X-1 Stardust (9 Pages)",
+            "label": "U.S.S. Ad Astra: X-1 Stardust Prototype",
+            "shortLabel": "X-1 Stardust Prototype",
             "description": "Pre-1990 Appalachian barn-hangar rollout and 105 km sub-orbital test flight of riveted prototype X-1 Stardust (Chapter 2 of the U.S.S. Ad Astra Story Cinema Movie).",
             "aspect": "16:9",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/the-stardust-engine--ad-astra-draft-1-og.jpg?v=17698a2d",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/the-stardust-engine--ad-astra-draft-1-og.jpg?v=ca7c203d",
             "media": [
               {
                 "start": 0,
@@ -5069,11 +5069,11 @@
           },
           {
             "id": "apex-1987-vhs-4x3",
-            "label": "1987 4:3 Broadcast VHS Tape (7 Pages)",
-            "shortLabel": "1987 4:3 VHS Tape (7 Pages)",
+            "label": "1987 4:3 Broadcast VHS Edition",
+            "shortLabel": "1987 4:3 Broadcast VHS",
             "description": "Off-air 1987 cable music-television VHS recording in 4:3 Telecine Pan & Scan—opening with the 3-phase VCR PLAY ▶ OSD and lower-third broadcast chyron dissolve over the chrome muscle-car V8 garage.",
             "aspect": "4:3",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/the-stardust-engine--apex-1987-vhs-4x3-og.jpg?v=326bb6b2",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/the-stardust-engine--apex-1987-vhs-4x3-og.jpg?v=d0cdddb9",
             "media": [
               {
                 "start": 0,
@@ -5159,11 +5159,11 @@
           },
           {
             "id": "apex-1987-video",
-            "label": "1987 Clean 16:9 Widescreen Master (5 Pages)",
-            "shortLabel": "1987 Clean 16:9 (5 Pages)",
+            "label": "1987 Studio Widescreen Edition",
+            "shortLabel": "1987 Studio Widescreen",
             "description": "What Apex Records wanted in 1987: no Holly, no prescription glasses, hairspray, a chrome muscle-car V8 under neon ENGINE & STARDUST signs, plastic hanging stars, and forced pop-couple staging.",
             "aspect": "16:9",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/the-stardust-engine--apex-1987-video-og.jpg?v=02d58ec9",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/the-stardust-engine--apex-1987-video-og.jpg?v=03fde885",
             "media": [
               {
                 "start": 0,
@@ -5612,7 +5612,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/hq-mp3/2-06-escape-velocity-ad-astra.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/lyrics/2-06-escape-velocity-ad-astra.vtt?v=431601b9",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/escape-velocity-ad-astra-og.jpg?v=d9ae9ee1",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/escape-velocity-ad-astra-og.jpg?v=0cd55bab",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
@@ -6023,7 +6023,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/hq-mp3/1-01-electric-color.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/lyrics/1-01-electric-color.vtt?v=37e48fd3",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/electric-color-og.jpg?v=a32049cb",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/electric-color-og.jpg?v=495f0e94",
         "hasCustomStageProduction": true,
         "stageAspect": "4:3",
         "stageMedia": [
@@ -6111,11 +6111,11 @@
         "stageShows": [
           {
             "id": "apex-1987-vhs-4x3",
-            "label": "1987 4:3 Broadcast VHS Tape (7 Pages)",
-            "shortLabel": "1987 4:3 VHS Tape (7 Pages)",
+            "label": "1987 4:3 Broadcast VHS Edition",
+            "shortLabel": "1987 4:3 Broadcast VHS",
             "description": "Off-air 1987 cable music-television VHS recording in 4:3 Telecine Pan & Scan—opening with the 3-phase VCR PLAY ▶ OSD and lower-third broadcast chyron dissolve, composite neon color bleed, zero Holly, and confiscated glasses.",
             "aspect": "4:3",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/electric-color--apex-1987-vhs-4x3-og.jpg?v=bfd6aa5e",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/electric-color--apex-1987-vhs-4x3-og.jpg?v=7ef7bd4e",
             "media": [
               {
                 "start": 0,
@@ -6201,11 +6201,11 @@
           },
           {
             "id": "apex-1987-clean",
-            "label": "1987 Clean 16:9 Widescreen Master (5 Pages)",
-            "shortLabel": "1987 Clean 16:9 (5 Pages)",
+            "label": "1987 Studio Widescreen Edition",
+            "shortLabel": "1987 Studio Widescreen",
             "description": "Unfiltered full-width 16:9 studio film transfer of Apex Records’ summer 1987 neon synth-pop video.",
             "aspect": "16:9",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/electric-color--apex-1987-clean-og.jpg?v=c2ef16df",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/electric-color--apex-1987-clean-og.jpg?v=a3b197a5",
             "media": [
               {
                 "start": 0,
@@ -6290,7 +6290,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/hq-mp3/1-02-light-up-the-night.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/lyrics/1-02-light-up-the-night.vtt?v=ae0227d8",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/light-up-the-night-og.jpg?v=032e937a",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/light-up-the-night-og.jpg?v=9142b087",
         "hasCustomStageProduction": true,
         "stageAspect": "4:3",
         "stageMedia": [
@@ -6389,11 +6389,11 @@
         "stageShows": [
           {
             "id": "apex-1987-vhs-4x3",
-            "label": "1987 4:3 Broadcast VHS Tape (8 Pages)",
-            "shortLabel": "1987 4:3 VHS Tape (8 Pages)",
+            "label": "1987 4:3 Broadcast VHS Edition",
+            "shortLabel": "1987 4:3 Broadcast VHS",
             "description": "Off-air 1987 cable music-television VHS recording of Apex Records’ million-dollar dud in 4:3 Telecine Pan & Scan—opening with the 3-phase VCR PLAY ▶ OSD and lower-third broadcast chyron dissolve.",
             "aspect": "4:3",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/light-up-the-night--apex-1987-vhs-4x3-og.jpg?v=1f06a255",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/light-up-the-night--apex-1987-vhs-4x3-og.jpg?v=8a91e4df",
             "media": [
               {
                 "start": 0,
@@ -6490,11 +6490,11 @@
           },
           {
             "id": "apex-1987-clean",
-            "label": "1987 Clean 16:9 Widescreen Master (6 Pages)",
-            "shortLabel": "1987 Clean 16:9 (6 Pages)",
+            "label": "1987 Studio Widescreen Edition",
+            "shortLabel": "1987 Studio Widescreen",
             "description": "Unfiltered full-width 16:9 studio film transfer of Apex Records’ big-budget 1987 blockbuster soundstage production.",
             "aspect": "16:9",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/light-up-the-night--apex-1987-clean-og.jpg?v=d8ad5a21",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/light-up-the-night--apex-1987-clean-og.jpg?v=3438d442",
             "media": [
               {
                 "start": 0,
@@ -6694,7 +6694,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/hq-mp3/1-07-the-stardust-engine.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/lyrics/1-07-the-stardust-engine.vtt?v=b75f202a",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/the-stardust-engine-og.jpg?v=8e13df32",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/the-stardust-engine-og.jpg?v=3cfea377",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
@@ -6800,11 +6800,11 @@
         "stageShows": [
           {
             "id": "ad-astra-draft-1",
-            "label": "U.S.S. Ad Astra: Draft 1 (X-1 Stardust)",
-            "shortLabel": "Draft 1: X-1 Stardust (9 Pages)",
+            "label": "U.S.S. Ad Astra: X-1 Stardust Prototype",
+            "shortLabel": "X-1 Stardust Prototype",
             "description": "Pre-1990 Appalachian barn-hangar rollout and 105 km sub-orbital test flight of riveted prototype X-1 Stardust (Chapter 2 of the U.S.S. Ad Astra Story Cinema Movie).",
             "aspect": "16:9",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/the-stardust-engine--ad-astra-draft-1-og.jpg?v=968dd3de",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/the-stardust-engine--ad-astra-draft-1-og.jpg?v=0be438a0",
             "media": [
               {
                 "start": 0,
@@ -6909,11 +6909,11 @@
           },
           {
             "id": "apex-1987-vhs-4x3",
-            "label": "1987 4:3 Broadcast VHS Tape (7 Pages)",
-            "shortLabel": "1987 4:3 VHS Tape (7 Pages)",
+            "label": "1987 4:3 Broadcast VHS Edition",
+            "shortLabel": "1987 4:3 Broadcast VHS",
             "description": "Off-air 1987 cable music-television VHS recording in 4:3 Telecine Pan & Scan—opening with the 3-phase VCR PLAY ▶ OSD and lower-third broadcast chyron dissolve over the chrome muscle-car V8 garage.",
             "aspect": "4:3",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/the-stardust-engine--apex-1987-vhs-4x3-og.jpg?v=5a12d6c5",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/the-stardust-engine--apex-1987-vhs-4x3-og.jpg?v=592fd6ce",
             "media": [
               {
                 "start": 0,
@@ -6999,11 +6999,11 @@
           },
           {
             "id": "apex-1987-video",
-            "label": "1987 Clean 16:9 Widescreen Master (5 Pages)",
-            "shortLabel": "1987 Clean 16:9 (5 Pages)",
+            "label": "1987 Studio Widescreen Edition",
+            "shortLabel": "1987 Studio Widescreen",
             "description": "What Apex Records wanted in 1987: no Holly, no prescription glasses, hairspray, a chrome muscle-car V8 under neon ENGINE & STARDUST signs, plastic hanging stars, and forced pop-couple staging.",
             "aspect": "16:9",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/the-stardust-engine--apex-1987-video-og.jpg?v=671cbc4e",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/the-stardust-engine--apex-1987-video-og.jpg?v=0dac4a3f",
             "media": [
               {
                 "start": 0,
@@ -9523,7 +9523,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/crimson-node/2002-crimson-node/hq-mp3/1-04-the-illusion-syntax-error.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/crimson-node/2002-crimson-node/lyrics/1-04-the-illusion-syntax-error.vtt?v=7e6830c8",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/crimson-node/2002-crimson-node/og/the-illusion-syntax-error-og.jpg?v=2ea9cc5d",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/crimson-node/2002-crimson-node/og/the-illusion-syntax-error-og.jpg?v=0f459f70",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
@@ -14198,7 +14198,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2007-lost-sounds/hq-mp3/1-01-the-stardust-engine-alternate.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2007-lost-sounds/lyrics/1-01-the-stardust-engine-alternate.vtt?v=49d73d34",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2007-lost-sounds/og/the-stardust-engine-alternate-og.jpg?v=51188a9a",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2007-lost-sounds/og/the-stardust-engine-alternate-og.jpg?v=f52abc13",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
@@ -14842,7 +14842,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/hq-mp3/1-05-brother-s-keeper.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/lyrics/1-05-brother-s-keeper.vtt?v=b6b5a081",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/og/brother-s-keeper-og.jpg?v=bbb50b32",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/og/brother-s-keeper-og.jpg?v=c4fed195",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
@@ -14959,10 +14959,10 @@
         "stageShows": [
           {
             "id": "1990-35mm-film",
-            "label": "1990–1991 35mm Family Film Archive (10 Pages)",
-            "shortLabel": "1990s 35mm Film (10 Pages)",
+            "label": "1990s 35mm Film Edition",
+            "shortLabel": "1990s 35mm Film Edition",
             "description": "Middle-aged Ryan and Cassidy introduce the song before stepping back into nine candid 1990–1991 Kodak Gold 35mm film scenes tracing Ryan's spinal cord rehab at Star City General Hospital and the family learning Protocol T-10 together at Aunt Martha's farmhouse on Progress Street NE.",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/og/brother-s-keeper--1990-35mm-film-og.jpg?v=00071ead",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/og/brother-s-keeper--1990-35mm-film-og.jpg?v=0f9f9073",
             "media": [
               {
                 "start": 0,
@@ -15078,10 +15078,10 @@
           },
           {
             "id": "1990-clean-cinema",
-            "label": "1990–1991 Clean Cinema Edition (10 Pages)",
-            "shortLabel": "Clean Cinema (10 Pages)",
+            "label": "Widescreen Cinema Edition",
+            "shortLabel": "Widescreen Cinema Edition",
             "description": "Middle-aged Ryan and Cassidy introduce the song before unfolding the exact same nine 1990–1991 Star City General Hospital and Progress Street NE recovery scenes as crisp, unblemished full-bleed digital cinema masters.",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/og/brother-s-keeper--1990-clean-cinema-og.jpg?v=02357190",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2008-our-own-frequency/og/brother-s-keeper--1990-clean-cinema-og.jpg?v=095e14cf",
             "media": [
               {
                 "start": 0,
@@ -15396,7 +15396,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/hq-mp3/1-01-the-stardust-engine.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/lyrics/1-01-the-stardust-engine.vtt?v=8ce47eda",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/the-stardust-engine-og.jpg?v=3d6187f6",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/the-stardust-engine-og.jpg?v=e0f9ff65",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
@@ -15458,10 +15458,10 @@
         "stageShows": [
           {
             "id": "starfield-calibration",
-            "label": "2011 Starfield Calibration (Continuous Album Story)",
-            "shortLabel": "Starfield Calibration (5 Pages)",
+            "label": "2011 Starfield Calibration Edition",
+            "shortLabel": "Starfield Calibration",
             "description": "Part 1 of Starfield Calibration’s continuous deep-space voyage aboard U.S.S. Ad Astra (ERR-1996)—reclaiming the 1987 Apex video with Ryan in his wheelchair, prescription glasses back on, and Holly in command, flowing seamlessly into Track 2.",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/the-stardust-engine--starfield-calibration-og.jpg?v=7b8fb778",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/the-stardust-engine--starfield-calibration-og.jpg?v=6742ca11",
             "media": [
               {
                 "start": 0,
@@ -15522,10 +15522,10 @@
           },
           {
             "id": "ad-astra-draft-2",
-            "label": "U.S.S. Ad Astra: Draft 2 (X-2 Stardust)",
-            "shortLabel": "Draft 2: X-2 Stardust (9 Pages)",
+            "label": "U.S.S. Ad Astra: X-2 Orbital Prototype",
+            "shortLabel": "X-2 Orbital Prototype",
             "description": "Pre-1990 orbital and 0.00G calibration of two-tone swept-wing prototype X-2 Stardust (Chapter 3 of the U.S.S. Ad Astra Story Cinema Movie).",
-            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/the-stardust-engine--ad-astra-draft-2-og.jpg?v=79eb32fe",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/the-stardust-engine--ad-astra-draft-2-og.jpg?v=6f3c7658",
             "media": [
               {
                 "start": 0,
@@ -15654,7 +15654,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/hq-mp3/1-02-electric-color.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/lyrics/1-02-electric-color.vtt?v=61cb6a31",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/electric-color-og.jpg?v=a8b48ec8",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/electric-color-og.jpg?v=e7a02585",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {
@@ -16783,7 +16783,7 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible/hq-mp3/2-01-escape-velocity-ad-astra.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible/lyrics/2-01-escape-velocity-ad-astra.vtt?v=b7731aff",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible/og/escape-velocity-ad-astra-og.jpg?v=22f30b00",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible/og/escape-velocity-ad-astra-og.jpg?v=b83d8636",
         "hasCustomStageProduction": true,
         "stageMedia": [
           {

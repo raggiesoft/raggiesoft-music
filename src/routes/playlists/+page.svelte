@@ -336,7 +336,7 @@
 										<path d="M8 5v14l11-7z" />
 									</svg>
 									<span>
-										Watch Story Cinema ({cinemaTracks.length} Ch. &bull; {cinemaTotalPages} Pages)
+										Watch Story Cinema™ ({cinemaTracks.length} Chapters)
 									</span>
 								</button>
 							{/if}

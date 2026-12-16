@@ -450,8 +450,8 @@ class ShareController {
 
 		const desc = hasStoryCinema
 			? cleanShowName
-				? `Watch the ${scenes.length}-scene "${cleanShowName}" Story Cinema™ edition and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
-				: `Watch the ${scenes.length}-scene Story Cinema™ presentation and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
+				? `Watch the "${cleanShowName}" Story Cinema™ edition and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
+				: `Watch the Story Cinema™ presentation and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
 			: `Listen to a free preview and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`;
 
 		const stageShowOptions =
@@ -641,7 +641,7 @@ class ShareController {
 			socialPreview: isRadio
 				? `${PUBLIC_MUSIC_ORIGIN}/og-radio.jpg`
 				: isStoryCinema
-					? 'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg'
+					? 'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=fbe6a4ba'
 					: `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
 			sharePrompt: isStoryCinema
 				? 'Share the Engine Room Records Story Cinema theater with friends.'

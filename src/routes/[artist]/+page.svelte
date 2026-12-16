@@ -805,8 +805,7 @@
 							<span
 								class="rounded-full border border-rose-500/45 bg-rose-950/75 px-3 py-1 text-[11px] font-extrabold tracking-wider text-rose-200 uppercase"
 							>
-								{scDef.showcaseBadge ||
-									`${artist.name} Showcase • ${artistShowcaseScenes.length} Pages`}
+								{scDef.showcaseBadge || `${artist.name} Story Cinema™ Showcase`}
 							</span>
 							{#if scTrack.vttUrl}
 								<span
@@ -1036,67 +1035,22 @@
 						class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/70 shadow-xl transition-all hover:border-rose-500/45 hover:bg-slate-900"
 					>
 						<div>
-							<!-- 16:9 Scene Frame + Click-to-Watch Overlay -->
-							<div class="relative aspect-video w-full overflow-hidden bg-slate-950">
+							<!-- Stamped 1200x630 Story Cinema™ Poster Card + Click-to-Watch Overlay -->
+							<div class="relative aspect-[1200/630] w-full overflow-hidden bg-slate-950">
 								<img
 									src={activeEdition.thumbnailUrl}
-									alt="Story Cinema scene from {video.title} by {artist.name}"
-									width="640"
-									height="360"
+									alt="Story Cinema™ card for {video.title} by {artist.name}"
+									width="1200"
+									height="630"
 									loading="lazy"
 									decoding="async"
-									class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+									class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
 								/>
-								<div
-									class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent"
-								></div>
-
-								<div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
-									<span
-										class="rounded-md border border-slate-700/80 bg-slate-950/85 px-2 py-0.5 text-[10px] font-extrabold text-rose-200 backdrop-blur-md"
-									>
-										{activeEdition.sceneCount}
-										{activeEdition.sceneCount === 1 ? 'Scene' : 'Scenes'}
-									</span>
-									{#if activeEdition.aspect === '4:3'}
-										<span
-											class="rounded-md border border-amber-400/60 bg-amber-950/90 px-2 py-0.5 text-[10px] font-extrabold text-amber-200 backdrop-blur-md"
-										>
-											4:3 VHS
-										</span>
-									{/if}
-									{#if video.editions.length > 1}
-										<span
-											class="rounded-md border border-indigo-400/60 bg-indigo-950/90 px-2 py-0.5 text-[10px] font-extrabold text-indigo-200 backdrop-blur-md"
-										>
-											{video.editions.length} Editions
-										</span>
-									{/if}
-								</div>
-
-								<div
-									class="absolute right-2.5 bottom-2.5 left-2.5 flex items-center justify-between gap-2"
-								>
-									{#if video.hasSyncedLyrics}
-										<span
-											class="rounded bg-emerald-950/85 px-2 py-0.5 text-[10px] font-bold text-emerald-300 backdrop-blur-md"
-										>
-											Synced Lyrics
-										</span>
-									{:else}
-										<span></span>
-									{/if}
-									<span
-										class="rounded bg-black/85 px-2 py-0.5 font-mono text-[11px] font-bold text-white"
-									>
-										{video.duration}
-									</span>
-								</div>
 
 								<button
 									type="button"
 									onclick={() => watchArtistMusicVideo(video)}
-									class="absolute inset-0 flex items-center justify-center bg-slate-950/10 opacity-95 transition-opacity group-hover:bg-slate-950/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-inset"
+									class="absolute inset-0 flex items-center justify-center bg-slate-950/0 transition-colors group-hover:bg-slate-950/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-inset"
 									aria-label="Watch {video.title}{video.editions.length > 1
 										? ` (${activeEdition.pillLabel})`
 										: ''} Story Cinema by {artist.name}"
@@ -1164,7 +1118,7 @@
 									{/if}
 								</h3>
 
-								<p class="text-xs text-slate-400">
+								<p class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
 									<a
 										href={resolve('/[artist]/[album]', {
 											artist: video.artistSlug,
@@ -1174,7 +1128,15 @@
 									>
 										{video.album.title}
 									</a>
-									<span> &bull; {video.year}</span>
+									<span>&bull; {video.year}</span>
+									<span>&bull; {video.duration}</span>
+									{#if video.hasSyncedLyrics}
+										<span
+											class="rounded bg-emerald-950/85 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300"
+										>
+											Synced Lyrics
+										</span>
+									{/if}
 								</p>
 							</div>
 						</div>

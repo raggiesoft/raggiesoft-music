@@ -713,11 +713,11 @@ export function buildTrackSlideshowSeoMeta(track, album, show) {
 	const ogTitle = truncateMeta(`${displayTitle} — ${cleanShowShort}`, 60);
 	const description = show.description
 		? truncateMeta(
-				`Watch the ${sceneCount}-scene ${cleanShowShort} Story Cinema™ edition for ${displayTitle} by ${album.artist}: ${show.description}`,
+				`Watch the ${cleanShowShort} Story Cinema™ edition for ${displayTitle} by ${album.artist}: ${show.description}`,
 				155
 			)
 		: truncateMeta(
-				`Watch the ${sceneCount}-scene ${cleanShowShort} Story Cinema™ edition & sing along to ${displayTitle} by ${album.artist} on The Listening Room.`,
+				`Watch the ${cleanShowShort} Story Cinema™ edition & sing along to ${displayTitle} by ${album.artist} on The Listening Room.`,
 				155
 			);
 

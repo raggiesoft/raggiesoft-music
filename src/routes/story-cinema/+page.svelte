@@ -395,31 +395,31 @@
 	/>
 	<meta
 		property="og:image"
-		content="https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg"
+		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=fbe6a4ba"
 	/>
 	<meta
 		property="og:image:secure_url"
-		content="https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg"
+		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=fbe6a4ba"
 	/>
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="Story Cinema on The Listening Room — Engine Room Records"
+		content="Story Cinema™ on The Listening Room — Engine Room Records"
 	/>
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:site" content="@RaggieSoft" />
-	<meta name="twitter:title" content="Story Cinema — The Listening Room" />
+	<meta name="twitter:title" content="Story Cinema™ — The Listening Room" />
 	<meta
 		name="twitter:description"
 		content="Watch Story Cinema across Engine Room Records, with multi-chapter feature films, 1980s VHS &amp; 1990s 35mm editions, and synced sing-along lyrics."
 	/>
 	<meta
 		name="twitter:image"
-		content="https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg"
+		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=fbe6a4ba"
 	/>
 	<meta
 		name="twitter:image:alt"
@@ -513,8 +513,8 @@
 									'Watch official Story Cinema across Engine Room Records with synchronized sing-along lyrics.',
 								url: 'https://music.raggiesoft.com/story-cinema',
 								socialPreview:
-									'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg',
-								sharePrompt: 'Share the Engine Room Records Story Cinema theater with friends.'
+									'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=fbe6a4ba',
+								sharePrompt: 'Share the Engine Room Records Story Cinema™ theater with friends.'
 							})}
 						class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-sm font-bold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-800 hover:text-white"
 					>
@@ -550,37 +550,33 @@
 					class="overflow-hidden rounded-3xl border border-amber-500/35 bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-amber-950/25 p-5 shadow-xl sm:p-7"
 				>
 					<div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
-						<!-- Left 5 Columns: 16:9 Feature Poster Frame -->
+						<!-- Left 5 Columns: Stamped 1200x630 Feature Poster Frame -->
 						<div class="lg:col-span-5">
 							<div
-								class="group relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-xl"
+								class="group relative aspect-[1200/630] w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-xl"
 							>
 								<img
-									src={movie.tracks[0]?.stageMedia?.[0]?.src || movie.socialPreview || movie.artwork}
+									src={movie.socialPreview || movie.artwork}
 									alt={movie.title}
-									width="1280"
-									height="720"
+									width="1200"
+									height="630"
 									loading="eager"
 									decoding="async"
 									class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
 								/>
-								<div
-									class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"
-								></div>
-								<span
-									class="absolute top-3 left-3 rounded-full border border-amber-400/50 bg-slate-950/85 px-3 py-1 text-[11px] font-extrabold text-amber-200 backdrop-blur-md"
-								>
-									{movie.tracks.length} Chapters &bull; {movie.formattedDuration}
-								</span>
 								<button
 									type="button"
 									onclick={() => watchFeatureMovie(movie, 0)}
-									class="absolute right-3 bottom-3 flex h-12 w-12 items-center justify-center rounded-full bg-rose-600 text-white shadow-xl shadow-rose-600/40 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-400"
+									class="absolute inset-0 flex items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-400 focus-visible:ring-inset"
 									aria-label="Watch {movie.title} from Chapter 1"
 								>
-									<svg class="h-6 w-6 translate-x-0.5 fill-current" viewBox="0 0 24 24">
-										<path d="M8 5v14l11-7z" />
-									</svg>
+									<span
+										class="flex h-12 w-12 items-center justify-center rounded-full bg-rose-600/95 text-white shadow-xl shadow-rose-600/40 transition-transform group-hover:scale-110"
+									>
+										<svg class="h-6 w-6 translate-x-0.5 fill-current" viewBox="0 0 24 24">
+											<path d="M8 5v14l11-7z" />
+										</svg>
+									</span>
 								</button>
 							</div>
 						</div>
@@ -917,70 +913,23 @@
 								class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/70 shadow-xl transition-all hover:border-rose-500/45 hover:bg-slate-900"
 							>
 								<div>
-									<!-- 16:9 Story Cinema Scene Thumbnail + Click-to-Watch Overlay -->
-									<div class="relative aspect-video w-full overflow-hidden bg-slate-950">
+									<!-- Stamped 1200x630 Story Cinema™ Poster Card + Click-to-Watch Overlay -->
+									<div class="relative aspect-[1200/630] w-full overflow-hidden bg-slate-950">
 										<img
 											src={activeEdition.thumbnailUrl}
-											alt="Story Cinema scene from {video.title} by {video.artist}"
-											width="640"
-											height="360"
+											alt="Story Cinema™ card for {video.title} by {video.artist}"
+											width="1200"
+											height="630"
 											loading="lazy"
 											decoding="async"
-											class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+											class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
 										/>
-										<div
-											class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent"
-										></div>
-
-										<!-- Top-Left Format & Scene Badges -->
-										<div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
-											<span
-												class="rounded-md border border-slate-700/80 bg-slate-950/85 px-2 py-0.5 text-[10px] font-extrabold text-rose-200 backdrop-blur-md"
-											>
-												{activeEdition.sceneCount}
-												{activeEdition.sceneCount === 1 ? 'Scene' : 'Scenes'}
-											</span>
-											{#if activeEdition.aspect === '4:3'}
-												<span
-													class="rounded-md border border-amber-400/60 bg-amber-950/90 px-2 py-0.5 text-[10px] font-extrabold text-amber-200 backdrop-blur-md"
-												>
-													4:3 VHS
-												</span>
-											{/if}
-											{#if video.editions.length > 1}
-												<span
-													class="rounded-md border border-indigo-400/60 bg-indigo-950/90 px-2 py-0.5 text-[10px] font-extrabold text-indigo-200 backdrop-blur-md"
-												>
-													{video.editions.length} Editions
-												</span>
-											{/if}
-										</div>
-
-										<!-- Bottom-Left Synced Lyrics Pill & Bottom-Right Runtime Badge -->
-										<div
-											class="absolute right-2.5 bottom-2.5 left-2.5 flex items-center justify-between gap-2"
-										>
-											{#if video.hasSyncedLyrics}
-												<span
-													class="rounded bg-emerald-950/85 px-2 py-0.5 text-[10px] font-bold text-emerald-300 backdrop-blur-md"
-												>
-													Synced Lyrics
-												</span>
-											{:else}
-												<span></span>
-											{/if}
-											<span
-												class="rounded bg-black/85 px-2 py-0.5 font-mono text-[11px] font-bold text-white"
-											>
-												{video.duration}
-											</span>
-										</div>
 
 										<!-- Center Play Button Overlay -->
 										<button
 											type="button"
 											onclick={() => watchStoryCinema(video, group.videos)}
-											class="absolute inset-0 flex items-center justify-center bg-slate-950/10 opacity-95 transition-opacity group-hover:bg-slate-950/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-inset"
+											class="absolute inset-0 flex items-center justify-center bg-slate-950/0 transition-colors group-hover:bg-slate-950/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-inset"
 											aria-label="Watch {video.title}{video.editions.length > 1
 												? ` (${activeEdition.pillLabel})`
 												: ''} Story Cinema by {video.artist}"
@@ -1049,7 +998,7 @@
 											{/if}
 										</h3>
 
-										<p class="text-xs text-slate-400">
+										<p class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
 											<a
 												href={resolve('/[artist]/[album]', {
 													artist: video.artistSlug,
@@ -1059,7 +1008,15 @@
 											>
 												{video.album.title}
 											</a>
-											<span> &bull; {video.year}</span>
+											<span>&bull; {video.year}</span>
+											<span>&bull; {video.duration}</span>
+											{#if video.hasSyncedLyrics}
+												<span
+													class="rounded bg-emerald-950/85 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300"
+												>
+													Synced Lyrics
+												</span>
+											{/if}
 										</p>
 
 										{#if activeEdition.description}

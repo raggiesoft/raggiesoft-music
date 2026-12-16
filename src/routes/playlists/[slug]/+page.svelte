@@ -260,7 +260,7 @@
 								<path d="M8 5v14l11-7z" />
 							</svg>
 							<span>
-								Launch Story Cinema ({playlistStoryCinemaChapterCount} Chapters &bull; {playlistStoryCinemaTotalPages} Pages)
+								Launch Story Cinema™ ({playlistStoryCinemaChapterCount} Chapters)
 							</span>
 						</button>
 
@@ -428,7 +428,7 @@
 							<div class="flex flex-col gap-2 rounded-xl border border-rose-500/35 bg-rose-950/25 p-2.5 sm:flex-row sm:items-center sm:justify-between">
 								<div class="min-w-0">
 									<div class="font-bold text-rose-200">
-										Direct Full-Screen Story Cinema Movie ({playlistStoryCinemaChapterCount} Chapters &bull; {playlistStoryCinemaTotalPages} Pages)
+										Direct Full-Screen Story Cinema™ Feature ({playlistStoryCinemaChapterCount} Chapters)
 									</div>
 									<div class="truncate font-mono text-[11px] text-slate-200 select-all">
 										{directPlaylistMovieUrl}
@@ -571,7 +571,7 @@
 									onclick={() => launchPlaylistStoryCinema(idx)}
 									class="rounded-xl border border-rose-500/50 bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-rose-500"
 								>
-									▶ Watch Chapter {idx + 1} ({track.stageMedia.length} Pages)
+									▶ Watch Chapter {idx + 1}
 								</button>
 								<button
 									type="button"
@@ -770,7 +770,7 @@
 			sceneCount={playlistStoryCinemaTotalPages}
 			defaultUseStage={playlistStoryCinemaChapterCount > 0}
 			sharePrompt={playlistStoryCinemaChapterCount > 0
-				? `Share this ${playlistStoryCinemaChapterCount}-chapter Story Playlist page, or send a Direct Story Cinema™ Feature link that opens straight into the continuous ${playlistStoryCinemaTotalPages}-page screening!`
+				? `Share this ${playlistStoryCinemaChapterCount}-chapter Story Playlist page, or send a Direct Story Cinema™ Feature link that opens straight into the continuous full-screen screening!`
 				: 'Share this curated story playlist with friends and fellow listeners.'}
 		/>
 	</div>

@@ -1673,10 +1673,16 @@ function stampSocialPreviewContentHashes(catalog, assetsArtistsDir) {
 		}
 	}
 
-	// Keep curated playlist artwork & Home Hero Spotlight plates stamped in 1:1 SHA-256 lockstep
+	// Keep curated playlist artwork, Home Hero Spotlight plates & Story Cinema Theater OG stamped in 1:1 SHA-256 lockstep
 	const projectRoot = path.resolve(__dirname, '..');
 	stampCdnUrlsInFile(path.join(projectRoot, 'src/lib/playlists.svelte.js'), assetsRootDir, digestMemo);
 	stampCdnUrlsInFile(path.join(projectRoot, 'src/routes/+page.svelte'), assetsRootDir, digestMemo);
+	stampCdnUrlsInFile(
+		path.join(projectRoot, 'src/routes/story-cinema/+page.svelte'),
+		assetsRootDir,
+		digestMemo
+	);
+	stampCdnUrlsInFile(path.join(projectRoot, 'src/lib/share.svelte.js'), assetsRootDir, digestMemo);
 	const playlistsAssetsDir = path.resolve(assetsArtistsDir, '../playlists');
 	if (fs.existsSync(playlistsAssetsDir)) {
 		stampCdnUrlsInFile(path.join(playlistsAssetsDir, 'playlists.json'), assetsRootDir, digestMemo);

@@ -1090,9 +1090,6 @@
 										: 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-indigo-400 hover:text-white'}"
 								>
 									<span>{showOpt.label}</span>
-									<span class="rounded-full bg-black/30 px-2 py-0.5 font-mono text-[11px]">
-										{showOpt.media.length} Pages
-									</span>
 								</button>
 							{/each}
 						</div>
@@ -1150,9 +1147,6 @@
 									<div class="min-w-0">
 										<div class="flex flex-wrap items-center gap-1.5 font-bold text-indigo-200">
 											<span>Direct Edition: {showLinkOpt.label}</span>
-											<span class="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-												{showLinkOpt.media.length} Pages
-											</span>
 										</div>
 										<a
 											href={resolve('/[artist]/[album]/[track]/[show]', {

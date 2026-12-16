@@ -1360,9 +1360,9 @@
 															track: track.slug
 														})}#slideshow-picker"
 														class="rounded border border-rose-500/50 bg-rose-950/65 px-2 py-0.5 text-[10px] font-bold tracking-wider text-rose-200 uppercase transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white"
-														title="Watch the {track.stageMedia.length}-scene Story Cinema™ presentation for {track.title}"
+														title="Watch the Story Cinema™ presentation for {track.title}"
 													>
-														Story Cinema ({track.stageMedia.length} Scenes)
+														Story Cinema™
 													</a>
 												{/if}
 												{#if relatedSongs.length > 0}
