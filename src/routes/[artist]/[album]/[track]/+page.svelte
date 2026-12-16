@@ -1049,13 +1049,13 @@
 							`cinema-gallery-stage:${track.id}`
 								? 'border-emerald-500 bg-emerald-600 text-white'
 								: 'border-rose-500/50 bg-slate-950/80 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
-							title="Copy a direct link that opens {seo.displayTitle} straight into this Story Cinema slideshow"
+							title="Copy a direct link that opens {seo.displayTitle} straight into this Story Cinema™ edition"
 						>
 							<span>
 								{shareManager.quickCopiedKey === `cinema-gallery-stage:${track.id}`
 									? '✓ Stage Link Copied!'
 									: activePageStageShow
-										? `Share ${activePageStageShow.shortLabel || 'Slideshow'} Link`
+										? `Share ${activePageStageShow.shortLabel || 'Edition'} Link`
 										: 'Share Stage Link'}
 							</span>
 						</button>
@@ -1067,11 +1067,11 @@
 				<div
 					class="space-y-3 rounded-2xl border border-indigo-500/40 bg-slate-950/80 p-4"
 					role="group"
-					aria-label="Pick which Story Cinema slideshow to watch"
+					aria-label="Pick which Story Cinema edition to watch"
 				>
 					<div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
 						<div class="text-xs font-extrabold tracking-wider text-indigo-300 uppercase">
-							Two Story Cinema Slideshows Available — Pick Which Version to Watch:
+							{trackStageShows.length} Story Cinema™ Editions Available — Choose Your Edition:
 						</div>
 						<div class="flex flex-wrap items-center gap-2">
 							{#each trackStageShows as showOpt (showOpt.id)}
@@ -1110,7 +1110,7 @@
 							>
 								<div class="min-w-0">
 									<div class="font-bold text-white">
-										Slideshow Picker Page (Lets Viewer Pick Which Version to Watch)
+										Edition Picker Page (Lets Viewer Choose Any Story Cinema™ Edition)
 									</div>
 									<a
 										href={resolve('/[artist]/[album]/[track]', {
@@ -1129,7 +1129,7 @@
 										shareManager.copyUrl(
 											canonicalSongPageUrl,
 											`picker-page:${track.id}`,
-											'Slideshow picker page link copied!'
+											'Edition picker page link copied!'
 										)}
 									class="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 								>
@@ -1149,7 +1149,7 @@
 								>
 									<div class="min-w-0">
 										<div class="flex flex-wrap items-center gap-1.5 font-bold text-indigo-200">
-											<span>Direct Slideshow: {showLinkOpt.label}</span>
+											<span>Direct Edition: {showLinkOpt.label}</span>
 											<span class="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
 												{showLinkOpt.media.length} Pages
 											</span>
@@ -1192,7 +1192,7 @@
 											{shareManager.quickCopiedKey ===
 											`direct-show:${track.id}:${showLinkOpt.id}`
 												? '✓ Link Copied!'
-												: 'Copy Slideshow Link'}
+												: 'Copy Edition Link'}
 										</button>
 									</div>
 								</div>
@@ -1851,7 +1851,7 @@
 			}))}
 			selectedShowId={selectedPageShowId}
 			sharePrompt={musicI18n.t(
-				"Share this song's page or send a Direct Stage View link that opens straight into the full-screen Story Cinema slideshow & sing-along lyrics."
+				"Share this song's page or send a Direct Stage View link that opens straight into the full-screen Story Cinema™ presentation & sing-along lyrics."
 			)}
 		/>
 	</div>

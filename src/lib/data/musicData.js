@@ -1521,31 +1521,13 @@ export const ARTIST_STORY_CINEMA_SHOWCASES = {
 		fileName: '1-01-the-stardust-engine-alternate',
 		defaultSceneIdx: 0,
 		playlistSlug: 'ad-astra-evolution',
-		showcaseTitle: 'From Blueprints to the Stars: The U.S.S. Ad Astra Story Cinema',
-		showcaseBadge: '5-Chapter Story Cinema Movie • 75 Pages • 42:09',
+		showcaseTitle: 'From Blueprints to the Stars: The U.S.S. Ad Astra Story Cinema™',
+		showcaseBadge: '5-Chapter Story Cinema™ Feature • 75 Pages • 42:09',
 		showcaseDescription:
-			"Experience the complete five-chapter starship evolution as one continuous slideshow movie—starting at the very beginning in autumn 1986 around Aunt Martha's Progress Street basement blueprints, climbing through Draft 1 (X-1 Stardust) and Draft 2 (X-2 Stardust), retrofitting the final U.S.S. Ad Astra for Ryan's manual wheelchair in Escape Velocity, and welcoming 65,000 Forger Nation fans aboard the stadium flagship U.S.S. Aethelgard.",
+			"Experience the complete five-chapter starship evolution as one continuous Story Cinema™ feature—starting at the very beginning in autumn 1986 around Aunt Martha's Progress Street basement blueprints, climbing through Draft 1 (X-1 Stardust) and Draft 2 (X-2 Stardust), retrofitting the final U.S.S. Ad Astra for Ryan's manual wheelchair in Escape Velocity, and welcoming 65,000 Forger Nation fans aboard the stadium flagship U.S.S. Aethelgard.",
 		pillLabel: 'The Stardust Engine • U.S.S. Ad Astra (5 Chapters)',
 		bookLabel: 'Escape Velocity: Ad Astra',
 		bookSlug: 'ad-astra'
-	},
-	'the-paper-wall': {
-		artistSlug: 'the-paper-wall',
-		albumSlug: '2001-static-and-silence-book-2',
-		fileName: '1-05-airside-sanctuary',
-		defaultSceneIdx: 0,
-		pillLabel: 'The Paper Wall • Airside Sanctuary',
-		bookLabel: 'Static & Silence',
-		bookSlug: 'luna-leo'
-	},
-	'mana-canvas': {
-		artistSlug: 'mana-canvas',
-		albumSlug: '1992-runebreaker-ost',
-		fileName: '1-04-oceas-theme',
-		defaultSceneIdx: 0,
-		pillLabel: "Mana Canvas • Ocea's Theme",
-		bookLabel: 'Runebreaker',
-		bookSlug: 'runebreaker'
 	}
 };
 

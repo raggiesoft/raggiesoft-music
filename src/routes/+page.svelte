@@ -88,15 +88,15 @@
 	const HERO_SPOTLIGHT_SPECS = [
 		{
 			id: 'ad-astra-movie',
-			pill: '5-Chapter Story Cinema',
-			badge: 'Story Cinema Feature • 5 Chapters • 42:11',
+			pill: '5-Chapter Story Cinema™',
+			badge: 'Story Cinema™ Feature • 5 Chapters • 42:11',
 			kind: 'playlist',
 			playlistSlug: 'ad-astra-evolution',
 			title: 'From Blueprints to the Stars: The U.S.S. Ad Astra',
 			artist: 'The Stardust Engine',
 			artistSlug: 'the-stardust-engine',
 			summary:
-				"Follow the five-chapter starship evolution as one continuous Story Cinema movie—from Aunt Martha's Progress Street basement blueprints through the X-1 and X-2 prototypes, the wheelchair-accessible cruiser U.S.S. Ad Astra, and 65,000 fans aboard the flagship U.S.S. Aethelgard.",
+				"Follow the five-chapter starship evolution as one continuous Story Cinema™ feature—from Aunt Martha's Progress Street basement blueprints through the X-1 and X-2 prototypes, the wheelchair-accessible cruiser U.S.S. Ad Astra, and 65,000 fans aboard the flagship U.S.S. Aethelgard.",
 			image:
 				'https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-x1-prototype/x1-03-appalachian-night-liftoff.jpg?v=bcff04ad'
 		},
@@ -255,10 +255,10 @@
 			preferredEditionId: ''
 		},
 		{
-			artistSlug: 'the-paper-wall',
-			albumSlug: '2001-static-and-silence-book-2',
-			trackSlug: 'airside-sanctuary',
-			preferredEditionId: ''
+			artistSlug: 'the-stardust-engine',
+			albumSlug: '1987-electric-color',
+			trackSlug: 'light-up-the-night',
+			preferredEditionId: 'apex-1987-vhs-4x3'
 		}
 	];
 
@@ -521,7 +521,7 @@
 					The Listening Room
 				</h1>
 				<p class="mt-1 text-xs text-slate-400 sm:text-sm">
-					Stream full albums, watch Story Cinema visual films, and sing along across {currentCatalog.length}
+					Stream full albums, experience Story Cinema™ presentations, and sing along across {currentCatalog.length}
 					Engine Room Records releases.
 				</p>
 			</div>
@@ -586,7 +586,7 @@
 					id="home-search-input"
 					type="search"
 					bind:value={homeQuery}
-					placeholder="Search any song, Story Cinema film, band, or lyric..."
+					placeholder="Search any song, Story Cinema presentation, band, or lyric..."
 					class="w-full rounded-2xl border border-slate-800 bg-slate-900/80 py-3 pr-16 pl-11 text-sm text-white placeholder-slate-400 transition-colors focus:border-blue-500 focus:bg-slate-950 focus:ring-1 focus:ring-blue-500 focus:outline-none"
 				/>
 				{#if homeQuery}
@@ -813,11 +813,11 @@
 						id="home-story-cinema-heading"
 						class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
 					>
-						Story Cinema
+						Story Cinema™
 					</h2>
 					<p class="mt-0.5 text-xs text-slate-400 sm:text-sm">
-						Watch illustrated Story Cinema visual films with synchronized sing-along lyrics and
-						retro VHS &amp; 35mm editions
+						Dynamic camera-motion Story Cinema™ presentations with original studio &amp; live audio,
+						sing-along lyrics, and retro VHS &amp; 35mm editions
 					</p>
 				</div>
 				<a

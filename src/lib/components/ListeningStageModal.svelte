@@ -1479,7 +1479,7 @@
 					<div
 						class="hidden items-center gap-1 rounded-xl border border-indigo-400/50 bg-slate-950/85 p-1 sm:inline-flex"
 						role="group"
-						aria-label="Switch Story Cinema slideshow version"
+						aria-label="Switch Story Cinema edition"
 					>
 						{#each availableStageShows as fsShowItem (fsShowItem.id)}
 							{@const isFsSelectedShow = player.currentTrack.activeStageShowId === fsShowItem.id}
@@ -2028,10 +2028,10 @@
 								<div
 									class="flex w-full max-w-5xl scrollbar-thin items-center gap-1.5 overflow-x-auto rounded-xl border border-indigo-500/35 bg-slate-900/90 px-3 py-1.5"
 									role="group"
-									aria-label="Choose Story Cinema slideshow version"
+									aria-label="Choose Story Cinema edition"
 								>
 									<span class="mr-1 shrink-0 text-[11px] font-extrabold tracking-wider text-indigo-300 uppercase">
-										Slideshow:
+										Edition:
 									</span>
 									{#each availableStageShows as showItem (showItem.id)}
 										{@const isSelectedShow = player.currentTrack.activeStageShowId === showItem.id}
@@ -2064,8 +2064,8 @@
 									>
 										{shareManager.quickCopiedKey ===
 										`stage-bar-show:${player.currentTrack.id}:${player.currentTrack.activeStageShowId || ''}`
-											? '✓ Slideshow Link Copied'
-											: 'Copy Slideshow Link'}
+											? '✓ Edition Link Copied'
+											: 'Copy Edition Link'}
 									</button>
 								</div>
 							{/if}
@@ -2350,10 +2350,10 @@
 								<div
 									class="flex flex-wrap items-center gap-1.5 rounded-xl border border-indigo-500/35 bg-slate-950/80 p-3"
 									role="group"
-									aria-label="Choose Story Cinema slideshow version"
+									aria-label="Choose Story Cinema edition"
 								>
 									<span class="w-full text-[11px] font-extrabold tracking-wider text-indigo-300 uppercase">
-										Choose Story Cinema Version
+										Choose Story Cinema™ Edition
 									</span>
 									{#each availableStageShows as showItem (showItem.id)}
 										{@const isSelectedShow = player.currentTrack.activeStageShowId === showItem.id}
@@ -2381,8 +2381,8 @@
 									>
 										{shareManager.quickCopiedKey ===
 										`stage-mob-show:${player.currentTrack.id}:${player.currentTrack.activeStageShowId || ''}`
-											? '✓ Slideshow Link Copied'
-											: 'Copy Slideshow Link'}
+											? '✓ Edition Link Copied'
+											: 'Copy Edition Link'}
 									</button>
 								</div>
 							{/if}
@@ -2823,7 +2823,7 @@
 							</div>
 							<p class="mt-1 text-[11px] leading-relaxed text-slate-300">
 								While Stage View is actively playing, The Listening Room keeps your display awake so
-								your slideshow and lyrics never dim mid-song.
+								your Story Cinema™ presentation and lyrics never dim mid-song.
 							</p>
 						</div>
 
@@ -2831,7 +2831,7 @@
 						{#if showStageVersionPicker}
 							<div class="space-y-2">
 								<p class="text-[11px] font-extrabold tracking-wider text-indigo-300 uppercase">
-									Story Cinema Slideshow Version
+									Story Cinema™ Edition
 								</p>
 								{#each availableStageShows as menuShowItem (menuShowItem.id)}
 									{@const isMenuSelectedShow =
@@ -3019,7 +3019,7 @@
 										{shareManager.quickCopiedKey === 'stage-menu-copy'
 											? '✓ Direct Stage Link Copied'
 											: showStageVersionPicker
-												? 'Copy Current Slideshow Link'
+												? 'Copy Current Edition Link'
 												: activeStagePlaylist
 													? 'Copy Current Chapter Song Link'
 													: 'Copy Direct Stage Link'}
@@ -3034,7 +3034,7 @@
 								>
 									<span>
 										{showStageVersionPicker
-											? 'Pick or Share Song Slideshows…'
+											? 'Pick or Share Story Cinema™ Editions…'
 											: 'Share Song or Story Scene…'}
 									</span>
 									<span aria-hidden="true">→</span>

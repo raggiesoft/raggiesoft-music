@@ -461,24 +461,25 @@
 						<span
 							class="rounded-full border border-rose-500/45 bg-rose-950/80 px-3 py-1 text-[11px] font-extrabold tracking-wider text-rose-200 uppercase"
 						>
-							Official Story Cinema Theater
+							Official Story Cinema™ Theater
 						</span>
 						<span
 							class="rounded-full border border-slate-700 bg-slate-900/80 px-3 py-1 font-mono text-xs font-semibold text-slate-300"
 						>
-							{allStoryCinema.length} Songs &bull; {totalCinemaEditionsCount} Editions &bull; {cinemaArtists.length}
+							{allStoryCinema.length} Presentations &bull; {totalCinemaEditionsCount} Editions &bull; {cinemaArtists.length}
 							Bands
 						</span>
 					</div>
 
 					<h1 class="text-3xl font-black tracking-tight text-white sm:text-5xl">
-						Story Cinema
+						Story Cinema™
 					</h1>
 
 					<p class="text-sm leading-relaxed text-slate-300 sm:text-base">
-						Watch illustrated Story Cinema visual films across Engine Room Records—synchronized
-						scene for scene with the music and sing-along lyrics, including multi-chapter feature
-						movies, 1980s 4:3 broadcast VHS tapes, and 1990s 35mm film editions.
+						Experience director-crafted Story Cinema™ presentations across Engine Room
+						Records—combining fluid camera motion, original studio and live recordings, and
+						line-by-line sing-along lyrics across multi-chapter features, 1980s 4:3 broadcast VHS
+						editions, and 1990s 35mm film editions.
 					</p>
 				</div>
 
@@ -535,10 +536,10 @@
 						id="feature-story-cinema-heading"
 						class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
 					>
-						Feature-Length Multi-Chapter Story Cinema
+						Feature-Length Multi-Chapter Story Cinema™
 					</h2>
 					<p class="text-xs text-slate-400 sm:text-sm">
-						Continuous multi-song Story Cinema movies that play chapter-by-chapter from the very
+						Continuous multi-chapter Story Cinema™ features that play seamlessly from the very
 						beginning
 					</p>
 				</div>
@@ -638,7 +639,7 @@
 									<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
 										<path d="M8 5v14l11-7z" />
 									</svg>
-									<span>Watch Story Cinema Movie (From Ch. 1)</span>
+									<span>Watch Story Cinema Feature (From Ch. 1)</span>
 								</button>
 
 								<button
@@ -823,7 +824,7 @@
 	{#if filteredCinema.length === 0}
 		<div class="rounded-2xl border border-dashed border-slate-800 p-12 text-center">
 			<p class="text-base font-semibold text-slate-300">
-				No Story Cinema songs matched your current filter.
+				No Story Cinema presentations matched your current filter.
 			</p>
 			<button
 				type="button"
@@ -880,8 +881,9 @@
 								</h2>
 								<p class="text-xs text-slate-400">
 									{group.videos.length}
-									{group.videos.length === 1 ? 'Story Cinema song' : 'Story Cinema songs'} in chronological
-									story order
+									{group.videos.length === 1
+										? 'Story Cinema presentation'
+										: 'Story Cinema presentations'} in chronological story order
 								</p>
 							</div>
 						</div>

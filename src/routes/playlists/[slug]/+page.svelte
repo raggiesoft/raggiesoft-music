@@ -601,9 +601,9 @@
 										show: track.activeStageShowId
 									})}
 									class="rounded-xl border border-indigo-500/45 bg-indigo-950/50 px-3 py-1.5 text-xs font-bold text-indigo-200 transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
-									title="Open the standalone shareable URL for this chapter's slideshow"
+									title="Open the standalone shareable URL for this chapter's Story Cinema edition"
 								>
-									Standalone Slideshow
+									Standalone Edition
 								</a>
 							{/if}
 							<a
@@ -615,7 +615,7 @@
 								class="rounded-xl border border-blue-500/40 bg-blue-950/50 px-3 py-1.5 text-xs font-bold text-blue-300 transition-colors hover:border-blue-400 hover:bg-blue-900/60 hover:text-white"
 							>
 								{Array.isArray(track.stageShows) && track.stageShows.length > 1
-									? 'Slideshow Picker'
+									? 'Edition Picker'
 									: 'Song Page'} &rarr;
 							</a>
 							{#if track.audioUrl}
@@ -770,7 +770,7 @@
 			sceneCount={playlistStoryCinemaTotalPages}
 			defaultUseStage={playlistStoryCinemaChapterCount > 0}
 			sharePrompt={playlistStoryCinemaChapterCount > 0
-				? `Share this ${playlistStoryCinemaChapterCount}-chapter Story Playlist page, or send a Direct Story Cinema Movie link that opens straight into the continuous ${playlistStoryCinemaTotalPages}-page slideshow!`
+				? `Share this ${playlistStoryCinemaChapterCount}-chapter Story Playlist page, or send a Direct Story Cinema™ Feature link that opens straight into the continuous ${playlistStoryCinemaTotalPages}-page screening!`
 				: 'Share this curated story playlist with friends and fellow listeners.'}
 		/>
 	</div>

@@ -122,7 +122,7 @@
 	let blueskyShareUrl = $derived.by(() => {
 		const verb =
 			useStageLink && hasStoryCinema
-				? `Watching the Story Cinema slideshow for "${title}" (${subtitle}) on The Listening Room!`
+				? `Watching the Story Cinema™ presentation for "${title}" (${subtitle}) on The Listening Room!`
 				: useStageLink
 					? `Singing along to "${title}" (${subtitle}) in Stage View on The Listening Room!`
 					: `Listening to "${title}" (${subtitle}) on The Listening Room!`;
@@ -281,7 +281,7 @@
 						<div
 							class="grid grid-cols-1 gap-2"
 							role="radiogroup"
-							aria-label="Choose slideshow picker or direct slideshow link"
+							aria-label="Choose edition picker or direct Story Cinema edition link"
 						>
 							<button
 								type="button"
@@ -293,7 +293,7 @@
 									: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
 							>
 								<span class="text-xs font-extrabold">
-									Slideshow Picker Page (Lets Viewer Pick Either Slideshow)
+									Edition Picker Page (Lets Viewer Choose Any Edition)
 								</span>
 								<span class="mt-0.5 font-mono text-[11px] text-slate-400">
 									{resolvedStandardUrl.replace('https://', '')}
@@ -315,7 +315,7 @@
 										: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
 								>
 									<span class="text-xs font-extrabold">
-										Direct Slideshow: {showOpt.label} ({showOpt.sceneCount} Pages)
+										Direct Edition: {showOpt.label} ({showOpt.sceneCount} Scenes)
 									</span>
 									<span class="mt-0.5 font-mono text-[11px] text-slate-400">
 										{toPublicMusicUrl(showOpt.url).replace('https://', '')}
@@ -366,9 +366,9 @@
 								</span>
 								<span class="mt-0.5 text-[11px] text-slate-400">
 									{isPlaylistUrl
-										? 'Opens straight into the continuous multi-chapter slideshow movie'
+										? 'Opens straight into the continuous multi-chapter Story Cinema™ feature'
 										: hasStoryCinema
-											? 'Opens straight into the full-screen slideshow & lyrics'
+											? 'Opens straight into the full-screen Story Cinema™ presentation & lyrics'
 											: 'Opens straight into full-screen sing-along lyrics'}
 								</span>
 							</button>

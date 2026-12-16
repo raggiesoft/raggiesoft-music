@@ -450,8 +450,8 @@ class ShareController {
 
 		const desc = hasStoryCinema
 			? cleanShowName
-				? `Watch the ${scenes.length}-scene "${cleanShowName}" Story Cinema slideshow and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
-				: `Watch the ${scenes.length}-scene Story Cinema slideshow and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
+				? `Watch the ${scenes.length}-scene "${cleanShowName}" Story Cinema™ edition and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
+				: `Watch the ${scenes.length}-scene Story Cinema™ presentation and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
 			: `Listen to a free preview and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`;
 
 		const stageShowOptions =
@@ -479,8 +479,8 @@ class ShareController {
 			stageSocialPreview: stagePreviewImg,
 			sharePrompt: hasStoryCinema
 				? activeShow
-					? `Choose "Slideshow Picker Page" so friends can pick either version, or choose a specific slideshow below to open straight into that version with its own preview card!`
-					: 'Choose "Direct Stage View" to open straight into the widescreen Story Cinema slideshow & sing-along lyrics!'
+					? `Choose "Edition Picker Page" so friends can choose any edition, or pick a specific Story Cinema™ edition below to open straight into that edition with its own preview card!`
+					: 'Choose "Direct Stage View" to open straight into the widescreen Story Cinema™ presentation & sing-along lyrics!'
 				: 'Choose "Direct Stage View" to open straight into the full-screen Sing-Along Stage!',
 			hasStoryCinema,
 			sceneCount: scenes.length,

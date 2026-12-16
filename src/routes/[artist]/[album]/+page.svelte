@@ -1348,9 +1348,9 @@
 															track: track.slug
 														})}#slideshow-picker"
 														class="rounded border border-indigo-500/55 bg-indigo-950/70 px-2 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200 uppercase transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
-														title="Open the Slideshow Picker page for {track.title} ({track.stageShows.length} Story Cinema versions)"
+														title="Open the Story Cinema Edition Picker for {track.title} ({track.stageShows.length} Story Cinema™ editions)"
 													>
-														{track.stageShows.length} Slideshows (Pick)
+														{track.stageShows.length} Editions (Pick)
 													</a>
 												{:else if Array.isArray(track.stageMedia) && track.stageMedia.length > 0}
 													<a
@@ -1360,9 +1360,9 @@
 															track: track.slug
 														})}#slideshow-picker"
 														class="rounded border border-rose-500/50 bg-rose-950/65 px-2 py-0.5 text-[10px] font-bold tracking-wider text-rose-200 uppercase transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white"
-														title="Watch the {track.stageMedia.length}-scene Story Cinema slideshow for {track.title}"
+														title="Watch the {track.stageMedia.length}-scene Story Cinema™ presentation for {track.title}"
 													>
-														Story Cinema ({track.stageMedia.length} Pages)
+														Story Cinema ({track.stageMedia.length} Scenes)
 													</a>
 												{/if}
 												{#if relatedSongs.length > 0}
@@ -1424,7 +1424,7 @@
 											</div>
 											{#if Array.isArray(track.stageShows) && track.stageShows.length > 1}
 												<div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-													<span class="font-bold text-indigo-300">Direct Slideshows:</span>
+													<span class="font-bold text-indigo-300">Direct Editions:</span>
 													{#each track.stageShows as showOpt (showOpt.id)}
 														<a
 															href={resolve('/[artist]/[album]/[track]/[show]', {
