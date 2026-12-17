@@ -1645,7 +1645,7 @@
 							? 'aspect-ratio: 4 / 3; width: min(100%, calc(100dvh * 4 / 3)); max-height: 100%;'
 							: 'aspect-ratio: 16 / 9; width: min(100%, calc(100dvh * 16 / 9)); max-height: 100%;'}
 					>
-						{#each stageMediaCues as slide, sIdx (sIdx)}
+						{#each stageMediaCues as slide, sIdx (`${player.currentTrack?.id || player.currentTrack?.isrc || 'track'}:${activeStageShow?.id || 'default'}:${sIdx}:${slide.src}`)}
 							{@const isSlideVisible = sIdx === activeSlideIdx}
 							{@const isTelecine = isTelecine16x9Slide(slide)}
 							{#if slide.kind === 'video'}
@@ -1668,7 +1668,7 @@
 									width="1280"
 									height="720"
 									loading="eager"
-									decoding="async"
+									decoding={sIdx === 0 || isSlideVisible ? 'sync' : 'async'}
 									fetchpriority={sIdx === 0 || isSlideVisible ? 'high' : 'auto'}
 									class="object-cover transition-opacity duration-300 motion-reduce:transition-none {isTelecine
 										? 'er-stage-telecine-16x9-in-4x3'
@@ -1859,7 +1859,7 @@
 										: 'max-width: min(100%, calc(60dvh * 16 / 9));'
 									: `--er-desktop-frame-max-h: calc(100dvh - ${desktopCinemaReserveRem}rem);`}
 							>
-								{#each stageMediaCues as slide, sIdx (sIdx)}
+								{#each stageMediaCues as slide, sIdx (`${player.currentTrack?.id || player.currentTrack?.isrc || 'track'}:${activeStageShow?.id || 'default'}:${sIdx}:${slide.src}`)}
 									{@const isSlideVisible = sIdx === activeSlideIdx}
 									{@const isTelecine = isTelecine16x9Slide(slide)}
 									{#if slide.kind === 'video'}
@@ -1882,7 +1882,7 @@
 											width="1280"
 											height="720"
 											loading="eager"
-											decoding="async"
+											decoding={sIdx === 0 || isSlideVisible ? 'sync' : 'async'}
 											fetchpriority={sIdx === 0 || isSlideVisible ? 'high' : 'auto'}
 											class="object-cover transition-opacity duration-300 motion-reduce:transition-none {isTelecine
 												? 'er-stage-telecine-16x9-in-4x3'

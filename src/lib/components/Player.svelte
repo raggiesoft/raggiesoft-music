@@ -295,8 +295,19 @@
 	loop={player.repeatMode === 'one'}
 	preload={player.isPlaying ? 'auto' : 'none'}
 	ontimeupdate={() => {
-		if (!isScrubbing && audioElement) {
-			player.handleTimeTick(audioElement.currentTime);
+		if (!isScrubbing && audioElement && !audioElement.ended) {
+			const rawT = audioElement.currentTime;
+			// Guard against browser EOF micro-reset (`currentTime -> 0` a few ms before `onended` fires)
+			// so Story Cinema never flashes Page 1 of the outgoing chapter right before advancing!
+			if (
+				rawT === 0 &&
+				player.currentTime > 5 &&
+				player.duration > 5 &&
+				player.currentTime >= player.duration - 2
+			) {
+				return;
+			}
+			player.handleTimeTick(rawT);
 		}
 	}}
 	onloadedmetadata={() => {
