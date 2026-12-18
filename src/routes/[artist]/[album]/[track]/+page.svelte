@@ -1839,6 +1839,7 @@
 				label: s.label,
 				shortLabel: s.shortLabel || s.label,
 				description: s.description || '',
+				aspect: String(s.aspect || track.stageAspect || '16:9'),
 				socialPreview: s.socialPreview || seo.socialPreview,
 				sceneCount: Array.isArray(s.media) ? s.media.length : 0,
 				url: `${canonicalSongPageUrl}/${s.id}`

@@ -330,7 +330,7 @@ class ShareController {
 	 *   activeSceneNumber: number | null,
 	 *   activeTimestampSeconds: number | null,
 	 *   defaultUseStage: boolean,
-	 *   stageShows: Array<{ id: string, label: string, shortLabel?: string, description?: string, socialPreview?: string, sceneCount: number, url: string }>,
+	 *   stageShows: Array<{ id: string, label: string, shortLabel?: string, description?: string, aspect?: string, socialPreview?: string, sceneCount: number, url: string }>,
 	 *   selectedShowId: string
 	 * }}
 	 */
@@ -461,6 +461,7 @@ class ShareController {
 						label: String(s.label || 'Story Cinema'),
 						shortLabel: String(s.shortLabel || s.label || 'Story Cinema'),
 						description: String(s.description || ''),
+						aspect: String(s.aspect || track.stageAspect || '16:9'),
 						socialPreview: String(s.socialPreview || previewImg),
 						sceneCount: Array.isArray(s.media) ? s.media.length : 0,
 						url: `${songUrl}/${s.id}`
@@ -641,7 +642,7 @@ class ShareController {
 			socialPreview: isRadio
 				? `${PUBLIC_MUSIC_ORIGIN}/og-radio.jpg`
 				: isStoryCinema
-					? 'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=fbe6a4ba'
+					? 'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=488700fb'
 					: `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
 			sharePrompt: isStoryCinema
 				? 'Share the Engine Room Records Story Cinema theater with friends.'

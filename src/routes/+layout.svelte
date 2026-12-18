@@ -96,12 +96,14 @@
 	// Automatically recomputes `currentPath` whenever the user navigates to a new URL,
 	// letting our `<nav>` links and `<rs-ui-shell>` highlight whichever section is active.
 	let currentPath = $derived(page.url?.pathname || '/');
+	let isEmbedRoute = $derived(currentPath === '/embed' || currentPath.startsWith('/embed/'));
 
 	const EDITORIAL_ROOT_PREFIXES = [
 		'/artists',
 		'/discography',
 		'/story-cinema',
 		'/playlists',
+		'/embed',
 		'/radio',
 		'/settings',
 		'/behind-the-scenes',
@@ -631,6 +633,11 @@
 	}
 </script>
 
+{#if isEmbedRoute}
+	<main id="main-content" class="w-full bg-slate-950 text-slate-100">
+		{@render children()}
+	</main>
+{:else}
 <div
 	class="flex min-h-screen max-w-full flex-col overflow-x-clip bg-slate-950 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] text-slate-100 selection:bg-blue-600 selection:text-white"
 >
@@ -1741,3 +1748,4 @@
 
 <!-- Persistent Global Audio Player -->
 <Player />
+{/if}

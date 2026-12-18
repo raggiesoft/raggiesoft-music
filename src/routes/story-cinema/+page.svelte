@@ -395,11 +395,11 @@
 	/>
 	<meta
 		property="og:image"
-		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=fbe6a4ba"
+		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=488700fb"
 	/>
 	<meta
 		property="og:image:secure_url"
-		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=fbe6a4ba"
+		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=488700fb"
 	/>
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
@@ -419,7 +419,7 @@
 	/>
 	<meta
 		name="twitter:image"
-		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=fbe6a4ba"
+		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=488700fb"
 	/>
 	<meta
 		name="twitter:image:alt"
@@ -513,7 +513,7 @@
 									'Watch official Story Cinema across Engine Room Records with synchronized sing-along lyrics.',
 								url: 'https://music.raggiesoft.com/story-cinema',
 								socialPreview:
-									'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=fbe6a4ba',
+									'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=488700fb',
 								sharePrompt: 'Share the Engine Room Records Story Cinema™ theater with friends.'
 							})}
 						class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-sm font-bold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-800 hover:text-white"
@@ -650,6 +650,15 @@
 									{shareManager.quickCopiedKey === `cinema-movie:${movie.slug}`
 										? '✓ Movie Link Copied!'
 										: 'Copy Movie Link'}
+								</button>
+
+								<button
+									type="button"
+									onclick={() => shareManager.openForPlaylist(movie, { preferStage: true })}
+									class="rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2.5 text-xs font-bold text-slate-200 transition-colors hover:border-amber-400/60 hover:text-white sm:text-sm"
+									title="Share or embed {movie.title} on a website"
+								>
+									Share &amp; Embed
 								</button>
 
 								<a
@@ -1075,9 +1084,9 @@
 												showId: activeEdition.id || null
 											})}
 										class="rounded-xl border border-slate-800 bg-slate-950/80 px-2.5 py-2 text-xs font-semibold text-slate-300 transition-colors hover:border-blue-400 hover:text-white"
-										title="Open share options for {video.title}"
+										title="Share or embed {video.title} on a website"
 									>
-										Share
+										Share &amp; Embed
 									</button>
 								</div>
 							</article>

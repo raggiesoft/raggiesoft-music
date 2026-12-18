@@ -56,10 +56,15 @@
 	let includeCurrentMoment = $state(false);
 	let copied = $state(false);
 	let copiedStageDirect = $state(false);
+	let showEmbedPanel = $state(false);
+	let embedMode = $state(/** @type {'fluid-css' | 'auto-height'} */ ('fluid-css'));
+	let copiedEmbed = $state(false);
 	/** @type {any} */
 	let copyTimer = null;
 	/** @type {any} */
 	let stageCopyTimer = null;
+	/** @type {any} */
+	let embedCopyTimer = null;
 
 	// Reset link-mode selection whenever the target `url`, `selectedShowId`, or `defaultUseStage` changes
 	$effect(() => {
@@ -113,6 +118,79 @@
 			: socialPreview
 	);
 	let isPlaylistUrl = $derived(resolvedStandardUrl.includes('/playlists/'));
+
+	// Compute the chromeless `/embed/...` URL and fluid Zero-Fixed-Pixel HTML snippet for Story Cinema™ works!
+	let resolvedEmbedUrl = $derived.by(() => {
+		if (!hasStoryCinema) return '';
+		try {
+			const parsed = new URL(resolvedStandardUrl);
+			const cleanPath = parsed.pathname.replace(/^\/+|\/+$/g, '');
+			if (!cleanPath || cleanPath === 'story-cinema') return '';
+			if (cleanPath.startsWith('playlists/')) {
+				return `https://music.raggiesoft.com/embed/${cleanPath}`;
+			}
+			const segments = cleanPath.split('/').filter(Boolean);
+			if (segments.length >= 3) {
+				const baseTrackPath = segments.slice(0, 3).join('/');
+				if (activePickedShow?.id) {
+					return `https://music.raggiesoft.com/embed/${baseTrackPath}/${activePickedShow.id}`;
+				}
+				return `https://music.raggiesoft.com/embed/${baseTrackPath}`;
+			}
+			return '';
+		} catch {
+			return '';
+		}
+	});
+
+	let activeEmbedAspectCss = $derived(
+		String(activePickedShow?.aspect || '16:9').trim() === '4:3' ? '4/3' : '16/9'
+	);
+
+	let generatedEmbedHtml = $derived.by(() => {
+		if (!resolvedEmbedUrl) return '';
+		const safeFrameTitle = `Story Cinema™: ${title} — ${subtitle}`.replace(/"/g, '&quot;');
+		if (embedMode === 'auto-height') {
+			return `<div data-rs-story-cinema-wrap style="width:100%;border-radius:12px;overflow:hidden;background:#020617;">\n  <iframe src="${resolvedEmbedUrl}?autoheight=1" title="${safeFrameTitle}" style="width:100%;aspect-ratio:${activeEmbedAspectCss};border:0;display:block;" loading="lazy" allow="fullscreen"></iframe>\n</div>\n<script async src="https://music.raggiesoft.com/embed.js"><\/script>`;
+		}
+		return `<div style="width:100%;aspect-ratio:${activeEmbedAspectCss};border-radius:12px;overflow:hidden;background:#020617;">\n  <iframe src="${resolvedEmbedUrl}" title="${safeFrameTitle}" style="width:100%;height:100%;border:0;display:block;" loading="lazy" allow="fullscreen"></iframe>\n</div>`;
+	});
+
+	async function copyEmbedSnippet() {
+		if (!generatedEmbedHtml) return;
+		let ok = false;
+		if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+			try {
+				await navigator.clipboard.writeText(generatedEmbedHtml);
+				ok = true;
+			} catch {
+				ok = false;
+			}
+		}
+		if (!ok && typeof document !== 'undefined') {
+			try {
+				const ta = document.createElement('textarea');
+				ta.value = generatedEmbedHtml;
+				ta.setAttribute('readonly', 'true');
+				ta.style.position = 'fixed';
+				ta.style.opacity = '0';
+				document.body.appendChild(ta);
+				ta.select();
+				ok = document.execCommand('copy');
+				ta.remove();
+			} catch {
+				ok = false;
+			}
+		}
+		if (ok) {
+			copiedEmbed = true;
+			if (embedCopyTimer) clearTimeout(embedCopyTimer);
+			embedCopyTimer = setTimeout(() => {
+				copiedEmbed = false;
+			}, 2600);
+			shareManager.showToast('Story Cinema™ embed code copied!');
+		}
+	}
 
 	// `$derived(...)` automatically recomputes social share URLs whenever `activeShareUrl` changes!
 	let facebookShareUrl = $derived(
@@ -505,7 +583,95 @@
 					</svg>
 					More Options...
 				</button>
+
+				{#if resolvedEmbedUrl}
+					<button
+						type="button"
+						onclick={() => (showEmbedPanel = !showEmbedPanel)}
+						aria-expanded={showEmbedPanel}
+						class="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:text-sm {showEmbedPanel
+							? 'border-amber-400/75 bg-amber-950/60 text-amber-100'
+							: 'border-slate-700/80 bg-slate-800/90 text-slate-200 hover:border-amber-400/60 hover:bg-slate-800 hover:text-white'}"
+					>
+						<svg class="h-4 w-4 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+							<rect x="3" y="5" width="18" height="14" rx="2" stroke-width="2" />
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9l5 3-5 3V9z" />
+						</svg>
+						<span>Embed on a Website</span>
+					</button>
+				{/if}
 			</div>
+
+			{#if resolvedEmbedUrl && showEmbedPanel}
+				<div class="space-y-3 rounded-2xl border border-amber-500/35 bg-slate-950/90 p-3.5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div>
+							<h3 class="text-xs font-extrabold tracking-wide text-amber-200 uppercase">
+								Embed Story Cinema™ on Your Website
+							</h3>
+							<p class="mt-0.5 text-[11px] text-slate-400">
+								Automatically fills any column width on phones, tablets, and computers without forcing a fixed box size.
+							</p>
+						</div>
+						<button
+							type="button"
+							onclick={copyEmbedSnippet}
+							class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 {copiedEmbed
+								? 'bg-emerald-600 text-white'
+								: 'bg-amber-500 text-slate-950 hover:bg-amber-400'}"
+						>
+							{copiedEmbed ? '✓ Embed Code Copied!' : 'Copy Embed Code'}
+						</button>
+					</div>
+
+					<div
+						class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+						role="radiogroup"
+						aria-label="Choose fluid website embed style"
+					>
+						<button
+							type="button"
+							role="radio"
+							aria-checked={embedMode === 'fluid-css'}
+							onclick={() => (embedMode = 'fluid-css')}
+							class="flex flex-col items-start rounded-xl border px-3 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 {embedMode ===
+							'fluid-css'
+								? 'border-amber-400/75 bg-amber-950/45 text-white'
+								: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
+						>
+							<span class="text-xs font-extrabold">Fluid Frame (Works Everywhere)</span>
+							<span class="mt-0.5 text-[11px] text-slate-400">
+								Scales cleanly inside any blog, article, or page builder with no extra script needed
+							</span>
+						</button>
+
+						<button
+							type="button"
+							role="radio"
+							aria-checked={embedMode === 'auto-height'}
+							onclick={() => (embedMode = 'auto-height')}
+							class="flex flex-col items-start rounded-xl border px-3 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 {embedMode ===
+							'auto-height'
+								? 'border-amber-400/75 bg-amber-950/45 text-white'
+								: 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'}"
+						>
+							<span class="text-xs font-extrabold">Auto-Sizing Frame (With Chapter Bar)</span>
+							<span class="mt-0.5 text-[11px] text-slate-400">
+								Smoothly adjusts height when switching editions or opening chapter &amp; story notes
+							</span>
+						</button>
+					</div>
+
+					<textarea
+						readonly
+						rows="4"
+						aria-label="Fluid Story Cinema™ website embed code"
+						value={generatedEmbedHtml}
+						onclick={(e) => e.currentTarget.select()}
+						class="w-full resize-none rounded-xl border border-slate-800 bg-slate-900/90 p-2.5 font-mono text-[11px] leading-relaxed text-slate-200 focus:border-amber-400 focus:outline-none"
+					></textarea>
+				</div>
+			{/if}
 		</div>
 
 		<!-- Right Column: Social Preview Card Visual (5 cols on lg; `aspect-[1200/630]` matches standard OpenGraph 1.91:1 ratio) -->

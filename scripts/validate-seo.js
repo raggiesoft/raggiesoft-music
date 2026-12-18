@@ -358,7 +358,7 @@ function main() {
 	const incomingLinkCounts = new Map();
 
 	for (const { routePath } of canonicalPages) {
-		if (!EXPECTED_NOINDEX_ROUTES.has(routePath)) {
+		if (!EXPECTED_NOINDEX_ROUTES.has(routePath) && !routePath.startsWith('/embed/')) {
 			incomingLinkCounts.set(routePath, 0);
 		}
 	}
@@ -469,7 +469,10 @@ function main() {
 		}
 
 		const isNoindex = robotsContent.includes('noindex');
-		const shouldBeNoindex = EXPECTED_NOINDEX_ROUTES.has(routePath);
+		const shouldBeNoindex =
+			EXPECTED_NOINDEX_ROUTES.has(routePath) ||
+			routePath === '/embed' ||
+			routePath.startsWith('/embed/');
 
 		if (shouldBeNoindex && !isNoindex) {
 			errors.push(
@@ -573,6 +576,7 @@ function main() {
 				'discography',
 				'story-cinema',
 				'playlists',
+				'embed',
 				'radio',
 				'behind-the-scenes',
 				'privacy',
@@ -924,8 +928,11 @@ function main() {
 	}
 
 	const breakdown = EXPECTED_CHILD_SITEMAPS.map((n) => `${n}=${sitemapCounts[n] ?? 0}`).join(', ');
+	const totalNoindexRoutes = canonicalPages.filter(
+		(p) => EXPECTED_NOINDEX_ROUTES.has(p.routePath) || p.routePath.startsWith('/embed/')
+	).length;
 	console.log(
-		`✅ SEO Validation PASSED: ${indexableCanonicalUrls.size} indexable pages, ${EXPECTED_NOINDEX_ROUTES.size} noindex utility routes, 0 duplicate titles/descriptions, 0 orphan pages, 100% sitemap parity (${breakdown}).`
+		`✅ SEO Validation PASSED: ${indexableCanonicalUrls.size} indexable pages, ${totalNoindexRoutes} noindex utility/embed routes, 0 duplicate titles/descriptions, 0 orphan pages, 100% sitemap parity (${breakdown}).`
 	);
 }
 
