@@ -195,6 +195,81 @@
 		</div>
 	</section>
 
+	<!-- 3B. STORY CINEMA FORMAT & TERMINOLOGY GUIDE -->
+	<section
+		id="story-cinema-terminology"
+		aria-labelledby="bts-story-cinema-terminology-heading"
+		class="rounded-3xl border border-rose-500/35 bg-slate-900/80 p-6 shadow-xl sm:p-10"
+	>
+		<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+			<div class="max-w-3xl">
+				<span
+					class="inline-block rounded-full border border-rose-500/45 bg-rose-950/75 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-rose-200 uppercase"
+				>
+					Story Cinema™ Format Glossary
+				</span>
+				<h2
+					id="bts-story-cinema-terminology-heading"
+					class="mt-2 text-2xl font-extrabold tracking-tight text-white"
+				>
+					Understanding Story Cinema™ Terminology
+				</h2>
+				<p class="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+					<strong>Story Cinema™</strong> bridges album storytelling and cinema by pairing
+					director-composed artwork plates with expressive camera motion, original studio and live
+					recordings, period film and tape finishes, and synchronized sing-along captions.
+				</p>
+			</div>
+
+			<a
+				href={resolve('/story-cinema')}
+				class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-rose-600/30 transition-colors hover:bg-rose-500 sm:text-sm"
+			>
+				<span>Open Story Cinema™ Theater</span>
+				<span aria-hidden="true">&rarr;</span>
+			</a>
+		</div>
+
+		<dl class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+				<dt class="text-xs font-extrabold tracking-wide text-rose-300 uppercase">
+					Presentation vs. Feature
+				</dt>
+				<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
+					A <strong>Story Cinema™ Presentation</strong> tells the visual story of a single song,
+					while a <strong>Story Cinema™ Feature</strong> chains multiple songs into one continuous,
+					unbroken motion picture—such as a multi-era spaceflight epic, a full live concert, or an
+					<em>Engine Room Records Planetarium</em> double-feature.
+				</dd>
+			</div>
+
+			<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+				<dt class="text-xs font-extrabold tracking-wide text-amber-300 uppercase">
+					Chapters, Scenes &amp; Editions
+				</dt>
+				<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
+					Multi-song Features are organized like an illustrated book into musical
+					<strong>Chapters</strong> and timed visual <strong>Scenes</strong>. Individual songs can
+					also offer multiple <strong>Editions</strong>—including <strong>16:9 Widescreen</strong>,
+					<strong>1980s 4:3 Broadcast VHS</strong>, <strong>1990s 35mm Film</strong>, or dual
+					<strong>True Concert vs. Label Promo</strong> cuts.
+				</dd>
+			</div>
+
+			<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+				<dt class="text-xs font-extrabold tracking-wide text-sky-300 uppercase">
+					Stage View &amp; Fluid Website Embeds
+				</dt>
+				<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
+					<strong>Stage View</strong> is our full-screen cinema and sing-along theater inside The
+					Listening Room, while <strong>Fluid Frame</strong> and <strong>Auto-Sizing Frame</strong>
+					embeds (under <strong>Share &amp; Embed</strong>) let anyone place a responsive
+					Story Cinema™ player onto their own website without fixed width or height boxes.
+				</dd>
+			</div>
+		</dl>
+	</section>
+
 	<!-- 4. LICENSING & COMMERCIAL CLEARANCES CALLOUT -->
 	<section
 		aria-labelledby="licensing-overview-heading"

@@ -340,11 +340,17 @@
 		return `${mins} min`;
 	});
 
+	// Toggle state for the consumer-friendly Story Cinema™ Format & Terminology Guide (`#terminology`)
+	let showTerminologyGuide = $state(false);
+
 	// `onMount` runs once in the browser after initial HTML hydration
 	onMount(() => {
-		// Honor deep-link query parameters like `/story-cinema?artist=the-stardust-engine`
-		// or `/story-cinema?filter=vhs` (including links redirected from `/videos?...`)
+		// Honor deep-link query parameters like `/story-cinema?artist=the-stardust-engine`,
+		// `/story-cinema?filter=vhs`, or `#terminology` hash links
 		if (typeof window !== 'undefined') {
+			if (window.location.hash === '#terminology') {
+				showTerminologyGuide = true;
+			}
 			const params = new URLSearchParams(window.location.search);
 			const artistParam = (params.get('artist') || '').trim();
 			if (artistParam && allStoryCinema.some((item) => item.artistSlug === artistParam)) {
@@ -505,6 +511,25 @@
 
 					<button
 						type="button"
+						onclick={() => {
+							showTerminologyGuide = !showTerminologyGuide;
+							if (showTerminologyGuide && typeof document !== 'undefined') {
+								requestAnimationFrame(() => {
+									document
+										.getElementById('terminology')
+										?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+								});
+							}
+						}}
+						aria-expanded={showTerminologyGuide}
+						aria-controls="terminology"
+						class="inline-flex items-center gap-2 rounded-xl border border-amber-500/45 bg-amber-950/45 px-4 py-3 text-sm font-bold text-amber-100 transition-colors hover:border-amber-400 hover:bg-amber-950/75 hover:text-white"
+					>
+						<span>Format &amp; Terminology Guide</span>
+					</button>
+
+					<button
+						type="button"
 						onclick={() =>
 							shareManager.openModal({
 								title: 'Story Cinema — The Listening Room',
@@ -522,6 +547,121 @@
 					</button>
 				</div>
 			</div>
+		</section>
+
+		<!-- Expandable Story Cinema Format & Terminology Guide (`#terminology`) -->
+		<section
+			id="terminology"
+			aria-labelledby="story-cinema-terminology-heading"
+			class="overflow-hidden rounded-3xl border border-slate-800/90 bg-slate-900/75 shadow-xl"
+		>
+			<button
+				type="button"
+				onclick={() => (showTerminologyGuide = !showTerminologyGuide)}
+				aria-expanded={showTerminologyGuide}
+				class="flex w-full items-center justify-between gap-4 px-6 py-4 text-left transition-colors hover:bg-slate-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-inset sm:px-7"
+			>
+				<div>
+					<span
+						class="text-[11px] font-extrabold tracking-wider text-amber-300 uppercase"
+					>
+						Viewer Reference &amp; Format Glossary
+					</span>
+					<h2
+						id="story-cinema-terminology-heading"
+						class="mt-0.5 text-base font-extrabold text-white sm:text-lg"
+					>
+						How Story Cinema™ Works: Presentations, Features, Chapters &amp; Editions
+					</h2>
+				</div>
+				<span
+					class="shrink-0 rounded-full border border-slate-700 bg-slate-950/80 px-3 py-1 text-xs font-bold text-slate-200"
+				>
+					{showTerminologyGuide ? 'Hide Guide' : 'Read Guide'}
+				</span>
+			</button>
+
+			{#if showTerminologyGuide}
+				<div class="border-t border-slate-800/90 px-6 py-6 sm:px-7">
+					<p class="max-w-4xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+						<strong>Story Cinema™</strong> is Engine Room Records’ visual storytelling medium:
+						director-composed cinema plates brought to life with expressive camera motion, original
+						studio and live master recordings, authentic period film and broadcast finishes, and
+						line-by-line sing-along lyrics. Here is what each label in the theater means:
+					</p>
+
+					<dl class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+							<dt class="text-xs font-extrabold tracking-wide text-rose-300 uppercase">
+								Story Cinema™ Presentation
+							</dt>
+							<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
+								A complete visual story choreographed to one individual song (such as
+								<em>Brother’s Keeper</em> or <em>Light Up the Night</em>), opening directly inside
+								full-screen Stage View.
+							</dd>
+						</div>
+
+						<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+							<dt class="text-xs font-extrabold tracking-wide text-amber-300 uppercase">
+								Story Cinema™ Feature
+							</dt>
+							<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
+								A continuous multi-song movie—such as <em>From Blueprints to the Stars: The U.S.S.
+								Ad Astra</em>, full live concerts, or an <em>Engine Room Records Planetarium</em>
+								show—where every song flows straight into the next as one unbroken story.
+							</dd>
+						</div>
+
+						<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+							<dt class="text-xs font-extrabold tracking-wide text-sky-300 uppercase">
+								Chapters &amp; Scenes
+							</dt>
+							<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
+								Just like an illustrated novel, a multi-song <strong>Feature</strong> is divided
+								into musical <strong>Chapters</strong> (one per song), while each visual moment
+								inside a song is a <strong>Scene</strong> synchronized to the music.
+							</dd>
+						</div>
+
+						<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+							<dt class="text-xs font-extrabold tracking-wide text-emerald-300 uppercase">
+								Editions (Alternate Cuts)
+							</dt>
+							<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
+								Different visual versions of the same song that you can switch between at any
+								time—including crisp <strong>16:9 Widescreen Cinema</strong>, warm
+								<strong>1990s 35mm Film</strong>, <strong>1980s 4:3 Broadcast VHS</strong> with
+								classic on-screen tape graphics, or <strong>True Concert vs. Record-Label
+								Promo</strong> perspectives.
+							</dd>
+						</div>
+
+						<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+							<dt class="text-xs font-extrabold tracking-wide text-purple-300 uppercase">
+								Stage View &amp; Sing-Along Captions
+							</dt>
+							<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
+								<strong>Stage View</strong> is The Listening Room’s full-screen theater, pairing
+								gentle camera pans and zooms (which automatically pause if your device prefers
+								reduced motion) with live sing-along captions and companion novel links.
+							</dd>
+						</div>
+
+						<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+							<dt class="text-xs font-extrabold tracking-wide text-amber-200 uppercase">
+								Fluid Frame &amp; Auto-Sizing Embeds
+							</dt>
+							<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
+								Found under <strong>Share &amp; Embed</strong> on every card, website embeds scale
+								automatically to any phone, tablet, or article column without forcing a rigid width
+								or height—either as a simple <strong>Fluid Frame</strong> or an
+								<strong>Auto-Sizing Frame</strong> with an interactive chapter bar.
+							</dd>
+						</div>
+					</dl>
+				</div>
+			{/if}
 		</section>
 	</div>
 
