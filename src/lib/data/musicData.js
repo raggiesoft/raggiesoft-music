@@ -77,6 +77,10 @@ import rawCatalog from './musicCatalog.json';
  * @property {Array<{ id: string, label: string, shortLabel?: string, description?: string, aspect?: string, sourceAspect?: string, socialPreview?: string, media: Array<{ start: number, end?: number | null, kind: string, src: string, poster?: string, alt: string, kicker: string, caption: string, motion?: string, phaseGroup?: string, aspect?: string, sourceAspect?: string, bookUrl?: string, bookSlug?: string }> }>} [stageShows]
  * @property {string} [stageAspect]
  * @property {string} [activeStageShowId]
+ * @property {boolean} [storyCinemaWip]
+ * @property {string} [ogBadge]
+ * @property {string} [domeProjectionScene]
+ * @property {string} [domeProjectionCaption]
  */
 
 /**
@@ -1597,6 +1601,7 @@ export function getArtistShowcaseSlideshow(artistSlug, catalog = allAlbums) {
  * @property {boolean} hasSyncedLyrics - `true` when synchronized sing-along lyrics are attached.
  * @property {boolean} isLive - `true` when recorded on a live concert album or tagged as live.
  * @property {boolean} hasRetroVhs - `true` when at least one edition uses `4:3` VHS presentation.
+ * @property {boolean} isWorkInProgress - `true` when the presentation is an active Work-in-Progress screening.
  * @property {string} songPath - Relative Song Page path (`/[artist]/[album]/[track]`).
  * @property {MusicVideoEdition[]} editions - All available Music Video editions (`1` or `2+` cuts).
  * @property {Array<{ albumTitle: string, albumSlug: string, year: string }>} alsoAppearsOn - Other albums sharing this exact recording ISRC.
@@ -1800,6 +1805,7 @@ export function getMusicVideos(catalog = allAlbums) {
 				hasSyncedLyrics: Boolean(track.vttUrl),
 				isLive,
 				hasRetroVhs: editions.some((e) => e.aspect === '4:3'),
+				isWorkInProgress: Boolean(track.storyCinemaWip),
 				songPath,
 				editions,
 				alsoAppearsOn: [],

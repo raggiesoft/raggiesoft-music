@@ -63,7 +63,7 @@
 
 	// Active Story Cinema format filter pill
 	let selectedFormatFilter = $state(
-		/** @type {'all' | 'multi-edition' | 'vhs' | 'live' | 'longform'} */ ('all')
+		/** @type {'all' | 'multi-edition' | 'vhs' | 'live' | 'longform' | 'wip'} */ ('all')
 	);
 
 	// Live search box text bound via `bind:value={searchQuery}`
@@ -126,6 +126,8 @@
 		allStoryCinema.filter((item) => item.editions.some((e) => e.sceneCount >= 8)).length
 	);
 
+	let wipCinemaCount = $derived(allStoryCinema.filter((item) => item.isWorkInProgress).length);
+
 	// Apply band pill + format pill + free-text search query to produce the visible Story Cinema list
 	let filteredCinema = $derived.by(() => {
 		const q = searchQuery.trim().toLowerCase();
@@ -146,6 +148,9 @@
 				selectedFormatFilter === 'longform' &&
 				!item.editions.some((e) => e.sceneCount >= 8)
 			) {
+				return false;
+			}
+			if (selectedFormatFilter === 'wip' && !item.isWorkInProgress) {
 				return false;
 			}
 			if (q) {
@@ -754,13 +759,22 @@
 								<!-- Direct Chapter Launch Pills -->
 								<div class="flex flex-wrap items-center gap-1.5 pt-1">
 									{#each movie.tracks as chTrack, cIdx (chTrack.id + '-' + cIdx)}
+										{@const isDomePreviewCh =
+											(!Array.isArray(chTrack.stageMedia) || chTrack.stageMedia.length === 0) &&
+											Boolean(chTrack.domeProjectionScene)}
 										<button
 											type="button"
 											onclick={() => watchFeatureMovie(movie, cIdx)}
-											class="rounded-full border border-slate-700/80 bg-slate-950/80 px-3 py-1 text-[11px] font-bold text-slate-200 transition-colors hover:border-amber-400/70 hover:bg-amber-950/50 hover:text-amber-100"
-											title="Jump directly to Chapter {cIdx + 1}: {chTrack.title}"
+											class="rounded-full px-3 py-1 text-[11px] font-bold transition-colors {isDomePreviewCh
+												? 'border border-dashed border-amber-500/50 bg-slate-950/80 text-amber-200/90 hover:border-amber-400 hover:bg-amber-950/60 hover:text-amber-100'
+												: 'border border-slate-700/80 bg-slate-950/80 text-slate-200 hover:border-amber-400/70 hover:bg-amber-950/50 hover:text-amber-100'}"
+											title="Jump directly to Chapter {cIdx + 1}: {chTrack.title}{isDomePreviewCh
+												? ' (Planetarium Dome Theater Preview — Story Cinema™ scene being built)'
+												: ''}"
 										>
-											▶ Ch. {cIdx + 1}: {chTrack.chapterShortTitle || chTrack.title}
+											▶ Ch. {cIdx + 1}: {chTrack.chapterShortTitle || chTrack.title}{isDomePreviewCh
+												? ' (Dome Preview)'
+												: ''}
 										</button>
 									{/each}
 								</div>
@@ -935,6 +949,19 @@
 							: 'border-slate-800 bg-slate-950/80 text-slate-300 hover:border-emerald-400/60 hover:text-white'}"
 					>
 						Live Concert Story Cinema ({liveCinemaCount})
+					</button>
+				{/if}
+				{#if wipCinemaCount > 0}
+					<button
+						type="button"
+						onclick={() => (selectedFormatFilter = 'wip')}
+						aria-pressed={selectedFormatFilter === 'wip'}
+						class="rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors {selectedFormatFilter ===
+						'wip'
+							? 'border-amber-400 bg-amber-600 text-white'
+							: 'border-dashed border-amber-500/45 bg-slate-950/80 text-amber-200 hover:border-amber-400 hover:text-white'}"
+					>
+						Planetarium Work in Progress ({wipCinemaCount})
 					</button>
 				{/if}
 			</div>
@@ -1164,6 +1191,13 @@
 													class="rounded bg-emerald-950/85 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300"
 												>
 													Synced Lyrics
+												</span>
+											{/if}
+											{#if video.isWorkInProgress}
+												<span
+													class="rounded border border-dashed border-amber-400/70 bg-amber-950/85 px-1.5 py-0.5 text-[10px] font-bold text-amber-200"
+												>
+													Work in Progress
 												</span>
 											{/if}
 										</p>

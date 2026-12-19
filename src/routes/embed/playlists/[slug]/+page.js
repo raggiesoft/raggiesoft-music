@@ -20,7 +20,11 @@ export const prerender = true;
 export function entries() {
 	return getAllCuratedPlaylists()
 		.filter((p) =>
-			(p.tracks || []).some((/** @type {any} */ t) => Array.isArray(t?.stageMedia) && t.stageMedia.length > 0)
+			(p.tracks || []).some(
+				(/** @type {any} */ t) =>
+					(Array.isArray(t?.stageMedia) && t.stageMedia.length > 0) ||
+					Boolean(t?.domeProjectionScene)
+			)
 		)
 		.map((p) => ({ slug: p.slug }));
 }
@@ -29,7 +33,9 @@ export function entries() {
 export function load({ params }) {
 	const playlist = getCuratedPlaylistBySlug(params.slug);
 	const chapters = (playlist?.tracks || []).filter(
-		(/** @type {any} */ t) => Array.isArray(t?.stageMedia) && t.stageMedia.length > 0
+		(/** @type {any} */ t) =>
+			(Array.isArray(t?.stageMedia) && t.stageMedia.length > 0) ||
+			Boolean(t?.domeProjectionScene)
 	);
 	if (!playlist || chapters.length === 0) {
 		throw error(404, `Story Cinema™ Feature "${params.slug}" was not found.`);

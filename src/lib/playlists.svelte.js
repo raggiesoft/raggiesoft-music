@@ -75,6 +75,7 @@ const STORAGE_KEY = 'engine_room_user_playlists_v1';
  * @property {string} year - In-universe publication / timeline coverage.
  * @property {string} badge - Category badge label.
  * @property {boolean} [isStoryCinemaMovie] - `true` when every track in this playlist is a sequential chapter in a continuous Story Cinema slideshow movie.
+ * @property {boolean} [isWorkInProgress] - `true` when this Story Cinema™ Feature is an active Work in Progress screening with Dome Theater previews on chapters still being built.
  * @property {string} artwork - 1:1 square cover image URL on `assets.raggiesoft.com`.
  * @property {string} socialPreview - 16:9 OpenGraph banner image URL on `assets.raggiesoft.com`.
  * @property {string} description - Short summary for cards and OpenGraph tags.
@@ -200,6 +201,325 @@ export const curatedPlaylists = [
 				pov: 'Jordan Fuller, The O’Connell-Wright Family & 65,000 Fans (May 21, 2016)',
 				storySummary:
 					"Twenty years after their five-person maiden flight, the band and Orbital Crew open the boarding ramps of the stadium-scale glass-domed flagship U.S.S. Aethelgard at The Crucible—welcoming sophomore Jordan Fuller, his fifteen family members, and 65,000 glowing-wristband passengers into weightless 0.00G Sanctuary and onto the purple-basalt shore of Caelum-IV."
+			}
+		]
+	},
+	{
+		slug: 'planetarium-sanctuary-zero-g',
+		title: 'Sanctuary (Zero-G) — Engine Room Records Planetarium [Show 1]',
+		ogTitle: 'Sanctuary (Zero-G) Planetarium Feature — Story Cinema™',
+		ogDescription:
+			"Watch Show 1 of The Stardust Engine's 10-chapter Planetarium Story Cinema™ double feature (Work in Progress).",
+		subtitle: 'Work in Progress • A Ten-Chapter Planetarium Story Cinema™ Feature (Watch First)',
+		curator: "The Stardust Engine (Cassidy O'Connell • Moon 1)",
+		artistSlug: 'the-stardust-engine',
+		year: '2003 (10 Chapters • Twin Moons Show 1 of 2)',
+		badge: 'Work in Progress • 10-Chapter Planetarium Story Cinema™ Feature (Show 1)',
+		isStoryCinemaMovie: true,
+		isWorkInProgress: true,
+		artwork:
+			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-sanctuary-zero-g/cover.jpg?v=914e9048',
+		socialPreview:
+			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-sanctuary-zero-g/social-preview.jpg?v=7fb6b4dc',
+		description:
+			"Take a seat inside the fictional copper-domed Engine Room Records Planetarium for Show 1 of the 2003 Twin Moons double feature. Screening now as a Story Cinema™ Work in Progress: Cassidy O'Connell's weightless ten-chapter orbit projects completed widescreen Story Cinema™ plates across Chapters 1–7 and 10, while Chapters 8 and 9 display the live Planetarium Dome Theater orbital preview as their final scenes are built.",
+		storyParagraphs: [
+			"In the story world of The Stardust Engine, October 10, 2003 marked the premiere of two companion albums inside the band's fictional copper-domed Engine Room Records Planetarium: Cassidy O'Connell's tranquil space-synth sanctuary Sanctuary (Zero-G) ('Moon 1', watched first) and Ryan O'Connell's hard-rock rescue epic Mile Marker 98 ('Moon 2', watched second).",
+			"Show 1 opens at twilight as guests roll through the zero-step plaza into the circular theater and the warm cove house lights dim beneath the central brass Star Projector. Across ten sequential chapters, Cassidy guides the dome from 1:1 synchronous tidal lock and a high-speed periapsis slingshot over Vespera's cloudtops into weightless piano calm, Mare Tranquillitatis stillness, and the deep-pressure warmth of an orbital stateroom.",
+			"At Chapter 7 ('The Penumbra'), the dome slips behind the ringed giant into the exact same golden-rimmed eclipse shadow that Show 2 crosses from the opposite orbit—and in Chapter 10 ('Sanctuary: Zero G'), as a theater-company choir fills the rear wooden gallery, a distorted distress transmission from Ryan's parallel orbit breaks across Cassidy's console to set Show 2 directly in motion."
+		],
+		loreUrl: 'https://planetarium.raggiesoft.com/shows/sanctuary-zero-g',
+		bookUrl: 'https://books.raggiesoft.com/ad-astra',
+		hubBookUrl: 'https://planetarium.raggiesoft.com/dome/sanctuary-zero-g',
+		crossUniverseLinks: [
+			{
+				label: 'Engine Room Records Planetarium • Show 1 Dome',
+				title: 'Watch Show 1 Inside the Interactive Planetarium Dome Theater',
+				description:
+					'Experience Sanctuary (Zero-G) inside the dedicated Engine Room Records Planetarium web dome with Comfort House Lights and space-science notes.',
+				url: 'https://planetarium.raggiesoft.com/dome/sanctuary-zero-g'
+			},
+			{
+				label: 'Twin Moons Double Feature • Watch Second',
+				title: 'Continue to Show 2: Mile Marker 98 (Moon 2)',
+				description:
+					"Follow the distress call Cassidy intercepts at the end of Chapter 10 straight into Ryan O'Connell's companion ten-chapter Planetarium feature.",
+				url: 'https://music.raggiesoft.com/playlists/planetarium-mile-marker-98'
+			}
+		],
+		trackSpecs: [
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-sanctuary-zero-g',
+				trackId: '1-01',
+				stageShowId: 'planetarium-2003',
+				chapterShortTitle: 'Moon 1 (Tidal Lock)',
+				actLabel: 'Show 1 • Chapter 1 of 10',
+				chapterTitle: 'Dusk Arrival, Dimming Cove Lights & 1:1 Synchronous Orbit',
+				pov: "Cassidy O'Connell",
+				storySummary:
+					'Twilight settles over the fictional copper dome as the house lights dim around front-row wheelchair bays and Cassidy establishes her foundational 1:1 tidal-lock orbit.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-sanctuary-zero-g',
+				trackId: '1-02',
+				chapterShortTitle: 'Periapsis',
+				actLabel: 'Show 1 • Chapter 2 of 10',
+				chapterTitle: "The Narrator's Slingshot Diagram & Skimming Vespera's Cloudtops",
+				pov: "Cassidy O'Connell & Planetarium Narrator",
+				storySummary:
+					'The Star Projector traces an orbital slingshot arc overhead before banking the cruiser across Vespera’s glowing upper cloud bands at maximum velocity.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-sanctuary-zero-g',
+				trackId: '1-03',
+				chapterShortTitle: "Anchor's Weight",
+				actLabel: 'Show 1 • Chapter 3 of 10',
+				chapterTitle: 'Weightless Piano Sanctuary Above Four-Point Deck Tie-Downs',
+				pov: "Cassidy & Ryan O'Connell",
+				storySummary:
+					'Floating hand in hand in 0.00G beside Cassidy’s shock-mounted piano console above Ryan’s anchored manual chair, phantom terrestrial gravity finally lets go.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-sanctuary-zero-g',
+				trackId: '1-04',
+				chapterShortTitle: 'Silent Ocean',
+				actLabel: 'Show 1 • Chapter 4 of 10',
+				chapterTitle: 'Hovering Above the Ancient Lava Plain of Mare Tranquillitatis',
+				pov: "Cassidy O'Connell",
+				storySummary:
+					'A sparse vacuum ballad hovering motionless above the silver basalt plain of the Sea of Tranquility under a quiet canopy of stars.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-sanctuary-zero-g',
+				trackId: '1-05',
+				chapterShortTitle: 'Deep Pressure',
+				actLabel: 'Show 1 • Chapter 5 of 10',
+				chapterTitle: 'Weighted-Blanket Calm Inside the Warm Orbital Stateroom',
+				pov: "Cassidy O'Connell",
+				storySummary:
+					'Warm amber stateroom light and dense, low-end analog synth harmonies wrap around the listener like a protective sensory safe harbor.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-sanctuary-zero-g',
+				trackId: '1-06',
+				chapterShortTitle: 'Synchronous',
+				actLabel: 'Show 1 • Chapter 6 of 10',
+				chapterTitle: '1:1 Lissajous Resonance Rings & Progressive Piano-Synth Geometry',
+				pov: 'Cassidy, Holly & Ryan O’Connell',
+				storySummary:
+					'Interlocking golden and cyan 1:1 orbital resonance rings glow overhead as Cassidy’s classical piano training drives an intricate progressive instrumental suite.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-sanctuary-zero-g',
+				trackId: '1-07',
+				chapterShortTitle: 'The Penumbra',
+				actLabel: 'Show 1 • Chapter 7 of 10 • Eclipse Mirror',
+				chapterTitle: 'Drifting Behind the Planet on Ruby Reserve Battery Power',
+				pov: "Cassidy O'Connell & Planetarium Narrator",
+				storySummary:
+					'Halfway through Show 1, the parent planet blocks its star in a golden-rimmed eclipse while delicate frost crystals trace the outer hull.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-sanctuary-zero-g',
+				trackId: '1-08',
+				chapterShortTitle: 'Goldilocks Zone',
+				actLabel: 'Show 1 • Chapter 8 of 10 • Dome Preview (Scene Being Built)',
+				chapterTitle: 'Breaking Out of Eclipse Into Warm Habitable Equilibrium',
+				pov: "Cassidy O'Connell",
+				storySummary:
+					'Emerging from the freezing Penumbra into the habitable band around a star—currently projected via the animated Planetarium Dome Theater preview while final Story Cinema™ plates are built.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-sanctuary-zero-g',
+				trackId: '1-09',
+				chapterShortTitle: 'Telemetry',
+				actLabel: 'Show 1 • Chapter 9 of 10 • Dome Preview (Scene Being Built)',
+				chapterTitle: 'Sending a Steady Radar Heartbeat Across to Moon 2',
+				pov: "Cassidy O'Connell",
+				storySummary:
+					'Pulsing telemetry rings reach across the dark toward Ryan’s parallel orbit—currently projected via the animated Planetarium Dome Theater radar preview while final Story Cinema™ plates are built.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-sanctuary-zero-g',
+				trackId: '1-10',
+				chapterShortTitle: 'Sanctuary: Zero G',
+				actLabel: 'Show 1 • Chapter 10 of 10 • Choral Finale',
+				chapterTitle: "Choral Gallery Swell, Intercepted Mayday & Narrator's Curtain Call",
+				pov: "Cassidy & Ryan O'Connell",
+				storySummary:
+					'Voices rise from the choral gallery as Ryan’s distorted distress call crosses from Moon 2, leading straight into Show 2 as the Planetarium Narrator warms the house lights.'
+			}
+		]
+	},
+	{
+		slug: 'planetarium-mile-marker-98',
+		title: 'Mile Marker 98 — Engine Room Records Planetarium [Show 2]',
+		ogTitle: 'Mile Marker 98 Planetarium Feature — Story Cinema™',
+		ogDescription:
+			"Watch Show 2 of The Stardust Engine's 10-chapter Planetarium Story Cinema™ double feature (Work in Progress).",
+		subtitle: 'Work in Progress • A Ten-Chapter Planetarium Story Cinema™ Feature (Watch Second)',
+		curator: "The Stardust Engine (Ryan O'Connell • Moon 2)",
+		artistSlug: 'the-stardust-engine',
+		year: '2003 (10 Chapters • Twin Moons Show 2 of 2)',
+		badge: 'Work in Progress • 10-Chapter Planetarium Story Cinema™ Feature (Show 2)',
+		isStoryCinemaMovie: true,
+		isWorkInProgress: true,
+		artwork:
+			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-mile-marker-98/cover.jpg?v=a71f0591',
+		socialPreview:
+			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-mile-marker-98/social-preview.jpg?v=19b1c3e0',
+		description:
+			"Return under the fictional Engine Room Records Planetarium dome for Show 2 of the 2003 Twin Moons double feature. Screening now as a Story Cinema™ Work in Progress: Ryan O'Connell retells the December 1990 Interstate 81 crash and his Protocol T-10 recovery as a deep-space rescue across ten chapters—combining completed Story Cinema™ scenes on Chapters 1, 5, 6, 7, and 10 with the live Planetarium Dome Theater orbital preview on chapters currently being built.",
+		storyParagraphs: [
+			"Designed to be watched immediately after Show 1 (Sanctuary [Zero-G]), Mile Marker 98 is Ryan O'Connell's half of the October 10, 2003 Twin Moons double feature inside the band's fictional Blacksburg dome theater. Trading floating space-synth calm for driving arena-rock guitars, Ryan translates the night of December 10, 1990 on Interstate 81—and his inpatient spinal cord recovery afterward—into deep-space orbital mechanics without ever depicting graphic injury.",
+			"Crossing the gravitational Roche limit in Chapter 1, Ryan's vessel enters an icy debris ring, endures a sudden non-strobing collision alert ('Impact'), and broadcasts the exact 'Mayday: The Intercept' signal that Cassidy picked up at the end of Show 1. Rescued by Cassidy, Holly, Evan, and Tyler into 'Star City: Orbital Ward' (Chapter 5), Ryan and his family run the fifteen-minute timers and four-spotter teamwork of Protocol T-10 while Cassidy holds the Anchor's line ('The Anchor's Hold').",
+			"At Chapter 7 ('The Penumbra: Transit'), both siblings cross the exact same eclipse shadow from Show 1—this time together on the homeward voyage—before spinning up new equilibrium in 'Artificial Gravity', burning clean of 1992 corporate venom in 'Friction: Reentry', and touching down safely in 'Twin Moons: Touchdown' as the Planetarium Narrator raises the house lights and reminds visitors not to forget their personal belongings."
+		],
+		loreUrl: 'https://planetarium.raggiesoft.com/shows/mile-marker-98',
+		bookUrl: 'https://books.raggiesoft.com/stardust-engine',
+		hubBookUrl: 'https://planetarium.raggiesoft.com/dome/mile-marker-98',
+		crossUniverseLinks: [
+			{
+				label: 'Engine Room Records Planetarium • Show 2 Dome',
+				title: 'Watch Show 2 Inside the Interactive Planetarium Dome Theater',
+				description:
+					'Experience Mile Marker 98 inside the dedicated Engine Room Records Planetarium web dome with Comfort House Lights and Chapter 7 Penumbra comparisons.',
+				url: 'https://planetarium.raggiesoft.com/dome/mile-marker-98'
+			},
+			{
+				label: 'Twin Moons Double Feature • Watch First',
+				title: 'Start With Show 1: Sanctuary (Zero-G) (Moon 1)',
+				description:
+					"New to the Twin Moons double feature? Start with Cassidy O'Connell's weightless Show 1 orbit before watching Show 2.",
+				url: 'https://music.raggiesoft.com/playlists/planetarium-sanctuary-zero-g'
+			}
+		],
+		trackSpecs: [
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-mile-marker-98',
+				trackId: '1-01',
+				chapterShortTitle: 'Moon 2 (Roche Limit)',
+				actLabel: 'Show 2 • Chapter 1 of 10',
+				chapterTitle: 'Returning Under the Story Dome & Skimming the Gravitational Roche Limit',
+				pov: "Ryan O'Connell",
+				storySummary:
+					'Show 2 ignites inside the fictional dome theater with heavy electric guitars as Ryan’s orbit edges past the closest safe gravitational boundary.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-mile-marker-98',
+				trackId: '1-02',
+				chapterShortTitle: 'Debris Field',
+				actLabel: 'Show 2 • Chapter 2 of 10 • Dome Preview (Scene Being Built)',
+				chapterTitle: 'Countless Ice and Rock Fragments Circling Past the Roche Line',
+				pov: "Ryan O'Connell & Planetarium Narrator",
+				storySummary:
+					'The calm voice of the Planetarium Narrator introduces a shattered ring of orbital ice—projected via the Dome Theater preview while final Story Cinema™ plates are built.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-mile-marker-98',
+				trackId: '1-03',
+				chapterShortTitle: 'Impact',
+				actLabel: 'Show 2 • Chapter 3 of 10 • Dome Preview (Scene Being Built)',
+				chapterTitle: 'December 10, 1990 Retold Among the Stars (Zero Flashing Lights)',
+				pov: "Ryan O'Connell",
+				storySummary:
+					'A debris strike transposes the 1990 highway crash into deep space under a steady, photosensitive-safe red dome alert while final Story Cinema™ plates are built.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-mile-marker-98',
+				trackId: '1-04',
+				chapterShortTitle: 'Mayday: Intercept',
+				actLabel: 'Show 2 • Chapter 4 of 10 • Dome Preview (Scene Being Built)',
+				chapterTitle: 'Broadcasting the Distress Signal Cassidy Heard in Show 1',
+				pov: 'Ryan & Cassidy O’Connell with Holly, Evan & Tyler',
+				storySummary:
+					'Intercepting Cassidy’s clean Telemetry stream, Ryan sends the Mayday beacon that brings the whole family turning to his rescue (Dome Theater radar preview while final plates are built).'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-mile-marker-98',
+				trackId: '1-05',
+				chapterShortTitle: 'Star City Ward',
+				actLabel: 'Show 2 • Chapter 5 of 10',
+				chapterTitle: 'Star City Orbital Ward & The Four-Spotter Protocol T-10 Circle',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/part-1-mile-marker-98-protocol-t-10-1990',
+				pov: "Ryan O'Connell",
+				storySummary:
+					'Star City General Hospital becomes an orbital medical ring where Cassidy, Holly, Evan, and Tyler master the navy Protocol T-10 binder and Ryan reclaims center stage on his own push-rims.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-mile-marker-98',
+				trackId: '1-06',
+				chapterShortTitle: "Anchor's Hold",
+				actLabel: 'Show 2 • Chapter 6 of 10',
+				chapterTitle: 'Two Hulls, One Anchor & The Three-Sibling Guardrail',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/part-1-mile-marker-98-protocol-t-10-1990',
+				pov: "Ryan O'Connell",
+				storySummary:
+					'A soaring power-ballad tribute to Cassidy and Holly flanking Ryan on left and right—two survivors moving forward together as one.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-mile-marker-98',
+				trackId: '1-07',
+				chapterShortTitle: 'Penumbra: Transit',
+				actLabel: 'Show 2 • Chapter 7 of 10 • Eclipse Mirror',
+				chapterTitle: 'Crossing the Exact Same Eclipse Shadow Together on the Way Home',
+				pov: "Ryan & Cassidy O'Connell",
+				storySummary:
+					'Chapter seven again, and the same golden-rimmed planetary shadow from Show 1—only this time Ryan is not alone in the dark, with Cassidy at the helm beside him.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-mile-marker-98',
+				trackId: '1-08',
+				chapterShortTitle: 'Artificial Gravity',
+				actLabel: 'Show 2 • Chapter 8 of 10 • Dome Preview (Scene Being Built)',
+				chapterTitle: 'Spinning the Ring Hull to Build a New Seated Equilibrium',
+				pov: "Ryan O'Connell",
+				storySummary:
+					'Mirroring Cassidy’s Goldilocks Zone, a rotating ring station builds steady artificial gravity as Ryan masters seated guitar (Dome Theater preview while final plates are built).'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-mile-marker-98',
+				trackId: '1-09',
+				chapterShortTitle: 'Friction: Reentry',
+				actLabel: 'Show 2 • Chapter 9 of 10 • Dome Preview (Scene Being Built)',
+				chapterTitle: 'Burning Clean Through White-Hot Atmospheric Plasma',
+				pov: "Ryan O'Connell",
+				storySummary:
+					'White-hot reentry plasma burns away the 1992 Friction ordeal in a fierce defense of his sister—projected via the Dome Theater reentry preview while final plates are built.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '2003-mile-marker-98',
+				trackId: '1-10',
+				chapterShortTitle: 'Twin Moons: Touchdown',
+				actLabel: 'Show 2 • Chapter 10 of 10 • Grand Finale',
+				chapterTitle: 'Wheels Down on Solid Ground & The Narrator Raises the House Lights',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-6-reignition-live-at-the-crucible-2015-2016/chapter-1-live-at-the-crucible-may-21-2016/part-4-acts-iii-iv-ad-astra-cosmic-tidal-lock-mile-marker-98',
+				pov: "Ryan & Cassidy O'Connell",
+				storySummary:
+					'Arena-rock guitar and cosmic analog synths lock into equal gravity as both moons touch down safely at home and the Planetarium Narrator bids every viewer goodnight.'
 			}
 		]
 	},
@@ -606,7 +926,7 @@ function matchesPlaylistTrackId(track, targetTrackId, album) {
  *
  * @param {PlaylistTrackSpec[]} trackSpecs
  * @param {import('#lib/data/musicData.js').Album[]} [catalog=allAlbums]
- * @param {{ slug?: string, title?: string, isStoryCinemaMovie?: boolean } | null} [playlistMeta=null]
+ * @param {{ slug?: string, title?: string, isStoryCinemaMovie?: boolean, isWorkInProgress?: boolean } | null} [playlistMeta=null]
  * @returns {Array<any>}
  */
 export function resolvePlaylistTracks(trackSpecs, catalog = allAlbums, playlistMeta = null) {
@@ -666,6 +986,7 @@ export function resolvePlaylistTracks(trackSpecs, catalog = allAlbums, playlistM
 			playlistSlug: playlistMeta?.slug || '',
 			playlistTitle: playlistMeta?.title || '',
 			isStoryCinemaMovie: Boolean(playlistMeta?.isStoryCinemaMovie),
+			isWorkInProgressMovie: Boolean(playlistMeta?.isWorkInProgress),
 			chapterNumber: i + 1,
 			totalChapters: trackSpecs.length,
 			chapterShortTitle: spec.chapterShortTitle || spec.chapterTitle || matchedTrack.title,

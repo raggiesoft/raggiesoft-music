@@ -1350,7 +1350,7 @@
 														class="rounded border border-indigo-500/55 bg-indigo-950/70 px-2 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200 uppercase transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
 														title="Open the Story Cinema Edition Picker for {track.title} ({track.stageShows.length} Story Cinema™ editions)"
 													>
-														{track.stageShows.length} Editions (Pick)
+														{track.stageShows.length} Editions{track.storyCinemaWip ? ' (WIP)' : ' (Pick)'}
 													</a>
 												{:else if Array.isArray(track.stageMedia) && track.stageMedia.length > 0}
 													<a
@@ -1359,11 +1359,24 @@
 															album: album.slug,
 															track: track.slug
 														})}#slideshow-picker"
-														class="rounded border border-rose-500/50 bg-rose-950/65 px-2 py-0.5 text-[10px] font-bold tracking-wider text-rose-200 uppercase transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white"
-														title="Watch the Story Cinema™ presentation for {track.title}"
+														class="rounded border px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase transition-colors {track.storyCinemaWip
+															? 'border-dashed border-amber-400/70 bg-amber-950/65 text-amber-200 hover:border-amber-300 hover:bg-amber-600 hover:text-white'
+															: 'border-rose-500/50 bg-rose-950/65 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+														title="Watch the Story Cinema™ presentation for {track.title}{track.storyCinemaWip
+															? ' (Work in Progress)'
+															: ''}"
 													>
-														Story Cinema™
+														Story Cinema™{track.storyCinemaWip ? ' • WIP' : ''}
 													</a>
+												{:else if track.domeProjectionScene && track.isPlayable}
+													<button
+														type="button"
+														onclick={() => singAlongTrack(track)}
+														class="rounded border border-dashed border-amber-500/55 bg-amber-950/55 px-2 py-0.5 text-[10px] font-bold tracking-wider text-amber-200 uppercase transition-colors hover:border-amber-400 hover:bg-amber-600 hover:text-white"
+														title="Story Cinema™ scene being built — open Stage View with the animated Planetarium Dome Theater preview"
+													>
+														Dome Preview • Being Built
+													</button>
 												{/if}
 												{#if relatedSongs.length > 0}
 													<button

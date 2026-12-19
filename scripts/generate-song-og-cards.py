@@ -1088,6 +1088,51 @@ def main() -> int:
         )
         pl_card.save(playlist_preview, format="JPEG", quality=92, optimize=True, progressive=True)
 
+    # Also render deterministic 1200x630 Layout A posters + 1:1 cover copies (`0` AI tokens)
+    # for the two Work-in-Progress Engine Room Records Planetarium Story Cinema™ Features!
+    planetarium_features = [
+        {
+            "slug": "planetarium-sanctuary-zero-g",
+            "album_slug": "2003-sanctuary-zero-g",
+            "scene_rel": "raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-02-dome-house-lights-dimming-moon1-rise.jpg",
+            "title": "Sanctuary (Zero-G) — Planetarium Show 1",
+            "album_line": "Engine Room Records Planetarium",
+            "badge": "WORK IN PROGRESS  •  SHOW 1",
+            "focus_y": 0.24,
+        },
+        {
+            "slug": "planetarium-mile-marker-98",
+            "album_slug": "2003-mile-marker-98",
+            "scene_rel": "raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-10-dome-entering-the-penumbra-eclipse.jpg",
+            "title": "Mile Marker 98 — Planetarium Show 2",
+            "album_line": "Engine Room Records Planetarium",
+            "badge": "WORK IN PROGRESS  •  SHOW 2",
+            "focus_y": 0.25,
+        },
+    ]
+    for pf in planetarium_features:
+        pf_dir = err_root / "playlists" / pf["slug"]
+        pf_dir.mkdir(parents=True, exist_ok=True)
+        pf_cover = pf_dir / "cover.jpg"
+        src_album_art = artists_root / "the-stardust-engine" / pf["album_slug"] / "album-art.jpg"
+        if not pf_cover.is_file() and src_album_art.is_file():
+            pf_cover.write_bytes(src_album_art.read_bytes())
+        pf_scene = assets_root / pf["scene_rel"]
+        pf_preview = pf_dir / "social-preview.jpg"
+        if pf_scene.is_file():
+            pf_card = render_style_a_scene_card(
+                scene_path=pf_scene,
+                emblem_im=stardust_emblem,
+                song_title=pf["title"],
+                artist_name="The Stardust Engine",
+                album_name=pf["album_line"],
+                accent_rgb=stardust_accent,
+                badge_text=pf["badge"],
+                focus_y=pf["focus_y"],
+                left_badge_text="STORY CINEMA™ FEATURE",
+            )
+            pf_card.save(pf_preview, format="JPEG", quality=92, optimize=True, progressive=True)
+
     theater_scene = (
         assets_root
         / "raggiesoft-books"

@@ -48,6 +48,7 @@
 	import { shareManager } from '#lib/share.svelte.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
 	import VocalPauseDots from '#lib/components/VocalPauseDots.svelte';
+	import PlanetariumDomePlaceholder from '#lib/components/PlanetariumDomePlaceholder.svelte';
 
 	// How long (in milliseconds) active playback waits without input before sliding
 	// the top header and bottom playback bars smoothly out of view.
@@ -604,8 +605,9 @@
 			manualSlideOverrideIdx = null;
 			if (
 				visualMode === 'cover' &&
-				Array.isArray(player.currentTrack?.stageMedia) &&
-				player.currentTrack.stageMedia.length > 0
+				((Array.isArray(player.currentTrack?.stageMedia) &&
+					player.currentTrack.stageMedia.length > 0) ||
+					Boolean(player.currentTrack?.domeProjectionScene))
 			) {
 				try {
 					const saved =
@@ -652,18 +654,40 @@
 	});
 
 	let hasStoryCinema = $derived(stageMediaCues.length > 0);
+	let domeProjectionScene = $derived(String(player.currentTrack?.domeProjectionScene || '').trim());
+	let domeProjectionCaption = $derived(
+		String(player.currentTrack?.domeProjectionCaption || '').trim()
+	);
+	let hasDomePlaceholder = $derived(!hasStoryCinema && domeProjectionScene.length > 0);
+	let hasWidescreenStageVisual = $derived(hasStoryCinema || hasDomePlaceholder);
+	let isTrackWorkInProgress = $derived(
+		Boolean(player.currentTrack?.storyCinemaWip || player.currentTrack?.isWorkInProgressMovie)
+	);
+	let planetariumDomeShowUrl = $derived.by(() => {
+		const albSlug = String(player.currentTrack?.albumSlug || '');
+		const chNum = Number(player.currentTrack?.track || 1);
+		if (albSlug === '2003-sanctuary-zero-g') {
+			return `https://planetarium.raggiesoft.com/dome/sanctuary-zero-g?chapter=${chNum}`;
+		}
+		if (albSlug === '2003-mile-marker-98') {
+			return `https://planetarium.raggiesoft.com/dome/mile-marker-98?chapter=${chNum}`;
+		}
+		return '';
+	});
 
 	// Build the ordered list of Story Cinema chapters across the active playback queue so
-	// multi-song Story Cinema playlists, live albums, and rock operas play and navigate
-	// like one continuous slideshow movie (Each Song = Chapter, Each Plate = Page)!
+	// multi-song Story Cinema playlists, live albums, and Planetarium Work-in-Progress
+	// features play and navigate like one continuous slideshow movie (including chapters
+	// currently displaying the Planetarium Dome Theater preview while being built)!
 	let storyCinemaChapters = $derived.by(() => {
 		const q = Array.isArray(player.queue) ? player.queue : [];
-		/** @type {Array<{ queueIndex: number, chapterNum: number, shortTitle: string, pageCount: number, track: any }>} */
+		/** @type {Array<{ queueIndex: number, chapterNum: number, shortTitle: string, pageCount: number, isDomePlaceholder: boolean, track: any }>} */
 		const chapters = [];
 		for (let i = 0; i < q.length; i++) {
 			const item = q[i];
 			const pages = Array.isArray(item?.stageMedia) ? item.stageMedia.length : 0;
-			if (pages > 0) {
+			const hasDome = Boolean(item?.domeProjectionScene);
+			if (pages > 0 || hasDome) {
 				const rawNum = Number(item.chapterNumber || 0);
 				chapters.push({
 					queueIndex: i,
@@ -674,6 +698,7 @@
 						item.title ||
 						`Chapter ${chapters.length + 1}`,
 					pageCount: pages,
+					isDomePlaceholder: pages === 0 && hasDome,
 					track: item
 				});
 			}
@@ -755,9 +780,9 @@
 	}
 
 	let isShowingCinemaFrame = $derived(
-		hasStoryCinema && (visualMode === 'theater' || visualMode === 'cinema')
+		hasWidescreenStageVisual && (visualMode === 'theater' || visualMode === 'cinema')
 	);
-	let isCinemaFocusMode = $derived(hasStoryCinema && visualMode === 'theater');
+	let isCinemaFocusMode = $derived(hasWidescreenStageVisual && visualMode === 'theater');
 
 	// Dynamic vertical height reserve (in `rem`) for non-fullscreen Desktop (`lg:`) Stage View
 	// so the 16:9 / 4:3 Story Cinema frame + optional Slideshow/Chapter/Page strips + Story Beat
@@ -915,7 +940,17 @@
 	 * @param {number} delta
 	 */
 	function stepCinemaSlide(delta) {
-		if (stageMediaCues.length === 0) return;
+		if (stageMediaCues.length === 0) {
+			if (isMultiChapterCinema && activeCinemaChapterPos >= 0) {
+				if (delta > 0 && activeCinemaChapterPos + 1 < storyCinemaChapters.length) {
+					jumpToCinemaChapter(storyCinemaChapters[activeCinemaChapterPos + 1].queueIndex, 0);
+				} else if (delta < 0 && activeCinemaChapterPos > 0) {
+					const prevCh = storyCinemaChapters[activeCinemaChapterPos - 1];
+					jumpToCinemaChapter(prevCh.queueIndex, Math.max(0, prevCh.pageCount - 1));
+				}
+			}
+			return;
+		}
 		const base = activeSlideIdx >= 0 ? activeSlideIdx : 0;
 		const nextIdx = base + delta;
 
@@ -1397,10 +1432,23 @@
 						{:else}
 							Page {activeSlideIdx + 1} of {stageMediaCues.length}
 						{/if}
+					{:else if hasDomePlaceholder}
+						{#if isMultiChapterCinema && activeCinemaChapter}
+							Chapter {activeCinemaChapter.chapterNum} of {storyCinemaChapters.length} &bull; Dome Preview (Being Built)
+						{:else}
+							Planetarium Dome Preview &bull; Scene Being Built
+						{/if}
 					{:else}
 						Listening Stage
 					{/if}
 				</span>
+				{#if isTrackWorkInProgress && !isFullscreenMode}
+					<span
+						class="hidden shrink-0 rounded-full border border-dashed border-amber-400/75 bg-amber-950/75 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 sm:inline-block"
+					>
+						Work in Progress
+					</span>
+				{/if}
 				{#if hasStoryCinema && isFullscreenMode && activeSlideIdx >= 0}
 					<span
 						class="hidden shrink-0 rounded-full border border-rose-500/50 bg-rose-950/80 px-2.5 py-0.5 font-mono text-[11px] font-bold text-rose-200 sm:inline-block"
@@ -1411,6 +1459,12 @@
 						{:else}
 							Page {activeSlideIdx + 1} / {stageMediaCues.length}
 						{/if}
+					</span>
+				{:else if hasDomePlaceholder && isFullscreenMode}
+					<span
+						class="hidden shrink-0 rounded-full border border-dashed border-amber-400/75 bg-amber-950/80 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 sm:inline-block"
+					>
+						Dome Preview &bull; Scene Being Built
 					</span>
 				{/if}
 				{#if isHqAlbum && !isFullscreenMode}
@@ -1431,7 +1485,7 @@
 
 			<!-- Right Controls: Desktop Widescreen Layout Switcher + Fullscreen + Hamburger Menu + Exit -->
 			<div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
-				{#if hasStoryCinema && !isFullscreenMode}
+				{#if hasWidescreenStageVisual && !isFullscreenMode}
 					<!-- Desktop-only 3-way column ratio switcher (hidden on single-column phones!) -->
 					<div
 						class="hidden rounded-xl border border-slate-600 bg-slate-950/80 p-0.5 lg:inline-flex"
@@ -1757,6 +1811,85 @@
 							/>
 						{/if}
 					</div>
+				{:else if hasDomePlaceholder}
+					<div
+						class="relative mx-auto aspect-video max-h-full w-full max-w-full overflow-hidden bg-slate-950 shadow-2xl"
+						style="aspect-ratio: 16 / 9; width: min(100%, calc(100dvh * 16 / 9)); max-height: 100%;"
+					>
+						<PlanetariumDomePlaceholder
+							scene={domeProjectionScene}
+							caption={domeProjectionCaption}
+							chapterTitle={player.currentTrack?.title || ''}
+							chapterNumber={activeCinemaChapter?.chapterNum || Number(player.currentTrack?.track || 0)}
+							totalChapters={storyCinemaChapters.length}
+							isPlaying={player.isPlaying}
+							{prefersReducedMotion}
+						/>
+
+						{#if !player.isPlaying && player.currentTrack.audioUrl}
+							<div class="absolute inset-0 z-[4] flex items-center justify-center bg-black/35">
+								<button
+									type="button"
+									onclick={() => player.play()}
+									class="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/30 bg-rose-600 px-6 py-3 text-sm font-extrabold text-white shadow-2xl transition-transform hover:scale-105 hover:bg-rose-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-300 sm:text-base"
+									aria-label="Play {player.currentTrack.title} in Fullscreen Dome Preview"
+								>
+									<svg
+										class="h-5 w-5 translate-x-0.5 fill-current"
+										viewBox="0 0 24 24"
+										aria-hidden="true"
+									>
+										<path d="M8 5v14l11-7z" />
+									</svg>
+									<span>
+										{player.currentTime > 1
+											? 'Resume Planetarium Dome Preview'
+											: 'Play Chapter (Dome Theater Preview)'}
+									</span>
+								</button>
+							</div>
+						{/if}
+
+						{#if isMultiChapterCinema}
+							<div
+								inert={!effectiveControlsVisible ? true : undefined}
+								class="pointer-events-none absolute top-1/2 right-3 left-3 z-[4] flex -translate-y-1/2 items-center justify-between transition-opacity duration-300 motion-reduce:transition-none {effectiveControlsVisible
+									? 'opacity-100'
+									: 'opacity-0'}"
+							>
+								<button
+									type="button"
+									onclick={() => stepCinemaSlide(-1)}
+									class="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-black/75 text-sm font-bold text-white shadow-lg backdrop-blur-md transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+									aria-label="Previous chapter"
+								>
+									&larr;
+								</button>
+								<button
+									type="button"
+									onclick={() => stepCinemaSlide(1)}
+									class="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-black/75 text-sm font-bold text-white shadow-lg backdrop-blur-md transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+									aria-label="Next chapter"
+								>
+									&rarr;
+								</button>
+							</div>
+						{/if}
+
+						{#if player.currentTrack.artistWatermarkLogo}
+							<img
+								src={player.currentTrack.artistWatermarkLogo}
+								alt=""
+								aria-hidden="true"
+								width="112"
+								height="112"
+								decoding="async"
+								class="pointer-events-none absolute right-3 z-[3] aspect-square h-[11.5%] max-h-24 min-h-10 w-auto opacity-85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] transition-[bottom,opacity,transform] duration-300 ease-out select-none motion-reduce:transition-none sm:right-4 lg:right-5 {effectiveControlsVisible
+									? 'bottom-12 sm:bottom-32 lg:bottom-36'
+									: 'bottom-2.5 sm:bottom-4 lg:bottom-5'}"
+							/>
+						{/if}
+					</div>
 				{:else}
 					<!-- Centered Album Artwork when Fullscreen is used on a song without Story Cinema -->
 					<div
@@ -1840,9 +1973,9 @@
 							? 'lg:col-span-6'
 							: 'lg:col-span-5'}"
 				>
-					{#if isShowingCinemaFrame && activeSlide}
+					{#if isShowingCinemaFrame && (activeSlide || hasDomePlaceholder)}
 						<div class="my-auto flex w-full flex-col items-center gap-1.5 lg:gap-2">
-							<!-- 16:9 Story Cinema Frame (Dark Cinema Scope keeps photo badges crisp in Light & Dark modes) -->
+							<!-- 16:9 Story Cinema / Planetarium Dome Preview Frame (Dark Cinema Scope keeps badges crisp in Light & Dark modes) -->
 							<!-- svelte-ignore a11y_click_events_have_key_events -->
 							<!-- svelte-ignore a11y_no_static_element_interactions -->
 							<div
@@ -1859,6 +1992,17 @@
 										: 'max-width: min(100%, calc(60dvh * 16 / 9));'
 									: `--er-desktop-frame-max-h: calc(100dvh - ${desktopCinemaReserveRem}rem);`}
 							>
+								{#if hasDomePlaceholder}
+									<PlanetariumDomePlaceholder
+										scene={domeProjectionScene}
+										caption={domeProjectionCaption}
+										chapterTitle={player.currentTrack?.title || ''}
+										chapterNumber={activeCinemaChapter?.chapterNum || Number(player.currentTrack?.track || 0)}
+										totalChapters={storyCinemaChapters.length}
+										isPlaying={player.isPlaying}
+										{prefersReducedMotion}
+									/>
+								{:else}
 								{#each stageMediaCues as slide, sIdx (`${player.currentTrack?.id || player.currentTrack?.isrc || 'track'}:${activeStageShow?.id || 'default'}:${sIdx}:${slide.src}`)}
 									{@const isSlideVisible = sIdx === activeSlideIdx}
 									{@const isTelecine = isTelecine16x9Slide(slide)}
@@ -1901,6 +2045,17 @@
 										/>
 									{/if}
 								{/each}
+								{/if}
+
+								{#if hasStoryCinema && isTrackWorkInProgress}
+									<div
+										class="pointer-events-none absolute top-2.5 left-2.5 z-[3] rounded-full border border-dashed border-amber-400/75 bg-amber-950/85 px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-amber-200 uppercase shadow-lg backdrop-blur-md transition-opacity duration-300 {effectiveControlsVisible
+											? 'opacity-100'
+											: 'opacity-0'}"
+									>
+										Story Cinema™ &bull; Work in Progress
+									</div>
+								{/if}
 
 								<!-- One-Click Play Overlay on shared `?stage=1` arrival (WCAG 1.4.2 Audio Control) -->
 								{#if !player.isPlaying && player.currentTrack.audioUrl}
@@ -1921,9 +2076,11 @@
 											<span>
 												{player.currentTime > 1
 													? 'Resume Story Cinema'
-													: isMultiChapterCinema
-														? `Play Story Cinema Movie (${storyCinemaChapters.length} Chapters • ${totalStoryCinemaPages} Pages)`
-														: `Play Story Cinema (${stageMediaCues.length} ${stageMediaCues.length === 1 ? 'Page' : 'Pages'})`}
+													: hasDomePlaceholder
+														? 'Play Chapter (Dome Theater Preview)'
+														: isMultiChapterCinema
+															? `Play Story Cinema Feature (${storyCinemaChapters.length} Chapters)`
+															: `Play Story Cinema (${stageMediaCues.length} ${stageMediaCues.length === 1 ? 'Scene' : 'Scenes'})`}
 											</span>
 										</button>
 									</div>
@@ -1955,7 +2112,13 @@
 										<span
 											class="hidden rounded-full border border-white/20 bg-black/80 px-2.5 py-1 font-mono text-[11px] font-bold text-white backdrop-blur-md lg:inline-block"
 										>
-											{#if isMultiChapterCinema && activeCinemaChapter}
+											{#if hasDomePlaceholder}
+												{#if isMultiChapterCinema && activeCinemaChapter}
+													Chapter {activeCinemaChapter.chapterNum} of {storyCinemaChapters.length} &bull; Dome Preview (Being Built)
+												{:else}
+													Dome Theater Preview &bull; Scene Being Built
+												{/if}
+											{:else if isMultiChapterCinema && activeCinemaChapter}
 												Chapter {activeCinemaChapter.chapterNum} of {storyCinemaChapters.length} &bull; Page {activeSlideIdx +
 													1} of {stageMediaCues.length}
 											{:else}
@@ -2086,13 +2249,16 @@
 											onclick={() => jumpToCinemaChapter(chItem.queueIndex, 0)}
 											class="min-h-8 shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCurrentChapter
 												? 'border border-amber-400/80 bg-amber-500/20 text-amber-200 shadow-sm'
-												: 'border border-slate-700 bg-slate-900/85 text-slate-300 hover:border-amber-400/60 hover:text-white'}"
-											title="Chapter {chItem.chapterNum} of {storyCinemaChapters.length}: {chItem.shortTitle} ({chItem.pageCount} {chItem.pageCount ===
-											1
-												? 'Page'
-												: 'Pages'})"
+												: chItem.isDomePlaceholder
+													? 'border border-dashed border-amber-500/45 bg-slate-900/85 text-amber-200/85 hover:border-amber-400 hover:text-white'
+													: 'border border-slate-700 bg-slate-900/85 text-slate-300 hover:border-amber-400/60 hover:text-white'}"
+											title="Chapter {chItem.chapterNum} of {storyCinemaChapters.length}: {chItem.shortTitle} ({chItem.isDomePlaceholder
+												? 'Dome Theater Preview — Story Cinema™ Scene Being Built'
+												: `${chItem.pageCount} ${chItem.pageCount === 1 ? 'Scene' : 'Scenes'}`})"
 										>
-											Ch. {chItem.chapterNum} &bull; {chItem.shortTitle}
+											Ch. {chItem.chapterNum} &bull; {chItem.shortTitle}{chItem.isDomePlaceholder
+												? ' (Dome Preview)'
+												: ''}
 										</button>
 									{/each}
 									{#if activeStagePlaylist}
@@ -2148,26 +2314,62 @@
 							<div
 								class="hidden w-full max-w-5xl rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-left shadow-md lg:block"
 							>
-								<div class="flex flex-wrap items-center justify-between gap-2">
-									<span class="text-[11px] font-extrabold tracking-wider text-rose-300 uppercase">
-										{musicI18n.sceneKicker(activeSlide) || 'Story Scene'}
-									</span>
-									{#if activeSlide.bookUrl}
-										<a
-											href={activeSlide.bookUrl}
-											target="_blank"
-											rel="noopener noreferrer"
-											onclick={(e) => handleSceneBookClick(e, activeSlide.bookSlug || '')}
-											class="text-xs font-bold text-teal-300 underline decoration-teal-500/60 underline-offset-2 transition hover:text-white"
-										>
-											Read Scene in Book Reader &nearr;
-										</a>
+								{#if hasDomePlaceholder}
+									<div class="flex flex-wrap items-center justify-between gap-2">
+										<span class="text-[11px] font-extrabold tracking-wider text-amber-300 uppercase">
+											Work in Progress &bull; Story Cinema™ Scene Being Built (Planetarium Dome Preview)
+										</span>
+										{#if planetariumDomeShowUrl}
+											<!-- eslint-disable svelte/no-navigation-without-resolve -->
+											<a
+												href={planetariumDomeShowUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="text-xs font-bold text-amber-200 underline decoration-amber-400/60 underline-offset-2 transition hover:text-white"
+											>
+												Open in Planetarium Dome &nearr;
+											</a>
+											<!-- eslint-enable svelte/no-navigation-without-resolve -->
+										{/if}
+									</div>
+									{#if domeProjectionCaption}
+										<p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-200">
+											{domeProjectionCaption}
+										</p>
 									{/if}
-								</div>
-								{#if activeSlide.caption}
-									<p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-200">
-										{musicI18n.sceneCaption(activeSlide)}
-									</p>
+								{:else if activeSlide}
+									<div class="flex flex-wrap items-center justify-between gap-2">
+										<span class="text-[11px] font-extrabold tracking-wider text-rose-300 uppercase">
+											{musicI18n.sceneKicker(activeSlide) || 'Story Scene'}
+										</span>
+										{#if activeSlide.bookUrl}
+											<a
+												href={activeSlide.bookUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												onclick={(e) => handleSceneBookClick(e, activeSlide.bookSlug || '')}
+												class="text-xs font-bold text-teal-300 underline decoration-teal-500/60 underline-offset-2 transition hover:text-white"
+											>
+												Read Scene in Book Reader &nearr;
+											</a>
+										{:else if planetariumDomeShowUrl}
+											<!-- eslint-disable svelte/no-navigation-without-resolve -->
+											<a
+												href={planetariumDomeShowUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="text-xs font-bold text-amber-200 underline decoration-amber-400/60 underline-offset-2 transition hover:text-white"
+											>
+												Open in Planetarium Dome &nearr;
+											</a>
+											<!-- eslint-enable svelte/no-navigation-without-resolve -->
+										{/if}
+									</div>
+									{#if activeSlide.caption}
+										<p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-200">
+											{musicI18n.sceneCaption(activeSlide)}
+										</p>
+									{/if}
 								{/if}
 							</div>
 						</div>

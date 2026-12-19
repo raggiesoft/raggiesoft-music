@@ -3853,6 +3853,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1995-the-warehouse-tapes/og/escape-velocity-ad-astra-og.jpg?v=cc7fad45",
         "hasCustomStageProduction": true,
+        "ogBadge": "U.S.S. AD ASTRA",
         "stageMedia": [
           {
             "start": 0,
@@ -4271,6 +4272,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1996-ad-astra-single/og/escape-velocity-ad-astra-og.jpg?v=8c464e71",
         "hasCustomStageProduction": true,
+        "ogBadge": "U.S.S. AD ASTRA",
         "stageMedia": [
           {
             "start": 0,
@@ -4781,7 +4783,7 @@
     "temporalCoverage": "1997-11-18",
     "usReleaseDate": "",
     "datePublished": "2026-04-05",
-    "lastmod": "2026-12-18",
+    "lastmod": "2026-12-19",
     "genre": "80s Arena Rock / Progressive Pop",
     "isRockOpera": false,
     "rockOperaSetId": "",
@@ -5224,7 +5226,7 @@
           }
         ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-1-2",
@@ -5250,7 +5252,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/hard-reset-og.jpg?v=286d02e6",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-1-3",
@@ -5276,7 +5278,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/brand-new-scene-og.jpg?v=2583feaf",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-1-4",
@@ -5302,7 +5304,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/static-on-the-dial-og.jpg?v=a3b1b2f6",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-1-5",
@@ -5328,7 +5330,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/the-family-og.jpg?v=b6c501c4",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-1-6",
@@ -5354,7 +5356,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/inertia-unstoppable-og.jpg?v=f88d5108",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-1-7",
@@ -5380,7 +5382,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/thunderhead-og.jpg?v=7eb653af",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-1-8",
@@ -5406,7 +5408,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/redline-og.jpg?v=33ec9a69",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-1-9",
@@ -5432,7 +5434,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/echoes-in-the-wire-og.jpg?v=40aab25f",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-1-10",
@@ -5458,7 +5460,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/my-anchor-the-sail-og.jpg?v=743d5714",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-2-1",
@@ -5484,7 +5486,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/apoapsis-og.jpg?v=96948f82",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-2-2",
@@ -5510,7 +5512,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/second-apoapsis-og.jpg?v=e8f0b8e2",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-2-3",
@@ -5536,7 +5538,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/the-spectrum-true-color-og.jpg?v=1bef72c0",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-2-4",
@@ -5560,9 +5562,125 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/hq-mp3/2-04-moon-1-tidal-lock.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/lyrics/2-04-moon-1-tidal-lock.vtt?v=247ae5e9",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/moon-1-tidal-lock-og.jpg?v=8a1e614e",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/moon-1-tidal-lock-og.jpg?v=01301950",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-01-industrial-park-planetarium-arrival-dusk.jpg?v=de822358",
+            "alt": "Guests arriving at dusk outside the fictional copper-domed Engine Room Records Planetarium beneath an evening sky",
+            "kicker": "Show 1: Sanctuary (Zero-G) • Evening Arrival at the Story Dome",
+            "caption": "Twilight settles over the copper dome in our fictional Blacksburg story setting as guests roll through the zero-step plaza into the theater.",
+            "motion": "push-in"
+          },
+          {
+            "start": 21,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-02-dome-house-lights-dimming-moon1-rise.jpg?v=98649dfb",
+            "alt": "Inside the circular planetarium dome theater as warm cove house lights dim and ringed Vespera rises overhead",
+            "kicker": "House Lights Dimming • Moon 1 Rising Overhead",
+            "caption": "Warm cove lights fade down around the central Star Projector and front-row wheelchair bays as the sixty-foot dome opens onto deep space.",
+            "motion": "climb"
+          },
+          {
+            "start": 43.4,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-03-tidal-lock-bridge-constant-face.jpg?v=eb5a0a82",
+            "alt": "View from the U.S.S. Ad Astra bridge held in 1:1 synchronous tidal lock facing Caelum-IV beneath ringed Vespera",
+            "kicker": "1:1 Synchronous Orbit • One Constant Face Turned Homeward",
+            "caption": "\"Half in the shadow, half in the light / And I'm in a tidal lock with you!\" — Like Caelum-IV locked forever toward ringed Vespera, sibling loyalty keeps one constant face turned homeward.",
+            "motion": "float",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-4-the-48-hour-orbit-stardate-49601-5/the-48-hour-orbit-sun-cycle-ring-night-the-umbral-hush",
+            "bookSlug": "ad-astra"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "planetarium-2003",
+            "label": "2003 Planetarium Edition (Work in Progress)",
+            "shortLabel": "Planetarium (WIP)",
+            "description": "Opening chapter of Show 1 inside the fictional Engine Room Records Planetarium dome: dusk arrival, dimming cove house lights, and 1:1 synchronous tidal lock.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/moon-1-tidal-lock--planetarium-2003-og.jpg?v=6f1e4f92",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-01-industrial-park-planetarium-arrival-dusk.jpg?v=de822358",
+                "alt": "Guests arriving at dusk outside the fictional copper-domed Engine Room Records Planetarium beneath an evening sky",
+                "kicker": "Show 1: Sanctuary (Zero-G) • Evening Arrival at the Story Dome",
+                "caption": "Twilight settles over the copper dome in our fictional Blacksburg story setting as guests roll through the zero-step plaza into the theater.",
+                "motion": "push-in"
+              },
+              {
+                "start": 21,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-02-dome-house-lights-dimming-moon1-rise.jpg?v=98649dfb",
+                "alt": "Inside the circular planetarium dome theater as warm cove house lights dim and ringed Vespera rises overhead",
+                "kicker": "House Lights Dimming • Moon 1 Rising Overhead",
+                "caption": "Warm cove lights fade down around the central Star Projector and front-row wheelchair bays as the sixty-foot dome opens onto deep space.",
+                "motion": "climb"
+              },
+              {
+                "start": 43.4,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-03-tidal-lock-bridge-constant-face.jpg?v=eb5a0a82",
+                "alt": "View from the U.S.S. Ad Astra bridge held in 1:1 synchronous tidal lock facing Caelum-IV beneath ringed Vespera",
+                "kicker": "1:1 Synchronous Orbit • One Constant Face Turned Homeward",
+                "caption": "\"Half in the shadow, half in the light / And I'm in a tidal lock with you!\" — Like Caelum-IV locked forever toward ringed Vespera, sibling loyalty keeps one constant face turned homeward.",
+                "motion": "float",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-4-the-48-hour-orbit-stardate-49601-5/the-48-hour-orbit-sun-cycle-ring-night-the-umbral-hush",
+                "bookSlug": "ad-astra"
+              }
+            ]
+          },
+          {
+            "id": "caelum-iv-sanctuary",
+            "label": "Caelum-IV Surface Edition (Work in Progress)",
+            "shortLabel": "Caelum-IV (WIP)",
+            "description": "Ring-night shoreline and Mother-Grove views on Caelum-IV beneath ringed super-Jovian Vespera.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/moon-1-tidal-lock--caelum-iv-sanctuary-og.jpg?v=d05b24ff",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c004-p001-umbral-hush-ring-night.jpg?v=58f3fab6",
+                "alt": "Vespera's glowing planetary rings arching above Caelum-IV during the Umbral Hush",
+                "kicker": "1:1 Synchronous Orbit • Half in Shadow, Half in Light",
+                "caption": "\"Half in the shadow, half in the light / And I'm in a tidal lock with you!\" — Like Caelum-IV locked forever toward ringed Vespera, sibling loyalty keeps one constant face turned homeward.",
+                "motion": "drift-up-right",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-4-the-48-hour-orbit-stardate-49601-5/the-48-hour-orbit-sun-cycle-ring-night-the-umbral-hush",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 121,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c005-p001-purple-ocean-swim-and-scan.jpg?v=4b73418f",
+                "alt": "Photorealistic 65mm widescreen view on the dry hexagonal black-basalt coastal terrace of Caelum-IV beneath ringed super-Jovian Vespera with U.S.S. Ad Astra and its deployed wheelchair ramp parked on the upper shelf, showing all five crew members safely on dry rock as Ryan dips a four-foot stainless-steel laser spectrometer probe into a violet tide-pool, Cassidy spots behind his wheelchair, and Holly, Evan, and Tyler monitor the portable green-waveform field spectrometer",
+                "kicker": "0.88G Telemetry • \"Trust Nothing, Test Everything\" From Dry Basalt Shore",
+                "caption": "\"You are the only anchor in my sky / We're charting the math that they couldn't see\" — Parked safely on dry hexagonal basalt above the waterline beside U.S.S. Ad Astra, Ryan dips a four-foot optical spectrometer probe into the amethyst tide-pool while Holly, Evan, and Tyler verify the waveform before anyone steps near the surf.",
+                "motion": "float",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-5-0-88g-calibration-water-scans-the-purple-sea-stardate-49602-1/0-88g-calibration-water-scans-the-purple-sea",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 197,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c009-p001-mother-grove-amphitheater.jpg?v=78d45fbe",
+                "alt": "Glowing bio-silica fronds surrounding the basalt Mother-Grove Amphitheater on Caelum-IV",
+                "kicker": "Origin of The Cosmic Tidal Lock Sound™",
+                "caption": "\"No matter how I turn, no matter where I fly / Yeah, I'm in a tidal lock with you!\" — Natural harmonic reflections off Caelum-IV's basalt amphitheater give birth to the band's signature ambient shimmer.",
+                "motion": "climb",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+                "bookSlug": "ad-astra"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-2-5",
@@ -5586,9 +5704,23 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/hq-mp3/2-05-moon-2-roche-limit.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/lyrics/2-05-moon-2-roche-limit.vtt?v=f3fd1371",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/moon-2-roche-limit-og.jpg?v=24462f92",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/moon-2-roche-limit-og.jpg?v=ac47886a",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-01-industrial-park-planetarium-arrival-dusk.jpg?v=de822358",
+            "alt": "Evening outside the fictional copper-domed Engine Room Records Planetarium as Show 2 begins",
+            "kicker": "Show 2: Mile Marker 98 • Returning Under the Dome for Moon 2",
+            "caption": "The second half of the Twin Moons double feature begins inside our fictional dome theater as Ryan's orbit approaches the gravitational Roche limit.",
+            "motion": "push-in"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-hard-reset-2-6",
@@ -5614,6 +5746,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-hard-reset/og/escape-velocity-ad-astra-og.jpg?v=0cd55bab",
         "hasCustomStageProduction": true,
+        "ogBadge": "U.S.S. AD ASTRA",
         "stageMedia": [
           {
             "start": 0,
@@ -5936,7 +6069,7 @@
           }
         ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       }
     ]
   },
@@ -5957,7 +6090,7 @@
     "temporalCoverage": "1997-12-09",
     "usReleaseDate": "",
     "datePublished": "2026-04-14",
-    "lastmod": "2026-12-18",
+    "lastmod": "2026-12-19",
     "genre": "80s Arena Rock / Progressive Pop",
     "isRockOpera": false,
     "rockOperaSetId": "",
@@ -6277,7 +6410,7 @@
           }
         ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-2",
@@ -6577,7 +6710,7 @@
           }
         ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-3",
@@ -6603,7 +6736,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/neon-hearts-og.jpg?v=941eaac2",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-4",
@@ -6629,7 +6762,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/dancing-in-the-neon-og.jpg?v=c70d8412",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-5",
@@ -6655,7 +6788,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/not-your-doll-og.jpg?v=1f2c5dd6",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-6",
@@ -6681,7 +6814,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/my-anchor-holds-og.jpg?v=afdceae7",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-7",
@@ -7075,7 +7208,7 @@
           }
         ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-8",
@@ -7101,7 +7234,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/static-og.jpg?v=870b5fec",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-9",
@@ -7127,7 +7260,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/garbage-og.jpg?v=aded99c2",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-10",
@@ -7153,7 +7286,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/escape-velocity-ad-astra-radio-edit-og.jpg?v=1f90ec4c",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-11",
@@ -7179,7 +7312,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/the-fortress-og.jpg?v=ac2c7f14",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-12",
@@ -7205,7 +7338,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/no-hidden-gravity-og.jpg?v=dd7b7b34",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-13",
@@ -7231,7 +7364,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/thunderhead-og.jpg?v=9dbe0c3d",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-14",
@@ -7257,7 +7390,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/redline-og.jpg?v=04d05d42",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-15",
@@ -7281,9 +7414,125 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/hq-mp3/1-15-moon-1-tidal-lock.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/lyrics/1-15-moon-1-tidal-lock.vtt?v=5ab87820",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/moon-1-tidal-lock-og.jpg?v=c24e1bd8",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/moon-1-tidal-lock-og.jpg?v=897723a2",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-01-industrial-park-planetarium-arrival-dusk.jpg?v=de822358",
+            "alt": "Guests arriving at dusk outside the fictional copper-domed Engine Room Records Planetarium beneath an evening sky",
+            "kicker": "Show 1: Sanctuary (Zero-G) • Evening Arrival at the Story Dome",
+            "caption": "Twilight settles over the copper dome in our fictional Blacksburg story setting as guests roll through the zero-step plaza into the theater.",
+            "motion": "push-in"
+          },
+          {
+            "start": 21,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-02-dome-house-lights-dimming-moon1-rise.jpg?v=98649dfb",
+            "alt": "Inside the circular planetarium dome theater as warm cove house lights dim and ringed Vespera rises overhead",
+            "kicker": "House Lights Dimming • Moon 1 Rising Overhead",
+            "caption": "Warm cove lights fade down around the central Star Projector and front-row wheelchair bays as the sixty-foot dome opens onto deep space.",
+            "motion": "climb"
+          },
+          {
+            "start": 43.4,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-03-tidal-lock-bridge-constant-face.jpg?v=eb5a0a82",
+            "alt": "View from the U.S.S. Ad Astra bridge held in 1:1 synchronous tidal lock facing Caelum-IV beneath ringed Vespera",
+            "kicker": "1:1 Synchronous Orbit • One Constant Face Turned Homeward",
+            "caption": "\"Half in the shadow, half in the light / And I'm in a tidal lock with you!\" — Like Caelum-IV locked forever toward ringed Vespera, sibling loyalty keeps one constant face turned homeward.",
+            "motion": "float",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-4-the-48-hour-orbit-stardate-49601-5/the-48-hour-orbit-sun-cycle-ring-night-the-umbral-hush",
+            "bookSlug": "ad-astra"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "planetarium-2003",
+            "label": "2003 Planetarium Edition (Work in Progress)",
+            "shortLabel": "Planetarium (WIP)",
+            "description": "Opening chapter of Show 1 inside the fictional Engine Room Records Planetarium dome: dusk arrival, dimming cove house lights, and 1:1 synchronous tidal lock.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/moon-1-tidal-lock--planetarium-2003-og.jpg?v=f56016e5",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-01-industrial-park-planetarium-arrival-dusk.jpg?v=de822358",
+                "alt": "Guests arriving at dusk outside the fictional copper-domed Engine Room Records Planetarium beneath an evening sky",
+                "kicker": "Show 1: Sanctuary (Zero-G) • Evening Arrival at the Story Dome",
+                "caption": "Twilight settles over the copper dome in our fictional Blacksburg story setting as guests roll through the zero-step plaza into the theater.",
+                "motion": "push-in"
+              },
+              {
+                "start": 21,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-02-dome-house-lights-dimming-moon1-rise.jpg?v=98649dfb",
+                "alt": "Inside the circular planetarium dome theater as warm cove house lights dim and ringed Vespera rises overhead",
+                "kicker": "House Lights Dimming • Moon 1 Rising Overhead",
+                "caption": "Warm cove lights fade down around the central Star Projector and front-row wheelchair bays as the sixty-foot dome opens onto deep space.",
+                "motion": "climb"
+              },
+              {
+                "start": 43.4,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-03-tidal-lock-bridge-constant-face.jpg?v=eb5a0a82",
+                "alt": "View from the U.S.S. Ad Astra bridge held in 1:1 synchronous tidal lock facing Caelum-IV beneath ringed Vespera",
+                "kicker": "1:1 Synchronous Orbit • One Constant Face Turned Homeward",
+                "caption": "\"Half in the shadow, half in the light / And I'm in a tidal lock with you!\" — Like Caelum-IV locked forever toward ringed Vespera, sibling loyalty keeps one constant face turned homeward.",
+                "motion": "float",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-4-the-48-hour-orbit-stardate-49601-5/the-48-hour-orbit-sun-cycle-ring-night-the-umbral-hush",
+                "bookSlug": "ad-astra"
+              }
+            ]
+          },
+          {
+            "id": "caelum-iv-sanctuary",
+            "label": "Caelum-IV Surface Edition (Work in Progress)",
+            "shortLabel": "Caelum-IV (WIP)",
+            "description": "Ring-night shoreline and Mother-Grove views on Caelum-IV beneath ringed super-Jovian Vespera.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/moon-1-tidal-lock--caelum-iv-sanctuary-og.jpg?v=1af57965",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c004-p001-umbral-hush-ring-night.jpg?v=58f3fab6",
+                "alt": "Vespera's glowing planetary rings arching above Caelum-IV during the Umbral Hush",
+                "kicker": "1:1 Synchronous Orbit • Half in Shadow, Half in Light",
+                "caption": "\"Half in the shadow, half in the light / And I'm in a tidal lock with you!\" — Like Caelum-IV locked forever toward ringed Vespera, sibling loyalty keeps one constant face turned homeward.",
+                "motion": "drift-up-right",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-4-the-48-hour-orbit-stardate-49601-5/the-48-hour-orbit-sun-cycle-ring-night-the-umbral-hush",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 121,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c005-p001-purple-ocean-swim-and-scan.jpg?v=4b73418f",
+                "alt": "Photorealistic 65mm widescreen view on the dry hexagonal black-basalt coastal terrace of Caelum-IV beneath ringed super-Jovian Vespera with U.S.S. Ad Astra and its deployed wheelchair ramp parked on the upper shelf, showing all five crew members safely on dry rock as Ryan dips a four-foot stainless-steel laser spectrometer probe into a violet tide-pool, Cassidy spots behind his wheelchair, and Holly, Evan, and Tyler monitor the portable green-waveform field spectrometer",
+                "kicker": "0.88G Telemetry • \"Trust Nothing, Test Everything\" From Dry Basalt Shore",
+                "caption": "\"You are the only anchor in my sky / We're charting the math that they couldn't see\" — Parked safely on dry hexagonal basalt above the waterline beside U.S.S. Ad Astra, Ryan dips a four-foot optical spectrometer probe into the amethyst tide-pool while Holly, Evan, and Tyler verify the waveform before anyone steps near the surf.",
+                "motion": "float",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-5-0-88g-calibration-water-scans-the-purple-sea-stardate-49602-1/0-88g-calibration-water-scans-the-purple-sea",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 197,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c009-p001-mother-grove-amphitheater.jpg?v=78d45fbe",
+                "alt": "Glowing bio-silica fronds surrounding the basalt Mother-Grove Amphitheater on Caelum-IV",
+                "kicker": "Origin of The Cosmic Tidal Lock Sound™",
+                "caption": "\"No matter how I turn, no matter where I fly / Yeah, I'm in a tidal lock with you!\" — Natural harmonic reflections off Caelum-IV's basalt amphitheater give birth to the band's signature ambient shimmer.",
+                "motion": "climb",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+                "bookSlug": "ad-astra"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-16",
@@ -7309,7 +7558,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/echoes-in-the-wire-og.jpg?v=cdb0727e",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-1997-forger-nation-war-chest-1-17",
@@ -7335,7 +7584,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1997-forger-nation-war-chest/og/brand-new-scene-og.jpg?v=7a93eb7b",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       }
     ]
   },
@@ -9536,6 +9785,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/crimson-node/2002-crimson-node/og/the-illusion-syntax-error-og.jpg?v=0f459f70",
         "hasCustomStageProduction": true,
+        "ogBadge": "OFFICIAL EDITION",
         "stageMedia": [
           {
             "start": 0,
@@ -11404,7 +11654,7 @@
     "temporalCoverage": "2003-10-10",
     "usReleaseDate": "",
     "datePublished": "2026-08-18",
-    "lastmod": "2026-12-18",
+    "lastmod": "2026-12-19",
     "genre": "Heavy Rock / Industrial / Arena Rock",
     "isRockOpera": false,
     "rockOperaSetId": "",
@@ -11481,9 +11731,23 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/hq-mp3/1-01-moon-2-roche-limit.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/lyrics/1-01-moon-2-roche-limit.vtt?v=a000354b",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/moon-2-roche-limit-og.jpg?v=7a96942b",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/moon-2-roche-limit-og.jpg?v=ba220e95",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-01-industrial-park-planetarium-arrival-dusk.jpg?v=de822358",
+            "alt": "Evening outside the fictional copper-domed Engine Room Records Planetarium as Show 2 begins",
+            "kicker": "Show 2: Mile Marker 98 • Returning Under the Dome for Moon 2",
+            "caption": "The second half of the Twin Moons double feature begins inside our fictional dome theater as Ryan's orbit approaches the gravitational Roche limit.",
+            "motion": "push-in"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-mile-marker-98-1-2",
@@ -11508,8 +11772,11 @@
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/lyrics/1-02-fragmentation-debris-field.vtt?v=7bc2b4e3",
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/fragmentation-debris-field-og.jpg?v=52feaad2",
+        "storyCinemaWip": true,
+        "domeProjectionScene": "debris",
+        "domeProjectionCaption": "Saturn's rings may be what's left of something that crossed that line: countless pieces of ice and rock, still circling together.",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-mile-marker-98-1-3",
@@ -11534,8 +11801,11 @@
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/lyrics/1-03-impact.vtt?v=07579778",
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/impact-og.jpg?v=5bb6a21d",
+        "storyCinemaWip": true,
+        "domeProjectionScene": "impact",
+        "domeProjectionCaption": "A ship is struck by the debris field. Alarms sound and the screens go quiet for a moment, but the crew is still with us.",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-mile-marker-98-1-4",
@@ -11560,8 +11830,11 @@
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/lyrics/1-04-mayday-the-intercept.vtt?v=2b1ea847",
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/mayday-the-intercept-og.jpg?v=67b9f467",
+        "storyCinemaWip": true,
+        "domeProjectionScene": "telemetry",
+        "domeProjectionCaption": "A distress call crosses the dark. It's the same signal Cassidy heard at the end of Show 1, and help is already turning toward it.",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-mile-marker-98-1-5",
@@ -11585,9 +11858,58 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/hq-mp3/1-05-star-city-orbital-ward.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/lyrics/1-05-star-city-orbital-ward.vtt?v=a3a8c90f",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/star-city-orbital-ward-og.jpg?v=2e1775e2",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/star-city-orbital-ward-og.jpg?v=12aeda53",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/e002/c002/p001/star-city-protocol-t10-widescreen.jpg?v=f7549017",
+            "alt": "Inside a sunlit rehabilitation dayroom at Star City General Hospital in Roanoke in December 1990, Ryan O'Connell sits upright in his manual wheelchair wearing a maroon CPI sweatshirt with hands on his push-rims surrounded by Cassidy, Holly holding the navy Protocol T-10 binder, and twin cousins Evan and Tyler",
+            "kicker": "December 19, 1990 • Star City General Hospital & The Protocol T-10 Circle",
+            "caption": "\"I've got a crew to lift me, I've got a spotter on the time\" — Seated upright in his manual wheelchair with Cassidy steadying his push-handle, Holly holding the navy Protocol T-10 binder, and twins Evan and Tyler at their shoulders.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/part-1-mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 126,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/e004/c002/p001/holly-band-manager-job-shadow.jpg?v=7952d6e6",
+            "alt": "Holly O'Connell managing the band's 14-page ADA & Sensory Rider and Protocol T-10 timers from her Blacksburg desk",
+            "kicker": "Protocol T-10 • Four Trained Spotters & The 15-Minute Timer",
+            "caption": "\"I've got a crew to lift me, I've got a spotter on the time\" — Cassidy, Holly, Tyler, and Evan all train on the Protocol T-10 binder, running silent 15-minute weight-shift and 4-hour care timers so Ryan never stands alone.",
+            "motion": "pan-right",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/part-1-mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 207,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/stardust-engine/images/story/ad-astra/band-ready.jpg?v=6217a637",
+            "alt": "Ryan seated strong at center deck in his manual wheelchair with electric guitar while Cassidy rests a steady hand on his shoulder",
+            "kicker": "First Wheelchair Laps to Center Stage • The Engine Still Roars",
+            "caption": "\"I'm learning how to fly it in the middle of the night! / But the engine still roars!\" — Propelling his own push-rims with full upper-body independence, Ryan reclaims his guitar and his stage.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/part-1-mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 283,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/aubrie/e008/c004/p004/roche-limit-twin-moons-touchdown.jpg?v=af2b3f78",
+            "alt": "Twin moons glowing above The Crucible stage during the Mile Marker 98 suite",
+            "kicker": "Pushing Through the Fire • Triumph Over Mile Marker 98",
+            "caption": "\"But I'm pushing through the fire and I'm pushing through the gloom\" — What black ice on Interstate 81 tried to shatter becomes an unstoppable family orbital mission.",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-6-reignition-live-at-the-crucible-2015-2016/chapter-1-live-at-the-crucible-may-21-2016/part-4-acts-iii-iv-ad-astra-cosmic-tidal-lock-mile-marker-98",
+            "bookSlug": "stardust-engine"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-mile-marker-98-1-6",
@@ -11611,9 +11933,47 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/hq-mp3/1-06-the-anchors-hold.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/lyrics/1-06-the-anchors-hold.vtt?v=f6f910c5",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/the-anchors-hold-og.jpg?v=a4e594f5",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/the-anchors-hold-og.jpg?v=0d6926d8",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/e002/c002/p001/star-city-protocol-t10-widescreen.jpg?v=f7549017",
+            "alt": "Inside a sunlit rehabilitation dayroom at Star City General Hospital in Roanoke in December 1990, Ryan O'Connell sits upright in his manual wheelchair wearing a maroon CPI sweatshirt with hands on his push-rims surrounded by Cassidy, Holly holding the navy Protocol T-10 binder, and twin cousins Evan and Tyler",
+            "kicker": "December 19, 1990 • Star City General Hospital & The Protocol T-10 Circle",
+            "caption": "\"I've got a crew to lift me, I've got a spotter on the time\" — Seated upright in his manual wheelchair with Cassidy steadying his push-handle, Holly holding the navy Protocol T-10 binder, and twins Evan and Tyler at their shoulders.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/part-1-mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 133,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/stardust-engine/images/band-members/family-portraits/artist-header.jpg?v=0bedf9a9",
+            "alt": "Holly and Cassidy embracing Ryan from both sides inside their warm Blacksburg studio",
+            "kicker": "The Three-Sibling Guardrail Protocol",
+            "caption": "\"You wrapped your arms around the damage to protect! / You are the Anchor's Hold!\" — Flanking Ryan on left and right, Holly and Cassidy form human bed rails and lifelong guardians of his peace.",
+            "motion": "float",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/part-1-mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 254,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/e007/c001/p001/valley-regional-scr-commuter-train.jpg?v=9ac9dbf2",
+            "alt": "Ryan propelling his wheelchair forward while Cassidy walks behind holding his rear push-handles alongside Holly, Evan, and Tyler",
+            "kicker": "Surviving Because Nobody Let Go",
+            "caption": "\"I'm surviving the crash because you wouldn't let me go\" — Years later, Ryan powers the wheels while Cassidy steadies her step on his rear push-handles—two survivors moving as one.",
+            "motion": "pan-left",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-7-the-nine-figure-refusal-the-jessica-miller-center-2018-2019/chapter-1-the-approach-vector-september-13-2018/the-approach-vector-september-13-2018",
+            "bookSlug": "stardust-engine"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-mile-marker-98-1-7",
@@ -11637,9 +11997,23 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/hq-mp3/1-07-the-penumbra-transit.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/lyrics/1-07-the-penumbra-transit.vtt?v=4ccd8e0d",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/the-penumbra-transit-og.jpg?v=fd2f9eec",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/the-penumbra-transit-og.jpg?v=c0b715e6",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-10-dome-entering-the-penumbra-eclipse.jpg?v=fb2935c8",
+            "alt": "The same golden rim-lit planetary Penumbra eclipse projected across the planetarium dome from Moon 2's homeward orbit",
+            "kicker": "Chapter Seven Mirror • The Penumbra Seen From Moon 2",
+            "caption": "Chapter seven again, and the exact same eclipse shadow — this time crossed together on the homeward transit from Star City Orbital Ward.",
+            "motion": "push-in"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-mile-marker-98-1-8",
@@ -11664,8 +12038,11 @@
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/lyrics/1-08-artificial-gravity.vtt?v=162513f9",
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/artificial-gravity-og.jpg?v=5e197a85",
+        "storyCinemaWip": true,
+        "domeProjectionScene": "spin",
+        "domeProjectionCaption": "Spin a ring fast enough and everyone inside feels gently pressed toward the floor. That's artificial gravity, the way long voyages keep their feet on the deck.",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-mile-marker-98-1-9",
@@ -11690,8 +12067,11 @@
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/lyrics/1-09-friction-re-entry.vtt?v=49b59451",
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/friction-re-entry-og.jpg?v=a25b8edd",
+        "storyCinemaWip": true,
+        "domeProjectionScene": "reentry",
+        "domeProjectionCaption": "Coming home is the hottest part of any trip. The air pushes against the ship so hard that it glows white-hot.",
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-mile-marker-98-1-10",
@@ -11715,9 +12095,47 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/hq-mp3/1-10-twin-moons-touchdown.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/lyrics/1-10-twin-moons-touchdown.vtt?v=666b5bbe",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/twin-moons-touchdown-og.jpg?v=5965f5d6",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/twin-moons-touchdown-og.jpg?v=501e5062",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/aubrie/e008/c004/p004/roche-limit-twin-moons-touchdown.jpg?v=af2b3f78",
+            "alt": "Twin moons projection illuminating Ryan, Cassidy, Evan, and Tyler onstage inside The Crucible during Twin Moons: Touchdown",
+            "kicker": "February 1991 • Coming Home From Star City General to Progress Street NE",
+            "caption": "\"Twin Moons! Listen to the heavy sound! / The Engine and the Anchor locking into the groove\" — Eight weeks of inpatient rehab end with all five rolling back across the zero-threshold ramp on Progress Street NE.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-6-reignition-live-at-the-crucible-2015-2016/chapter-1-live-at-the-crucible-may-21-2016/part-4-acts-iii-iv-ad-astra-cosmic-tidal-lock-mile-marker-98",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 143,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/stardust-engine/images/story/ad-astra/harmonic-velocity.jpg?v=21d9f360",
+            "alt": "All four musicians of The Stardust Engine locked into an arena-rock groove before a cosmic nebula",
+            "kicker": "Equal Gravity • Locking Back Into the 1980s Groove",
+            "caption": "\"The gravity is equal, the orbital is done / No more floating in the freezing unknown!\" — Lowered keyboard stands, locked drum pocket, and twin-cousin bass thunder welcome Ryan back to full volume.",
+            "motion": "pan-right",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/part-1-mile-marker-98-protocol-t-10-1990",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 233,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e001-c001-p001-caelum-iv-landing.jpg?v=c81c3784",
+            "alt": "Open aft cargo ramp touching down onto solid new-world ground under ringed skies",
+            "kicker": "Simulation Concluded • Touchdown on Solid Ground",
+            "caption": "\"We're touching down exactly where the atmosphere bends!\" — The planetarium suite lands safely in permanent family sanctuary as the house lights return.",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-1-aft-cargo-hatch-open-stardate-49601-0/aft-cargo-hatch-open",
+            "bookSlug": "ad-astra"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-19"
       }
     ]
   },
@@ -11738,7 +12156,7 @@
     "temporalCoverage": "2003-10-10",
     "usReleaseDate": "",
     "datePublished": "2026-08-17",
-    "lastmod": "2026-12-16",
+    "lastmod": "2026-12-19",
     "genre": "Atmospheric Synth-Pop / Ambient / Space Rock",
     "isRockOpera": false,
     "rockOperaSetId": "",
@@ -11819,9 +12237,125 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/hq-mp3/1-01-moon-1-tidal-lock.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/lyrics/1-01-moon-1-tidal-lock.vtt?v=5ab87820",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/moon-1-tidal-lock-og.jpg?v=46a3831e",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/moon-1-tidal-lock-og.jpg?v=209504fb",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-01-industrial-park-planetarium-arrival-dusk.jpg?v=de822358",
+            "alt": "Guests arriving at dusk outside the fictional copper-domed Engine Room Records Planetarium beneath an evening sky",
+            "kicker": "Show 1: Sanctuary (Zero-G) • Evening Arrival at the Story Dome",
+            "caption": "Twilight settles over the copper dome in our fictional Blacksburg story setting as guests roll through the zero-step plaza into the theater.",
+            "motion": "push-in"
+          },
+          {
+            "start": 21,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-02-dome-house-lights-dimming-moon1-rise.jpg?v=98649dfb",
+            "alt": "Inside the circular planetarium dome theater as warm cove house lights dim and ringed Vespera rises overhead",
+            "kicker": "House Lights Dimming • Moon 1 Rising Overhead",
+            "caption": "Warm cove lights fade down around the central Star Projector and front-row wheelchair bays as the sixty-foot dome opens onto deep space.",
+            "motion": "climb"
+          },
+          {
+            "start": 43.4,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-03-tidal-lock-bridge-constant-face.jpg?v=eb5a0a82",
+            "alt": "View from the U.S.S. Ad Astra bridge held in 1:1 synchronous tidal lock facing Caelum-IV beneath ringed Vespera",
+            "kicker": "1:1 Synchronous Orbit • One Constant Face Turned Homeward",
+            "caption": "\"Half in the shadow, half in the light / And I'm in a tidal lock with you!\" — Like Caelum-IV locked forever toward ringed Vespera, sibling loyalty keeps one constant face turned homeward.",
+            "motion": "float",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-4-the-48-hour-orbit-stardate-49601-5/the-48-hour-orbit-sun-cycle-ring-night-the-umbral-hush",
+            "bookSlug": "ad-astra"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "planetarium-2003",
+            "label": "2003 Planetarium Edition (Work in Progress)",
+            "shortLabel": "Planetarium (WIP)",
+            "description": "Opening chapter of Show 1 inside the fictional Engine Room Records Planetarium dome: dusk arrival, dimming cove house lights, and 1:1 synchronous tidal lock.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/moon-1-tidal-lock--planetarium-2003-og.jpg?v=1d50a6db",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-01-industrial-park-planetarium-arrival-dusk.jpg?v=de822358",
+                "alt": "Guests arriving at dusk outside the fictional copper-domed Engine Room Records Planetarium beneath an evening sky",
+                "kicker": "Show 1: Sanctuary (Zero-G) • Evening Arrival at the Story Dome",
+                "caption": "Twilight settles over the copper dome in our fictional Blacksburg story setting as guests roll through the zero-step plaza into the theater.",
+                "motion": "push-in"
+              },
+              {
+                "start": 21,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-02-dome-house-lights-dimming-moon1-rise.jpg?v=98649dfb",
+                "alt": "Inside the circular planetarium dome theater as warm cove house lights dim and ringed Vespera rises overhead",
+                "kicker": "House Lights Dimming • Moon 1 Rising Overhead",
+                "caption": "Warm cove lights fade down around the central Star Projector and front-row wheelchair bays as the sixty-foot dome opens onto deep space.",
+                "motion": "climb"
+              },
+              {
+                "start": 43.4,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-03-tidal-lock-bridge-constant-face.jpg?v=eb5a0a82",
+                "alt": "View from the U.S.S. Ad Astra bridge held in 1:1 synchronous tidal lock facing Caelum-IV beneath ringed Vespera",
+                "kicker": "1:1 Synchronous Orbit • One Constant Face Turned Homeward",
+                "caption": "\"Half in the shadow, half in the light / And I'm in a tidal lock with you!\" — Like Caelum-IV locked forever toward ringed Vespera, sibling loyalty keeps one constant face turned homeward.",
+                "motion": "float",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-4-the-48-hour-orbit-stardate-49601-5/the-48-hour-orbit-sun-cycle-ring-night-the-umbral-hush",
+                "bookSlug": "ad-astra"
+              }
+            ]
+          },
+          {
+            "id": "caelum-iv-sanctuary",
+            "label": "Caelum-IV Surface Edition (Work in Progress)",
+            "shortLabel": "Caelum-IV (WIP)",
+            "description": "Ring-night shoreline and Mother-Grove views on Caelum-IV beneath ringed super-Jovian Vespera.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/moon-1-tidal-lock--caelum-iv-sanctuary-og.jpg?v=089bfe59",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c004-p001-umbral-hush-ring-night.jpg?v=58f3fab6",
+                "alt": "Vespera's glowing planetary rings arching above Caelum-IV during the Umbral Hush",
+                "kicker": "1:1 Synchronous Orbit • Half in Shadow, Half in Light",
+                "caption": "\"Half in the shadow, half in the light / And I'm in a tidal lock with you!\" — Like Caelum-IV locked forever toward ringed Vespera, sibling loyalty keeps one constant face turned homeward.",
+                "motion": "drift-up-right",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-4-the-48-hour-orbit-stardate-49601-5/the-48-hour-orbit-sun-cycle-ring-night-the-umbral-hush",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 121,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c005-p001-purple-ocean-swim-and-scan.jpg?v=4b73418f",
+                "alt": "Photorealistic 65mm widescreen view on the dry hexagonal black-basalt coastal terrace of Caelum-IV beneath ringed super-Jovian Vespera with U.S.S. Ad Astra and its deployed wheelchair ramp parked on the upper shelf, showing all five crew members safely on dry rock as Ryan dips a four-foot stainless-steel laser spectrometer probe into a violet tide-pool, Cassidy spots behind his wheelchair, and Holly, Evan, and Tyler monitor the portable green-waveform field spectrometer",
+                "kicker": "0.88G Telemetry • \"Trust Nothing, Test Everything\" From Dry Basalt Shore",
+                "caption": "\"You are the only anchor in my sky / We're charting the math that they couldn't see\" — Parked safely on dry hexagonal basalt above the waterline beside U.S.S. Ad Astra, Ryan dips a four-foot optical spectrometer probe into the amethyst tide-pool while Holly, Evan, and Tyler verify the waveform before anyone steps near the surf.",
+                "motion": "float",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-5-0-88g-calibration-water-scans-the-purple-sea-stardate-49602-1/0-88g-calibration-water-scans-the-purple-sea",
+                "bookSlug": "ad-astra"
+              },
+              {
+                "start": 197,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c009-p001-mother-grove-amphitheater.jpg?v=78d45fbe",
+                "alt": "Glowing bio-silica fronds surrounding the basalt Mother-Grove Amphitheater on Caelum-IV",
+                "kicker": "Origin of The Cosmic Tidal Lock Sound™",
+                "caption": "\"No matter how I turn, no matter where I fly / Yeah, I'm in a tidal lock with you!\" — Natural harmonic reflections off Caelum-IV's basalt amphitheater give birth to the band's signature ambient shimmer.",
+                "motion": "climb",
+                "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-9-the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions-stardate-49603-5/the-mother-grove-amphitheater-the-unburied-leitmotif-the-starfield-calibration-sessions",
+                "bookSlug": "ad-astra"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-16"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-sanctuary-zero-g-1-2",
@@ -11837,17 +12371,40 @@
         "isrc": "QT6HM2622629",
         "legacyTier": "Deep Cut",
         "stylePrompt": "",
-        "loreNote": "Following the mid-tempo, sweeping introduction of the title track, *Periapsis (Closest Approach)* immediately hits the accelerator. With *Moon 1 (Tidal Lock)* acting as the prologue, this track officially welcomes the listener to the *Sanctuary* exhibition with a 1990s planetarium documentary introduction. Engineered to showcase the kinetic side of **The Cosmic Tidal Lock Sound**, this track is driven by a relentless 16th-note analog synth sequencer and a crisp, tight drum machine. Lyrically, Cassidy uses the concept of an \"orbital slingshot\" to describe stealing momentum from a massive, dangerous gravitational body (like her terrestrial past) just to propel herself further into deep space. It is a brilliant, high-speed 80s synth-pop rush.",
-        "loreNoteHtml": "<p>Following the mid-tempo, sweeping introduction of the title track, <em>Periapsis (Closest Approach)</em> immediately hits the accelerator. With <em>Moon 1 (Tidal Lock)</em> acting as the prologue, this track officially welcomes the listener to the <em>Sanctuary</em> exhibition with a 1990s planetarium documentary introduction. Engineered to showcase the kinetic side of <strong>The Cosmic Tidal Lock Sound</strong>, this track is driven by a relentless 16th-note analog synth sequencer and a crisp, tight drum machine. Lyrically, Cassidy uses the concept of an \"orbital slingshot\" to describe stealing momentum from a massive, dangerous gravitational body (like her terrestrial past) just to propel herself further into deep space. It is a brilliant, high-speed 80s synth-pop rush.</p>",
+        "loreNote": "Following the mid-tempo, sweeping introduction of the title track, *Periapsis (Closest Approach)* immediately hits the accelerator. With *Moon 1 (Tidal Lock)* acting as the prologue, this track officially welcomes the listener to the *Sanctuary* exhibition with a 1990s planetarium documentary introduction. Engineered to showcase the kinetic side of **The Cosmic Tidal Lock Sound™**, this track is driven by a relentless 16th-note analog synth sequencer and a crisp, tight drum machine. Lyrically, Cassidy uses the concept of an \"orbital slingshot\" to describe stealing momentum from a massive, dangerous gravitational body (like her terrestrial past) just to propel herself further into deep space. It is a brilliant, high-speed 80s synth-pop rush.",
+        "loreNoteHtml": "<p>Following the mid-tempo, sweeping introduction of the title track, <em>Periapsis (Closest Approach)</em> immediately hits the accelerator. With <em>Moon 1 (Tidal Lock)</em> acting as the prologue, this track officially welcomes the listener to the <em>Sanctuary</em> exhibition with a 1990s planetarium documentary introduction. Engineered to showcase the kinetic side of <strong>The Cosmic Tidal Lock Sound™</strong>, this track is driven by a relentless 16th-note analog synth sequencer and a crisp, tight drum machine. Lyrically, Cassidy uses the concept of an \"orbital slingshot\" to describe stealing momentum from a massive, dangerous gravitational body (like her terrestrial past) just to propel herself further into deep space. It is a brilliant, high-speed 80s synth-pop rush.</p>",
         "lyrics": "[Spoken Intro]\n*(Spoken clearly, calmly, and methodically, like a narrator in a planetarium documentary. A fast-pulsing electronic hum begins to build.)*\nWelcome to the Engine Room Records Planetarium and our presentation of Sanctuary. Having established our initial tidal lock, our trajectory now brings us to the periapsis. This is the point in our orbit closest to the parent body, where gravitational pull is strongest and our velocity reaches its absolute maximum. Please remain seated as we initiate the orbital slingshot maneuver.\n\n[Intro]\n*(Instrumental - The track immediately blasts off with a fast, pulsing 16th-note analog synthesizer sequencer. A crisp, highly quantized drum machine locks in, setting a dangerously fast, driving tempo before Cassidy's vocals cut in, drenched in spatial reverb.)*\n\n[Verse 1]\nThe shadow grows, the planet swells\nI'm dropping down the gravity wells\nBut I'm not here to crash and burn\nI'm riding on the massive turn\nThe telemetry is spinning wild\nBut my trajectory is perfectly dialed\n\n[Pre-Chorus]\nThe sequencer is running hot\nI'm lining up the perfect shot\nA hundred thousand miles an hour\nStealing all the giant's power!\n\n[Chorus]\nPeriapsis! Cutting through the zone\nFlying faster than I've ever known\nClosest approach, scraping the sky\nUsing the pull just to watch it fly by\nWe're taking the momentum and breaking the route\nPeriapsis! Riding the slingshot out!\n\n[Verse 2]\nThe atmosphere is brushing the glass\nA blur of violet as I pass\nI feel the friction start to heat\nBut I am perfectly on the beat\nThey thought the gravity would hold me down\nBut I'm just using it to leave this town\n\n[Pre-Chorus]\nThe sequencer is running hot\nI'm lining up the perfect shot\nA hundred thousand miles an hour\nStealing all the giant's power!\n\n[Chorus]\nPeriapsis! Cutting through the zone\nFlying faster than I've ever known\nClosest approach, scraping the sky\nUsing the pull just to watch it fly by\nWe're taking the momentum and breaking the route\nPeriapsis! Riding the slingshot out!\n\n[Bridge]\n*(The driving drum machine drops out. The rapid sequencer continues alone, creating a feeling of breathless suspension at the very bottom of the orbital curve.)*\nHold your breath at the edge of the wire\nDon't look down at the atmospheric fire\nFeel the apex.\nHold the nerve.\nSlingshot... release!\n\n[Synth Solo]\n*(Instrumental - The drums slam back in. Cassidy delivers a blistering, high-speed arpeggiated synthesizer solo that cascades over the driving beat, simulating the feeling of absolute velocity.)*\n\n[Chorus]\nPeriapsis! Cutting through the zone\nFlying faster than I've ever known\nClosest approach, scraping the sky\nUsing the pull just to watch it fly by\nWe're taking the momentum and breaking the route\nPeriapsis! Riding the slingshot out!\n\n[Outro]\nRiding the slingshot out.\nMaximum velocity.\nPeriapsis.\n*(The vocals echo into the distance as the fast sequencer slowly fades out, simulating a ship disappearing into the black)*",
         "lyricsHtml": "<p>[Spoken Intro]<br />\n<em>(Spoken clearly, calmly, and methodically, like a narrator in a planetarium documentary. A fast-pulsing electronic hum begins to build.)</em><br />\nWelcome to the Engine Room Records Planetarium and our presentation of Sanctuary. Having established our initial tidal lock, our trajectory now brings us to the periapsis. This is the point in our orbit closest to the parent body, where gravitational pull is strongest and our velocity reaches its absolute maximum. Please remain seated as we initiate the orbital slingshot maneuver.</p>\n<p>[Intro]<br />\n<em>(Instrumental - The track immediately blasts off with a fast, pulsing 16th-note analog synthesizer sequencer. A crisp, highly quantized drum machine locks in, setting a dangerously fast, driving tempo before Cassidy's vocals cut in, drenched in spatial reverb.)</em></p>\n<p>[Verse 1]<br />\nThe shadow grows, the planet swells<br />\nI'm dropping down the gravity wells<br />\nBut I'm not here to crash and burn<br />\nI'm riding on the massive turn<br />\nThe telemetry is spinning wild<br />\nBut my trajectory is perfectly dialed</p>\n<p>[Pre-Chorus]<br />\nThe sequencer is running hot<br />\nI'm lining up the perfect shot<br />\nA hundred thousand miles an hour<br />\nStealing all the giant's power!</p>\n<p>[Chorus]<br />\nPeriapsis! Cutting through the zone<br />\nFlying faster than I've ever known<br />\nClosest approach, scraping the sky<br />\nUsing the pull just to watch it fly by<br />\nWe're taking the momentum and breaking the route<br />\nPeriapsis! Riding the slingshot out!</p>\n<p>[Verse 2]<br />\nThe atmosphere is brushing the glass<br />\nA blur of violet as I pass<br />\nI feel the friction start to heat<br />\nBut I am perfectly on the beat<br />\nThey thought the gravity would hold me down<br />\nBut I'm just using it to leave this town</p>\n<p>[Pre-Chorus]<br />\nThe sequencer is running hot<br />\nI'm lining up the perfect shot<br />\nA hundred thousand miles an hour<br />\nStealing all the giant's power!</p>\n<p>[Chorus]<br />\nPeriapsis! Cutting through the zone<br />\nFlying faster than I've ever known<br />\nClosest approach, scraping the sky<br />\nUsing the pull just to watch it fly by<br />\nWe're taking the momentum and breaking the route<br />\nPeriapsis! Riding the slingshot out!</p>\n<p>[Bridge]<br />\n<em>(The driving drum machine drops out. The rapid sequencer continues alone, creating a feeling of breathless suspension at the very bottom of the orbital curve.)</em><br />\nHold your breath at the edge of the wire<br />\nDon't look down at the atmospheric fire<br />\nFeel the apex.<br />\nHold the nerve.<br />\nSlingshot... release!</p>\n<p>[Synth Solo]<br />\n<em>(Instrumental - The drums slam back in. Cassidy delivers a blistering, high-speed arpeggiated synthesizer solo that cascades over the driving beat, simulating the feeling of absolute velocity.)</em></p>\n<p>[Chorus]<br />\nPeriapsis! Cutting through the zone<br />\nFlying faster than I've ever known<br />\nClosest approach, scraping the sky<br />\nUsing the pull just to watch it fly by<br />\nWe're taking the momentum and breaking the route<br />\nPeriapsis! Riding the slingshot out!</p>\n<p>[Outro]<br />\nRiding the slingshot out.<br />\nMaximum velocity.<br />\nPeriapsis.<br />\n<em>(The vocals echo into the distance as the fast sequencer slowly fades out, simulating a ship disappearing into the black)</em></p>",
         "audioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/web-mp3/1-02-periapsis-closest-approach.mp3",
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/hq-mp3/1-02-periapsis-closest-approach.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/lyrics/1-02-periapsis-closest-approach.vtt?v=f5bcadd3",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/periapsis-closest-approach-og.jpg?v=c5bbe35c",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/periapsis-closest-approach-og.jpg?v=567726d3",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-04-narrator-slingshot-diagram-dome.jpg?v=acec4daa",
+            "alt": "Glowing orbital slingshot trajectory diagram projected overhead across the darkened planetarium dome",
+            "kicker": "Planetarium Narrator • Orbital Slingshot Briefing",
+            "caption": "The Star Projector traces a luminous periapsis slingshot arc across the dome ceiling as the narrator explains closest approach.",
+            "motion": "pull-out"
+          },
+          {
+            "start": 34.6,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-05-periapsis-skimming-vespera-cloudtops.jpg?v=3aad06e5",
+            "alt": "The U.S.S. Ad Astra banking across the amber, rose, and indigo cloud bands of ringed gas giant Vespera at periapsis",
+            "kicker": "Maximum Orbital Velocity • Skimming Vespera's Cloudtops",
+            "caption": "At the lowest point of the orbit, gravity accelerates the cruiser across Vespera's glowing upper cloud bands and slingshots us onward.",
+            "motion": "pan-right"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-16"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-sanctuary-zero-g-1-3",
@@ -11871,9 +12428,23 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/hq-mp3/1-03-the-anchors-weight.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/lyrics/1-03-the-anchors-weight.vtt?v=6d750f66",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/the-anchors-weight-og.jpg?v=50e701a9",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/the-anchors-weight-og.jpg?v=f757133c",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-06-anchors-weight-zero-g-skylight-piano.jpg?v=2fa9e179",
+            "alt": "Ryan and Cassidy floating hand in hand in 0.00G beside her shock-mounted piano console above his four-point deck-strapped manual chair",
+            "kicker": "0.00G Observation Lounge • Weightless Piano Sanctuary",
+            "caption": "Floating hand in hand beneath the dorsal skylights above Ryan's four-point deck-anchored chair, terrestrial gravity finally lets go.",
+            "motion": "float"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-16"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-sanctuary-zero-g-1-4",
@@ -11897,9 +12468,23 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/hq-mp3/1-04-silent-ocean-mare-tranquillitatis.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/lyrics/1-04-silent-ocean-mare-tranquillitatis.vtt?v=50139ed6",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/silent-ocean-mare-tranquillitatis-og.jpg?v=4c241a3b",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/silent-ocean-mare-tranquillitatis-og.jpg?v=092cf47c",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-07-mare-tranquillitatis-silver-dust-hover.jpg?v=136b1a1e",
+            "alt": "Quiet hover above the silver basalt plain of Mare Tranquillitatis under a canopy of stars",
+            "kicker": "Mare Tranquillitatis • The Silent Ocean",
+            "caption": "Hovering motionless above an ancient plain of hardened lunar lava where no wind or sound has ever crossed.",
+            "motion": "drift-up-right"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-16"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-sanctuary-zero-g-1-5",
@@ -11923,9 +12508,23 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/hq-mp3/1-05-deep-pressure.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/lyrics/1-05-deep-pressure.vtt?v=054366a0",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/deep-pressure-og.jpg?v=8eba6a89",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/deep-pressure-og.jpg?v=46ca62e8",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-08-deep-pressure-stateroom-sensory-sanctuary.jpg?v=d938adda",
+            "alt": "Warm wood-paneled U.S.S. Ad Astra stateroom wrapped in soft amber light as a calm sensory sanctuary",
+            "kicker": "Deep Pressure • Sensory Safe Harbor in the Endless Black",
+            "caption": "Like a warm weighted blanket in deep orbit, the stateroom dims sharp edges and wraps the crew in steady, protective calm.",
+            "motion": "push-in"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-16"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-sanctuary-zero-g-1-6",
@@ -11941,17 +12540,31 @@
         "isrc": "QT6HM2622633",
         "legacyTier": "Deep Cut",
         "stylePrompt": "",
-        "loreNote": "Positioned just past the halfway mark of the CD, *Synchronous* is Cassidy’s 7-minute progressive instrumental magnum opus. In astrophysics, a tidal lock is also known as \"synchronous rotation,\" representing perfect, mathematical alignment. \n\nLyrically sparse, the track relies entirely on Cassidy's virtuosic classical piano training layered over massive, sweeping analog synthesizers. It is an intricate, building instrumental suite that maps out the orbital mechanics of the band's independent empire. It pushes the physical limits of the CD format and the emotional limits of The Cosmic Tidal Lock Sound®.",
-        "loreNoteHtml": "<p>Positioned just past the halfway mark of the CD, <em>Synchronous</em> is Cassidy’s 7-minute progressive instrumental magnum opus. In astrophysics, a tidal lock is also known as \"synchronous rotation,\" representing perfect, mathematical alignment. </p>\n<p>Lyrically sparse, the track relies entirely on Cassidy's virtuosic classical piano training layered over massive, sweeping analog synthesizers. It is an intricate, building instrumental suite that maps out the orbital mechanics of the band's independent empire. It pushes the physical limits of the CD format and the emotional limits of The Cosmic Tidal Lock Sound®.</p>",
+        "loreNote": "Positioned just past the halfway mark of the CD, *Synchronous* is Cassidy’s 7-minute progressive instrumental magnum opus. In astrophysics, a tidal lock is also known as \"synchronous rotation,\" representing perfect, mathematical alignment. \n\nLyrically sparse, the track relies entirely on Cassidy's virtuosic classical piano training layered over massive, sweeping analog synthesizers. It is an intricate, building instrumental suite that maps out the orbital mechanics of the band's independent empire. It pushes the physical limits of the CD format and the emotional limits of The Cosmic Tidal Lock Sound™.",
+        "loreNoteHtml": "<p>Positioned just past the halfway mark of the CD, <em>Synchronous</em> is Cassidy’s 7-minute progressive instrumental magnum opus. In astrophysics, a tidal lock is also known as \"synchronous rotation,\" representing perfect, mathematical alignment. </p>\n<p>Lyrically sparse, the track relies entirely on Cassidy's virtuosic classical piano training layered over massive, sweeping analog synthesizers. It is an intricate, building instrumental suite that maps out the orbital mechanics of the band's independent empire. It pushes the physical limits of the CD format and the emotional limits of The Cosmic Tidal Lock Sound™.</p>",
         "lyrics": "[Intro]\n*(A single, crystal-clear classical piano note rings out in a massive, empty acoustic space. Slowly, a complex, mathematically precise piano arpeggio begins to build. Swelling analog synthesizers slowly rise from the floor, wrapping around the piano notes.)*\n\n[Verse 1]\n*(Sung very softly, ethereal and echoing)*\nAlign the axis.\nMatch the spin.\nWhere the old world ends...\nThe new world begins.\n\n[Instrumental Movement I: The Ascent]\n*(The 1980s drum machine enters with a slow, deliberate, and towering gated-reverb snare. The piano arpeggios become faster and more complex. Lush, sweeping synth-brass pads widen the stereo field to maximum capacity.)*\n\n[Chorus]\n*(Ethereal, wordless female choir vocals soaring over the heavy instrumental)*\nAhhh...\nSynchronous...\nPerfect alignment in the dark...\nAhhh...\n\n[Instrumental Movement II: The Mathematics]\n*(The heavy drums drop out. A rapid-fire, 16th-note analog sequencer takes over, weaving in and out of the classical piano lines. It sounds like a supercomputer calculating infinite orbital trajectories in deep space. Complex, mesmerizing, and purely 1980s.)*\n\n[Verse 2]\n*(Sung softly, floating above the sequencer)*\nGravity captured.\nThe orbit is locked.\nThe hands are removed...\nFrom the face of the clock.\n\n[Instrumental Movement III: The Crescendo]\n*(The heavy, towering stadium drums slam back into the mix. A massive, melodic fretless bassline drives the rhythm forward. Cassidy unleashes a soaring, virtuosic synthesizer solo that interlocks perfectly with the classical piano. It is a massive wall of sound—the ultimate realization of the Zero-G sanctuary.)*\n\n[Chorus]\n*(Full volume, layered, triumphant female vocals)*\nAhhh...\nSynchronous...\nPerfect alignment in the dark!\nAhhh...\nSynchronous!\n\n[Outro]\n*(The towering wall of sound suddenly cuts out, leaving only the complex, mathematical piano arpeggio playing softly by itself. The piano slowly slows down its tempo, echoing out into the vast, silent void of space before fading completely.)*",
         "lyricsHtml": "<p>[Intro]<br />\n<em>(A single, crystal-clear classical piano note rings out in a massive, empty acoustic space. Slowly, a complex, mathematically precise piano arpeggio begins to build. Swelling analog synthesizers slowly rise from the floor, wrapping around the piano notes.)</em></p>\n<p>[Verse 1]<br />\n<em>(Sung very softly, ethereal and echoing)</em><br />\nAlign the axis.<br />\nMatch the spin.<br />\nWhere the old world ends...<br />\nThe new world begins.</p>\n<p>[Instrumental Movement I: The Ascent]<br />\n<em>(The 1980s drum machine enters with a slow, deliberate, and towering gated-reverb snare. The piano arpeggios become faster and more complex. Lush, sweeping synth-brass pads widen the stereo field to maximum capacity.)</em></p>\n<p>[Chorus]<br />\n<em>(Ethereal, wordless female choir vocals soaring over the heavy instrumental)</em><br />\nAhhh...<br />\nSynchronous...<br />\nPerfect alignment in the dark...<br />\nAhhh...</p>\n<p>[Instrumental Movement II: The Mathematics]<br />\n<em>(The heavy drums drop out. A rapid-fire, 16th-note analog sequencer takes over, weaving in and out of the classical piano lines. It sounds like a supercomputer calculating infinite orbital trajectories in deep space. Complex, mesmerizing, and purely 1980s.)</em></p>\n<p>[Verse 2]<br />\n<em>(Sung softly, floating above the sequencer)</em><br />\nGravity captured.<br />\nThe orbit is locked.<br />\nThe hands are removed...<br />\nFrom the face of the clock.</p>\n<p>[Instrumental Movement III: The Crescendo]<br />\n<em>(The heavy, towering stadium drums slam back into the mix. A massive, melodic fretless bassline drives the rhythm forward. Cassidy unleashes a soaring, virtuosic synthesizer solo that interlocks perfectly with the classical piano. It is a massive wall of sound—the ultimate realization of the Zero-G sanctuary.)</em></p>\n<p>[Chorus]<br />\n<em>(Full volume, layered, triumphant female vocals)</em><br />\nAhhh...<br />\nSynchronous...<br />\nPerfect alignment in the dark!<br />\nAhhh...<br />\nSynchronous!</p>\n<p>[Outro]<br />\n<em>(The towering wall of sound suddenly cuts out, leaving only the complex, mathematical piano arpeggio playing softly by itself. The piano slowly slows down its tempo, echoing out into the vast, silent void of space before fading completely.)</em></p>",
         "audioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/web-mp3/1-06-synchronous.mp3",
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/hq-mp3/1-06-synchronous.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/lyrics/1-06-synchronous.vtt?v=ed1b6b09",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/synchronous-og.jpg?v=571ba07b",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/synchronous-og.jpg?v=a4092c22",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-09-synchronous-orbital-mathematics-console.jpg?v=ec98fd25",
+            "alt": "Cassidy playing rapid two-handed synthesizer arpeggios beneath interlocking golden and cyan 1:1 Lissajous resonance rings beside Holly and Ryan",
+            "kicker": "1:1 Lissajous Resonance • Orbital Mathematics in Motion",
+            "caption": "Twin circular scopes lock onto golden-and-cyan 1:1 resonance rings as Cassidy's classical piano training meets sweeping analog synthesis.",
+            "motion": "pan-left"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-16"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-sanctuary-zero-g-1-7",
@@ -11975,9 +12588,32 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/hq-mp3/1-07-the-penumbra.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/lyrics/1-07-the-penumbra.vtt?v=1f494886",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/the-penumbra-og.jpg?v=42641673",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/the-penumbra-og.jpg?v=4a4eedf0",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-10-dome-entering-the-penumbra-eclipse.jpg?v=fb2935c8",
+            "alt": "Planetarium audience watching overhead as a giant ringed planet slips across its star into the golden rim-lit Penumbra eclipse",
+            "kicker": "Chapter Seven Symmetry • Entering the Penumbra",
+            "caption": "Overhead in the dome, the parent planet moves directly across its star, leaving only a thin golden corona around the dark horizon.",
+            "motion": "pull-out"
+          },
+          {
+            "start": 55.2,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-11-ship-frosting-in-penumbra-shadow.jpg?v=20f5774c",
+            "alt": "Delicate rime frost tracing across the U.S.S. Ad Astra hull on dim ruby reserve power inside Vespera's eclipse shadow",
+            "kicker": "Reserve Battery Power • Drifting Through the Eclipse Cone",
+            "caption": "Cut off from sunlight, delicate frost crystals trace the outer hull while warm ruby reserve lamps glow steadily behind the cabin glass.",
+            "motion": "push-in"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-16"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-sanctuary-zero-g-1-8",
@@ -12002,8 +12638,11 @@
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/lyrics/1-08-goldilocks-zone.vtt?v=e62282f1",
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/goldilocks-zone-og.jpg?v=0387277c",
+        "storyCinemaWip": true,
+        "domeProjectionScene": "goldilocks",
+        "domeProjectionCaption": "The Goldilocks Zone is the band around a star that's not too hot and not too cold, where liquid water, and maybe life, can last.",
         "isPlayable": true,
-        "lastmod": "2026-12-16"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-sanctuary-zero-g-1-9",
@@ -12028,8 +12667,11 @@
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/lyrics/1-09-telemetry.vtt?v=4ca50d51",
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/telemetry-og.jpg?v=e46ef6db",
+        "storyCinemaWip": true,
+        "domeProjectionScene": "telemetry",
+        "domeProjectionCaption": "Telemetry is a spacecraft's heartbeat: a steady stream of readings sent home so someone always knows you're okay.",
         "isPlayable": true,
-        "lastmod": "2026-12-16"
+        "lastmod": "2026-12-19"
       },
       {
         "id": "the-stardust-engine-2003-sanctuary-zero-g-1-10",
@@ -12045,17 +12687,55 @@
         "isrc": "QT6HM2622637",
         "legacyTier": "Deep Cut",
         "stylePrompt": "",
-        "loreNote": "The epic 74-minute journey reaches its cinematic conclusion. *Sanctuary (Zero-G)* pushes the physical limitations of the CD format and the emotional boundaries of The Cosmic Tidal Lock Sound®. \n\nServing as the climax to Cassidy's solo orbit, this massive, symphonic track introduces a male vocal into the mix. Representing the intercepted transmission from Ryan's parallel *Mile Marker 98* orbit, the sibling voices blend and trade lines organically. To simulate the impact of the crash, Ryan's initial transmission is heavily distorted and unintelligible, breaking through the absolute silence of Cassidy's orbit. The album then beautifully closes with the 1990s planetarium narrator bringing the documentary exhibition to an end.",
-        "loreNoteHtml": "<p>The epic 74-minute journey reaches its cinematic conclusion. <em>Sanctuary (Zero-G)</em> pushes the physical limitations of the CD format and the emotional boundaries of The Cosmic Tidal Lock Sound®. </p>\n<p>Serving as the climax to Cassidy's solo orbit, this massive, symphonic track introduces a male vocal into the mix. Representing the intercepted transmission from Ryan's parallel <em>Mile Marker 98</em> orbit, the sibling voices blend and trade lines organically. To simulate the impact of the crash, Ryan's initial transmission is heavily distorted and unintelligible, breaking through the absolute silence of Cassidy's orbit. The album then beautifully closes with the 1990s planetarium narrator bringing the documentary exhibition to an end.</p>",
+        "loreNote": "The epic 74-minute journey reaches its cinematic conclusion. *Sanctuary (Zero-G)* pushes the physical limitations of the CD format and the emotional boundaries of The Cosmic Tidal Lock Sound™. \n\nServing as the climax to Cassidy's solo orbit, this massive, symphonic track introduces a male vocal into the mix. Representing the intercepted transmission from Ryan's parallel *Mile Marker 98* orbit, the sibling voices blend and trade lines organically. To simulate the impact of the crash, Ryan's initial transmission is heavily distorted and unintelligible, breaking through the absolute silence of Cassidy's orbit. The album then beautifully closes with the 1990s planetarium narrator bringing the documentary exhibition to an end.",
+        "loreNoteHtml": "<p>The epic 74-minute journey reaches its cinematic conclusion. <em>Sanctuary (Zero-G)</em> pushes the physical limitations of the CD format and the emotional boundaries of The Cosmic Tidal Lock Sound™. </p>\n<p>Serving as the climax to Cassidy's solo orbit, this massive, symphonic track introduces a male vocal into the mix. Representing the intercepted transmission from Ryan's parallel <em>Mile Marker 98</em> orbit, the sibling voices blend and trade lines organically. To simulate the impact of the crash, Ryan's initial transmission is heavily distorted and unintelligible, breaking through the absolute silence of Cassidy's orbit. The album then beautifully closes with the 1990s planetarium narrator bringing the documentary exhibition to an end.</p>",
         "lyrics": "[Intro]\n*(A single, echoing piano chord strikes. A massive, towering wall of analog synth brass and sweeping spatial reverb slowly rises from the silence. The stadium-sized gated drum machine enters with a thunderous, deliberate 4/4 march.)*\n\n[Radio Transmission: Heavy Distorted Static]\n*(Muffled, indistinguishable male shouting)*\n*(Radio static crackles violently)*\n\n[Clear Female Lead]\nThe navigation is finally aligned\nI left the atmosphere and gravity behind\nFloating in the center of the velvet and the black\nA million miles away and never looking back\nBut the console is blinking with a sudden glowing light\nA heavy transmission cutting through the night\n\n[Pre-Chorus]\nThe signal is crossing the great divide\nA ghost in the machine from the other side\nTwo different orbits, two different speeds\nBut the mathematics give us everything we need\n\n[Chorus]\nWelcome to the Sanctuary, welcome to the clear\nThe zero-G is perfect and there is no friction here\nSuspended in the silence, suspended in the deep\nA promise that the metal and the memory will keep\nWe are spinning in the dark, we are flying through the sea\nFloating forever in the Sanctuary!\n\n[Radio Transmission: Fading Distortion]\n[Male Rock Vocal]\nI hear the heavy static of a broken engine roar\nI hear the heavy knocking on the heavy blast door\nYou are burning up the friction in a fatal asteroid ring\n[Clear Female Lead]\nWhile I am in the silence listening to the planets sing\n[Male and Female Duet]\nBut the radio is open and the frequency is shared\nA twin moon system perfectly paired\n\n[Pre-Chorus]\nThe signal is crossing the great divide\nA ghost in the machine from the other side\nTwo different orbits, two different speeds\nBut the mathematics give us everything we need\n\n[Chorus]\nWelcome to the Sanctuary, welcome to the clear\nThe zero-G is perfect and there is no friction here\nSuspended in the silence, suspended in the deep\nA promise that the metal and the memory will keep\nWe are spinning in the dark, we are flying through the sea\nFloating forever in the Sanctuary!\n\n[Symphonic Crescendo]\n*(The ultimate realization of The Cosmic Tidal Lock Sound. The classical piano arpeggios spiral upwards at lightning speed while massive, soaring synth-brass chords widen the stereo field. The massive stadium drums hit with earth-shattering force. A wordless, layered choir of male and female voices soars above the instrumentation.)*\n\n[Chorus]\nWelcome to the Sanctuary, welcome to the clear\nThe zero-G is perfect and there is no friction here\nSuspended in the silence, suspended in the deep\nA promise that the metal and the memory will keep\nWe are spinning in the dark, we are flying through the sea\nFloating forever in the Sanctuary!\n\n[Outro]\n*(The massive wall of sound suddenly cuts out, leaving only a slow, beautiful, echoing piano line that slowly fades into total silence. A low, humming electronic drone remains.)*\n\n[Spoken Outro]\n*(Spoken clearly and calmly by the planetarium documentary narrator)*\nThis concludes our journey through the Zero-G Sanctuary. \nWe have explored the physics of the tidal lock, the crushing isolation of the silent ocean, and the delicate balance of the Goldilocks zone. \nWhile the vacuum of space is vast and unforgiving, mathematical perfection provides a permanent, weightless refuge. \nPlease gather your belongings as the house lights return. \nThank you for visiting the Engine Room Records Planetarium. \nSafe travels on your return to terrestrial gravity.\n*(The electronic drone completely fades out)*",
         "lyricsHtml": "<p>[Intro]<br />\n<em>(A single, echoing piano chord strikes. A massive, towering wall of analog synth brass and sweeping spatial reverb slowly rises from the silence. The stadium-sized gated drum machine enters with a thunderous, deliberate 4/4 march.)</em></p>\n<p>[Radio Transmission: Heavy Distorted Static]<br />\n<em>(Muffled, indistinguishable male shouting)</em><br />\n<em>(Radio static crackles violently)</em></p>\n<p>[Clear Female Lead]<br />\nThe navigation is finally aligned<br />\nI left the atmosphere and gravity behind<br />\nFloating in the center of the velvet and the black<br />\nA million miles away and never looking back<br />\nBut the console is blinking with a sudden glowing light<br />\nA heavy transmission cutting through the night</p>\n<p>[Pre-Chorus]<br />\nThe signal is crossing the great divide<br />\nA ghost in the machine from the other side<br />\nTwo different orbits, two different speeds<br />\nBut the mathematics give us everything we need</p>\n<p>[Chorus]<br />\nWelcome to the Sanctuary, welcome to the clear<br />\nThe zero-G is perfect and there is no friction here<br />\nSuspended in the silence, suspended in the deep<br />\nA promise that the metal and the memory will keep<br />\nWe are spinning in the dark, we are flying through the sea<br />\nFloating forever in the Sanctuary!</p>\n<p>[Radio Transmission: Fading Distortion]<br />\n[Male Rock Vocal]<br />\nI hear the heavy static of a broken engine roar<br />\nI hear the heavy knocking on the heavy blast door<br />\nYou are burning up the friction in a fatal asteroid ring<br />\n[Clear Female Lead]<br />\nWhile I am in the silence listening to the planets sing<br />\n[Male and Female Duet]<br />\nBut the radio is open and the frequency is shared<br />\nA twin moon system perfectly paired</p>\n<p>[Pre-Chorus]<br />\nThe signal is crossing the great divide<br />\nA ghost in the machine from the other side<br />\nTwo different orbits, two different speeds<br />\nBut the mathematics give us everything we need</p>\n<p>[Chorus]<br />\nWelcome to the Sanctuary, welcome to the clear<br />\nThe zero-G is perfect and there is no friction here<br />\nSuspended in the silence, suspended in the deep<br />\nA promise that the metal and the memory will keep<br />\nWe are spinning in the dark, we are flying through the sea<br />\nFloating forever in the Sanctuary!</p>\n<p>[Symphonic Crescendo]<br />\n<em>(The ultimate realization of The Cosmic Tidal Lock Sound. The classical piano arpeggios spiral upwards at lightning speed while massive, soaring synth-brass chords widen the stereo field. The massive stadium drums hit with earth-shattering force. A wordless, layered choir of male and female voices soars above the instrumentation.)</em></p>\n<p>[Chorus]<br />\nWelcome to the Sanctuary, welcome to the clear<br />\nThe zero-G is perfect and there is no friction here<br />\nSuspended in the silence, suspended in the deep<br />\nA promise that the metal and the memory will keep<br />\nWe are spinning in the dark, we are flying through the sea<br />\nFloating forever in the Sanctuary!</p>\n<p>[Outro]<br />\n<em>(The massive wall of sound suddenly cuts out, leaving only a slow, beautiful, echoing piano line that slowly fades into total silence. A low, humming electronic drone remains.)</em></p>\n<p>[Spoken Outro]<br />\n<em>(Spoken clearly and calmly by the planetarium documentary narrator)</em><br />\nThis concludes our journey through the Zero-G Sanctuary.<br />\nWe have explored the physics of the tidal lock, the crushing isolation of the silent ocean, and the delicate balance of the Goldilocks zone.<br />\nWhile the vacuum of space is vast and unforgiving, mathematical perfection provides a permanent, weightless refuge.<br />\nPlease gather your belongings as the house lights return.<br />\nThank you for visiting the Engine Room Records Planetarium.<br />\nSafe travels on your return to terrestrial gravity.<br />\n<em>(The electronic drone completely fades out)</em></p>",
         "audioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/web-mp3/1-10-sanctuary-zero-g.mp3",
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/hq-mp3/1-10-sanctuary-zero-g.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/lyrics/1-10-sanctuary-zero-g.vtt?v=2666569c",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/sanctuary-zero-g-og.jpg?v=8ff4b6d3",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-sanctuary-zero-g/og/sanctuary-zero-g-og.jpg?v=a072f13d",
+        "hasCustomStageProduction": true,
+        "storyCinemaWip": true,
+        "ogBadge": "WORK IN PROGRESS",
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e001-c003-p001-zero-g-family-hug.jpg?v=19253e6b",
+            "alt": "Zero-gravity five-person family embrace inside the U.S.S. Ad Astra observation lounge",
+            "kicker": "Zero Friction • Leaving Terrestrial Gravity Behind",
+            "caption": "\"Welcome to the Sanctuary, welcome to the clear\" — Unbuckled in weightless space aboard the U.S.S. Ad Astra, every ache of terrestrial gravity falls away.",
+            "motion": "float",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/prologue-escape-velocity-movements-i-iii-earth-to-the-stars/movement-iii-the-cosmos-zero-g-hugs-the-nebula-stream/part-1-day-1-in-the-continuum-zero-g-hugs-unbuckling-the-tether",
+            "bookSlug": "ad-astra"
+          },
+          {
+            "start": 124,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c006-p001-singing-lava-tube-and-cove.jpg?v=fe6b60e2",
+            "alt": "Bioluminescent singing lava tube opening onto a tranquil violet sea cove on Caelum-IV",
+            "kicker": "Listening to the Planets Sing • Singing Lava Tube",
+            "caption": "\"While I am in the silence listening to the planets sing\" — Wind and tide hum pure fifths through Caelum-IV's sheltered basaltic sea caves.",
+            "motion": "pan-right",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-6-the-singing-lava-tubes-the-95-5-f-obsidian-cove-stardate-49602-3/the-singing-lava-tubes-the-95-5-f-obsidian-cove",
+            "bookSlug": "ad-astra"
+          },
+          {
+            "start": 227,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/e002-c007-p001-warm-rain-and-family-stateroom.jpg?v=d7c2d3aa",
+            "alt": "Peaceful Family Stateroom aboard the U.S.S. Ad Astra during a warm planetary rainshower",
+            "kicker": "Planetarium Finale • Intercepting Ryan's Signal Across the Twin Moons",
+            "caption": "\"The zero-G is perfect and there is no friction here\" — As the choral gallery swells and a faint distress transmission arrives from Moon 2, Show 1 hands off directly to Mile Marker 98.",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/ad-astra/book-1-sanctuary-on-caelum-iv-movement-iv-stardate-49601/chapter-7-warm-ring-shadow-rain-sanctuary-hot-chocolate-the-family-stateroom-stardate-49602-6/warm-ring-shadow-rain-sanctuary-hot-chocolate-the-family-stateroom",
+            "bookSlug": "ad-astra"
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-16"
+        "lastmod": "2026-12-19"
       }
     ]
   },
@@ -14211,6 +14891,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2007-lost-sounds/og/the-stardust-engine-alternate-og.jpg?v=1b69fe64",
         "hasCustomStageProduction": true,
+        "ogBadge": "1986 BLUEPRINTS",
         "stageMedia": [
           {
             "start": 0,
@@ -15667,6 +16348,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/og/electric-color-og.jpg?v=e7a02585",
         "hasCustomStageProduction": true,
+        "ogBadge": "STARFIELD CALIBRATION",
         "stageMedia": [
           {
             "start": 0,
@@ -16796,6 +17478,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible/og/escape-velocity-ad-astra-og.jpg?v=b83d8636",
         "hasCustomStageProduction": true,
+        "ogBadge": "U.S.S. AETHELGARD LIVE",
         "stageMedia": [
           {
             "start": 0,

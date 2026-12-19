@@ -36,6 +36,7 @@
 
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import PlanetariumDomePlaceholder from '#lib/components/PlanetariumDomePlaceholder.svelte';
 
 	/**
 	 * Component Props:
@@ -564,6 +565,17 @@
 				<div
 					class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-slate-950/65"
 				></div>
+			{:else if stageCues.length === 0 && activeTrack?.domeProjectionScene}
+				<PlanetariumDomePlaceholder
+					scene={String(activeTrack.domeProjectionScene)}
+					caption={String(activeTrack.domeProjectionCaption || '')}
+					chapterTitle={activeTrack?.title || title}
+					chapterNumber={isMultiChapter ? chapterIdx + 1 : 0}
+					totalChapters={isMultiChapter ? chapters.length : 0}
+					{isPlaying}
+					{prefersReducedMotion}
+					compact={true}
+				/>
 			{:else}
 				<!-- Active Synchronized Story Cinema™ Plates (Keyed by Track + Index to Prevent Stale Frame Flashes) -->
 				{#each stageCues as slide, sIdx (`${activeTrack?.id || chapterIdx}-${activeShow?.id || 'default'}-${sIdx}`)}

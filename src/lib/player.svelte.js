@@ -545,6 +545,9 @@ export class AudioPlayer {
 		sungLanguage: 'en-US',
 		i18n: /** @type {Record<string, any> | undefined} */ (undefined),
 		hasCustomStageProduction: false,
+		storyCinemaWip: false,
+		domeProjectionScene: '',
+		domeProjectionCaption: '',
 		stageAspect: '',
 		stageMedia: /** @type {Array<any>} */ ([]),
 		stageShows: /** @type {Array<any>} */ ([]),
@@ -552,6 +555,7 @@ export class AudioPlayer {
 		playlistSlug: '',
 		playlistTitle: '',
 		isStoryCinemaMovie: false,
+		isWorkInProgressMovie: false,
 		chapterNumber: 0,
 		totalChapters: 0,
 		chapterShortTitle: '',
@@ -1628,9 +1632,13 @@ export class AudioPlayer {
 				track.sungLanguage || this.currentTrack.sungLanguage || 'en-US';
 			this.currentTrack.i18n = track.i18n || this.currentTrack.i18n;
 			this.currentTrack.hasCustomStageProduction = Boolean(track.hasCustomStageProduction);
+			this.currentTrack.storyCinemaWip = Boolean(track.storyCinemaWip);
+			this.currentTrack.domeProjectionScene = track.domeProjectionScene || '';
+			this.currentTrack.domeProjectionCaption = track.domeProjectionCaption || '';
 			this.currentTrack.playlistSlug = track.playlistSlug || '';
 			this.currentTrack.playlistTitle = track.playlistTitle || '';
 			this.currentTrack.isStoryCinemaMovie = Boolean(track.isStoryCinemaMovie);
+			this.currentTrack.isWorkInProgressMovie = Boolean(track.isWorkInProgressMovie);
 			this.currentTrack.chapterNumber = Number(track.chapterNumber || 0);
 			this.currentTrack.totalChapters = Number(track.totalChapters || 0);
 			this.currentTrack.chapterShortTitle = track.chapterShortTitle || '';
@@ -1729,6 +1737,9 @@ export class AudioPlayer {
 			sungLanguage: track.sungLanguage || 'en-US',
 			i18n: track.i18n || undefined,
 			hasCustomStageProduction: Boolean(track.hasCustomStageProduction),
+			storyCinemaWip: Boolean(track.storyCinemaWip),
+			domeProjectionScene: track.domeProjectionScene || '',
+			domeProjectionCaption: track.domeProjectionCaption || '',
 			stageAspect: track.stageAspect || '',
 			stageMedia: Array.isArray(track.stageMedia) ? track.stageMedia : [],
 			stageShows: Array.isArray(track.stageShows) ? track.stageShows : [],
@@ -1738,6 +1749,7 @@ export class AudioPlayer {
 			playlistSlug: track.playlistSlug || '',
 			playlistTitle: track.playlistTitle || '',
 			isStoryCinemaMovie: Boolean(track.isStoryCinemaMovie),
+			isWorkInProgressMovie: Boolean(track.isWorkInProgressMovie),
 			chapterNumber: Number(track.chapterNumber || 0),
 			totalChapters: Number(track.totalChapters || 0),
 			chapterShortTitle: track.chapterShortTitle || '',

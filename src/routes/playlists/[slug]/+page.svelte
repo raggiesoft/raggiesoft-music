@@ -73,7 +73,9 @@
 
 	let playlistStoryCinemaChapterCount = $derived(
 		(playlist?.tracks || []).filter(
-			(/** @type {any} */ t) => Array.isArray(t?.stageMedia) && t.stageMedia.length > 0
+			(/** @type {any} */ t) =>
+				(Array.isArray(t?.stageMedia) && t.stageMedia.length > 0) ||
+				Boolean(t?.domeProjectionScene)
 		).length
 	);
 	let playlistStoryCinemaTotalPages = $derived(
@@ -571,7 +573,7 @@
 									onclick={() => launchPlaylistStoryCinema(idx)}
 									class="rounded-xl border border-rose-500/50 bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-rose-500"
 								>
-									▶ Watch Chapter {idx + 1}
+									▶ Watch Chapter {idx + 1}{track.storyCinemaWip ? ' (WIP)' : ''}
 								</button>
 								<button
 									type="button"
@@ -585,11 +587,20 @@
 									`pl-ch-link:${playlist.slug}:${idx}`
 										? 'border-emerald-500 bg-emerald-600 text-white'
 										: 'border-rose-500/45 bg-rose-950/45 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
-									title="Copy a direct link starting the Story Cinema Movie at Chapter {idx + 1}"
+									title="Copy a direct link starting the Story Cinema Feature at Chapter {idx + 1}"
 								>
 									{shareManager.quickCopiedKey === `pl-ch-link:${playlist.slug}:${idx}`
 										? `✓ Ch. ${idx + 1} Link Copied!`
 										: `Copy Ch. ${idx + 1} Link`}
+								</button>
+							{:else if track.domeProjectionScene}
+								<button
+									type="button"
+									onclick={() => launchPlaylistStoryCinema(idx)}
+									class="rounded-xl border border-dashed border-amber-400/75 bg-amber-950/60 px-3 py-1.5 text-xs font-extrabold text-amber-200 shadow-sm transition-colors hover:border-amber-300 hover:bg-amber-600 hover:text-white"
+									title="Final Story Cinema™ scene is being built — watch this chapter with the animated Planetarium Dome Theater preview"
+								>
+									▶ Watch Chapter {idx + 1} (Dome Preview &bull; Scene Being Built)
 								</button>
 							{/if}
 							{#if Array.isArray(track.stageShows) && track.stageShows.length > 1 && track.activeStageShowId}
