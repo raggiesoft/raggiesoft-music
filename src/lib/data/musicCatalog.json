@@ -12066,6 +12066,15 @@
             "motion": "pull-out"
           },
           {
+            "start": 36.8,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-32-mayday-emerald-coordinates-ryan-face.jpg?v=aca0b32c",
+            "alt": "Tight chest-up 65mm close-up of Ryan O'Connell harnessed inside the dark frost-rimmed Survey Pod 02 cockpit lifting his corded radio hand-mic with visible cold breath mist as vivid emerald-green console light and a crisp green sine-wave pulse reflect in his rectangular glasses",
+            "kicker": "Sudden Bright Green • Recognizing Cassidy's Telemetry Code",
+            "caption": "\"I was suffocating slowly in the broken shell ... But the console flickered with a sudden bright green / The cleanest set of numbers that I've ever seen!\" — Breath misting in the freezing cockpit, Ryan lifts the radio mic as Cassidy's emerald waveform reflects across his glasses.",
+            "motion": "push-in"
+          },
+          {
             "start": 114.5,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-04-mayday-cyan-bow-ring-rescue.jpg?v=77b5d1cd",
@@ -12202,6 +12211,15 @@
             "bookSlug": "stardust-engine"
           },
           {
+            "start": 181,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-33-anchors-hold-two-hulls-docked-ward-window.jpg?v=8b060e39",
+            "alt": "Nighttime three-quarter window vigil inside Star City: Orbital Ward showing Cassidy O'Connell resting one bare palm against the curved observation glass while holding Ryan O'Connell's hand in his manual titanium wheelchair as unmarked U.S.S. Ad Astra and salvaged Survey Pod 02 rest docked side by side above the glowing blue planetary limb",
+            "kicker": "Hands Upon the Glass • Two Hulls Moored Under One Watch",
+            "caption": "\"But you're standing by the console, your hands upon the glass / Refusing every order to let the moment pass\" — Resting one palm against the curved ward window while clasping Ryan's hand, Cassidy watches U.S.S. Ad Astra and salvaged Survey Pod 02 moored safely side by side outside.",
+            "motion": "pan-left"
+          },
+          {
             "start": 220.8,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-16-anchors-hold-three-sibling-guardrail.jpg?v=c7f8451a",
@@ -12304,14 +12322,14 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/hq-mp3/1-08-artificial-gravity.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/lyrics/1-08-artificial-gravity.vtt?v=162513f9",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/artificial-gravity-og.jpg?v=f8e68dc6",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2003-mile-marker-98/og/artificial-gravity-og.jpg?v=1cd04a85",
         "hasCustomStageProduction": true,
         "ogBadge": "PLANETARIUM SHOW 2",
         "stageMedia": [
           {
             "start": 0,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-08-artificial-gravity-unbolted-armrest-spin.jpg?v=aaadcfbc",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-08-artificial-gravity-unbolted-armrest-spin.jpg?v=5c6ee3ea",
             "alt": "Inside the warm teak ten-skylight music lounge aboard U.S.S. Ad Astra, Ryan plays an unbranded natural-spruce acoustic guitar in his floor-anchored manual wheelchair with its detached right armrest and socket wrench resting on the left counter while Cassidy sits beside him with one hand on his shoulder",
             "kicker": "Stalemate Year Quiet • Unbolted Right Armrest & Six Acoustic Strings",
             "caption": "\"I've got the six strings resting heavy on my knee / Trying to remember how the Engine used to be\" — With his wheelchair's right armrest unbolted on the counter for clean strumming clearance, Ryan relearns seated acoustic guitar beside Cassidy.",
@@ -12324,6 +12342,15 @@
             "alt": "Deep-space three-quarter view of unmarked U.S.S. Ad Astra banked at 35 degrees mid-axial roll with opposite wingtip RCS thrusters firing curved icy-blue rotational vapor arcs and her cyan Harmonic Bow Deflector nose ring glowing",
             "kicker": "Spinning the Metal Hull • Engineering 0.88G Rotation",
             "caption": "\"I'm gonna have to spin the metal hull instead! / Artificial Gravity! A heavy rotation so the pilot can see!\" — Opposite wingtip RCS thrusters trace curved icy-blue arcs as U.S.S. Ad Astra spins up steady 0.88G equilibrium.",
+            "motion": "pan-right"
+          },
+          {
+            "start": 171,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-34-artificial-gravity-lowered-seated-viewport.jpg?v=e830c724",
+            "alt": "Three-quarter 65mm view inside U.S.S. Ad Astra's warm teak observation alcove showing Ryan O'Connell smiling in his manual wheelchair beside a custom knee-height seated panoramic viewport overlooking golden cosmic dust and ringed Vespera, with Cassidy holding his rear push-handle, youngest sister Holly holding her plain navy binder, and twins Evan and Tyler nearby with a socket wrench",
+            "kicker": "Crew-Built Seated Viewport • Cosmic Dust at Eye Level",
+            "caption": "\"I can't stand up to look out of the glass / But I can feel the friction of the cosmic dust pass\" — Beside the lowered knee-height panoramic viewport retrofitted by Evan, Tyler, and Holly, Ryan rolls straight up to watch golden cosmic dust and ringed Vespera at seated eye level with Cassidy at his handles.",
             "motion": "pan-right"
           },
           {
