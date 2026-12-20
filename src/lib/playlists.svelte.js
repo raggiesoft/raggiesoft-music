@@ -538,7 +538,7 @@ export const curatedPlaylists = [
 		artwork:
 			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-true-concert/cover.jpg?v=23fced0e',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-true-concert/social-preview.jpg?v=ccb6b2a8',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-true-concert/social-preview.jpg?v=2e46ae0f',
 		description:
 			"Experience what actually happened on October 14, 1989 at The Midwest Horizon Arena outside Chicago when The Stardust Engine walked onto a cramped twelve-foot plywood opening-act apron ahead of lifelong Blacksburg family friends Ray Dalton and Iron Ridge—from scattered early arrivals under half-dimmed work lights and a sabotaged Front-of-House synthesizer mix to Ryan anchoring Cassidy spine-to-spine on stage and Holly's post-reclamation backstage reconstructions of Dressing Room 3 and attorney David Gideon on speakerphone.",
 		storyParagraphs: [
