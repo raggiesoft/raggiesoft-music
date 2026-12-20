@@ -1089,7 +1089,7 @@ def main() -> int:
         pl_card.save(playlist_preview, format="JPEG", quality=92, optimize=True, progressive=True)
 
     # Also render deterministic 1200x630 Layout A posters + 1:1 cover copies (`0` AI tokens)
-    # for the two Work-in-Progress Engine Room Records Planetarium Story Cinema™ Features!
+    # for the two official 10-chapter Engine Room Records Planetarium Story Cinema™ Features!
     planetarium_features = [
         {
             "slug": "planetarium-sanctuary-zero-g",
@@ -1097,17 +1097,17 @@ def main() -> int:
             "scene_rel": "raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-02-dome-house-lights-dimming-moon1-rise.jpg",
             "title": "Sanctuary (Zero-G) — Planetarium Show 1",
             "album_line": "Engine Room Records Planetarium",
-            "badge": "WORK IN PROGRESS  •  SHOW 1",
+            "badge": "10 CHAPTERS  •  SHOW 1",
             "focus_y": 0.24,
         },
         {
             "slug": "planetarium-mile-marker-98",
             "album_slug": "2003-mile-marker-98",
-            "scene_rel": "raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-10-dome-entering-the-penumbra-eclipse.jpg",
+            "scene_rel": "raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-02-fragmentation-debris-field-dome.jpg",
             "title": "Mile Marker 98 — Planetarium Show 2",
             "album_line": "Engine Room Records Planetarium",
-            "badge": "WORK IN PROGRESS  •  SHOW 2",
-            "focus_y": 0.25,
+            "badge": "10 CHAPTERS  •  SHOW 2",
+            "focus_y": 0.24,
         },
     ]
     for pf in planetarium_features:

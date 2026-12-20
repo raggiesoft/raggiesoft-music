@@ -209,20 +209,19 @@ export const curatedPlaylists = [
 		title: 'Sanctuary (Zero-G) — Engine Room Records Planetarium [Show 1]',
 		ogTitle: 'Sanctuary (Zero-G) Planetarium Feature — Story Cinema™',
 		ogDescription:
-			"Watch Show 1 of The Stardust Engine's 10-chapter Planetarium Story Cinema™ double feature (Work in Progress).",
-		subtitle: 'Work in Progress • A Ten-Chapter Planetarium Story Cinema™ Feature (Watch First)',
+			"Watch Show 1 of The Stardust Engine's 10-chapter Planetarium Story Cinema™ double feature inside our online story dome.",
+		subtitle: 'Official Ten-Chapter Planetarium Story Cinema™ Feature (Watch First)',
 		curator: "The Stardust Engine (Cassidy O'Connell • Moon 1)",
 		artistSlug: 'the-stardust-engine',
 		year: '2003 (10 Chapters • Twin Moons Show 1 of 2)',
-		badge: 'Work in Progress • 10-Chapter Planetarium Story Cinema™ Feature (Show 1)',
+		badge: 'Official 10-Chapter Planetarium Story Cinema™ Feature (Show 1)',
 		isStoryCinemaMovie: true,
-		isWorkInProgress: true,
 		artwork:
 			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-sanctuary-zero-g/cover.jpg?v=914e9048',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-sanctuary-zero-g/social-preview.jpg?v=7fb6b4dc',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-sanctuary-zero-g/social-preview.jpg?v=734d37e4',
 		description:
-			"Take a seat inside the fictional copper-domed Engine Room Records Planetarium for Show 1 of the 2003 Twin Moons double feature. Screening now as a Story Cinema™ Work in Progress: Cassidy O'Connell's weightless ten-chapter orbit projects completed widescreen Story Cinema™ plates across Chapters 1–7 and 10, while Chapters 8 and 9 display the live Planetarium Dome Theater orbital preview as their final scenes are built.",
+			"Take a seat inside the fictional copper-domed Engine Room Records Planetarium on Industrial Park Road (experienced online here in The Listening Room) for Show 1 of the 2003 Twin Moons double feature. Across ten continuous chapters, Cassidy O'Connell's weightless orbit carries viewers from twilight arrival and 1:1 synchronous tidal lock through the freezing Penumbra eclipse, golden Goldilocks sunrise, dual-orbit Telemetry, and a thirty-two-voice theater-company choir before intercepting Ryan's distress call from Moon 2 and raising the warm house lights.",
 		storyParagraphs: [
 			"In the story world of The Stardust Engine, October 10, 2003 marked the premiere of two companion albums inside the band's fictional copper-domed Engine Room Records Planetarium: Cassidy O'Connell's tranquil space-synth sanctuary Sanctuary (Zero-G) ('Moon 1', watched first) and Ryan O'Connell's hard-rock rescue epic Mile Marker 98 ('Moon 2', watched second).",
 			"Show 1 opens at twilight as guests roll through the zero-step plaza into the circular theater and the warm cove house lights dim beneath the central brass Star Projector. Across ten sequential chapters, Cassidy guides the dome from 1:1 synchronous tidal lock and a high-speed periapsis slingshot over Vespera's cloudtops into weightless piano calm, Mare Tranquillitatis stillness, and the deep-pressure warmth of an orbital stateroom.",
@@ -331,22 +330,22 @@ export const curatedPlaylists = [
 				albumSlug: '2003-sanctuary-zero-g',
 				trackId: '1-08',
 				chapterShortTitle: 'Goldilocks Zone',
-				actLabel: 'Show 1 • Chapter 8 of 10 • Dome Preview (Scene Being Built)',
-				chapterTitle: 'Breaking Out of Eclipse Into Warm Habitable Equilibrium',
-				pov: "Cassidy O'Connell",
+				actLabel: 'Show 1 • Chapter 8 of 10',
+				chapterTitle: 'Breaking Out of Eclipse Into Warm Habitable Sunrise',
+				pov: "Cassidy & Ryan O'Connell",
 				storySummary:
-					'Emerging from the freezing Penumbra into the habitable band around a star—currently projected via the animated Planetarium Dome Theater preview while final Story Cinema™ plates are built.'
+					'Golden Solis-V sunrise breaks across the frosted bridge canopy, sublimating the eclipse ice as Ryan and Cassidy hold hands in habitable equilibrium.'
 			},
 			{
 				artistSlug: 'the-stardust-engine',
 				albumSlug: '2003-sanctuary-zero-g',
 				trackId: '1-09',
 				chapterShortTitle: 'Telemetry',
-				actLabel: 'Show 1 • Chapter 9 of 10 • Dome Preview (Scene Being Built)',
-				chapterTitle: 'Sending a Steady Radar Heartbeat Across to Moon 2',
-				pov: "Cassidy O'Connell",
+				actLabel: 'Show 1 • Chapter 9 of 10',
+				chapterTitle: 'Sending a Steady Dual-Orbit Radar Heartbeat Across to Moon 2',
+				pov: "Cassidy & Holly O'Connell",
 				storySummary:
-					'Pulsing telemetry rings reach across the dark toward Ryan’s parallel orbit—currently projected via the animated Planetarium Dome Theater radar preview while final Story Cinema™ plates are built.'
+					'Patched into her analog synthesizer beside an emerald dual-orbit radar scope, Cassidy transmits a steady coordinate stream out toward Moon 2.'
 			},
 			{
 				artistSlug: 'the-stardust-engine',
@@ -366,20 +365,19 @@ export const curatedPlaylists = [
 		title: 'Mile Marker 98 — Engine Room Records Planetarium [Show 2]',
 		ogTitle: 'Mile Marker 98 Planetarium Feature — Story Cinema™',
 		ogDescription:
-			"Watch Show 2 of The Stardust Engine's 10-chapter Planetarium Story Cinema™ double feature (Work in Progress).",
-		subtitle: 'Work in Progress • A Ten-Chapter Planetarium Story Cinema™ Feature (Watch Second)',
+			"Watch Show 2 of The Stardust Engine's 10-chapter Planetarium Story Cinema™ double feature inside our online story dome.",
+		subtitle: 'Official Ten-Chapter Planetarium Story Cinema™ Feature (Watch Second)',
 		curator: "The Stardust Engine (Ryan O'Connell • Moon 2)",
 		artistSlug: 'the-stardust-engine',
 		year: '2003 (10 Chapters • Twin Moons Show 2 of 2)',
-		badge: 'Work in Progress • 10-Chapter Planetarium Story Cinema™ Feature (Show 2)',
+		badge: 'Official 10-Chapter Planetarium Story Cinema™ Feature (Show 2)',
 		isStoryCinemaMovie: true,
-		isWorkInProgress: true,
 		artwork:
 			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-mile-marker-98/cover.jpg?v=a71f0591',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-mile-marker-98/social-preview.jpg?v=19b1c3e0',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-mile-marker-98/social-preview.jpg?v=c5eb6136',
 		description:
-			"Return under the fictional Engine Room Records Planetarium dome for Show 2 of the 2003 Twin Moons double feature. Screening now as a Story Cinema™ Work in Progress: Ryan O'Connell retells the December 1990 Interstate 81 crash and his Protocol T-10 recovery as a deep-space rescue across ten chapters—combining completed Story Cinema™ scenes on Chapters 1, 5, 6, 7, and 10 with the live Planetarium Dome Theater orbital preview on chapters currently being built.",
+			"Return under the fictional Engine Room Records Planetarium dome on Industrial Park Road (experienced online here in The Listening Room) for Show 2 of the 2003 Twin Moons double feature. Across ten continuous chapters, Ryan O'Connell dramatizes the December 1990 Interstate 81 crash, his Star City Orbital Ward recovery beside Cassidy's sleeper-sofa, their shared Penumbra eclipse transit, the fiery 1992 Friction atmospheric purge, and a golden-hour Twin Moons touchdown behind Aunt Martha's Progress Street NE farmhouse before the Planetarium Narrator raises the house lights.",
 		storyParagraphs: [
 			"Designed to be watched immediately after Show 1 (Sanctuary [Zero-G]), Mile Marker 98 is Ryan O'Connell's half of the October 10, 2003 Twin Moons double feature inside the band's fictional Blacksburg dome theater. Trading floating space-synth calm for driving arena-rock guitars, Ryan translates the night of December 10, 1990 on Interstate 81—and his inpatient spinal cord recovery afterward—into deep-space orbital mechanics without ever depicting graphic injury.",
 			"Crossing the gravitational Roche limit in Chapter 1, Ryan's vessel enters an icy debris ring, endures a sudden non-strobing collision alert ('Impact'), and broadcasts the exact 'Mayday: The Intercept' signal that Cassidy picked up at the end of Show 1. Rescued by Cassidy, Holly, Evan, and Tyler into 'Star City: Orbital Ward' (Chapter 5), Ryan and his family run the fifteen-minute timers and four-spotter teamwork of Protocol T-10 while Cassidy holds the Anchor's line ('The Anchor's Hold').",
@@ -421,33 +419,33 @@ export const curatedPlaylists = [
 				albumSlug: '2003-mile-marker-98',
 				trackId: '1-02',
 				chapterShortTitle: 'Debris Field',
-				actLabel: 'Show 2 • Chapter 2 of 10 • Dome Preview (Scene Being Built)',
-				chapterTitle: 'Countless Ice and Rock Fragments Circling Past the Roche Line',
+				actLabel: 'Show 2 • Chapter 2 of 10',
+				chapterTitle: 'Terminal Fragmentation Across the Sixty-Foot Story Dome',
 				pov: "Ryan O'Connell & Planetarium Narrator",
 				storySummary:
-					'The calm voice of the Planetarium Narrator introduces a shattered ring of orbital ice—projected via the Dome Theater preview while final Story Cinema™ plates are built.'
+					'The calm voice of the Planetarium Narrator introduces a shattered Roche Limit ring of black water-ice and basalt boulders hurtling overhead across the dome.'
 			},
 			{
 				artistSlug: 'the-stardust-engine',
 				albumSlug: '2003-mile-marker-98',
 				trackId: '1-03',
 				chapterShortTitle: 'Impact',
-				actLabel: 'Show 2 • Chapter 3 of 10 • Dome Preview (Scene Being Built)',
-				chapterTitle: 'December 10, 1990 Retold Among the Stars (Zero Flashing Lights)',
-				pov: "Ryan O'Connell",
+				actLabel: 'Show 2 • Chapter 3 of 10',
+				chapterTitle: 'December 10, 1990 Retold Among the Stars (Quarter-Panel Conduit Strike)',
+				pov: "Ryan O'Connell & Evan Wright",
 				storySummary:
-					'A debris strike transposes the 1990 highway crash into deep space under a steady, photosensitive-safe red dome alert while final Story Cinema™ plates are built.'
+					'A rogue ice fragment clips the pod’s aft thruster quarter-panel in a shower of conduit sparks and propellant vapor while Ryan and Evan hold the ruby-lit cabin steady.'
 			},
 			{
 				artistSlug: 'the-stardust-engine',
 				albumSlug: '2003-mile-marker-98',
 				trackId: '1-04',
 				chapterShortTitle: 'Mayday: Intercept',
-				actLabel: 'Show 2 • Chapter 4 of 10 • Dome Preview (Scene Being Built)',
-				chapterTitle: 'Broadcasting the Distress Signal Cassidy Heard in Show 1',
+				actLabel: 'Show 2 • Chapter 4 of 10',
+				chapterTitle: 'Sudden Bright Green Radar & U.S.S. Ad Astra Arriving Head-On',
 				pov: 'Ryan & Cassidy O’Connell with Holly, Evan & Tyler',
 				storySummary:
-					'Intercepting Cassidy’s clean Telemetry stream, Ryan sends the Mayday beacon that brings the whole family turning to his rescue (Dome Theater radar preview while final plates are built).'
+					'Locking onto Cassidy’s bright emerald Telemetry wave, Ryan keys his Mayday beacon just as U.S.S. Ad Astra parts the ice ring with her glowing cyan Harmonic Bow Deflector.'
 			},
 			{
 				artistSlug: 'the-stardust-engine',
@@ -491,22 +489,24 @@ export const curatedPlaylists = [
 				albumSlug: '2003-mile-marker-98',
 				trackId: '1-08',
 				chapterShortTitle: 'Artificial Gravity',
-				actLabel: 'Show 2 • Chapter 8 of 10 • Dome Preview (Scene Being Built)',
-				chapterTitle: 'Spinning the Ring Hull to Build a New Seated Equilibrium',
-				pov: "Ryan O'Connell",
+				actLabel: 'Show 2 • Chapter 8 of 10',
+				chapterTitle: 'Unbolted Right Armrest & Six Strings in the 0.88G Skylight Lounge',
+				pov: "Ryan & Cassidy O'Connell",
 				storySummary:
-					'Mirroring Cassidy’s Goldilocks Zone, a rotating ring station builds steady artificial gravity as Ryan masters seated guitar (Dome Theater preview while final plates are built).'
+					'Mirroring Cassidy’s Goldilocks Zone, Ryan unbolts his wheelchair’s right armrest for clean strumming clearance and reclaims his acoustic guitar beside Cassidy in the warm teak skylight lounge.'
 			},
 			{
 				artistSlug: 'the-stardust-engine',
 				albumSlug: '2003-mile-marker-98',
 				trackId: '1-09',
 				chapterShortTitle: 'Friction: Reentry',
-				actLabel: 'Show 2 • Chapter 9 of 10 • Dome Preview (Scene Being Built)',
-				chapterTitle: 'Burning Clean Through White-Hot Atmospheric Plasma',
-				pov: "Ryan O'Connell",
+				actLabel: 'Show 2 • Chapter 9 of 10',
+				chapterTitle: '"SHE’S! MY! SISTER!" & Burning the Contract in Reentry Plasma',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-3-friction-hard-reset-1991-1997/chapter-1-the-beverly-hills-trap-shes-my-sister-september-1992/the-beverly-hills-trap-shes-my-sister-september-1992',
+				pov: "Ryan & Cassidy O'Connell with Holly, Evan & Tyler",
 				storySummary:
-					'White-hot reentry plasma burns away the 1992 Friction ordeal in a fierce defense of his sister—projected via the Dome Theater reentry preview while final plates are built.'
+					'Bringing Cassidy’s 1992 Friction shuttle painting to life in blazing atmospheric reentry, Ryan holds his sister’s hand and roars into the open transponder as the corporate clipboard and contract burn to harmless embers outside.'
 			},
 			{
 				artistSlug: 'the-stardust-engine',
