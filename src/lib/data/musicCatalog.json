@@ -2637,7 +2637,7 @@
     "temporalCoverage": "1990-05-10",
     "usReleaseDate": "",
     "datePublished": "2026-04-01",
-    "lastmod": "2026-12-18",
+    "lastmod": "2026-12-20",
     "genre": "Live Rock",
     "isRockOpera": false,
     "rockOperaSetId": "",
@@ -2651,9 +2651,9 @@
     "totalTracksCount": 7,
     "artwork": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/album-art.jpg?v=23fced0e",
     "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/social-preview.jpg?v=9bdcb438",
-    "description": "Released in 1990 to support the 1989 Neon Hearts tour.",
+    "description": "Recorded October 14, 1989 and released in 1990 from the Neon Hearts tour.",
     "linerNotes": [
-      "Recorded at The Midwest Horizon Arena (commonly called Midwest Horizon) in Chicago as the opening act on the Neon Hearts tour, just weeks before the December 10, 1990 accident on I-81 that changed everything. To this day, the band openly hates this album—and only keeps it in the public catalog for strict historical and legal record-keeping (specifically because Ryan's spoken introduction on Track 1, \"And this is my sister, Cassidy!\", served as the courtroom smoking gun in 1992 proving Apex Records' executives never bothered to listen to their own tapes).",
+      "Recorded on October 14, 1989 at The Midwest Horizon Arena (commonly called Midwest Horizon) in Chicago as the thirty-minute opening act on the Neon Hearts tour, and released by Apex Records in 1990 ahead of the December 10, 1990 accident on I-81 that changed everything. To this day, the band openly hates this album—and only keeps it in the public catalog for strict historical and legal record-keeping (specifically because Ryan's unauthorized spoken introduction on Track 1, \"And this is my sister, Cassidy!\", was the first time audiences learned they were siblings and later served as the courtroom smoking gun proving Apex Records' executives never bothered to listen to their own tapes).",
       "Even though the headliners on the tour were close family friends who wanted The Stardust Engine to come back out and jam with them at the end of the night, Apex Records executives said \"Absolutely not,\" locking the band inside a strict 30-minute support-slot box and sabotaging the Front-of-House mix by burying Cassidy's signature \"Stardust\" synthesizer leitmotif. Beneath the ruined mix, you can hear Evan and Tyler playing 15 BPM faster in sheer fury, Ryan physically anchoring Cassidy on stage after Track 4 triggered a mid-set breakdown, and a band trying to tear its way out of a corporate cage."
     ],
     "studioArchives": [
@@ -2671,7 +2671,7 @@
         "title": "The 30-Minute Opening-Act Box",
         "icon": "fa-handcuffs",
         "variant": "danger",
-        "content": "Why was The Stardust Engine playing an 18,000-seat arena like Midwest Horizon in 1989–1990? Because they were the opening act for headliners who happened to be close family friends. The headliners wanted Ryan and Cassidy to come back out during the main set to jam with them, but Apex Records executives flatly forbade it (\"Absolutely not—stay in your thirty-minute box\"). Twelve years later at The Chancellery in 2002, when opening act Crimson Node joined The Stardust Engine on stage for an eleven-minute jam on \"The Flight Path,\" Ryan finally righted that wrong.",
+        "content": "Why was The Stardust Engine playing an 18,000-seat arena like Midwest Horizon in October 1989? Because they were the 7:30 PM opening act for headliners Ray Dalton and Iron Ridge, lifelong Blacksburg family friends. Walking onto a narrow twelve-foot strip of bare plywood apron under half-dimmed work lights in front of a scattering of early arrivals while headliner fans slowly filtered down the aisles from the concourse, the band wasn't even allowed to come back out later to jam with Iron Ridge during the main set (\"Absolutely not—stay in your thirty-minute box\"). Twelve years later at The Chancellery in 2002, when opening act Crimson Node joined The Stardust Engine on stage for an eleven-minute jam on \"The Flight Path,\" Ryan finally righted that wrong.",
         "link": {
           "label": "Listen to \"The Flight Path (Live at the Chancellery)\"",
           "url": "https://music.raggiesoft.com/the-stardust-engine/2002-live-at-the-chancellery/the-flight-path"
@@ -2692,9 +2692,9 @@
     ],
     "liveTranscript": {
       "title": "The Anchor On Stage: Live Transcript",
-      "venue": "The Midwest Horizon Arena (Midwest Horizon), Chicago, IL (1990)",
+      "venue": "The Midwest Horizon Arena (Midwest Horizon), Chicago, IL (Recorded October 14, 1989 • Released 1990)",
       "paragraphs": [
-        "Midway through the thirty-minute opening set, singing \"If You Walked Away\" (Track 4) triggers a visceral wave of abandonment terror in Cassidy. With the Apex tour manager standing in the wings tapping his watch, there is no time to stop—she has to survive \"Light Up the Night\" (Track 5) on sheer autistic masking and muscle memory while 18,000 teenagers roar in the dark.",
+        "Midway through the thirty-minute opening set, singing \"If You Walked Away\" (Track 4) triggers a visceral wave of abandonment terror in Cassidy. With the Apex tour manager standing in the wings tapping his watch, there is no time to stop—she has to survive \"Light Up the Night\" (Track 5) on sheer autistic masking and muscle memory while rows of headliner fans continue filtering down the aisles into the darkening arena bowl.",
         "As the final synth chord of \"Light Up the Night\" fades, Ryan looks across the stage and sees his sister's hands trembling on her keyboard tier. Ignoring the label's script, Ryan walks straight over to Cassidy's riser, plants himself right beside her, and speaks into his microphone before playing the entire guitar solo of \"My Anchor Holds\" pressed back-to-back against his sister to ground her through the end of the set:"
       ],
       "quote": "This is a song for that one person who keeps you sane... the one who's your anchor.",
@@ -2731,17 +2731,117 @@
         "isrc": "QTAHP2600008",
         "legacyTier": "Live Opener",
         "stylePrompt": "",
-        "loreNote": "This track is the \"Smoking Gun\" that proves Julian Vance (the executive behind the *Friction* disaster) never did his homework. In the intro, Ryan O'Connell—who, like his sister, is autistic and values absolute clarity—explicitly introduces Cassidy as \"my sister,\" publicly disproving the \"married couple\" assumption years before it destroyed their contract.\r\n\r\nMusically, this recording is a source of fury for the band. It was the only concession Apex made—allowing them to play their self-titled anthem as the opener of their strict 30-minute support slot. However, the mix is \"sabotaged\": Cassidy's iconic \"Stardust\" synth leitmotif—the musical heart of the song—is buried so deep in the mix it is practically inaudible, leaving only the \"Engine\" rock elements.",
-        "loreNoteHtml": "<p>This track is the \"Smoking Gun\" that proves Julian Vance (the executive behind the <em>Friction</em> disaster) never did his homework. In the intro, Ryan O'Connell—who, like his sister, is autistic and values absolute clarity—explicitly introduces Cassidy as \"my sister,\" publicly disproving the \"married couple\" assumption years before it destroyed their contract.</p>\n<p>Musically, this recording is a source of fury for the band. It was the only concession Apex made—allowing them to play their self-titled anthem as the opener of their strict 30-minute support slot. However, the mix is \"sabotaged\": Cassidy's iconic \"Stardust\" synth leitmotif—the musical heart of the song—is buried so deep in the mix it is practically inaudible, leaving only the \"Engine\" rock elements.</p>",
+        "loreNote": "Recorded October 14, 1989 and released in 1990, this opening track is the \"Smoking Gun\" that later proved Julian Vance (the executive behind the 1992 *Friction* disaster) never listened to a note of the band's catalog. Stepping onto a cramped twelve-foot plywood opening-act apron under half-dimmed house lights in front of a scattering of early arrivals while fans slowly filtered down the aisles for headliners Ray Dalton and Iron Ridge, Ryan O'Connell—who, like his sister, is autistic and values absolute clarity—explicitly introduces Cassidy into the live mic as \"my sister\" without clearing it with Apex Records, publicly revealing for the very first time that they were siblings rather than a married couple.\r\n\r\nMusically, this recording is a source of deep heartbreak and fury for the band. Allowing them to open their strict 30-minute support slot with their self-titled anthem was Apex's sole setlist concession—yet the Front-of-House mix was deliberately sabotaged: during every chorus (01:28–01:31, 01:38–01:48, 02:28–02:31, 02:37–02:46), Cassidy's soaring vocal call is supposed to be answered immediately by her synthesizer's gleaming brass leitmotif response (*Ba-da-DA-da-DAAA!*), her deepest musical pride and joy from December 1985. On *Live in Chicago*, the label's house engineer buried her upper synthesizer tier under dry, chugging guitars so her instrument never answers her voice in the house PA (momentarily disorienting her in the cavernous arena slapback at 02:04–02:11).",
+        "loreNoteHtml": "<p>Recorded October 14, 1989 and released in 1990, this opening track is the \"Smoking Gun\" that later proved Julian Vance (the executive behind the 1992 <em>Friction</em> disaster) never listened to a note of the band's catalog. Stepping onto a cramped twelve-foot plywood opening-act apron under half-dimmed house lights in front of a scattering of early arrivals while fans slowly filtered down the aisles for headliners Ray Dalton and Iron Ridge, Ryan O'Connell—who, like his sister, is autistic and values absolute clarity—explicitly introduces Cassidy into the live mic as \"my sister\" without clearing it with Apex Records, publicly revealing for the very first time that they were siblings rather than a married couple.</p>\n<p>Musically, this recording is a source of deep heartbreak and fury for the band. Allowing them to open their strict 30-minute support slot with their self-titled anthem was Apex's sole setlist concession—yet the Front-of-House mix was deliberately sabotaged: during every chorus (01:28–01:31, 01:38–01:48, 02:28–02:31, 02:37–02:46), Cassidy's soaring vocal call is supposed to be answered immediately by her synthesizer's gleaming brass leitmotif response (<em>Ba-da-DA-da-DAAA!</em>), her deepest musical pride and joy from December 1985. On <em>Live in Chicago</em>, the label's house engineer buried her upper synthesizer tier under dry, chugging guitars so her instrument never answers her voice in the house PA (momentarily disorienting her in the cavernous arena slapback at 02:04–02:11).</p>",
         "lyrics": "(Spoken Intro)\nHello Chicago! I'm Ryan O'Connell!\n(Crowd cheers)\nAnd this is my sister, Cassidy!\n(Crowd cheers louder)\nAnd we are The Stardust Engine!\n\n(Verse 1)\nWe were looking for a signal\nA light in the endless black\nA single voice in the universe\nTo tell us we're on the right track\n\n(Verse 2)\nWe found the fire in the wires\nWe found the heart in the machine\nBuilding a dream from nothing\nA sound the world has never seen\n\n(Chorus)\nWe are the Stardust Engine!\nRacing through the night\nWe're burning on the fuel of a brand new light\nWe are the Stardust Engine!\nYeah, we're taking flight\nTurning our future on, shining so bright!\n\n(Verse 3)\nThey tried to ground us, keep us small\nTell us that we were gonna fall\nBut they don't know the things we know\nThey haven't seen the places we'll go\n\n(Chorus)\nWe are the Stardust Engine!\nRacing through the night\nWe're burning on the fuel of a brand new light\nWe are the Stardust Engine!\nYeah, we're taking flight\nTurning our future on, shining so bright!\n\n(Guitar Solo)\n(Ryan plays a blistering solo, but the \"Call and Response\" synth notes are frustratingly faint in the mix)\n\n(Bridge)\nWe are the cosmos, we are the fire\nWe're taking this one, higher and higher\nWe are the Stardust!\n(We are the Engine!)\nWe are the Stardust Engine!\n\n(Chorus)\nWe are the Stardust Engine!\nRacing through the night\nWe're burning on the fuel of a brand new light\nWe are the Stardust Engine!\nYeah, we're taking flight\nTurning our future on, shining so bright!\n\n(Outro)\nShining so bright...\nWe're taking flight...\n(Spoken) Thank you!",
         "lyricsHtml": "<p>(Spoken Intro)<br />\nHello Chicago! I'm Ryan O'Connell!<br />\n(Crowd cheers)<br />\nAnd this is my sister, Cassidy!<br />\n(Crowd cheers louder)<br />\nAnd we are The Stardust Engine!</p>\n<p>(Verse 1)<br />\nWe were looking for a signal<br />\nA light in the endless black<br />\nA single voice in the universe<br />\nTo tell us we're on the right track</p>\n<p>(Verse 2)<br />\nWe found the fire in the wires<br />\nWe found the heart in the machine<br />\nBuilding a dream from nothing<br />\nA sound the world has never seen</p>\n<p>(Chorus)<br />\nWe are the Stardust Engine!<br />\nRacing through the night<br />\nWe're burning on the fuel of a brand new light<br />\nWe are the Stardust Engine!<br />\nYeah, we're taking flight<br />\nTurning our future on, shining so bright!</p>\n<p>(Verse 3)<br />\nThey tried to ground us, keep us small<br />\nTell us that we were gonna fall<br />\nBut they don't know the things we know<br />\nThey haven't seen the places we'll go</p>\n<p>(Chorus)<br />\nWe are the Stardust Engine!<br />\nRacing through the night<br />\nWe're burning on the fuel of a brand new light<br />\nWe are the Stardust Engine!<br />\nYeah, we're taking flight<br />\nTurning our future on, shining so bright!</p>\n<p>(Guitar Solo)<br />\n(Ryan plays a blistering solo, but the \"Call and Response\" synth notes are frustratingly faint in the mix)</p>\n<p>(Bridge)<br />\nWe are the cosmos, we are the fire<br />\nWe're taking this one, higher and higher<br />\nWe are the Stardust!<br />\n(We are the Engine!)<br />\nWe are the Stardust Engine!</p>\n<p>(Chorus)<br />\nWe are the Stardust Engine!<br />\nRacing through the night<br />\nWe're burning on the fuel of a brand new light<br />\nWe are the Stardust Engine!<br />\nYeah, we're taking flight<br />\nTurning our future on, shining so bright!</p>\n<p>(Outro)<br />\nShining so bright...<br />\nWe're taking flight...<br />\n(Spoken) Thank you!</p>",
         "audioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/web-mp3/1-01-the-stardust-engine-live-in-chicago.mp3",
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/hq-mp3/1-01-the-stardust-engine-live-in-chicago.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/lyrics/1-01-the-stardust-engine-live-in-chicago.vtt?v=5dda6c37",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/the-stardust-engine-live-in-chicago-og.jpg?v=633b5b2e",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/the-stardust-engine-live-in-chicago-og.jpg?v=55437a5e",
+        "hasCustomStageProduction": true,
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-01-track1-opening-apron-scattered-early-crowd.jpg?v=45e6622c",
+            "alt": "Wide 1989 arena view of Ryan, Cassidy, Tyler, and Evan facing forward on a cramped bare plywood stage apron before mostly empty maroon arena seats and scattered early arrivals as Ryan introduces Cassidy",
+            "kicker": "October 14, 1989 (7:30 PM) • \"And This Is My Sister, Cassidy!\"",
+            "caption": "Under half-dimmed work lights on a cramped twelve-foot plywood apron before scattered pockets of early arrivals, Ryan introduces Cassidy as his sister without clearing a word with Apex Records.",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 88,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-02-track1-buried-leitmotif-foh-sabotage.jpg?v=92e40ebc",
+            "alt": "Deep-focus 1989 concert frame showing Holly O'Connell in her olive utility vest with stopwatch and yellow legal pad behind the Front-of-House engineer pulling down synthesizer faders while the band plays on the distant plywood apron",
+            "kicker": "Front-of-House Mixing Island • The Sabotaged Chorus Leitmotif",
+            "caption": "One hundred and twenty feet out on the open floor, twenty-year-old Holly checks her stopwatch and writes down every channel move as the label's house engineer buries Cassidy's beloved synthesizer call-and-response.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "chicago-1989-true-concert",
+            "label": "The True Concert & Dressing Room 3 (1989 Archival Reconstruction)",
+            "shortLabel": "1989 True Concert",
+            "description": "What actually happened on October 14, 1989 during The Stardust Engine's thirty-minute opening slot for Ray Dalton and Iron Ridge: a cramped twelve-foot plywood apron, plain Blacksburg autumn layers (with zero CPI shirts permitted by Apex), an arena bowl slowly filling in from scattered early arrivals, Ryan anchoring Cassidy spine-to-spine, and Holly's post-reclamation backstage reconstructions of Dressing Room 3 and attorney David Gideon on speakerphone.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/the-stardust-engine-live-in-chicago--chicago-1989-true-concert-og.jpg?v=5f3df637",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-01-track1-opening-apron-scattered-early-crowd.jpg?v=45e6622c",
+                "alt": "Wide 1989 arena view of Ryan, Cassidy, Tyler, and Evan facing forward on a cramped bare plywood stage apron before mostly empty maroon arena seats and scattered early arrivals as Ryan introduces Cassidy",
+                "kicker": "October 14, 1989 (7:30 PM) • \"And This Is My Sister, Cassidy!\"",
+                "caption": "Under half-dimmed work lights on a cramped twelve-foot plywood apron before scattered pockets of early arrivals, Ryan introduces Cassidy as his sister without clearing a word with Apex Records.",
+                "motion": "pull-out",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 88,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-02-track1-buried-leitmotif-foh-sabotage.jpg?v=92e40ebc",
+                "alt": "Deep-focus 1989 concert frame showing Holly O'Connell in her olive utility vest with stopwatch and yellow legal pad behind the Front-of-House engineer pulling down synthesizer faders while the band plays on the distant plywood apron",
+                "kicker": "Front-of-House Mixing Island • The Sabotaged Chorus Leitmotif",
+                "caption": "One hundred and twenty feet out on the open floor, twenty-year-old Holly checks her stopwatch and writes down every channel move as the label's house engineer buries Cassidy's beloved synthesizer call-and-response.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          },
+          {
+            "id": "apex-1990-neon-hearts-fantasy",
+            "label": "1990 Apex Records Airbrushed Promotional Cut",
+            "shortLabel": "1990 Apex Promo Cut",
+            "description": "Apex Records' sugary 1990 commercial airbrush fantasy styled directly after the despised Live in Chicago sleeve: papering over Ryan's unauthorized \"my sister\" intro with a corporate title slate, painting Cassidy and Ryan in glam makeup, jewelry, and pastel jackets they never wore on stage, reducing Evan and Tyler to faceless rear silhouettes beneath three giant neon hearts, erasing Holly, and closing with Holly's archival disclaimer stamp.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/the-stardust-engine-live-in-chicago--apex-1990-neon-hearts-fantasy-og.jpg?v=c0614a16",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-01-opening-slate.jpg?v=1b01554f",
+                "alt": "Hand-airbrushed 1990 pastel-pink and electric-cyan promotional title slate reading Apex Records Presents The Stardust Engine Live in Chicago beneath three glowing neon hearts with Engine Room Records archival disclaimer along the bottom",
+                "kicker": "1990 Apex Promotional Cut • Papering Over the Unauthorized Intro",
+                "caption": "While Ryan's live audio introduces Cassidy as his sister, Apex's 1990 promotional slate plasters flashy pastel-pink and cyan broadcast titles across the screen—later stamped at the bottom with Holly's archival disclaimer.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 14,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-02-track1-wide-neon-heart-dream-stage.jpg?v=fc91134c",
+                "alt": "Wide hand-airbrushed 1990 pastel-pink and electric-cyan concert illustration of Cassidy in glam makeup, hoop earrings, round glasses, and acid-wash denim and Ryan in a pastel color-block windbreaker under three giant neon hearts with dark rear silhouettes",
+                "kicker": "The Airbrushed Mega-Stage • Erasing the Bare Plywood Apron",
+                "caption": "Brushing right past the word \"sister,\" Apex's commercial illustrators paint Cassidy in heavy glam makeup, hoop earrings, and acid-wash denim beside windbreaker Ryan while reducing Evan and Tyler to nameless dark silhouettes in pink fog.",
+                "motion": "pull-out",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 135,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-00-glamour-duo-clean.jpg?v=4831db62",
+                "alt": "Hand-airbrushed 1990 glamour vignette of Cassidy and Ryan smiling beneath three glowing double-tube pink and electric-cyan neon hearts in swirling dry-ice clouds",
+                "kicker": "Manufactured Pop-Duo Glamour • Hiding the Buried Leitmotif",
+                "caption": "Where the real house mix gutted Cassidy's cherished chorus synthesizer response, Apex's 1990 art direction papers over the sabotage with cotton-candy dry-ice mist and a posed couple's portrait.",
+                "motion": "float",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-20"
       },
       {
         "id": "the-stardust-engine-1990-live-in-chicago-1-2",
@@ -2765,9 +2865,98 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/hq-mp3/1-02-neon-hearts-live-in-chicago.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/lyrics/1-02-neon-hearts-live-in-chicago.vtt?v=707d3669",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/neon-hearts-live-in-chicago-og.jpg?v=2b99eb6e",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/neon-hearts-live-in-chicago-og.jpg?v=173a0a85",
+        "hasCustomStageProduction": true,
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-03-track2-neon-hearts-pembrook-gold-watch.jpg?v=7a82cb67",
+            "alt": "All four members of The Stardust Engine facing forward on the bare plywood opening-act apron while label executive Arthur Pembrook scowls and taps his gold wristwatch under the red exit sign in the right wing",
+            "kicker": "The Thirty-Minute Box • Arthur Pembrook's Gold Watch",
+            "caption": "In the right-hand curtain wing beneath the exit sign, Apex road representative Arthur Pembrook taps his gold wristwatch at the band while headliner fans begin trickling down the distant arena aisles.",
+            "motion": "pan-right",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 54,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-04-track2-twin-engine-plus15-bpm-snarl.jpg?v=d6a65fb5",
+            "alt": "Low-angle 1989 concert close-up of Ryan on sunburst guitar, Tyler on drums, and Evan on bass with white wrist tape driving the rhythm section at high speed across the bare plywood apron",
+            "kicker": "Fifteen Beats Faster • Blacksburg Garage-Band Defiance",
+            "caption": "Furious at the gutted house mix that silenced Cassidy's synthesizer response, identical twins Tyler and Evan lock in with Ryan and drive Neon Hearts fifteen beats per minute faster.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "chicago-1989-true-concert",
+            "label": "The True Concert & Dressing Room 3 (1989 Archival Reconstruction)",
+            "shortLabel": "1989 True Concert",
+            "description": "What actually happened on October 14, 1989 during The Stardust Engine's thirty-minute opening slot for Ray Dalton and Iron Ridge: a cramped twelve-foot plywood apron, plain Blacksburg autumn layers (with zero CPI shirts permitted by Apex), an arena bowl slowly filling in from scattered early arrivals, Ryan anchoring Cassidy spine-to-spine, and Holly's post-reclamation backstage reconstructions of Dressing Room 3 and attorney David Gideon on speakerphone.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/neon-hearts-live-in-chicago--chicago-1989-true-concert-og.jpg?v=efa36b24",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-03-track2-neon-hearts-pembrook-gold-watch.jpg?v=7a82cb67",
+                "alt": "All four members of The Stardust Engine facing forward on the bare plywood opening-act apron while label executive Arthur Pembrook scowls and taps his gold wristwatch under the red exit sign in the right wing",
+                "kicker": "The Thirty-Minute Box • Arthur Pembrook's Gold Watch",
+                "caption": "In the right-hand curtain wing beneath the exit sign, Apex road representative Arthur Pembrook taps his gold wristwatch at the band while headliner fans begin trickling down the distant arena aisles.",
+                "motion": "pan-right",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 54,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-04-track2-twin-engine-plus15-bpm-snarl.jpg?v=d6a65fb5",
+                "alt": "Low-angle 1989 concert close-up of Ryan on sunburst guitar, Tyler on drums, and Evan on bass with white wrist tape driving the rhythm section at high speed across the bare plywood apron",
+                "kicker": "Fifteen Beats Faster • Blacksburg Garage-Band Defiance",
+                "caption": "Furious at the gutted house mix that silenced Cassidy's synthesizer response, identical twins Tyler and Evan lock in with Ryan and drive Neon Hearts fifteen beats per minute faster.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          },
+          {
+            "id": "apex-1990-neon-hearts-fantasy",
+            "label": "1990 Apex Records Airbrushed Promotional Cut",
+            "shortLabel": "1990 Apex Promo Cut",
+            "description": "Apex Records' sugary 1990 commercial airbrush fantasy styled directly after the despised Live in Chicago sleeve: papering over Ryan's unauthorized \"my sister\" intro with a corporate title slate, painting Cassidy and Ryan in glam makeup, jewelry, and pastel jackets they never wore on stage, reducing Evan and Tyler to faceless rear silhouettes beneath three giant neon hearts, erasing Holly, and closing with Holly's archival disclaimer stamp.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/neon-hearts-live-in-chicago--apex-1990-neon-hearts-fantasy-og.jpg?v=927cf83f",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-02b-track2-neon-rain-glass.jpg?v=a1ef7459",
+                "alt": "Hand-airbrushed 1990 illustration of Cassidy behind her solid-rear-panel silver keyboard and Ryan on sunburst guitar smiling under glowing pastel-pink and cyan neon rain streaks and three neon hearts",
+                "kicker": "\"The Rain Is Tapping on the Glass\" • Airbrushed Neon Rain",
+                "caption": "Oblivious to Evan and Tyler driving the beat fifteen beats faster in anger at the wing clock, Apex's 1990 promo cut paints glowing pastel rain streaks and carefree teen-magazine smiles.",
+                "motion": "pull-out",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 54,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-03-tracks2-3-pastel-synthpop-party.jpg?v=f17fa92d",
+                "alt": "Hand-airbrushed 1990 concert illustration on an illuminated pink-and-cyan checkerboard dance stage with Cassidy and Ryan facing forward beneath three glowing neon hearts and dark rear drummer and bassist silhouettes",
+                "kicker": "\"You've Got My Neon Heart\" • Pastel Checkerboard Fantasy",
+                "caption": "An illuminated pink-and-cyan checkerboard stage floor and three giant neon hearts turn the stalled sophomore title track into the suburban mall-pop spectacle Los Angeles wished it had been.",
+                "motion": "pan-right",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-20"
       },
       {
         "id": "the-stardust-engine-1990-live-in-chicago-1-3",
@@ -2791,9 +2980,98 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/hq-mp3/1-03-dancing-in-the-neon-live-in-chicago.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/lyrics/1-03-dancing-in-the-neon-live-in-chicago.vtt?v=753df97a",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/dancing-in-the-neon-live-in-chicago-og.jpg?v=da126281",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/dancing-in-the-neon-live-in-chicago-og.jpg?v=cc72c9f4",
+        "hasCustomStageProduction": true,
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-05-track3-dancing-in-the-neon-aisles-filling.jpg?v=fc9b92d7",
+            "alt": "Concertgoers holding concession soda cups and popcorn pausing mid-step down the maroon-seated lower-bowl aisle stairs to watch The Stardust Engine perform forward-facing on the bare plywood apron",
+            "kicker": "7:38 PM • Pausing Mid-Step on the Concourse Aisle Stairs",
+            "caption": "Concertgoers carrying sodas and popcorn down the lower-bowl concrete steps for Ray Dalton and Iron Ridge pause on the stairs, caught off guard by the fierce college-rock opener.",
+            "motion": "pan-left",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 88,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-06-track3-cassidy-ryan-front-rail-energy.jpg?v=fc85d71d",
+            "alt": "Medium front-barricade 1989 concert shot of Cassidy behind the solid black rear shell of her two-tier synthesizer and Ryan on sunburst guitar smiling across the plywood stage under magenta and amber lights",
+            "kicker": "\"Don't Stop the Beat\" • Last Breath Before the Blue Lights",
+            "caption": "Cassidy and Ryan trade tight synth-and-guitar breakdown hooks across eight feet of bare plywood—one final burst of joy before the stage lights drop to icy blue.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "chicago-1989-true-concert",
+            "label": "The True Concert & Dressing Room 3 (1989 Archival Reconstruction)",
+            "shortLabel": "1989 True Concert",
+            "description": "What actually happened on October 14, 1989 during The Stardust Engine's thirty-minute opening slot for Ray Dalton and Iron Ridge: a cramped twelve-foot plywood apron, plain Blacksburg autumn layers (with zero CPI shirts permitted by Apex), an arena bowl slowly filling in from scattered early arrivals, Ryan anchoring Cassidy spine-to-spine, and Holly's post-reclamation backstage reconstructions of Dressing Room 3 and attorney David Gideon on speakerphone.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/dancing-in-the-neon-live-in-chicago--chicago-1989-true-concert-og.jpg?v=22b2e9e4",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-05-track3-dancing-in-the-neon-aisles-filling.jpg?v=fc9b92d7",
+                "alt": "Concertgoers holding concession soda cups and popcorn pausing mid-step down the maroon-seated lower-bowl aisle stairs to watch The Stardust Engine perform forward-facing on the bare plywood apron",
+                "kicker": "7:38 PM • Pausing Mid-Step on the Concourse Aisle Stairs",
+                "caption": "Concertgoers carrying sodas and popcorn down the lower-bowl concrete steps for Ray Dalton and Iron Ridge pause on the stairs, caught off guard by the fierce college-rock opener.",
+                "motion": "pan-left",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 88,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-06-track3-cassidy-ryan-front-rail-energy.jpg?v=fc85d71d",
+                "alt": "Medium front-barricade 1989 concert shot of Cassidy behind the solid black rear shell of her two-tier synthesizer and Ryan on sunburst guitar smiling across the plywood stage under magenta and amber lights",
+                "kicker": "\"Don't Stop the Beat\" • Last Breath Before the Blue Lights",
+                "caption": "Cassidy and Ryan trade tight synth-and-guitar breakdown hooks across eight feet of bare plywood—one final burst of joy before the stage lights drop to icy blue.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          },
+          {
+            "id": "apex-1990-neon-hearts-fantasy",
+            "label": "1990 Apex Records Airbrushed Promotional Cut",
+            "shortLabel": "1990 Apex Promo Cut",
+            "description": "Apex Records' sugary 1990 commercial airbrush fantasy styled directly after the despised Live in Chicago sleeve: papering over Ryan's unauthorized \"my sister\" intro with a corporate title slate, painting Cassidy and Ryan in glam makeup, jewelry, and pastel jackets they never wore on stage, reducing Evan and Tyler to faceless rear silhouettes beneath three giant neon hearts, erasing Holly, and closing with Holly's archival disclaimer stamp.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/dancing-in-the-neon-live-in-chicago--apex-1990-neon-hearts-fantasy-og.jpg?v=3a18e287",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-03b-track3-neon-laser-dance-groove.jpg?v=905e70a4",
+                "alt": "Elevated hand-airbrushed 1990 concert illustration looking across silhouetted dancing fans bathed in hot-pink and cyan laser fans toward Cassidy and Ryan beneath three giant glowing neon hearts",
+                "kicker": "1990 Laser-Club Arena • Painting a Packed Crowd From Minute One",
+                "caption": "Instead of latecomers trickling down half-empty aisle stairs with sodas, Apex's airbrush department paints a wall-to-wall neon dance club packed to the rafters from the first downbeat.",
+                "motion": "pan-left",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 88,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-03c-track3-neon-disco-party.jpg?v=2868dc42",
+                "alt": "Hand-airbrushed 1990 medium concert illustration of Cassidy clapping playfully above her solid-rear-panel silver keyboard beside a grinning windbreaker-clad Ryan encircled by glowing neon ribbon rings",
+                "kicker": "Sugary Teen-Idol Handclaps & Swirling Neon Rings",
+                "caption": "Swirling cyan-and-magenta light ribbons frame a pasted-on teen-idol clapping breakdown—completely erasing the Blacksburg college-rock band fighting the thirty-minute clock.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-20"
       },
       {
         "id": "the-stardust-engine-1990-live-in-chicago-1-4",
@@ -2817,9 +3095,98 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/hq-mp3/1-04-if-you-walked-away-live-in-chicago.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/lyrics/1-04-if-you-walked-away-live-in-chicago.vtt?v=5ee82e6d",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/if-you-walked-away-live-in-chicago-og.jpg?v=e2473d67",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/if-you-walked-away-live-in-chicago-og.jpg?v=7d513f05",
+        "hasCustomStageProduction": true,
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-07-track4-cold-blue-spotlights-abandonment-terror.jpg?v=57153832",
+            "alt": "Cold steel-blue spotlights over the bare plywood stage apron as Cassidy looks sideways behind her forward-facing two-tier synthesizer in rising panic while Ryan glances back in protective alarm",
+            "kicker": "Cold Blue Spotlights • Living Inside the Waking Nightmare",
+            "caption": "Forced onto every tour setlist by Los Angeles as a teen breakup ballad, singing the lyrics plunges autistic Cassidy into visceral terror of Ryan abandoning her—and Ryan sees it out of the corner of his eye.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 234,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-08-track4-voice-crack-pembrook-three-fingers.jpg?v=95d783c1",
+            "alt": "Arthur Pembrook lunging onto the right edge of the bare plywood stage apron holding up three fingers and pointing at his gold watch while Cassidy flinches behind her two-tier synthesizer and Ryan glares across the deck",
+            "kicker": "\"Don't Walk Away...\" • Pembrook's Three-Finger Ambush",
+            "caption": "As Cassidy's voice splinters on the final whisper, Ryan grabs his volume knob to stop the concert—only for Pembrook to lunge onto the apron thrusting three fingers: \"THREE MORE!\"",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "chicago-1989-true-concert",
+            "label": "The True Concert & Dressing Room 3 (1989 Archival Reconstruction)",
+            "shortLabel": "1989 True Concert",
+            "description": "What actually happened on October 14, 1989 during The Stardust Engine's thirty-minute opening slot for Ray Dalton and Iron Ridge: a cramped twelve-foot plywood apron, plain Blacksburg autumn layers (with zero CPI shirts permitted by Apex), an arena bowl slowly filling in from scattered early arrivals, Ryan anchoring Cassidy spine-to-spine, and Holly's post-reclamation backstage reconstructions of Dressing Room 3 and attorney David Gideon on speakerphone.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/if-you-walked-away-live-in-chicago--chicago-1989-true-concert-og.jpg?v=02ca3cd7",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-07-track4-cold-blue-spotlights-abandonment-terror.jpg?v=57153832",
+                "alt": "Cold steel-blue spotlights over the bare plywood stage apron as Cassidy looks sideways behind her forward-facing two-tier synthesizer in rising panic while Ryan glances back in protective alarm",
+                "kicker": "Cold Blue Spotlights • Living Inside the Waking Nightmare",
+                "caption": "Forced onto every tour setlist by Los Angeles as a teen breakup ballad, singing the lyrics plunges autistic Cassidy into visceral terror of Ryan abandoning her—and Ryan sees it out of the corner of his eye.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 234,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-08-track4-voice-crack-pembrook-three-fingers.jpg?v=95d783c1",
+                "alt": "Arthur Pembrook lunging onto the right edge of the bare plywood stage apron holding up three fingers and pointing at his gold watch while Cassidy flinches behind her two-tier synthesizer and Ryan glares across the deck",
+                "kicker": "\"Don't Walk Away...\" • Pembrook's Three-Finger Ambush",
+                "caption": "As Cassidy's voice splinters on the final whisper, Ryan grabs his volume knob to stop the concert—only for Pembrook to lunge onto the apron thrusting three fingers: \"THREE MORE!\"",
+                "motion": "pull-out",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          },
+          {
+            "id": "apex-1990-neon-hearts-fantasy",
+            "label": "1990 Apex Records Airbrushed Promotional Cut",
+            "shortLabel": "1990 Apex Promo Cut",
+            "description": "Apex Records' sugary 1990 commercial airbrush fantasy styled directly after the despised Live in Chicago sleeve: papering over Ryan's unauthorized \"my sister\" intro with a corporate title slate, painting Cassidy and Ryan in glam makeup, jewelry, and pastel jackets they never wore on stage, reducing Evan and Tyler to faceless rear silhouettes beneath three giant neon hearts, erasing Holly, and closing with Holly's archival disclaimer stamp.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/if-you-walked-away-live-in-chicago--apex-1990-neon-hearts-fantasy-og.jpg?v=c15e92ad",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-04c-track4-blue-neon-spotlight-ballad.jpg?v=b1217d08",
+                "alt": "Cool sapphire-blue and lavender hand-airbrushed 1990 concert illustration of Cassidy and Ryan performing beneath three glowing blue-and-pink neon hearts and swirling dry-ice mist",
+                "kicker": "Sapphire Slow-Dance Gloss • Repackaging Real Terror as Soap Opera",
+                "caption": "To Apex's marketing suite, the genuine trembling fear in Cassidy's live vocal wasn't an autistic abandonment crisis—it was simply dramatic slow-dance ballad emotion to sell under sapphire neon.",
+                "motion": "float",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 159,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-04-track4-pastel-breakup-fantasy.jpg?v=3a0e1424",
+                "alt": "Hand-airbrushed 1990 melodrama illustration of Cassidy holding one hand near her heart at her keyboard while Ryan stands half-turned away looking over his shoulder beneath a split blue-and-pink broken neon heart",
+                "kicker": "The Split Neon Heart • Apex's Cliché Teen-Breakup Pitch",
+                "caption": "Under a zig-zag broken pink-and-cyan neon heart, Ryan is painted half-turned away in the mist like a soap-opera boyfriend—mirroring the exact music-video blocking that traumatized Cassidy in the first place.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-20"
       },
       {
         "id": "the-stardust-engine-1990-live-in-chicago-1-5",
@@ -2843,9 +3210,98 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/hq-mp3/1-05-light-up-the-night-live-in-chicago.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/lyrics/1-05-light-up-the-night-live-in-chicago.vtt?v=9e8adacd",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/light-up-the-night-live-in-chicago-og.jpg?v=85db09d6",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/light-up-the-night-live-in-chicago-og.jpg?v=8e4f1ff7",
+        "hasCustomStageProduction": true,
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-09-track5-ryan-front-lip-shielding-cassidy.jpg?v=12fa7383",
+            "alt": "Low-angle 1989 concert shot of Ryan planted at the front wooden edge of the plywood stage apron roaring out over the growing crowd while Cassidy cries quietly on autopilot behind her two-tier synthesizer",
+            "kicker": "Emergency On-Stage Triage • Pulling Every Eye Off Cassidy's Riser",
+            "caption": "Refusing to let the label punish her brother, Cassidy locks into classical muscle memory through silent tears while Ryan charges the front lip between the monitor wedges to draw every incoming fan's eyes onto himself.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 93,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-10-track5-stage-left-gordy-ray-mac-dispatch.jpg?v=c09a17a8",
+            "alt": "Inside Stage-Left Monitor World beside the black curtain, bearded engineer Gordy presses his headphone to his ear and hits the glowing intercom call button while headliner Ray Dalton points Mac Kowalski down the cinderblock corridor",
+            "kicker": "Stage-Left Monitor World • Gordy, Ray Dalton & Mac Kowalski Mobilize",
+            "caption": "Hearing Cassidy hyperventilating on his pre-fader cue headphones, Iron Ridge monitor engineer Gordy hits the Clear-Com call strobe to tip off Holly while Ray Dalton sends security chief Mac Kowalski down the hall.",
+            "motion": "pan-right",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "chicago-1989-true-concert",
+            "label": "The True Concert & Dressing Room 3 (1989 Archival Reconstruction)",
+            "shortLabel": "1989 True Concert",
+            "description": "What actually happened on October 14, 1989 during The Stardust Engine's thirty-minute opening slot for Ray Dalton and Iron Ridge: a cramped twelve-foot plywood apron, plain Blacksburg autumn layers (with zero CPI shirts permitted by Apex), an arena bowl slowly filling in from scattered early arrivals, Ryan anchoring Cassidy spine-to-spine, and Holly's post-reclamation backstage reconstructions of Dressing Room 3 and attorney David Gideon on speakerphone.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/light-up-the-night-live-in-chicago--chicago-1989-true-concert-og.jpg?v=0893e7cb",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-09-track5-ryan-front-lip-shielding-cassidy.jpg?v=12fa7383",
+                "alt": "Low-angle 1989 concert shot of Ryan planted at the front wooden edge of the plywood stage apron roaring out over the growing crowd while Cassidy cries quietly on autopilot behind her two-tier synthesizer",
+                "kicker": "Emergency On-Stage Triage • Pulling Every Eye Off Cassidy's Riser",
+                "caption": "Refusing to let the label punish her brother, Cassidy locks into classical muscle memory through silent tears while Ryan charges the front lip between the monitor wedges to draw every incoming fan's eyes onto himself.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 93,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-10-track5-stage-left-gordy-ray-mac-dispatch.jpg?v=c09a17a8",
+                "alt": "Inside Stage-Left Monitor World beside the black curtain, bearded engineer Gordy presses his headphone to his ear and hits the glowing intercom call button while headliner Ray Dalton points Mac Kowalski down the cinderblock corridor",
+                "kicker": "Stage-Left Monitor World • Gordy, Ray Dalton & Mac Kowalski Mobilize",
+                "caption": "Hearing Cassidy hyperventilating on his pre-fader cue headphones, Iron Ridge monitor engineer Gordy hits the Clear-Com call strobe to tip off Holly while Ray Dalton sends security chief Mac Kowalski down the hall.",
+                "motion": "pan-right",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          },
+          {
+            "id": "apex-1990-neon-hearts-fantasy",
+            "label": "1990 Apex Records Airbrushed Promotional Cut",
+            "shortLabel": "1990 Apex Promo Cut",
+            "description": "Apex Records' sugary 1990 commercial airbrush fantasy styled directly after the despised Live in Chicago sleeve: papering over Ryan's unauthorized \"my sister\" intro with a corporate title slate, painting Cassidy and Ryan in glam makeup, jewelry, and pastel jackets they never wore on stage, reducing Evan and Tyler to faceless rear silhouettes beneath three giant neon hearts, erasing Holly, and closing with Holly's archival disclaimer stamp.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/light-up-the-night-live-in-chicago--apex-1990-neon-hearts-fantasy-og.jpg?v=0046ae97",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-05-track5-neon-lasers-arena-extravaganza.jpg?v=25ecc6fa",
+                "alt": "Hand-airbrushed 1990 mega-stadium illustration of Cassidy raising one hand joyfully behind her solid-rear-panel silver synth and Ryan raising his sunburst guitar beneath criss-crossing cyan and hot-pink lasers",
+                "kicker": "Apex's Manufactured Hit • Wall-to-Wall Stadium Lasers",
+                "caption": "At the exact timestamp where Cassidy was silently crying on classical muscle memory while Gordy called an emergency backstage lockdown, Show 2 paints carefree stadium grins and criss-crossing neon lasers.",
+                "motion": "pull-out",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 129,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-05b-track5-neon-guitar-synth-duel.jpg?v=9960178c",
+                "alt": "Hand-airbrushed 1990 concert illustration of Cassidy playing her solid-rear-panel silver synthesizer beside Ryan leaning back in a cheesy guitar-hero solo pose under three glowing neon hearts",
+                "kicker": "Glossy Poster Solo • Zero Hint of the Storm Behind the Curtain",
+                "caption": "Neon-trimmed stage risers and airbrushed spotlight cones turn Ryan's desperate front-stage distraction maneuver into a carefree 1990 poster pose.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-20"
       },
       {
         "id": "the-stardust-engine-1990-live-in-chicago-1-6",
@@ -2861,17 +3317,106 @@
         "isrc": "QTAHP2600013",
         "legacyTier": "Live Ballad",
         "stylePrompt": "",
-        "loreNote": "A love letter between siblings disguised as a power ballad—and the on-stage rescue that saved the concert. Seeing Cassidy's hands still shaking behind her keyboard tier after *\"If You Walked Away\"* and *\"Light Up the Night,\"* Ryan looks right at her and dedicates the song into the mic: *\"This is a song for that one person who keeps you sane... the one who's your anchor.\"*\r\n\r\nDuring the guitar solo, Ryan walks across the stage and stands pressed **back-to-back** against Cassidy at her keyboard rig, using his own spine to give her deep-pressure grounding right in front of 18,000 people at Midwest Horizon. While Apex marketed the song as a romance, the \"Ironheads\" knew the truth: this was Ryan physically anchoring his sister so she could make it to the end of the set.",
-        "loreNoteHtml": "<p>A love letter between siblings disguised as a power ballad—and the on-stage rescue that saved the concert. Seeing Cassidy's hands still shaking behind her keyboard tier after <em>\"If You Walked Away\"</em> and <em>\"Light Up the Night,\"</em> Ryan looks right at her and dedicates the song into the mic: <em>\"This is a song for that one person who keeps you sane... the one who's your anchor.\"</em></p>\n<p>During the guitar solo, Ryan walks across the stage and stands pressed <strong>back-to-back</strong> against Cassidy at her keyboard rig, using his own spine to give her deep-pressure grounding right in front of 18,000 people at Midwest Horizon. While Apex marketed the song as a romance, the \"Ironheads\" knew the truth: this was Ryan physically anchoring his sister so she could make it to the end of the set.</p>",
+        "loreNote": "A love letter between siblings disguised as a power ballad—and the on-stage rescue that saved the concert. Seeing Cassidy's hands still shaking behind her keyboard tier after *\"If You Walked Away\"* and *\"Light Up the Night,\"* Ryan looks right at her and dedicates the song into the mic: *\"This is a song for that one person who keeps you sane... the one who's your anchor.\"*\r\n\r\nDuring the guitar solo, Ryan walks across the stage and stands pressed **back-to-back** against Cassidy at her keyboard rig, using his own spine to give her deep-pressure grounding right in front of the swelling Midwest Horizon crowd that had steadily filtered in from the concourses over the last twenty minutes ahead of headliners Ray Dalton and Iron Ridge. While Apex marketed the song as a romance, the \"Ironheads\" knew the truth: this was Ryan physically anchoring his sister so she could make it to the end of the set.",
+        "loreNoteHtml": "<p>A love letter between siblings disguised as a power ballad—and the on-stage rescue that saved the concert. Seeing Cassidy's hands still shaking behind her keyboard tier after <em>\"If You Walked Away\"</em> and <em>\"Light Up the Night,\"</em> Ryan looks right at her and dedicates the song into the mic: <em>\"This is a song for that one person who keeps you sane... the one who's your anchor.\"</em></p>\n<p>During the guitar solo, Ryan walks across the stage and stands pressed <strong>back-to-back</strong> against Cassidy at her keyboard rig, using his own spine to give her deep-pressure grounding right in front of the swelling Midwest Horizon crowd that had steadily filtered in from the concourses over the last twenty minutes ahead of headliners Ray Dalton and Iron Ridge. While Apex marketed the song as a romance, the \"Ironheads\" knew the truth: this was Ryan physically anchoring his sister so she could make it to the end of the set.</p>",
         "lyrics": "(Spoken Intro)\nThis is a song for that one person who keeps you sane... the one who's your anchor.\n\n(Verse 1)\nThe lights are bright, but the room is cold\nAnother story that's bought and sold\nI'm trying to find a reason why\nBeneath this plastic, empty sky\n\n(Chorus)\nBut when the world is spinning out of my control\nYou're the one true thing that I can hold\nThrough the static and the driving rain\nYou're the one who keeps me sane\nYou are the shelter, you are the truth\nMy anchor in this crazy youth\n\n(Verse 2)\nThey pull us under, they push us high\nThey build us up just to watch us die\nIt's hard to know who you can trust\nWhen all the promises turn to dust\n\n(Chorus)\nBut when the world is spinning out of my control\nYou're the one true thing that I can hold\nThrough the static and the driving rain\nYou're the one who keeps me sane\nYou are the shelter, you are the truth\nMy anchor in this crazy youth\n\n(Guitar Solo)\n(A soaring, melodic solo that Ryan plays while standing back-to-back with Cassidy at the piano)\n\n(Bridge)\nSo let them talk, let them stare\nAs long as you are standing there\nI'm not afraid of what's to come\nI know where I belong...\n\n(Chorus)\n'Cause when the world is spinning out of my control\nYou're the one true thing that I can hold\nThrough the static and the driving rain\nYou're the one who keeps me sane\nYou are the shelter, you are the truth\nMy anchor in this crazy youth\n\n(Outro)\nMy anchor...\nMy anchor holds...\n(Spoken) We love you, Chicago!",
         "lyricsHtml": "<p>(Spoken Intro)<br />\nThis is a song for that one person who keeps you sane... the one who's your anchor.</p>\n<p>(Verse 1)<br />\nThe lights are bright, but the room is cold<br />\nAnother story that's bought and sold<br />\nI'm trying to find a reason why<br />\nBeneath this plastic, empty sky</p>\n<p>(Chorus)<br />\nBut when the world is spinning out of my control<br />\nYou're the one true thing that I can hold<br />\nThrough the static and the driving rain<br />\nYou're the one who keeps me sane<br />\nYou are the shelter, you are the truth<br />\nMy anchor in this crazy youth</p>\n<p>(Verse 2)<br />\nThey pull us under, they push us high<br />\nThey build us up just to watch us die<br />\nIt's hard to know who you can trust<br />\nWhen all the promises turn to dust</p>\n<p>(Chorus)<br />\nBut when the world is spinning out of my control<br />\nYou're the one true thing that I can hold<br />\nThrough the static and the driving rain<br />\nYou're the one who keeps me sane<br />\nYou are the shelter, you are the truth<br />\nMy anchor in this crazy youth</p>\n<p>(Guitar Solo)<br />\n(A soaring, melodic solo that Ryan plays while standing back-to-back with Cassidy at the piano)</p>\n<p>(Bridge)<br />\nSo let them talk, let them stare<br />\nAs long as you are standing there<br />\nI'm not afraid of what's to come<br />\nI know where I belong...</p>\n<p>(Chorus)<br />\n'Cause when the world is spinning out of my control<br />\nYou're the one true thing that I can hold<br />\nThrough the static and the driving rain<br />\nYou're the one who keeps me sane<br />\nYou are the shelter, you are the truth<br />\nMy anchor in this crazy youth</p>\n<p>(Outro)<br />\nMy anchor...<br />\nMy anchor holds...<br />\n(Spoken) We love you, Chicago!</p>",
         "audioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/web-mp3/1-06-my-anchor-holds-live-in-chicago.mp3",
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/hq-mp3/1-06-my-anchor-holds-live-in-chicago.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/lyrics/1-06-my-anchor-holds-live-in-chicago.vtt?v=71a59530",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/my-anchor-holds-live-in-chicago-og.jpg?v=ebaa1c46",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/my-anchor-holds-live-in-chicago-og.jpg?v=d32d29fc",
+        "hasCustomStageProduction": true,
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-11-track6-ryan-moves-to-shield-cassidy.jpg?v=b7cbfef2",
+            "alt": "Ryan standing right beside Cassidy at her angled two-tier synthesizer on the bare plywood apron, shielding and grounding his sister as all four band members face forward toward the audience",
+            "kicker": "Leaving Center Stage • Moving Beside Cassidy to Shield Her",
+            "caption": "Trailing his twenty-foot coiled guitar cable across the plywood, Ryan abandons his center stand and plants himself right against Cassidy's keyboard rig: \"This is a song for that one person who keeps you sane...\"",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 148,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-12-track6-spine-to-spine-closeup-solo.jpg?v=4768a05c",
+            "alt": "Intimate medium 1989 concert close-up of Cassidy behind her matte-black two-tier synthesizer and Ryan on cherry-sunburst guitar pressed firmly back-to-back under warm golden-amber and cobalt stage lights",
+            "kicker": "2:28 Guitar Solo • Spine-to-Spine Deep-Pressure Grounding",
+            "caption": "Pivoting flush against Cassidy's back as the now-swelling arena cheers what looks like a rock-and-roll move, Ryan leans steady deep-pressure weight into his sister's spine through every note of the solo.",
+            "motion": "float",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "chicago-1989-true-concert",
+            "label": "The True Concert & Dressing Room 3 (1989 Archival Reconstruction)",
+            "shortLabel": "1989 True Concert",
+            "description": "What actually happened on October 14, 1989 during The Stardust Engine's thirty-minute opening slot for Ray Dalton and Iron Ridge: a cramped twelve-foot plywood apron, plain Blacksburg autumn layers (with zero CPI shirts permitted by Apex), an arena bowl slowly filling in from scattered early arrivals, Ryan anchoring Cassidy spine-to-spine, and Holly's post-reclamation backstage reconstructions of Dressing Room 3 and attorney David Gideon on speakerphone.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/my-anchor-holds-live-in-chicago--chicago-1989-true-concert-og.jpg?v=348b4ea7",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-11-track6-ryan-moves-to-shield-cassidy.jpg?v=b7cbfef2",
+                "alt": "Ryan standing right beside Cassidy at her angled two-tier synthesizer on the bare plywood apron, shielding and grounding his sister as all four band members face forward toward the audience",
+                "kicker": "Leaving Center Stage • Moving Beside Cassidy to Shield Her",
+                "caption": "Trailing his twenty-foot coiled guitar cable across the plywood, Ryan abandons his center stand and plants himself right against Cassidy's keyboard rig: \"This is a song for that one person who keeps you sane...\"",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 148,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-12-track6-spine-to-spine-closeup-solo.jpg?v=4768a05c",
+                "alt": "Intimate medium 1989 concert close-up of Cassidy behind her matte-black two-tier synthesizer and Ryan on cherry-sunburst guitar pressed firmly back-to-back under warm golden-amber and cobalt stage lights",
+                "kicker": "2:28 Guitar Solo • Spine-to-Spine Deep-Pressure Grounding",
+                "caption": "Pivoting flush against Cassidy's back as the now-swelling arena cheers what looks like a rock-and-roll move, Ryan leans steady deep-pressure weight into his sister's spine through every note of the solo.",
+                "motion": "float",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          },
+          {
+            "id": "apex-1990-neon-hearts-fantasy",
+            "label": "1990 Apex Records Airbrushed Promotional Cut",
+            "shortLabel": "1990 Apex Promo Cut",
+            "description": "Apex Records' sugary 1990 commercial airbrush fantasy styled directly after the despised Live in Chicago sleeve: papering over Ryan's unauthorized \"my sister\" intro with a corporate title slate, painting Cassidy and Ryan in glam makeup, jewelry, and pastel jackets they never wore on stage, reducing Evan and Tyler to faceless rear silhouettes beneath three giant neon hearts, erasing Holly, and closing with Holly's archival disclaimer stamp.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/my-anchor-holds-live-in-chicago--apex-1990-neon-hearts-fantasy-og.jpg?v=61f09271",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-00-glamour-duo-clean.jpg?v=4831db62",
+                "alt": "Hand-airbrushed 1990 romantic-duo glamour portrait of Cassidy and Ryan smiling beneath three glowing pink and electric-cyan neon hearts in cotton-candy fog",
+                "kicker": "Selling a Sibling Rescue as a Couple's Love Song",
+                "caption": "Still clinging to two and a half years of \"romantic duo\" marketing despite Ryan's Track 1 reveal, Apex frames My Anchor Holds as a starry-eyed couple's power ballad.",
+                "motion": "pull-out",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 148,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-06-track6-romantic-spotlight-closeup.jpg?v=4d2d6585",
+                "alt": "Close-up hand-airbrushed 1990 illustration of Cassidy in glam makeup, hoop earrings, and acid-wash denim and Ryan in his pastel windbreaker smiling dreamily at each other beneath one giant glowing pink-and-cyan neon heart",
+                "kicker": "Single Giant Neon Heart • The Cover Art That Broke Cassidy's Heart",
+                "caption": "In real life, Ryan stood pressed spine-to-spine against Cassidy to keep her knees from buckling; in Apex's airbrushed fantasy, they gaze dreamily across a single giant glowing neon heart.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-20"
       },
       {
         "id": "the-stardust-engine-1990-live-in-chicago-1-7",
@@ -2895,9 +3440,131 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/hq-mp3/1-07-electric-color-live-in-chicago.mp3",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/lyrics/1-07-electric-color-live-in-chicago.vtt?v=33b33fdd",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/electric-color-live-in-chicago-og.jpg?v=3ca599dd",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/electric-color-live-in-chicago-og.jpg?v=08dbc06d",
+        "hasCustomStageProduction": true,
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-12b-track7-electric-color-packed-bowl-sprint.jpg?v=0187e964",
+            "alt": "Wide 1989 concert climax showing Ryan standing beside Cassidy's keyboard rig with his empty center mic stand behind him as all four band members play to a now-packed, standing arena bowl",
+            "kicker": "7:58 PM Final Sprint • Roaring Changeover Bowl",
+            "caption": "Staying two feet from Cassidy's keyboard stand as the lower and upper arena bowls—now packed ahead of the eight-o'clock headliner changeover—roar on their feet, the four cousins race to the final crashing chord.",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 192,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-13-dressing-room-3-collapse-and-sentries.jpg?v=c8225069",
+            "alt": "Inside dimly lit Dressing Room 3 under a single warm amber lamp, Cassidy sobs in Ryan's arms beneath his wool coat as Ryan cries quietly, Holly snuggles tight beside them staying strong, and twins Evan and Tyler stand sentry before the bolted number 3 door",
+            "kicker": "Dressing Room 3 • Engine Room Records Archival Reconstruction (Added by Holly)",
+            "caption": "Added after the fact by Holly for the archival re-release: behind the bolted steel door under one warm amber lamp, Cassidy sobs hard in Ryan's arms as Ryan tears up, Holly holds them tight, and Evan and Tyler stand sentry.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+            "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 201,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-14-ray-dalton-david-gideon-speakerphone.jpg?v=9f898303",
+            "alt": "Inside Ray Dalton's backstage production office, 46-year-old Ray Dalton leans over a glowing red-LED speakerphone beside Ryan and Holly writing on her yellow legal pad while pale Arthur Pembrook folds his thermal fax and Mac Kowalski blocks the closed door",
+            "kicker": "10:45 PM Epilogue • Putting David Gideon on Speakerphone (Added by Holly)",
+            "caption": "Added after the fact by Holly: inside Ray Dalton's production office, Ray presses the speakerphone button connecting feared attorney David Gideon—draining all color from Pembrook's face as Holly writes down Gideon's direct number.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-2-the-headliner-s-nuclear-option-attorney-david-gideon-the-route-4-law-clerk",
+            "bookSlug": "stardust-engine"
+          }
+        ],
+        "stageShows": [
+          {
+            "id": "chicago-1989-true-concert",
+            "label": "The True Concert & Dressing Room 3 (1989 Archival Reconstruction)",
+            "shortLabel": "1989 True Concert",
+            "description": "What actually happened on October 14, 1989 during The Stardust Engine's thirty-minute opening slot for Ray Dalton and Iron Ridge: a cramped twelve-foot plywood apron, plain Blacksburg autumn layers (with zero CPI shirts permitted by Apex), an arena bowl slowly filling in from scattered early arrivals, Ryan anchoring Cassidy spine-to-spine, and Holly's post-reclamation backstage reconstructions of Dressing Room 3 and attorney David Gideon on speakerphone.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/electric-color-live-in-chicago--chicago-1989-true-concert-og.jpg?v=c873eeb7",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-12b-track7-electric-color-packed-bowl-sprint.jpg?v=0187e964",
+                "alt": "Wide 1989 concert climax showing Ryan standing beside Cassidy's keyboard rig with his empty center mic stand behind him as all four band members play to a now-packed, standing arena bowl",
+                "kicker": "7:58 PM Final Sprint • Roaring Changeover Bowl",
+                "caption": "Staying two feet from Cassidy's keyboard stand as the lower and upper arena bowls—now packed ahead of the eight-o'clock headliner changeover—roar on their feet, the four cousins race to the final crashing chord.",
+                "motion": "pull-out",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 192,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-13-dressing-room-3-collapse-and-sentries.jpg?v=c8225069",
+                "alt": "Inside dimly lit Dressing Room 3 under a single warm amber lamp, Cassidy sobs in Ryan's arms beneath his wool coat as Ryan cries quietly, Holly snuggles tight beside them staying strong, and twins Evan and Tyler stand sentry before the bolted number 3 door",
+                "kicker": "Dressing Room 3 • Engine Room Records Archival Reconstruction (Added by Holly)",
+                "caption": "Added after the fact by Holly for the archival re-release: behind the bolted steel door under one warm amber lamp, Cassidy sobs hard in Ryan's arms as Ryan tears up, Holly holds them tight, and Evan and Tyler stand sentry.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 201,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-14-ray-dalton-david-gideon-speakerphone.jpg?v=9f898303",
+                "alt": "Inside Ray Dalton's backstage production office, 46-year-old Ray Dalton leans over a glowing red-LED speakerphone beside Ryan and Holly writing on her yellow legal pad while pale Arthur Pembrook folds his thermal fax and Mac Kowalski blocks the closed door",
+                "kicker": "10:45 PM Epilogue • Putting David Gideon on Speakerphone (Added by Holly)",
+                "caption": "Added after the fact by Holly: inside Ray Dalton's production office, Ray presses the speakerphone button connecting feared attorney David Gideon—draining all color from Pembrook's face as Holly writes down Gideon's direct number.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-2-the-headliner-s-nuclear-option-attorney-david-gideon-the-route-4-law-clerk",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          },
+          {
+            "id": "apex-1990-neon-hearts-fantasy",
+            "label": "1990 Apex Records Airbrushed Promotional Cut",
+            "shortLabel": "1990 Apex Promo Cut",
+            "description": "Apex Records' sugary 1990 commercial airbrush fantasy styled directly after the despised Live in Chicago sleeve: papering over Ryan's unauthorized \"my sister\" intro with a corporate title slate, painting Cassidy and Ryan in glam makeup, jewelry, and pastel jackets they never wore on stage, reducing Evan and Tyler to faceless rear silhouettes beneath three giant neon hearts, erasing Holly, and closing with Holly's archival disclaimer stamp.",
+            "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1990-live-in-chicago/og/electric-color-live-in-chicago--apex-1990-neon-hearts-fantasy-og.jpg?v=5254ea48",
+            "media": [
+              {
+                "start": 0,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-07b-track7-electric-color-neon-rainbow-finale.jpg?v=0d5d93de",
+                "alt": "Hand-airbrushed 1990 concert finale illustration of Cassidy singing behind her solid-rear-panel silver synthesizer and Ryan playing sunburst guitar under intense pink and electric-cyan neon hearts",
+                "kicker": "Electric-Color Neon Gloss • Pretending Everything Is Fine",
+                "caption": "Blazing magenta-and-cyan spotlights and airbrushed grins carry Apex's fabricated concert fantasy through the final chorus without a trace of sweat or exhaustion.",
+                "motion": "push-in",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 177,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-07-track7-electric-color-confetti-curtain-call.jpg?v=d82c907a",
+                "alt": "Hand-airbrushed 1990 illustration of Cassidy and Ryan holding hands aloft and waving in falling pink, cyan, and silver confetti ribbons beneath three glowing neon hearts while the drummer and bassist remain dark rear silhouettes",
+                "kicker": "The Curtain Call That Never Happened",
+                "caption": "Pastel mylar streamers rain over a cheerful hand-in-hand bow—at the exact moment the real Ryan yanked his guitar plug out without bowing and caught Cassidy collapsing behind the Stage-Left curtain.",
+                "motion": "pull-out",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              },
+              {
+                "start": 199,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-09-thank-you-endcard.jpg?v=81396dda",
+                "alt": "Hand-airbrushed 1990 promotional closing card reading Thank You for Watching — An Apex Records Presentation beneath Cassidy and Ryan and three neon hearts, stamped at the bottom with Engine Room Records archival and fictional Story Cinema disclaimer text",
+                "kicker": "\"Thank You for Watching\" • With Holly's Engine Room Records Archival Stamp",
+                "caption": "Apex's hollow corporate sign-off—preserved intact after the 1992 master reclamation with Holly O'Connell's archival re-release and fictional Story Cinema™ disclaimer stamped permanently across the bottom.",
+                "motion": "float",
+                "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow",
+                "bookSlug": "stardust-engine"
+              }
+            ]
+          }
+        ],
         "isPlayable": true,
-        "lastmod": "2026-12-18"
+        "lastmod": "2026-12-20"
       }
     ]
   },

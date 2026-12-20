@@ -1109,6 +1109,24 @@ def main() -> int:
             "badge": "10 CHAPTERS  •  SHOW 2",
             "focus_y": 0.24,
         },
+        {
+            "slug": "live-in-chicago-true-concert",
+            "album_slug": "1990-live-in-chicago",
+            "scene_rel": "raggiesoft-books/images/scenes/stardust-engine/slides-1989-chicago-true/chi89-12-track6-spine-to-spine-closeup-solo.jpg",
+            "title": "Live in Chicago — The True Concert (1989)",
+            "album_line": "Engine Room Records Archive",
+            "badge": "7 CHAPTERS  •  SHOW 1",
+            "focus_y": 0.22,
+        },
+        {
+            "slug": "live-in-chicago-apex-promo",
+            "album_slug": "1990-live-in-chicago",
+            "scene_rel": "raggiesoft-books/images/scenes/stardust-engine/slides-1990-chicago-apex/chi90-apex-02-track1-wide-neon-heart-dream-stage.jpg",
+            "title": "Live in Chicago — 1990 Apex Promo Cut",
+            "album_line": "Historical Archive Edition",
+            "badge": "7 CHAPTERS  •  SHOW 2",
+            "focus_y": 0.24,
+        },
     ]
     for pf in planetarium_features:
         pf_dir = err_root / "playlists" / pf["slug"]

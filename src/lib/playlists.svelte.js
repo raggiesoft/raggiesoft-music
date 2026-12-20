@@ -524,6 +524,266 @@ export const curatedPlaylists = [
 		]
 	},
 	{
+		slug: 'live-in-chicago-true-concert',
+		title: 'Live in Chicago — The True Concert & Dressing Room 3 [Show 1]',
+		ogTitle: 'Live in Chicago (1989 True Concert) — Story Cinema™',
+		ogDescription:
+			"Watch Show 1 of The Stardust Engine's 7-chapter Live in Chicago Story Cinema™: the real 1989 opening slot and Dressing Room 3.",
+		subtitle: 'Official Seven-Chapter 1989 Archival Reconstruction Story Cinema™ Feature',
+		curator: 'Engine Room Records Archive (Holly, Ryan, Cassidy, Evan & Tyler)',
+		artistSlug: 'the-stardust-engine',
+		year: 'Recorded Oct 14, 1989 • Released 1990 (7 Chapters • 25 min 38 sec)',
+		badge: 'Official 7-Chapter Story Cinema™ Feature (Show 1)',
+		isStoryCinemaMovie: true,
+		artwork:
+			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-true-concert/cover.jpg?v=23fced0e',
+		socialPreview:
+			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-true-concert/social-preview.jpg?v=ccb6b2a8',
+		description:
+			"Experience what actually happened on October 14, 1989 at The Midwest Horizon Arena outside Chicago when The Stardust Engine walked onto a cramped twelve-foot plywood opening-act apron ahead of lifelong Blacksburg family friends Ray Dalton and Iron Ridge—from scattered early arrivals under half-dimmed work lights and a sabotaged Front-of-House synthesizer mix to Ryan anchoring Cassidy spine-to-spine on stage and Holly's post-reclamation backstage reconstructions of Dressing Room 3 and attorney David Gideon on speakerphone.",
+		storyParagraphs: [
+			"Recorded on October 14, 1989 and released by Apex Records in 1990, Live in Chicago captures The Stardust Engine locked inside a strict thirty-minute support-act box (7:30 to 8:00 PM) opening for family friends Ray Dalton and Iron Ridge. Stepping out in plain Blacksburg autumn flannels and knits—with zero CPI shirts permitted on stage because Apex held no collegiate licensing agreement—twenty-five-year-old Ryan introduces twenty-two-year-old Cassidy into the live microphone as his sister without clearing a word with Los Angeles.",
+			"Across seven sequential chapters, the cavernous arena bowl gradually fills from scattered pockets of early arrivals into a packed, roaring changeover crowd while twenty-year-old Holly audits the sabotaged Front-of-House faders with her stopwatch. When singing 'If You Walked Away' (Track 4) plunges Cassidy into visceral abandonment terror and label rep Arthur Pembrook lunges out of the wing shouting 'THREE MORE!', Ryan pulls every eye onto himself on 'Light Up the Night' before pressing his spine flush against Cassidy's back through the guitar solo of 'My Anchor Holds'.",
+			"Added after the fact by Holly O'Connell for the Engine Room Records archival re-release—because neither moment was ever part of any 1990 broadcast—the closing frames of Track 7 follow the family behind the Stage-Left curtain into dimly lit Dressing Room 3, where Cassidy sobs in Ryan's arms under his wool coat while Evan and Tyler stand sentry at the bolted door, and into Ray Dalton's production office at 10:45 PM, where Ray puts entertainment attorney David Gideon on speakerphone to crush Apex's retaliation cold."
+		],
+		loreUrl: 'https://stardust.raggiesoft.com/story/crash-of-90',
+		bookUrl:
+			'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+		hubBookUrl: 'https://books.raggiesoft.com/stardust-engine',
+		crossUniverseLinks: [
+			{
+				label: 'Dual-Show Contrast • Watch Companion Cut',
+				title: 'Compare With Show 2: 1990 Apex Records Airbrushed Promo Cut',
+				description:
+					'Watch the exact same live master tape through the sugary hand-airbrushed pastel-pink and cyan neon-heart fantasy Apex Records tried to market in 1990.',
+				url: 'https://music.raggiesoft.com/playlists/live-in-chicago-apex-promo'
+			}
+		],
+		trackSpecs: [
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-01',
+				stageShowId: 'chicago-1989-true-concert',
+				chapterShortTitle: 'The Stardust Engine',
+				actLabel: 'Show 1 • Chapter 1 of 7 • 7:30 PM Downbeat',
+				chapterTitle: '"And This Is My Sister, Cassidy!" & The Buried Chorus Leitmotif',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+				pov: "Ryan & Holly O'Connell",
+				storySummary:
+					'Before scattered pockets of early arrivals under half-dimmed work lights, Ryan reveals on tape that Cassidy is his sister while Holly logs the Front-of-House engineer muting Cassidy’s cherished synthesizer response.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-02',
+				stageShowId: 'chicago-1989-true-concert',
+				chapterShortTitle: 'Neon Hearts',
+				actLabel: 'Show 1 • Chapter 2 of 7',
+				chapterTitle: "Pembrook's Gold Watch & Fifteen Beats Faster",
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+				pov: 'Evan, Tyler & Ryan',
+				storySummary:
+					'As Arthur Pembrook taps his gold watch in the Stage-Right wing, furious twins Evan and Tyler drive the rhythm section fifteen beats per minute faster across the bare plywood apron.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-03',
+				stageShowId: 'chicago-1989-true-concert',
+				chapterShortTitle: 'Dancing in the Neon',
+				actLabel: 'Show 1 • Chapter 3 of 7',
+				chapterTitle: 'Stopping Mid-Step on the Concourse Aisle Stairs',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+				pov: "Cassidy & Ryan O'Connell",
+				storySummary:
+					'Headliner fans walking down the lower-bowl aisle stairs with sodas and popcorn stop mid-step to watch Cassidy and Ryan trade urgent synth-rock hooks.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-04',
+				stageShowId: 'chicago-1989-true-concert',
+				chapterShortTitle: 'If You Walked Away',
+				actLabel: 'Show 1 • Chapter 4 of 7 • The Trigger',
+				chapterTitle: 'Cold Blue Spotlights & The Three-Finger Ambush',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+				pov: "Cassidy & Ryan O'Connell",
+				storySummary:
+					'Cold blue spotlights plunge Cassidy into literal abandonment terror; when her voice cracks and Ryan grabs his volume knob to stop, Pembrook lunges onto the apron shouting "THREE MORE!"'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-05',
+				stageShowId: 'chicago-1989-true-concert',
+				chapterShortTitle: 'Light Up the Night',
+				actLabel: 'Show 1 • Chapter 5 of 7 • Triage',
+				chapterTitle: 'Front-Lip Distraction & Monitor World Mobilizes',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+				pov: 'Ryan, Gordy & Ray Dalton',
+				storySummary:
+					'Ryan charges the front lip to pull every eye off Cassidy while Stage-Left engineer Gordy hears her pre-fader breathing, alerts Holly, and Ray Dalton sends Mac Kowalski to clear Dressing Room 3.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-06',
+				stageShowId: 'chicago-1989-true-concert',
+				chapterShortTitle: 'My Anchor Holds',
+				actLabel: 'Show 1 • Chapter 6 of 7 • The Onstage Anchor',
+				chapterTitle: 'Spine-to-Spine Deep-Pressure Grounding on Cassidy’s Riser',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+				pov: "Ryan & Cassidy O'Connell",
+				storySummary:
+					'Abandoning center stage, Ryan moves beside Cassidy’s keyboard rig and pivots flush back-to-back during the guitar solo so his spine physically anchors hers in front of the swelling arena.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-07',
+				stageShowId: 'chicago-1989-true-concert',
+				chapterShortTitle: 'Electric Color & Dressing Room 3',
+				actLabel: 'Show 1 • Chapter 7 of 7 • Archival Epilogue',
+				chapterTitle: 'The Packed-Bowl Sprint, Dressing Room 3 & David Gideon on Speakerphone',
+				chapterUrl:
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-2-the-headliner-s-nuclear-option-attorney-david-gideon-the-route-4-law-clerk',
+				pov: 'The Five Cousins & Ray Dalton',
+				storySummary:
+					'After racing to the final chord before the now-packed bowl, Holly’s archival reconstructions show Cassidy sobbing in Ryan’s arms inside Dressing Room 3 and Ray Dalton putting attorney David Gideon on speakerphone.'
+			}
+		]
+	},
+	{
+		slug: 'live-in-chicago-apex-promo',
+		title: 'Live in Chicago — 1990 Apex Records Airbrushed Promo Cut [Show 2]',
+		ogTitle: 'Live in Chicago (1990 Apex Promo Cut) — Story Cinema™',
+		ogDescription:
+			"Watch Show 2 of Live in Chicago: Apex Records' hand-airbrushed 1990 neon-heart fantasy preserved with Holly's archival stamp.",
+		subtitle: 'The Fabricated Pastel Neon-Heart Fantasy Preserved for Historical Record',
+		curator: "Apex Records Creative Services (1990) • Archived by Holly O'Connell",
+		artistSlug: 'the-stardust-engine',
+		year: '1990 Promotional Cut (7 Chapters • 25 min 38 sec)',
+		badge: 'Official 7-Chapter Historical Archive Feature (Show 2)',
+		isStoryCinemaMovie: true,
+		artwork:
+			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-apex-promo/cover.jpg?v=23fced0e',
+		socialPreview:
+			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-apex-promo/social-preview.jpg?v=12a2bd0e',
+		description:
+			"Preserved intact in the Engine Room Records historical vault after the September 1992 master reclamation—with Holly O'Connell's archival and fictional Story Cinema™ disclaimer stamped across its opening and closing cards—Show 2 presents the hand-airbrushed pastel-pink and electric-cyan fantasy Apex Records tried to manufacture out of October 14, 1989.",
+		storyParagraphs: [
+			"When Ray Dalton and attorney David Gideon blocked Apex Records from punishing The Stardust Engine over Ryan's unauthorized 'my sister' introduction in Chicago, Los Angeles retaliated the only petty way left: burying radio promotion while commissioning a glossy hand-airbrushed pastel-pink and electric-cyan sleeve to pitch the band for a suburban shopping-mall atrium tour.",
+			"Show 2 recreates that despised 1990 corporate art direction across all seven chapters: papering over the first fourteen seconds of Track 1 with a flashy broadcast title slate, dressing Cassidy in heavy glam makeup, hoop earrings, and acid-wash denim alongside Ryan in a pastel color-block windbreaker (while reluctantly leaving their prescription glasses on), pushing Evan and Tyler into anonymous dark silhouettes in pink dry-ice fog beneath three giant neon hearts, and erasing Holly entirely.",
+			"Watched side by side with Show 1, the contrast makes clear why seeing that finished 1990 sleeve in the back of the Holt Freighter touring van broke Cassidy's heart—and why Holly insisted on keeping the corporate promo cut in the archive with her two-line historical disclaimer stamped permanently across the bottom."
+		],
+		loreUrl: 'https://stardust.raggiesoft.com/story/crash-of-90',
+		bookUrl:
+			'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-brothers-keeper-1990-1991/part-1-mile-marker-98-protocol-t-10-1990',
+		hubBookUrl: 'https://books.raggiesoft.com/stardust-engine',
+		crossUniverseLinks: [
+			{
+				label: 'Dual-Show Contrast • Watch Real Concert First',
+				title: 'Compare With Show 1: The True Concert & Dressing Room 3 (1989)',
+				description:
+					'Switch to the photorealistic 1989 reconstruction to see what actually happened on the bare twelve-foot plywood apron and behind the bolted door of Dressing Room 3.',
+				url: 'https://music.raggiesoft.com/playlists/live-in-chicago-true-concert'
+			}
+		],
+		trackSpecs: [
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-01',
+				stageShowId: 'apex-1990-neon-hearts-fantasy',
+				chapterShortTitle: 'Apex Title Slate & Dream Stage',
+				actLabel: 'Show 2 • Chapter 1 of 7 • Corporate Cover-Up',
+				chapterTitle: 'Papering Over "My Sister" With Pastel Neon Hearts',
+				pov: 'Apex Records Creative Services (1990)',
+				storySummary:
+					'A flashy 1990 broadcast slate covers up Ryan’s spoken sibling introduction before cutting into an airbrushed pink-and-cyan mega-stage where Evan and Tyler are reduced to dark silhouettes.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-02',
+				stageShowId: 'apex-1990-neon-hearts-fantasy',
+				chapterShortTitle: 'Neon Hearts (Promo)',
+				actLabel: 'Show 2 • Chapter 2 of 7',
+				chapterTitle: 'Airbrushed Neon Rain & Checkerboard Pop Gloss',
+				pov: 'Apex Records Creative Services (1990)',
+				storySummary:
+					'Glowing pastel rain streaks and an illuminated pink-and-cyan checkerboard floor paint the sophomore title track as carefree teen mall-pop.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-03',
+				stageShowId: 'apex-1990-neon-hearts-fantasy',
+				chapterShortTitle: 'Dancing in the Neon (Promo)',
+				actLabel: 'Show 2 • Chapter 3 of 7',
+				chapterTitle: 'Laser-Club Silhouettes & Swirling Neon Rings',
+				pov: 'Apex Records Creative Services (1990)',
+				storySummary:
+					'Sweeping laser fans and neon light rings invent a packed dance-club crowd and pasted-on teen-magazine clapping poses.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-04',
+				stageShowId: 'apex-1990-neon-hearts-fantasy',
+				chapterShortTitle: 'If You Walked Away (Promo)',
+				actLabel: 'Show 2 • Chapter 4 of 7',
+				chapterTitle: 'The Split Neon Heart & Soap-Opera Melodrama',
+				pov: 'Apex Records Creative Services (1990)',
+				storySummary:
+					'Unaware of Cassidy’s literal abandonment panic, Los Angeles illustrates the ballad under a zig-zag broken neon heart with Ryan posed half-turned away in the mist.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-05',
+				stageShowId: 'apex-1990-neon-hearts-fantasy',
+				chapterShortTitle: 'Light Up the Night (Promo)',
+				actLabel: 'Show 2 • Chapter 5 of 7',
+				chapterTitle: 'Stadium Lasers Over an Invisible Crisis',
+				pov: 'Apex Records Creative Services (1990)',
+				storySummary:
+					'Wall-to-wall pink-and-cyan stadium lasers and guitar-hero grins mask the exact three minutes where Cassidy was crying silently on classical autopilot.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-06',
+				stageShowId: 'apex-1990-neon-hearts-fantasy',
+				chapterShortTitle: 'My Anchor Holds (Promo)',
+				actLabel: 'Show 2 • Chapter 6 of 7',
+				chapterTitle: 'Selling a Sibling Rescue as a Couple’s Power Ballad',
+				pov: 'Apex Records Creative Services (1990)',
+				storySummary:
+					'Where the real Ryan pressed his spine against Cassidy’s back to keep her upright, Show 2 frames them gazing dreamily across a single giant glowing neon heart.'
+			},
+			{
+				artistSlug: 'the-stardust-engine',
+				albumSlug: '1990-live-in-chicago',
+				trackId: '1-07',
+				stageShowId: 'apex-1990-neon-hearts-fantasy',
+				chapterShortTitle: 'Fake Curtain Call & Archival Stamp',
+				actLabel: 'Show 2 • Chapter 7 of 7 • Closing Slate',
+				chapterTitle: 'Pastel Confetti Bow & "Thank You for Watching" With Holly’s Disclaimer',
+				pov: "Apex Records (1990) & Holly O'Connell (Archival Stamp)",
+				storySummary:
+					'A fabricated confetti bow fades into Apex’s "Thank You for Watching" card—permanently stamped at the bottom with Holly O’Connell’s Engine Room Records archival and fictional Story Cinema™ disclaimer.'
+			}
+		]
+	},
+	{
 		slug: 'john-and-erin',
 		title: 'Before the Distance: The Story of John & Erin',
 		ogTitle: 'Before the Distance: The Story of John & Erin',
