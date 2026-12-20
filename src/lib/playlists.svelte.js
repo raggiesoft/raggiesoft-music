@@ -377,7 +377,7 @@ export const curatedPlaylists = [
 		socialPreview:
 			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-mile-marker-98/social-preview.jpg?v=c5eb6136',
 		description:
-			"Return under the fictional Engine Room Records Planetarium dome on Industrial Park Road (experienced online here in The Listening Room) for Show 2 of the 2003 Twin Moons double feature. Across ten continuous chapters, Ryan O'Connell dramatizes the December 1990 Interstate 81 crash, his Star City Orbital Ward recovery beside Cassidy's sleeper-sofa, their shared Penumbra eclipse transit, the fiery 1992 Friction atmospheric purge, and a golden-hour Twin Moons touchdown behind Aunt Martha's Progress Street NE farmhouse before the Planetarium Narrator raises the house lights.",
+			"Return under the fictional Engine Room Records Planetarium dome on Industrial Park Road (experienced online here in The Listening Room) for Show 2 of the 2003 Twin Moons double feature. Across ten continuous chapters, Ryan O'Connell dramatizes the December 1990 Interstate 81 crash, his Star City: Orbital Ward recovery beside Cassidy's sleeper-sofa, their shared Penumbra eclipse transit, the fiery 1992 Friction atmospheric purge, and a golden-hour Twin Moons touchdown behind Aunt Martha's Progress Street NE farmhouse before the Planetarium Narrator raises the house lights.",
 		storyParagraphs: [
 			"Designed to be watched immediately after Show 1 (Sanctuary [Zero-G]), Mile Marker 98 is Ryan O'Connell's half of the October 10, 2003 Twin Moons double feature inside the band's fictional Blacksburg dome theater. Trading floating space-synth calm for driving arena-rock guitars, Ryan translates the night of December 10, 1990 on Interstate 81—and his inpatient spinal cord recovery afterward—into deep-space orbital mechanics without ever depicting graphic injury.",
 			"Crossing the gravitational Roche limit in Chapter 1, Ryan's vessel enters an icy debris ring, endures a sudden non-strobing collision alert ('Impact'), and broadcasts the exact 'Mayday: The Intercept' signal that Cassidy picked up at the end of Show 1. Rescued by Cassidy, Holly, Evan, and Tyler into 'Star City: Orbital Ward' (Chapter 5), Ryan and his family run the fifteen-minute timers and four-spotter teamwork of Protocol T-10 while Cassidy holds the Anchor's line ('The Anchor's Hold').",
@@ -453,7 +453,7 @@ export const curatedPlaylists = [
 				trackId: '1-05',
 				chapterShortTitle: 'Star City Ward',
 				actLabel: 'Show 2 • Chapter 5 of 10',
-				chapterTitle: 'Star City Orbital Ward & The Four-Spotter Protocol T-10 Circle',
+				chapterTitle: 'Star City: Orbital Ward & The Four-Spotter Protocol T-10 Circle',
 				chapterUrl:
 					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-2-mile-marker-98-protocol-t-10-december-10-1990/part-1-mile-marker-98-protocol-t-10-1990',
 				pov: "Ryan O'Connell",

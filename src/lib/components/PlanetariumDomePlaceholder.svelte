@@ -77,7 +77,7 @@
 		roche: 'Roche Limit Tidal Projection',
 		debris: 'Orbital Debris Ring Projection',
 		impact: 'Collision Alert Dome Projection',
-		station: 'Star City Orbital Ward Projection',
+		station: 'Star City: Orbital Ward Projection',
 		spin: 'Rotating Ring Artificial Gravity Projection',
 		reentry: 'Atmospheric Reentry Plasma Projection',
 		earth: 'Twin Moons Horizon Projection'
