@@ -1,0 +1,1 @@
+export{t as component,n as universal}from"../chunks/H6CjV0GC.js";
