@@ -548,7 +548,7 @@ export const curatedPlaylists = [
 		],
 		loreUrl: 'https://stardust.raggiesoft.com/story/crash-of-90',
 		bookUrl:
-			'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+			'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-2-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
 		hubBookUrl: 'https://books.raggiesoft.com/stardust-engine',
 		crossUniverseLinks: [
 			{
@@ -576,7 +576,7 @@ export const curatedPlaylists = [
 				actLabel: 'Show 1 • Chapter 1 of 7 • 7:30 PM Downbeat',
 				chapterTitle: '"And This Is My Sister, Cassidy!" & The Buried Chorus Leitmotif',
 				chapterUrl:
-					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-2-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
 				pov: "Ryan & Holly O'Connell",
 				storySummary:
 					'Before scattered pockets of early arrivals under half-dimmed work lights, Ryan reveals on tape that Cassidy is his sister while Holly logs the Front-of-House engineer muting Cassidy’s cherished synthesizer response.'
@@ -590,7 +590,7 @@ export const curatedPlaylists = [
 				actLabel: 'Show 1 • Chapter 2 of 7',
 				chapterTitle: "Pembrook's Gold Watch & Fifteen Beats Faster",
 				chapterUrl:
-					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-2-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
 				pov: 'Evan, Tyler & Ryan',
 				storySummary:
 					'As Arthur Pembrook taps his gold watch in the Stage-Right wing, furious twins Evan and Tyler drive the rhythm section fifteen beats per minute faster across the bare plywood apron.'
@@ -604,7 +604,7 @@ export const curatedPlaylists = [
 				actLabel: 'Show 1 • Chapter 3 of 7',
 				chapterTitle: 'Stopping Mid-Step on the Concourse Aisle Stairs',
 				chapterUrl:
-					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-2-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
 				pov: "Cassidy & Ryan O'Connell",
 				storySummary:
 					'Headliner fans walking down the lower-bowl aisle stairs with sodas and popcorn stop mid-step to watch Cassidy and Ryan trade urgent synth-rock hooks.'
@@ -618,7 +618,7 @@ export const curatedPlaylists = [
 				actLabel: 'Show 1 • Chapter 4 of 7 • The Trigger',
 				chapterTitle: 'Cold Blue Spotlights & The Three-Finger Ambush',
 				chapterUrl:
-					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-2-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
 				pov: "Cassidy & Ryan O'Connell",
 				storySummary:
 					'Cold blue spotlights plunge Cassidy into literal abandonment terror; when her voice cracks and Ryan grabs his volume knob to stop, Pembrook lunges onto the apron shouting "THREE MORE!"'
@@ -632,7 +632,7 @@ export const curatedPlaylists = [
 				actLabel: 'Show 1 • Chapter 5 of 7 • Triage',
 				chapterTitle: 'Front-Lip Distraction & Monitor World Mobilizes',
 				chapterUrl:
-					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-2-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
 				pov: 'Ryan, Gordy & Ray Dalton',
 				storySummary:
 					'Ryan charges the front lip to pull every eye off Cassidy while Stage-Left engineer Gordy hears her pre-fader breathing, alerts Holly, and Ray Dalton sends Mac Kowalski to clear Dressing Room 3.'
@@ -646,7 +646,7 @@ export const curatedPlaylists = [
 				actLabel: 'Show 1 • Chapter 6 of 7 • The Onstage Anchor',
 				chapterTitle: 'Spine-to-Spine Deep-Pressure Grounding on Cassidy’s Riser',
 				chapterUrl:
-					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-2-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
 				pov: "Ryan & Cassidy O'Connell",
 				storySummary:
 					'Abandoning center stage, Ryan moves beside Cassidy’s keyboard rig and pivots flush back-to-back during the guitar solo so his spine physically anchors hers in front of the swelling arena.'
@@ -660,7 +660,7 @@ export const curatedPlaylists = [
 				actLabel: 'Show 1 • Chapter 7 of 7 • Archival Epilogue',
 				chapterTitle: 'The Packed-Bowl Sprint, Dressing Room 3 & David Gideon on Speakerphone',
 				chapterUrl:
-					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-2-the-headliner-s-nuclear-option-attorney-david-gideon-the-route-4-law-clerk',
+					'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-3-the-headliner-s-nuclear-option-attorney-david-gideon-on-the-line',
 				pov: 'The Five Cousins & Ray Dalton',
 				storySummary:
 					'After racing to the final chord before the now-packed bowl, Holly’s archival reconstructions show Cassidy sobbing in Ryan’s arms inside Dressing Room 3 and Ray Dalton putting attorney David Gideon on speakerphone.'
