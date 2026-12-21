@@ -25,6 +25,7 @@
 
 	let album = $derived(player.bookletAlbum);
 	let companionNovel = $derived(album ? getCompanionNovelInfo(album) : null);
+	let bookletBodyEl = $state(/** @type {HTMLDivElement | null} */ (null));
 	let isSavedOffline = $derived(
 		album ? offlineAudioManager.isAlbumSaved(album.artistSlug, album.slug) : false
 	);
@@ -34,8 +35,70 @@
 			: false
 	);
 
+	// Reset scroll position to the top whenever a different album's Digital Liner Booklet opens.
+	$effect(() => {
+		if (album && bookletBodyEl) {
+			bookletBodyEl.scrollTop = 0;
+		}
+	});
+
 	function closeBooklet() {
 		player.openBooklet(null);
+	}
+
+	/**
+	 * Keyboard controller for the open Digital Album Booklet:
+	 *   - `Escape` closes the booklet immediately.
+	 *   - `ArrowUp` / `ArrowDown` / `PageUp` / `PageDown` / `Home` / `End` scroll
+	 *     the scrollable gatefold interior even before clicking inside it!
+	 * @param {KeyboardEvent} ev
+	 */
+	function handleBookletKeydown(ev) {
+		if (!album) return;
+		if (ev.key === 'Escape' && !ev.defaultPrevented) {
+			ev.preventDefault();
+			closeBooklet();
+			return;
+		}
+		if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+		if (!bookletBodyEl || bookletBodyEl.scrollHeight <= bookletBodyEl.clientHeight + 1) return;
+
+		const key = ev.key;
+		if (
+			key !== 'ArrowDown' &&
+			key !== 'ArrowUp' &&
+			key !== 'PageDown' &&
+			key !== 'PageUp' &&
+			key !== 'Home' &&
+			key !== 'End'
+		) {
+			return;
+		}
+
+		const target = /** @type {HTMLElement | null} */ (ev.target);
+		if (
+			target &&
+			(target.isContentEditable ||
+				target.closest('input, textarea, select, audio, video, [contenteditable="true"]'))
+		) {
+			return;
+		}
+
+		const reduceMotion =
+			typeof window !== 'undefined' &&
+			window.matchMedia &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const behavior = ev.repeat || reduceMotion ? 'auto' : 'smooth';
+		const lineStepPx = 56;
+		const pageStepPx = Math.max(120, Math.round(bookletBodyEl.clientHeight * 0.85));
+
+		ev.preventDefault();
+		if (key === 'ArrowDown') bookletBodyEl.scrollBy({ top: lineStepPx, behavior });
+		else if (key === 'ArrowUp') bookletBodyEl.scrollBy({ top: -lineStepPx, behavior });
+		else if (key === 'PageDown') bookletBodyEl.scrollBy({ top: pageStepPx, behavior });
+		else if (key === 'PageUp') bookletBodyEl.scrollBy({ top: -pageStepPx, behavior });
+		else if (key === 'Home') bookletBodyEl.scrollTo({ top: 0, behavior });
+		else if (key === 'End') bookletBodyEl.scrollTo({ top: bookletBodyEl.scrollHeight, behavior });
 	}
 
 	async function handleSaveBookletAlbumOffline() {
@@ -44,6 +107,8 @@
 		await offlineAudioManager.saveAlbumOffline(album, queue);
 	}
 </script>
+
+<svelte:window onkeydown={handleBookletKeydown} />
 
 {#if album}
 	<div
@@ -76,8 +141,13 @@
 				</button>
 			</div>
 
-			<!-- Scrollable Gatefold Interior -->
-			<div class="flex-1 space-y-6 overflow-y-auto p-5 sm:p-7">
+			<!-- Scrollable Gatefold Interior (scrolled via mousewheel, scrollbar, or Arrow/Page keys) -->
+			<div
+				bind:this={bookletBodyEl}
+				role="region"
+				aria-labelledby="booklet-modal-title"
+				class="flex-1 space-y-6 overflow-y-auto p-5 sm:p-7"
+			>
 				<!-- Gatefold Artwork & Release Summary -->
 				<div class="grid grid-cols-1 gap-5 sm:grid-cols-12">
 					<div class="sm:col-span-4">
