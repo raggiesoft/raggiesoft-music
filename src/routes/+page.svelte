@@ -1010,7 +1010,9 @@
 									<span
 										class="block text-[10px] font-extrabold tracking-wider text-amber-300 uppercase"
 									>
-										{pl.isStoryCinemaMovie ? '5-Chapter Story Cinema' : `${pl.tracks.length} Songs`}
+										{pl.isStoryCinemaMovie
+											? `${pl.tracks.length}-Chapter Story Cinema`
+											: `${pl.tracks.length} Songs`}
 									</span>
 									<p class="truncate text-sm font-extrabold text-white hover:text-amber-200">
 										{pl.title}

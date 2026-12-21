@@ -63,7 +63,9 @@
 
 	// Active Story Cinema format filter pill
 	let selectedFormatFilter = $state(
-		/** @type {'all' | 'multi-edition' | 'vhs' | 'live' | 'longform' | 'wip'} */ ('all')
+		/** @type {'all' | 'behind-the-scenes' | 'multi-edition' | 'vhs' | 'live' | 'longform' | 'wip'} */ (
+			'all'
+		)
 	);
 
 	// Live search box text bound via `bind:value={searchQuery}`
@@ -128,11 +130,19 @@
 
 	let wipCinemaCount = $derived(allStoryCinema.filter((item) => item.isWorkInProgress).length);
 
+	let behindTheScenesList = $derived(
+		allStoryCinema.filter((item) => item.isBehindTheScenes)
+	);
+	let behindTheScenesCount = $derived(behindTheScenesList.length);
+
 	// Apply band pill + format pill + free-text search query to produce the visible Story Cinema list
 	let filteredCinema = $derived.by(() => {
 		const q = searchQuery.trim().toLowerCase();
 		return allStoryCinema.filter((item) => {
 			if (selectedArtistSlug !== 'all' && item.artistSlug !== selectedArtistSlug) {
+				return false;
+			}
+			if (selectedFormatFilter === 'behind-the-scenes' && !item.isBehindTheScenes) {
 				return false;
 			}
 			if (selectedFormatFilter === 'multi-edition' && item.editions.length <= 1) {
@@ -363,6 +373,7 @@
 			}
 			const filterParam = (params.get('filter') || '').trim();
 			if (
+				filterParam === 'behind-the-scenes' ||
 				filterParam === 'multi-edition' ||
 				filterParam === 'vhs' ||
 				filterParam === 'live' ||
@@ -618,6 +629,18 @@
 							</dd>
 						</div>
 
+						<div class="rounded-2xl border border-teal-800/60 bg-slate-950/75 p-4">
+							<dt class="text-xs font-extrabold tracking-wide text-teal-300 uppercase">
+								Behind-the-Scenes Feature
+							</dt>
+							<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
+								An archival documentary presentation—with film cameras, clapperboards, lighting
+								rigs, playback monitors, and sidelined bandmates visible in frame—pulling back the
+								curtain on how a pivotal studio or label shoot unfolded rather than presenting a
+								finished broadcast cut.
+							</dd>
+						</div>
+
 						<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
 							<dt class="text-xs font-extrabold tracking-wide text-sky-300 uppercase">
 								Chapters &amp; Scenes
@@ -830,6 +853,159 @@
 	{/if}
 
 	<!-- =================================================================== -->
+	<!-- 2B. BEHIND-THE-SCENES DOCUMENTARY FEATURES                          -->
+	<!-- =================================================================== -->
+	{#if behindTheScenesList.length > 0 && (selectedFormatFilter === 'all' || selectedFormatFilter === 'behind-the-scenes') && !searchQuery.trim() && (selectedArtistSlug === 'all' || behindTheScenesList.some((m) => m.artistSlug === selectedArtistSlug))}
+		<section aria-labelledby="behind-the-scenes-cinema-heading" class="space-y-4">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<div>
+					<h2
+						id="behind-the-scenes-cinema-heading"
+						class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+					>
+						Behind-the-Scenes Documentary Features
+					</h2>
+					<p class="text-xs text-slate-400 sm:text-sm">
+						Archival documentary reconstructions pulling back the curtain behind the cameras,
+						lighting rigs, and playback monitors
+					</p>
+				</div>
+			</div>
+
+			{#each behindTheScenesList.filter((m) => selectedArtistSlug === 'all' || m.artistSlug === selectedArtistSlug) as bts (bts.key)}
+				{@const btsEdition = getActiveEdition(bts)}
+				{@const btsCopyKey = `cinema-bts:${bts.key}`}
+				<article
+					class="overflow-hidden rounded-3xl border border-teal-500/40 bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-teal-950/30 p-5 shadow-xl sm:p-7"
+				>
+					<div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+						<div class="lg:col-span-5">
+							<div
+								class="group relative aspect-[1200/630] w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-xl"
+							>
+								<img
+									src={btsEdition.thumbnailUrl}
+									alt="Behind-the-Scenes Story Cinema™ documentary card for {bts.title} by {bts.artist}"
+									width="1200"
+									height="630"
+									loading="lazy"
+									decoding="async"
+									class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+								/>
+								<button
+									type="button"
+									onclick={() => watchStoryCinema(bts, [bts])}
+									class="absolute inset-0 flex items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-400 focus-visible:ring-inset"
+									aria-label="Watch Behind-the-Scenes Documentary Feature for {bts.title}"
+								>
+									<span
+										class="flex h-12 w-12 items-center justify-center rounded-full bg-teal-600/95 text-white shadow-xl shadow-teal-600/40 transition-transform group-hover:scale-110"
+									>
+										<svg class="h-6 w-6 translate-x-0.5 fill-current" viewBox="0 0 24 24">
+											<path d="M8 5v14l11-7z" />
+										</svg>
+									</span>
+								</button>
+							</div>
+						</div>
+
+						<div class="flex flex-col justify-between space-y-4 lg:col-span-7">
+							<div class="space-y-2.5">
+								<div class="flex flex-wrap items-center gap-2">
+									<span
+										class="rounded-full border border-teal-400/50 bg-teal-950/80 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-teal-200 uppercase"
+									>
+										Behind-the-Scenes Documentary Feature
+									</span>
+									<a
+										href={resolve('/[artist]', { artist: bts.artistSlug })}
+										class="text-xs font-bold text-rose-300 hover:underline"
+									>
+										{bts.artist}
+									</a>
+									<span class="text-xs text-slate-400">
+										&bull; {bts.album.title} ({bts.year}) &bull; {bts.duration}
+									</span>
+								</div>
+
+								<h3 class="text-2xl font-black tracking-tight text-white sm:text-3xl">
+									<a
+										href={resolve('/[artist]/[album]/[track]', {
+											artist: bts.artistSlug,
+											album: bts.album.slug,
+											track: bts.track.slug
+										})}
+										class="transition-colors hover:text-teal-200"
+									>
+										{bts.title}
+										{#if bts.storyCinemaSubtitle}
+											<span class="block text-base font-bold text-teal-300 sm:text-lg">
+												{bts.storyCinemaSubtitle}
+											</span>
+										{/if}
+									</a>
+								</h3>
+
+								<p class="text-xs leading-relaxed text-slate-300 sm:text-sm">
+									{bts.storyCinemaDescription || btsEdition.description}
+								</p>
+							</div>
+
+							<div class="flex flex-wrap items-center gap-2.5 pt-1">
+								<button
+									type="button"
+									onclick={() => watchStoryCinema(bts, [bts])}
+									class="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-teal-600/30 transition-all hover:bg-teal-500 sm:text-sm"
+								>
+									<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+										<path d="M8 5v14l11-7z" />
+									</svg>
+									<span>Watch Behind-the-Scenes Feature</span>
+								</button>
+
+								<button
+									type="button"
+									onclick={() =>
+										shareManager.copyTrackStageUrl(bts.track, bts.album, btsCopyKey)}
+									class="rounded-xl border px-3.5 py-2.5 text-xs font-bold transition-colors sm:text-sm {shareManager.quickCopiedKey ===
+									btsCopyKey
+										? 'border-emerald-500 bg-emerald-600 text-white'
+										: 'border-teal-500/45 bg-teal-950/55 text-teal-100 hover:border-teal-400 hover:bg-teal-600 hover:text-white'}"
+								>
+									{shareManager.quickCopiedKey === btsCopyKey
+										? '✓ Feature Link Copied!'
+										: 'Copy Feature Link'}
+								</button>
+
+								<button
+									type="button"
+									onclick={() =>
+										shareManager.openForTrack(bts.track, bts.album, { preferStage: true })}
+									class="rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2.5 text-xs font-bold text-slate-200 transition-colors hover:border-teal-400/60 hover:text-white sm:text-sm"
+									title="Share or embed {bts.title} on a website"
+								>
+									Share &amp; Embed
+								</button>
+
+								<a
+									href={resolve('/[artist]/[album]/[track]', {
+										artist: bts.artistSlug,
+										album: bts.album.slug,
+										track: bts.track.slug
+									})}
+									class="rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2.5 text-xs font-bold text-slate-200 transition-colors hover:border-teal-400/60 hover:text-white sm:text-sm"
+								>
+									Documentary Notes &amp; Scenes &rarr;
+								</a>
+							</div>
+						</div>
+					</div>
+				</article>
+			{/each}
+		</section>
+	{/if}
+
+	<!-- =================================================================== -->
 	<!-- 3. BAND & EDITION FILTER BAR + SEARCH                               -->
 	<!-- =================================================================== -->
 	<section
@@ -899,6 +1075,19 @@
 				>
 					All Story Cinema ({allStoryCinema.length})
 				</button>
+				{#if behindTheScenesCount > 0}
+					<button
+						type="button"
+						onclick={() => (selectedFormatFilter = 'behind-the-scenes')}
+						aria-pressed={selectedFormatFilter === 'behind-the-scenes'}
+						class="rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors {selectedFormatFilter ===
+						'behind-the-scenes'
+							? 'border-teal-400 bg-teal-600 text-white'
+							: 'border-slate-800 bg-slate-950/80 text-slate-300 hover:border-teal-400/60 hover:text-white'}"
+					>
+						Behind the Scenes ({behindTheScenesCount})
+					</button>
+				{/if}
 				{#if multiEditionCount > 0}
 					<button
 						type="button"
@@ -1193,6 +1382,13 @@
 													Synced Lyrics
 												</span>
 											{/if}
+											{#if video.isBehindTheScenes}
+												<span
+													class="rounded border border-teal-400/50 bg-teal-950/85 px-1.5 py-0.5 text-[10px] font-bold text-teal-200"
+												>
+													Behind the Scenes
+												</span>
+											{/if}
 											{#if video.isWorkInProgress}
 												<span
 													class="rounded border border-dashed border-amber-400/70 bg-amber-950/85 px-1.5 py-0.5 text-[10px] font-bold text-amber-200"
@@ -1229,9 +1425,11 @@
 											<path d="M8 5v14l11-7z" />
 										</svg>
 										<span>
-											Watch{video.editions.length > 1
-												? ` (${activeEdition.pillLabel})`
-												: ' Story Cinema'}
+											{video.editions.length > 1
+												? `Watch (${activeEdition.pillLabel})`
+												: video.isBehindTheScenes
+													? 'Watch Behind the Scenes'
+													: 'Watch Story Cinema'}
 										</span>
 									</button>
 

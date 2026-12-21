@@ -78,6 +78,9 @@ import rawCatalog from './musicCatalog.json';
  * @property {string} [stageAspect]
  * @property {string} [activeStageShowId]
  * @property {boolean} [storyCinemaWip]
+ * @property {string} [storyCinemaFormat]
+ * @property {string} [storyCinemaSubtitle]
+ * @property {string} [storyCinemaDescription]
  * @property {string} [ogBadge]
  * @property {string} [domeProjectionScene]
  * @property {string} [domeProjectionCaption]
@@ -1600,6 +1603,9 @@ export function getArtistShowcaseSlideshow(artistSlug, catalog = allAlbums) {
  * @property {number} durationSeconds - Integer duration in seconds.
  * @property {boolean} hasSyncedLyrics - `true` when synchronized sing-along lyrics are attached.
  * @property {boolean} isLive - `true` when recorded on a live concert album or tagged as live.
+ * @property {boolean} isBehindTheScenes - `true` when this entry is an archival Behind-the-Scenes Documentary Feature.
+ * @property {string} [storyCinemaSubtitle] - Optional documentary or feature subtitle.
+ * @property {string} [storyCinemaDescription] - Optional documentary or presentation summary.
  * @property {boolean} hasRetroVhs - `true` when at least one edition uses `4:3` VHS presentation.
  * @property {boolean} isWorkInProgress - `true` when the presentation is an active Work-in-Progress screening.
  * @property {string} songPath - Relative Song Page path (`/[artist]/[album]/[track]`).
@@ -1752,6 +1758,8 @@ export function getMusicVideos(catalog = allAlbums) {
 			const versionLabel =
 				track.version || (!genericVersionLabels.has(rawVersion) ? rawVersion : '');
 
+			const isBehindTheScenes = Boolean(track.storyCinemaFormat === 'behind-the-scenes');
+
 			/** @type {MusicVideoEdition[]} */
 			const editions =
 				Array.isArray(track.stageShows) && track.stageShows.length > 1
@@ -1771,10 +1779,12 @@ export function getMusicVideos(catalog = allAlbums) {
 					: [
 							{
 								id: '',
-								label: 'Official Story Cinema',
-								shortLabel: 'Story Cinema',
-								pillLabel: 'Story Cinema',
-								description: '',
+								label: isBehindTheScenes
+									? track.storyCinemaSubtitle || 'Behind-the-Scenes Documentary Feature'
+									: 'Official Story Cinema',
+								shortLabel: isBehindTheScenes ? 'Behind the Scenes' : 'Story Cinema',
+								pillLabel: isBehindTheScenes ? 'Behind the Scenes' : 'Story Cinema',
+								description: track.storyCinemaDescription || '',
 								aspect: String(track.stageAspect || '16:9').trim(),
 								sceneCount: track.stageMedia.length,
 								thumbnailUrl:
@@ -1804,6 +1814,9 @@ export function getMusicVideos(catalog = allAlbums) {
 				durationSeconds: parseDurationToSeconds(track.duration),
 				hasSyncedLyrics: Boolean(track.vttUrl),
 				isLive,
+				isBehindTheScenes,
+				storyCinemaSubtitle: track.storyCinemaSubtitle || '',
+				storyCinemaDescription: track.storyCinemaDescription || '',
 				hasRetroVhs: editions.some((e) => e.aspect === '4:3'),
 				isWorkInProgress: Boolean(track.storyCinemaWip),
 				songPath,

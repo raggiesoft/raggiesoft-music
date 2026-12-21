@@ -542,7 +542,7 @@ export const curatedPlaylists = [
 		description:
 			"Experience what actually happened on October 14, 1989 at The Midwest Horizon Arena outside Chicago when The Stardust Engine walked onto a cramped twelve-foot plywood opening-act apron ahead of lifelong Blacksburg family friends Ray Dalton and Iron Ridge—from scattered early arrivals under half-dimmed work lights and a sabotaged Front-of-House synthesizer mix to Ryan anchoring Cassidy spine-to-spine on stage and Holly's post-reclamation backstage reconstructions of Dressing Room 3 and attorney David Gideon on speakerphone.",
 		storyParagraphs: [
-			"Recorded on October 14, 1989 and released by Apex Records in 1990, Live in Chicago captures The Stardust Engine locked inside a strict thirty-minute support-act box (7:30 to 8:00 PM) opening for family friends Ray Dalton and Iron Ridge. Stepping out in plain Blacksburg autumn flannels and knits—with zero CPI shirts permitted on stage because Apex held no collegiate licensing agreement—twenty-five-year-old Ryan introduces twenty-two-year-old Cassidy into the live microphone as his sister without clearing a word with Los Angeles.",
+			"Recorded on October 14, 1989 and released by Apex Records in 1990, Live in Chicago captures The Stardust Engine locked inside a strict thirty-minute support-act box (7:30 to 8:00 PM) opening for family friends Ray Dalton and Iron Ridge. Up until this exact night, nobody in the general public knew Ryan and Cassidy O'Connell were siblings at all—because they shared a surname, Apex had marketed them since 1987 as a husband-and-wife team, wanting only Cassidy singing out front with Ryan at her side as her guitar-playing husband. Stepping out in plain Blacksburg autumn flannels and knits—with zero CPI shirts permitted on stage because Apex held no collegiate licensing agreement—twenty-five-year-old Ryan steps up to his microphone and introduces twenty-two-year-old Cassidy as his sister without clearing a word with Los Angeles.",
 			"Across seven sequential chapters, the cavernous arena bowl gradually fills from scattered pockets of early arrivals into a packed, roaring changeover crowd while twenty-year-old Holly audits the sabotaged Front-of-House faders with her stopwatch. When singing 'If You Walked Away' (Track 4) plunges Cassidy into visceral abandonment terror and label rep Arthur Pembrook lunges out of the wing shouting 'THREE MORE!', Ryan pulls every eye onto himself on 'Light Up the Night' before pressing his spine flush against Cassidy's back through the guitar solo of 'My Anchor Holds'.",
 			"Added after the fact by Holly O'Connell for the Engine Room Records archival re-release—because neither moment was ever part of any 1990 broadcast—the closing frames of Track 7 follow the family behind the Stage-Left curtain into dimly lit Dressing Room 3, where Cassidy sobs in Ryan's arms under his wool coat while Evan and Tyler stand sentry at the bolted door, and into Ray Dalton's production office at 10:45 PM, where Ray puts entertainment attorney David Gideon on speakerphone to crush Apex's retaliation cold."
 		],
@@ -551,6 +551,13 @@ export const curatedPlaylists = [
 			'https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-1-the-thirty-minute-box-the-onstage-anchor-the-backstage-vow',
 		hubBookUrl: 'https://books.raggiesoft.com/stardust-engine',
 		crossUniverseLinks: [
+			{
+				label: 'Behind-the-Scenes Documentary • Watch Afternoon Prequel',
+				title: 'Behind the Scenes: "If You Walked Away" (October 14, 1989 Daytime Chicago Shoot)',
+				description:
+					'Go inside the blacked-out Chicago brick loft hours ahead of the concert—preserved in the archive at Cassidy’s insistence—to see how Apex’s afternoon camera shoot rewired an ordinary breakup song into raw abandonment terror.',
+				url: 'https://music.raggiesoft.com/the-stardust-engine/1989-neon-hearts/if-you-walked-away'
+			},
 			{
 				label: 'Dual-Show Contrast • Watch Companion Cut',
 				title: 'Compare With Show 2: 1990 Apex Records Airbrushed Promo Cut',
@@ -680,7 +687,7 @@ export const curatedPlaylists = [
 			"Preserved intact in the Engine Room Records historical vault after the September 1992 master reclamation—with Holly O'Connell's archival and fictional Story Cinema™ disclaimer stamped across its opening and closing cards—Show 2 presents the hand-airbrushed pastel-pink and electric-cyan fantasy Apex Records tried to manufacture out of October 14, 1989.",
 		storyParagraphs: [
 			"When Ray Dalton and attorney David Gideon blocked Apex Records from punishing The Stardust Engine over Ryan's unauthorized 'my sister' introduction in Chicago, Los Angeles retaliated the only petty way left: burying radio promotion while commissioning a glossy hand-airbrushed pastel-pink and electric-cyan sleeve to pitch the band for a suburban shopping-mall atrium tour.",
-			"Show 2 recreates that despised 1990 corporate art direction across all seven chapters: papering over the first fourteen seconds of Track 1 with a flashy broadcast title slate, dressing Cassidy in heavy glam makeup, hoop earrings, and acid-wash denim alongside Ryan in a pastel color-block windbreaker (while reluctantly leaving their prescription glasses on), pushing Evan and Tyler into anonymous dark silhouettes in pink dry-ice fog beneath three giant neon hearts, and erasing Holly entirely.",
+			"Show 2 recreates that despised 1990 corporate art direction across all seven chapters: papering over the first fourteen seconds of Track 1 with a flashy broadcast title slate, dressing Cassidy in heavy glam makeup, hoop earrings, and acid-wash denim alongside Ryan in a pastel color-block windbreaker (while reluctantly leaving their prescription glasses on), giving only Cassidy a vocal microphone while omitting Ryan's mic altogether (because Apex didn't know what to do with the band and only wanted Cassidy to sing with Ryan standing beside her as her guitar-playing husband), pushing Evan and Tyler into anonymous dark silhouettes in pink dry-ice fog beneath three giant neon hearts, and erasing Holly entirely.",
 			"Watched side by side with Show 1, the contrast makes clear why seeing that finished 1990 sleeve in the back of the Holt Freighter touring van broke Cassidy's heart—and why Holly insisted on keeping the corporate promo cut in the archive with her two-line historical disclaimer stamped permanently across the bottom."
 		],
 		loreUrl: 'https://stardust.raggiesoft.com/story/crash-of-90',
@@ -694,6 +701,13 @@ export const curatedPlaylists = [
 				description:
 					'Switch to the photorealistic 1989 reconstruction to see what actually happened on the bare twelve-foot plywood apron and behind the bolted door of Dressing Room 3.',
 				url: 'https://music.raggiesoft.com/playlists/live-in-chicago-true-concert'
+			},
+			{
+				label: 'Behind-the-Scenes Documentary • Preserved at Cassidy’s Request',
+				title: 'Behind the Scenes: "If You Walked Away" (October 14, 1989 Daytime Chicago Shoot)',
+				description:
+					'Watch the archival behind-the-scenes documentary reconstruction of the afternoon Chicago loft shoot that Cassidy hated—yet begged Holly to keep on the record as proof of how Apex mishandled the band.',
+				url: 'https://music.raggiesoft.com/the-stardust-engine/1989-neon-hearts/if-you-walked-away'
 			}
 		],
 		trackSpecs: [

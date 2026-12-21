@@ -1005,21 +1005,36 @@
 			<div class="flex flex-wrap items-center justify-between gap-4">
 				<div class="min-w-0 flex-1 basis-80">
 					<div class="mb-1.5 flex flex-wrap items-center gap-2">
-						<span
-							class="rounded-full border border-rose-500/40 bg-rose-950/70 px-3 py-0.5 text-[11px] font-bold tracking-wider text-rose-200 uppercase"
-						>
-							Story Cinema &bull; {stageMediaCues.length} Synchronized Scenes
-						</span>
+						{#if track.storyCinemaFormat === 'behind-the-scenes'}
+							<span
+								class="rounded-full border border-teal-400/50 bg-teal-950/80 px-3 py-0.5 text-[11px] font-bold tracking-wider text-teal-200 uppercase"
+							>
+								Behind-the-Scenes Feature &bull; {stageMediaCues.length} Documentary Scenes
+							</span>
+						{:else}
+							<span
+								class="rounded-full border border-rose-500/40 bg-rose-950/70 px-3 py-0.5 text-[11px] font-bold tracking-wider text-rose-200 uppercase"
+							>
+								Story Cinema &bull; {stageMediaCues.length} Synchronized Scenes
+							</span>
+						{/if}
 					</div>
 					<h2
 						id="song-story-cinema-heading"
 						class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
 					>
-						Watch the Story Unfold Alongside the Song
+						{#if track.storyCinemaFormat === 'behind-the-scenes'}
+							Behind the Scenes: {track.storyCinemaSubtitle ||
+								'Watch the Archival Documentary Unfold'}
+						{:else}
+							Watch the Story Unfold Alongside the Song
+						{/if}
 					</h2>
 					<p class="mt-1 text-xs text-slate-300 sm:text-sm">
 						{#if activePageStageShow?.description}
 							{activePageStageShow.description}
+						{:else if track.storyCinemaDescription}
+							{track.storyCinemaDescription}
 						{:else}
 							Click any scene below to launch the full-screen Story Cinema Stage at that exact musical
 							turning point, complete with synchronized sing-along lyrics.
@@ -1036,7 +1051,9 @@
 							<span>
 								▶ Launch {activePageStageShow
 									? activePageStageShow.shortLabel || activePageStageShow.label
-									: 'Full-Screen Story Cinema'}
+									: track.storyCinemaFormat === 'behind-the-scenes'
+										? 'Behind-the-Scenes Feature'
+										: 'Full-Screen Story Cinema'}
 							</span>
 						</button>
 						<button

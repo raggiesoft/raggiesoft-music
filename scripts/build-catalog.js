@@ -1262,6 +1262,17 @@ function buildCatalog() {
 					...(trackSocialPreview ? { socialPreview: trackSocialPreview } : {}),
 					...(hasExplicitStageMedia ? { hasCustomStageProduction: true } : {}),
 					...(t.storyCinemaWip === true ? { storyCinemaWip: true } : {}),
+					...(t.storyCinemaFormat ? { storyCinemaFormat: String(t.storyCinemaFormat).trim() } : {}),
+					...(t.storyCinemaSubtitle
+						? { storyCinemaSubtitle: String(t.storyCinemaSubtitle).trim() }
+						: {}),
+					...(t.storyCinemaDescription || (stageShows.length === 1 && stageShows[0].description)
+						? {
+								storyCinemaDescription: String(
+									t.storyCinemaDescription || stageShows[0].description
+								).trim()
+							}
+						: {}),
 					...(t.ogBadge ? { ogBadge: String(t.ogBadge).trim() } : {}),
 					...(t.domeProjectionScene
 						? { domeProjectionScene: String(t.domeProjectionScene).trim() }

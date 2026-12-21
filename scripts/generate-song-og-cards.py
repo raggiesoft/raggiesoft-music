@@ -676,11 +676,17 @@ def select_track_hero_scene(
         return None, "", default_focus
 
     stage_shows: list[dict[str, Any]] = list(track.get("stageShows") or [])
+    is_bts = (
+        str(raw_track.get("storyCinemaFormat") or track.get("storyCinemaFormat") or "").strip()
+        == "behind-the-scenes"
+    )
     explicit_badge = str(raw_track.get("ogBadge") or track.get("ogBadge") or "").strip().upper()
     if len(stage_shows) > 1:
         badge = f"{len(stage_shows)} EDITIONS AVAILABLE"
     elif explicit_badge:
         badge = explicit_badge
+    elif is_bts:
+        badge = "DOCUMENTARY FEATURE"
     else:
         badge = "OFFICIAL EDITION"
 
@@ -927,6 +933,11 @@ def main() -> int:
                 bg_mtime = album_art_path.stat().st_mtime_ns if album_art_path.is_file() else 0
                 card_mode = "style-a-fallback-sleeve"
 
+            is_bts_track = (
+                str(raw_track.get("storyCinemaFormat") or track.get("storyCinemaFormat") or "").strip()
+                == "behind-the-scenes"
+            )
+            left_pill = "BEHIND THE SCENES" if is_bts_track else "STORY CINEMA™"
             cache_key = f"{artist_slug}/{album_slug}/{track_slug}"
             digest_payload = json.dumps(
                 {
@@ -936,6 +947,7 @@ def main() -> int:
                     "album": album_title,
                     "title": display_title,
                     "badge": badge_text,
+                    "leftPill": left_pill,
                     "accent": accent_rgb,
                     "focusY": round(focus_y, 4),
                     "bg": bg_ident,
@@ -961,6 +973,7 @@ def main() -> int:
                         accent_rgb=accent_rgb,
                         badge_text=badge_text,
                         focus_y=focus_y,
+                        left_badge_text=left_pill,
                     )
                 elif album_art_path.is_file():
                     rendered_card = render_fallback_sleeve_card(
