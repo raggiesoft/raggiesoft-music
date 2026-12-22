@@ -232,6 +232,23 @@ rs-ui-shell[data-rs-shell-theme="dark"],
   white-space: nowrap;
 }
 
+.rs-shell-brand-logo {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 5.5px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--rs-shell-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+.rs-shell-mobile-bar .rs-shell-brand-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
 .rs-shell-menubar {
   display: flex;
   align-items: center;
@@ -628,12 +645,21 @@ rs-ui-shell[data-rs-shell-theme="dark"],
 }
 
 .rs-shell-focus-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--rs-shell-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.rs-shell-focus-title .rs-shell-brand-logo {
+  width: 19px;
+  height: 19px;
+  border-radius: 4.5px;
 }
 
 /* ----------------------------------------------------------------------------

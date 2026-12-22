@@ -838,7 +838,7 @@
 							target="_blank"
 							rel="noopener noreferrer"
 							class="flex items-center gap-1.5 rounded-xl border border-teal-500/45 bg-teal-950/40 px-4 py-3 text-sm font-semibold text-teal-200 transition-colors hover:border-teal-400 hover:bg-teal-900/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-							title="Open this album's 1:1 Liner Booklet, Studio Console & Song Stories page on RaggieSoft Backstage"
+							title="Open this album's Liner Booklet, Studio Console & Song Stories page on RaggieSoft Backstage"
 						>
 							<span>Backstage Liner Vault</span>
 							<span aria-hidden="true">&nearr;</span>

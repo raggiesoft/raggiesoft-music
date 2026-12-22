@@ -34,8 +34,8 @@
 // Versioned app-shell & static bundle caches (rotated automatically on app updates
 // so installed Safari Web Apps and PWAs immediately flush stale HTML/bundle caches
 // while preserving `OFFLINE_AUDIO_CACHE` untouched!).
-const CACHE_NAME = 'err-pwa-v20';
-const STATIC_CACHE = 'err-static-v20';
+const CACHE_NAME = 'err-pwa-v21';
+const STATIC_CACHE = 'err-static-v21';
 
 // Persistent user-saved offline music, cover artwork, and synchronized lyric cache.
 // CRITICAL: Kept in `PROTECTED_CACHES` so app updates never delete saved albums!
@@ -52,8 +52,8 @@ const PRECACHE_ASSETS = [
 	'/icons/icon-512.png?v=3',
 	'/icons/apple-touch-icon.png',
 	'/og-image.jpg',
-	'/shell/raggiesoft-ui-shell.css?v=20261214e',
-	'/shell/raggiesoft-ui-shell.js?v=20261214e'
+	'/shell/raggiesoft-ui-shell.css?v=20261221c',
+	'/shell/raggiesoft-ui-shell.js?v=20261221c'
 ];
 
 /**

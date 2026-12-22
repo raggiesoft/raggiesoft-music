@@ -519,6 +519,7 @@
           appName: 'RaggieSoft',
           family: 'consumer',
           brandHref: '',
+          brandLogo: '',
           brandIcon: 'ui-layout',
           allowFocus: true,
           defaultMode: 'workstation_classic',
@@ -569,6 +570,7 @@
           this._config.family = this.getAttribute('family') === 'studio' ? 'studio' : 'consumer';
         }
         if (this.hasAttribute('brand-href')) this._config.brandHref = this.getAttribute('brand-href') || '';
+        if (this.hasAttribute('brand-logo')) this._config.brandLogo = this.getAttribute('brand-logo') || '';
         if (this.hasAttribute('brand-icon')) this._config.brandIcon = this.getAttribute('brand-icon') || 'ui-layout';
         if (this.hasAttribute('allow-focus')) this._config.allowFocus = this.getAttribute('allow-focus') !== 'false';
         if (this.hasAttribute('default-mode')) {
@@ -587,6 +589,7 @@
             if (parsed.appName) this._config.appName = parsed.appName;
             if (parsed.family) this._config.family = parsed.family === 'studio' ? 'studio' : 'consumer';
             if (parsed.brandHref != null) this._config.brandHref = parsed.brandHref;
+            if (parsed.brandLogo != null) this._config.brandLogo = parsed.brandLogo;
             if (parsed.brandIcon) this._config.brandIcon = parsed.brandIcon;
           } catch (_err) { /* ignore malformed inline config */ }
           cfgScript.remove();
@@ -893,15 +896,38 @@
         return html;
       }
 
+      /**
+       * Renders either the full-color rounded app icon (`brand-logo="/icons/icon-192.png"`)
+       * or the crisp fallback vector SVG icon (`brand-icon`) inside the top-left app lockup.
+       */
+      _renderBrandVisual(svgSize, imgPx) {
+        if (this._config.brandLogo) {
+          var px = imgPx || 22;
+          return (
+            '<img class="rs-shell-brand-logo" src="' +
+            escapeHtml(this._config.brandLogo) +
+            '" alt="" width="' +
+            px +
+            '" height="' +
+            px +
+            '" decoding="async" aria-hidden="true" />'
+          );
+        }
+        return renderIconSvg(this._config.brandIcon || 'ui-layout', svgSize || 16);
+      }
+
+      _renderBrandBadge(svgSize, imgPx, borderless) {
+        var styleAttr = borderless ? ' style="border-right:0"' : '';
+        var inner = this._renderBrandVisual(svgSize, imgPx) + '<span>' + escapeHtml(this._config.appName) + '</span>';
+        if (this._config.brandHref) {
+          return '<a class="rs-shell-brand-badge"' + styleAttr + ' href="' + escapeHtml(this._config.brandHref) + '">' + inner + '</a>';
+        }
+        return '<span class="rs-shell-brand-badge"' + styleAttr + '>' + inner + '</span>';
+      }
+
       _renderMenuBarRow(activeMode, copy) {
         var menus = this._buildMenus();
-        var brandTag = this._config.brandHref
-          ? '<a class="rs-shell-brand-badge" href="' + escapeHtml(this._config.brandHref) + '">' +
-              renderIconSvg(this._config.brandIcon || 'ui-layout', 16) +
-              '<span>' + escapeHtml(this._config.appName) + '</span></a>'
-          : '<span class="rs-shell-brand-badge">' +
-              renderIconSvg(this._config.brandIcon || 'ui-layout', 16) +
-              '<span>' + escapeHtml(this._config.appName) + '</span></span>';
+        var brandTag = this._renderBrandBadge(16, 22, false);
 
         var html = '<div class="rs-shell-menubar-row">';
         html += '<div class="rs-shell-menubar-left">' + brandTag;
@@ -977,7 +1003,7 @@
         /* A. FOCUS / READING MODE COLLAPSED STRIP */
         if (this._focusMode) {
           html += '<div class="rs-shell-focus-strip" role="region" aria-label="' + escapeHtml(this._config.appName) + '">';
-          html += '<span class="rs-shell-focus-title">' + escapeHtml(this._config.appName) + '</span>';
+          html += '<span class="rs-shell-focus-title">' + this._renderBrandVisual(15, 19) + '<span>' + escapeHtml(this._config.appName) + '</span></span>';
           html += '<div class="rs-shell-menubar-right">';
           html += '<button type="button" class="rs-shell-ui-pill" data-rs-cmd="__rs_focus_toggle__">' + renderIconSvg('focus-maximize', 14) + '<span>' + escapeHtml(copy.focusExitLabel) + '</span></button>';
           html += '</div></div></div>';
@@ -1038,9 +1064,7 @@
           html += '<div class="rs-shell-ribbon-tabbar">';
           html += '<div class="rs-shell-menubar-left">';
           if (!this._prefs.ribbonShowMenuBar) {
-            html += this._config.brandHref
-              ? '<a class="rs-shell-brand-badge" href="' + escapeHtml(this._config.brandHref) + '">' + renderIconSvg(this._config.brandIcon || 'ui-layout', 16) + '<span>' + escapeHtml(this._config.appName) + '</span></a>'
-              : '<span class="rs-shell-brand-badge">' + renderIconSvg(this._config.brandIcon || 'ui-layout', 16) + '<span>' + escapeHtml(this._config.appName) + '</span></span>';
+            html += this._renderBrandBadge(16, 22, false);
           }
           html += '<div class="rs-shell-tablist" role="tablist" aria-label="Command Categories">';
           for (var t = 0; t < tabs.length; t++) {
@@ -1095,9 +1119,7 @@
 
         /* C. SINGLE-ROW MOBILE HEADER + COLLAPSIBLE DRAWER (`< 768px`) */
         html += '<div class="rs-shell-mobile-bar">';
-        html += this._config.brandHref
-          ? '<a class="rs-shell-brand-badge" style="border-right:0" href="' + escapeHtml(this._config.brandHref) + '">' + renderIconSvg(this._config.brandIcon || 'ui-layout', 17) + '<span>' + escapeHtml(this._config.appName) + '</span></a>'
-          : '<span class="rs-shell-brand-badge" style="border-right:0">' + renderIconSvg(this._config.brandIcon || 'ui-layout', 17) + '<span>' + escapeHtml(this._config.appName) + '</span></span>';
+        html += this._renderBrandBadge(17, 24, true);
         html += '<div class="rs-shell-mobile-actions">';
         html += '<button type="button" class="rs-shell-mobile-iconbtn" data-rs-open-jump="true" aria-label="' + escapeHtml(copy.quickJumpTitle) + '">' + renderIconSvg('search', 18) + '</button>';
         html += '<button type="button" class="rs-shell-mobile-iconbtn" data-rs-mobile-drawer-btn="true" aria-expanded="' + (this._mobileDrawerOpen ? 'true' : 'false') + '" aria-label="' + escapeHtml(copy.toggleMenuLabel || 'Toggle Menu') + '">' + renderIconSvg(this._mobileDrawerOpen ? 'close-x' : 'bars-menu', 19) + '</button>';

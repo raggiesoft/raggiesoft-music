@@ -289,7 +289,7 @@
 				<p class="text-xs leading-relaxed text-slate-300 sm:text-sm">
 					Want to dive deeper into the story behind every album and song? Visit the
 					<strong>RaggieSoft Backstage Music Vault</strong> to browse all eight Engine Room Records
-					bands in their square 1:1 album sleeves—complete with full liner booklets, mixing console
+					bands with their full album artwork—complete with digital liner booklets, mixing console
 					notes, live stage transcripts, and track-by-track song stories connected to our novels.
 				</p>
 			</div>

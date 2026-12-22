@@ -747,6 +747,7 @@
 			app-name="The Listening Room"
 			family="consumer"
 			brand-href="/"
+			brand-logo="/icons/icon-192.png?v=3"
 			brand-icon="audio-waveform"
 			allow-focus="true"
 		>
