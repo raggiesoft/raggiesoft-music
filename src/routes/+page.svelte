@@ -1182,7 +1182,7 @@
 		</a>
 
 		<a
-			href="https://backstage.raggiesoft.com"
+			href="https://backstage.raggiesoft.com/music"
 			onclick={(e) => handleCompanionClick(e, 'backstage')}
 			class="group flex items-center justify-between gap-3.5 rounded-2xl border border-slate-800 bg-slate-900/65 p-4 transition-colors hover:border-rose-500/45 hover:bg-slate-900"
 		>
@@ -1198,13 +1198,13 @@
 				/>
 				<div class="min-w-0">
 					<span class="block text-[10px] font-extrabold tracking-wider text-rose-400 uppercase">
-						Behind the Music
+						Album Liner Vault
 					</span>
 					<span class="block truncate text-sm font-extrabold text-white group-hover:text-rose-300">
 						RaggieSoft Backstage
 					</span>
 					<span class="block truncate text-xs text-slate-400">
-						Bonus scenes and band story dossiers
+						40 album liner booklets, studio notes &amp; song stories
 					</span>
 				</div>
 			</div>
