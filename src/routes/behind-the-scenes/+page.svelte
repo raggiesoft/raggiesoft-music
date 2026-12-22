@@ -270,6 +270,44 @@
 		</dl>
 	</section>
 
+	<!-- 3C. RAGGIESOFT BACKSTAGE ALBUM LINER VAULT & SONG STORIES CALLOUT -->
+	<section
+		id="backstage-liner-vault"
+		aria-labelledby="bts-backstage-liner-heading"
+		class="rounded-3xl border border-teal-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950/35 p-6 shadow-xl sm:p-10"
+	>
+		<div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+			<div class="max-w-2xl space-y-2">
+				<span
+					class="inline-block rounded-full border border-teal-400/45 bg-teal-950/80 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-teal-200 uppercase"
+				>
+					RaggieSoft Backstage &bull; Album Liner Vault
+				</span>
+				<h2 id="bts-backstage-liner-heading" class="text-2xl font-extrabold text-white">
+					Read All 40 Album Liner Booklets, Studio Console Notes &amp; Song Stories
+				</h2>
+				<p class="text-xs leading-relaxed text-slate-300 sm:text-sm">
+					Want to dive deeper into the story behind every album and song? Visit the
+					<strong>RaggieSoft Backstage Music Vault</strong> to browse all eight Engine Room Records
+					bands in their square 1:1 album sleeves—complete with full liner booklets, mixing console
+					notes, live stage transcripts, and track-by-track song stories connected to our novels.
+				</p>
+			</div>
+
+			<div class="flex shrink-0 flex-wrap items-center gap-3">
+				<a
+					href="https://backstage.raggiesoft.com/music"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-xs font-extrabold text-white shadow-lg shadow-teal-600/30 transition-all hover:bg-teal-500 sm:text-sm"
+				>
+					<span>Explore Album Liner Vault on Backstage</span>
+					<span aria-hidden="true">&nearr;</span>
+				</a>
+			</div>
+		</div>
+	</section>
+
 	<!-- 4. LICENSING & COMMERCIAL CLEARANCES CALLOUT -->
 	<section
 		aria-labelledby="licensing-overview-heading"

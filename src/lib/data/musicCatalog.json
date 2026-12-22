@@ -2261,7 +2261,7 @@
     "temporalCoverage": "1989-04-18",
     "usReleaseDate": "",
     "datePublished": "2026-03-31",
-    "lastmod": "2026-12-21",
+    "lastmod": "2026-12-22",
     "genre": "80s Synth-Pop",
     "isRockOpera": false,
     "rockOperaSetId": "",
@@ -2292,6 +2292,12 @@
         "icon": "fa-masks-theater",
         "variant": "warning",
         "content": "The neon-pink aesthetic of the album art was chosen without the band's consent. Holly O'Connell successfully sued the label later to block them from forcing the band to wear matching pink leather jackets on the subsequent stadium tour."
+      },
+      {
+        "title": "1999 10th-Anniversary Reissue Vault",
+        "icon": "fa-box-archive",
+        "variant": "info",
+        "content": "The original April 1989 pressing of Neon Hearts shipped with ten tracks (1–10). Both versions of \"The Promise\" (Tracks 11 and 12) went unreleased in 1989 and remained locked in the vault until 1999—when, following Cassidy's 1996 lottery win and the family founding Engine Room Records, Holly O'Connell approved their first official release on the 10th-Anniversary Reissue."
       }
     ],
     "liveTranscript": null,
@@ -2330,7 +2336,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/neon-hearts-og.jpg?v=08735775",
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-2",
@@ -2356,7 +2362,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/hollow-sound-og.jpg?v=7d4028ca",
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-3",
@@ -2382,7 +2388,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/side-by-side-og.jpg?v=61187d3a",
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-4",
@@ -2503,7 +2509,7 @@
           }
         ],
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-5",
@@ -2529,7 +2535,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/same-old-song-og.jpg?v=c1b2daf0",
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-6",
@@ -2555,7 +2561,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/chain-reaction-og.jpg?v=b4c4ea34",
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-7",
@@ -2581,7 +2587,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/not-your-doll-og.jpg?v=c7fc0614",
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-8",
@@ -2607,7 +2613,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/quiet-on-the-set-og.jpg?v=29c99b52",
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-9",
@@ -2633,7 +2639,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/shadow-dancing-og.jpg?v=91b5f8b7",
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-10",
@@ -2649,8 +2655,8 @@
         "isrc": "QZTBA2678358",
         "legacyTier": "Deep Cut",
         "stylePrompt": "",
-        "loreNote": "Ryan's final laugh. As \"punishment\" for the heavy rock tracks earlier on Side B, Apex ordered him to close the album with a quiet ballad, explicitly forbidding \"pounding drums\" on the track sheet. [cite_start]Ryan complied by recording the song using **percussive acoustic guitar**—slapping the body of the instrument to simulate a beat. It was a subtle, rhythmic \"middle finger\" to the executives who tried to silence the \"Engine.\"",
-        "loreNoteHtml": "<p>Ryan's final laugh. As \"punishment\" for the heavy rock tracks earlier on Side B, Apex ordered him to close the album with a quiet ballad, explicitly forbidding \"pounding drums\" on the track sheet. [cite_start]Ryan complied by recording the song using <strong>percussive acoustic guitar</strong>—slapping the body of the instrument to simulate a beat. It was a subtle, rhythmic \"middle finger\" to the executives who tried to silence the \"Engine.\"</p>",
+        "loreNote": "Ryan's final laugh. As \"punishment\" for the heavy rock tracks earlier on Side B, Apex ordered him to close the album with a quiet ballad, explicitly forbidding \"pounding drums\" on the track sheet. Ryan complied by recording the song using **percussive acoustic guitar**—slapping the body of the instrument to simulate a beat. It was a subtle, rhythmic \"middle finger\" to the executives who tried to silence the \"Engine.\"",
+        "loreNoteHtml": "<p>Ryan's final laugh. As \"punishment\" for the heavy rock tracks earlier on Side B, Apex ordered him to close the album with a quiet ballad, explicitly forbidding \"pounding drums\" on the track sheet. Ryan complied by recording the song using <strong>percussive acoustic guitar</strong>—slapping the body of the instrument to simulate a beat. It was a subtle, rhythmic \"middle finger\" to the executives who tried to silence the \"Engine.\"</p>",
         "lyrics": "(Verse 1)\nThe stage is empty, the crowd is gone\nAnother night, another dawn\nWe played the part, we sang the song\nAnd now we have to move along\n\n(Verse 2)\nThe neon heart is turning low\nIt's just a faded, distant glow\nIs this the dream we wanted so?\nI guess we'll never know\n\n(Chorus)\nWe're just echoes in the city\nIt's not so bad, it's not so pretty\nJust echoes, turning to gray\nWe'll come back and fight another day\n\n(Bridge)\n(A soft, melodic acoustic guitar solo, underscored by the rhythmic slapping of the guitar body)\nAnother day...\nAnother way...\n\n(Chorus)\nJust echoes, turning to gray\nWe'll come back and fight another day\n\n(Outro)\nAfter the show...\nGoodnight...\n(fades out on acoustic guitar)",
         "lyricsHtml": "<p>(Verse 1)<br />\nThe stage is empty, the crowd is gone<br />\nAnother night, another dawn<br />\nWe played the part, we sang the song<br />\nAnd now we have to move along</p>\n<p>(Verse 2)<br />\nThe neon heart is turning low<br />\nIt's just a faded, distant glow<br />\nIs this the dream we wanted so?<br />\nI guess we'll never know</p>\n<p>(Chorus)<br />\nWe're just echoes in the city<br />\nIt's not so bad, it's not so pretty<br />\nJust echoes, turning to gray<br />\nWe'll come back and fight another day</p>\n<p>(Bridge)<br />\n(A soft, melodic acoustic guitar solo, underscored by the rhythmic slapping of the guitar body)<br />\nAnother day...<br />\nAnother way...</p>\n<p>(Chorus)<br />\nJust echoes, turning to gray<br />\nWe'll come back and fight another day</p>\n<p>(Outro)<br />\nAfter the show...<br />\nGoodnight...<br />\n(fades out on acoustic guitar)</p>",
         "audioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/web-mp3/1-10-after-the-show.mp3",
@@ -2659,7 +2665,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/after-the-show-og.jpg?v=a1b76e46",
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-11",
@@ -2675,8 +2681,8 @@
         "isrc": "QZTBA2678359",
         "legacyTier": "Vault Track",
         "stylePrompt": "",
-        "loreNote": "The exact sound Apex Records wanted: safe, sterile, and perfectly calibrated for a televangelist broadcast. This was the studio's cynical attempt to cash in on the \"religious pop\" trend. The guitar solo is painfully restrained, engineered specifically not to offend anyone. The entire project was scrapped in a panic by executives after the massive controversy surrounding Cydele's \"Worship\" video dropped on MTV the very next day.",
-        "loreNoteHtml": "<p>The exact sound Apex Records wanted: safe, sterile, and perfectly calibrated for a televangelist broadcast. This was the studio's cynical attempt to cash in on the \"religious pop\" trend. The guitar solo is painfully restrained, engineered specifically not to offend anyone. The entire project was scrapped in a panic by executives after the massive controversy surrounding Cydele's \"Worship\" video dropped on MTV the very next day.</p>",
+        "loreNote": "The exact sound Apex Records wanted: safe, sterile, and perfectly calibrated for a televangelist broadcast. This was the studio's cynical attempt to cash in on the \"religious pop\" trend. The guitar solo is painfully restrained, engineered specifically not to offend anyone. The entire project was scrapped in a panic by executives after the massive controversy surrounding Cydele's \"Worship\" broadcast clip dropped on national music television the very next day. Never released on the original 10-track 1989 pressing of *Neon Hearts*, this locked studio demo remained unheard for a decade until Holly O'Connell personally approved it for the 1999 10th-Anniversary Engine Room Records reissue—after Cassidy won the 1996 lottery and the family went into business for themselves.",
+        "loreNoteHtml": "<p>The exact sound Apex Records wanted: safe, sterile, and perfectly calibrated for a televangelist broadcast. This was the studio's cynical attempt to cash in on the \"religious pop\" trend. The guitar solo is painfully restrained, engineered specifically not to offend anyone. The entire project was scrapped in a panic by executives after the massive controversy surrounding Cydele's \"Worship\" broadcast clip dropped on national music television the very next day. Never released on the original 10-track 1989 pressing of <em>Neon Hearts</em>, this locked studio demo remained unheard for a decade until Holly O'Connell personally approved it for the 1999 10th-Anniversary Engine Room Records reissue—after Cassidy won the 1996 lottery and the family went into business for themselves.</p>",
         "lyrics": "(Verse 1)\nI was walking in the dark\nI was looking for a sign\nI heard a whisper, a distant sound\nCalling me to higher ground\n\n(Pre-Chorus)\nI felt a hand reach out for me\nAnd suddenly, I could see\nThe world was bright and new\n\n(Chorus)\nI can feel The Promise! (Oh-oh-oh)\nShining down on me\nI can hear The Call! (Oh-oh-oh)\nIt's setting me free\nIt's a beautiful light for the whole world to see\nI can feel The Promise, inside of me!\n\n(Verse 2)\nNo more shadows, no more doubt\nI know what my life's about\nI'm rising up, I'm strong and new\nIt's all because I'm following through\n\n(Pre-Chorus)\nI felt a hand reach out for me\nAnd suddenly, I could see\nThe world was bright and new\n\n(Chorus)\nI can feel The Promise! (Oh-oh-oh)\nShining down on me\nI can hear The Call! (Oh-oh-oh)\nIt's setting me free\nIt's a beautiful light for the whole world to see\nI can feel The Promise, inside of me!\n\n(Bridge)\n(Music swells)\nLift your hands up to the sky!\nLet the feeling take you high!\nJust let the feeling take you high!\n\n(Guitar Solo)\n(A small, restrained, and clean guitar solo that feels like it belongs in a televangelist church broadcast)\n\n(Chorus)\nI can feel The Promise! (Oh-oh-oh)\nShining down on me\nI can hear The Call! (Oh-oh-oh)\nIt's setting me free\nIt's a beautiful light for the whole world to see\nI can feel The Promise, inside of me!\n\n(Outro)\nFeel The Promise! (Oh-oh-oh)\nHear The Call!\n(The Promise... inside of me)\n(fades out)",
         "lyricsHtml": "<p>(Verse 1)<br />\nI was walking in the dark<br />\nI was looking for a sign<br />\nI heard a whisper, a distant sound<br />\nCalling me to higher ground</p>\n<p>(Pre-Chorus)<br />\nI felt a hand reach out for me<br />\nAnd suddenly, I could see<br />\nThe world was bright and new</p>\n<p>(Chorus)<br />\nI can feel The Promise! (Oh-oh-oh)<br />\nShining down on me<br />\nI can hear The Call! (Oh-oh-oh)<br />\nIt's setting me free<br />\nIt's a beautiful light for the whole world to see<br />\nI can feel The Promise, inside of me!</p>\n<p>(Verse 2)<br />\nNo more shadows, no more doubt<br />\nI know what my life's about<br />\nI'm rising up, I'm strong and new<br />\nIt's all because I'm following through</p>\n<p>(Pre-Chorus)<br />\nI felt a hand reach out for me<br />\nAnd suddenly, I could see<br />\nThe world was bright and new</p>\n<p>(Chorus)<br />\nI can feel The Promise! (Oh-oh-oh)<br />\nShining down on me<br />\nI can hear The Call! (Oh-oh-oh)<br />\nIt's setting me free<br />\nIt's a beautiful light for the whole world to see<br />\nI can feel The Promise, inside of me!</p>\n<p>(Bridge)<br />\n(Music swells)<br />\nLift your hands up to the sky!<br />\nLet the feeling take you high!<br />\nJust let the feeling take you high!</p>\n<p>(Guitar Solo)<br />\n(A small, restrained, and clean guitar solo that feels like it belongs in a televangelist church broadcast)</p>\n<p>(Chorus)<br />\nI can feel The Promise! (Oh-oh-oh)<br />\nShining down on me<br />\nI can hear The Call! (Oh-oh-oh)<br />\nIt's setting me free<br />\nIt's a beautiful light for the whole world to see<br />\nI can feel The Promise, inside of me!</p>\n<p>(Outro)<br />\nFeel The Promise! (Oh-oh-oh)<br />\nHear The Call!<br />\n(The Promise... inside of me)<br />\n(fades out)</p>",
         "audioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/web-mp3/1-11-the-promise-corporate-demo.mp3",
@@ -2685,7 +2691,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/the-promise-corporate-demo-og.jpg?v=b2bb6175",
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-12",
@@ -2701,8 +2707,8 @@
         "isrc": "QZTBA2678360",
         "legacyTier": "Vault Track",
         "stylePrompt": "",
-        "loreNote": "Ryan's malicious compliance caught on tape. Forced to record a manufactured \"synth-gospel\" pop track against the band's wishes, Ryan played the label's game right up until the bridge. Then, he unleashed the \"devil's music,\" violently shoving a blistering, unholy rock solo into the middle of their squeaky-clean religious hit. It gave the horrified executives a second massive reason to pull the plug the second the Cydele controversy hit MTV.",
-        "loreNoteHtml": "<p>Ryan's malicious compliance caught on tape. Forced to record a manufactured \"synth-gospel\" pop track against the band's wishes, Ryan played the label's game right up until the bridge. Then, he unleashed the \"devil's music,\" violently shoving a blistering, unholy rock solo into the middle of their squeaky-clean religious hit. It gave the horrified executives a second massive reason to pull the plug the second the Cydele controversy hit MTV.</p>",
+        "loreNote": "Ryan's malicious compliance caught on tape. Forced to record a manufactured \"synth-gospel\" pop track against the band's wishes, Ryan played the label's game right up until the bridge. Then, he unleashed the \"devil's music,\" violently shoving a blistering, unholy rock solo into the middle of their squeaky-clean religious hit. It gave the horrified executives a second massive reason to pull the plug the second the Cydele controversy hit national music television. Like the Corporate Demo, this tape was never released in 1989—first appearing ten years later on Holly O'Connell's approved 1999 10th-Anniversary Engine Room Records reissue of *Neon Hearts* after Cassidy's 1996 lottery win enabled the family to go into business for themselves.",
+        "loreNoteHtml": "<p>Ryan's malicious compliance caught on tape. Forced to record a manufactured \"synth-gospel\" pop track against the band's wishes, Ryan played the label's game right up until the bridge. Then, he unleashed the \"devil's music,\" violently shoving a blistering, unholy rock solo into the middle of their squeaky-clean religious hit. It gave the horrified executives a second massive reason to pull the plug the second the Cydele controversy hit national music television. Like the Corporate Demo, this tape was never released in 1989—first appearing ten years later on Holly O'Connell's approved 1999 10th-Anniversary Engine Room Records reissue of <em>Neon Hearts</em> after Cassidy's 1996 lottery win enabled the family to go into business for themselves.</p>",
         "lyrics": "(Verse 1)\nI was walking in the dark\nI was looking for a sign\nI heard a whisper, a distant sound\nCalling me to higher ground\n\n(Pre-Chorus)\nI felt a hand reach out for me\nAnd suddenly, I could see\nThe world was bright and new\n\n(Chorus)\nI can feel The Promise! (Oh-oh-oh)\nShining down on me\nI can hear The Call! (Oh-oh-oh)\nIt's setting me free\nIt's a beautiful light for the whole world to see\nI can feel The Promise, inside of me!\n\n(Verse 2)\nNo more shadows, no more doubt\nI know what my life's about\nI'm rising up, I'm strong and new\nIt's all because I'm following through\n\n(Pre-Chorus)\nI felt a hand reach out for me\nAnd suddenly, I could see\nThe world was bright and new\n\n(Chorus)\nI can feel The Promise! (Oh-oh-oh)\nShining down on me\nI can hear The Call! (Oh-oh-oh)\nIt's setting me free\nIt's a beautiful light for the whole world to see\nI can feel The Promise, inside of me!\n\n(Bridge)\n(Music swells)\nLift your hands up to the sky!\nLet the feeling take you high!\nJust let the feeling take you high!\n\n(Guitar Solo)\n(A blistering, face-melting, unholy rock guitar solo that completely shatters the sterile gospel atmosphere)\n\n(Chorus)\nI can feel The Promise! (Oh-oh-oh)\nShining down on me\nI can hear The Call! (Oh-oh-oh)\nIt's setting me free\nIt's a beautiful light for the whole world to see\nI can feel The Promise, inside of me!\n\n(Outro)\nFeel The Promise! (Oh-oh-oh)\nHear The Call!\n(The Promise... inside of me)\n(track cuts out abruptly)",
         "lyricsHtml": "<p>(Verse 1)<br />\nI was walking in the dark<br />\nI was looking for a sign<br />\nI heard a whisper, a distant sound<br />\nCalling me to higher ground</p>\n<p>(Pre-Chorus)<br />\nI felt a hand reach out for me<br />\nAnd suddenly, I could see<br />\nThe world was bright and new</p>\n<p>(Chorus)<br />\nI can feel The Promise! (Oh-oh-oh)<br />\nShining down on me<br />\nI can hear The Call! (Oh-oh-oh)<br />\nIt's setting me free<br />\nIt's a beautiful light for the whole world to see<br />\nI can feel The Promise, inside of me!</p>\n<p>(Verse 2)<br />\nNo more shadows, no more doubt<br />\nI know what my life's about<br />\nI'm rising up, I'm strong and new<br />\nIt's all because I'm following through</p>\n<p>(Pre-Chorus)<br />\nI felt a hand reach out for me<br />\nAnd suddenly, I could see<br />\nThe world was bright and new</p>\n<p>(Chorus)<br />\nI can feel The Promise! (Oh-oh-oh)<br />\nShining down on me<br />\nI can hear The Call! (Oh-oh-oh)<br />\nIt's setting me free<br />\nIt's a beautiful light for the whole world to see<br />\nI can feel The Promise, inside of me!</p>\n<p>(Bridge)<br />\n(Music swells)<br />\nLift your hands up to the sky!<br />\nLet the feeling take you high!<br />\nJust let the feeling take you high!</p>\n<p>(Guitar Solo)<br />\n(A blistering, face-melting, unholy rock guitar solo that completely shatters the sterile gospel atmosphere)</p>\n<p>(Chorus)<br />\nI can feel The Promise! (Oh-oh-oh)<br />\nShining down on me<br />\nI can hear The Call! (Oh-oh-oh)<br />\nIt's setting me free<br />\nIt's a beautiful light for the whole world to see<br />\nI can feel The Promise, inside of me!</p>\n<p>(Outro)<br />\nFeel The Promise! (Oh-oh-oh)<br />\nHear The Call!<br />\n(The Promise... inside of me)<br />\n(track cuts out abruptly)</p>",
         "audioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/web-mp3/1-12-the-promise-sabotage-demo.mp3",
@@ -2711,7 +2717,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/the-promise-sabotage-demo-og.jpg?v=76f7f4e1",
         "isPlayable": true,
-        "lastmod": "2026-12-21"
+        "lastmod": "2026-12-22"
       }
     ]
   },
