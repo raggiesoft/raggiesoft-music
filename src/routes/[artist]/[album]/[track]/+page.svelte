@@ -648,6 +648,31 @@
 						>
 							{musicI18n.albumGenre(album.genre)}
 						</span>
+						{#if track.version}
+							<span
+								class="rounded-md border border-cyan-500/40 bg-cyan-950/60 px-2.5 py-0.5 text-xs font-bold tracking-wider text-cyan-200"
+							>
+								{musicI18n.trackVersion(track.version, track)}
+							</span>
+						{/if}
+						{#if track.featuredArtist}
+							{#if track.featuredArtistSlug}
+								<a
+									href={resolve('/[artist]', { artist: track.featuredArtistSlug })}
+									class="rounded-md border border-indigo-500/45 bg-indigo-950/65 px-2.5 py-0.5 text-xs font-bold tracking-wider text-indigo-200 transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
+									title="Visiting Artist: {track.featuredArtist} — open artist page"
+								>
+									feat. {track.featuredArtist}
+								</a>
+							{:else}
+								<span
+									class="rounded-md border border-indigo-500/45 bg-indigo-950/65 px-2.5 py-0.5 text-xs font-bold tracking-wider text-indigo-200"
+									title="Visiting Artist: {track.featuredArtist}"
+								>
+									feat. {track.featuredArtist}
+								</span>
+							{/if}
+						{/if}
 						{#if track.legacyTier}
 							<span
 								class="rounded-md border border-indigo-600/50 bg-indigo-950/70 px-2.5 py-0.5 text-xs font-bold tracking-wider text-indigo-300 uppercase"

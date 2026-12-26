@@ -56,6 +56,9 @@ import rawCatalog from './musicCatalog.json';
  * @property {string} [discName]
  * @property {number} track
  * @property {string} title
+ * @property {string} [rawTitle]
+ * @property {string} [featuredArtist]
+ * @property {string} [featuredArtistSlug]
  * @property {string} [version]
  * @property {string} duration
  * @property {string} [isrc]
@@ -2113,14 +2116,24 @@ export function getOtherAlbumVersions(album, catalog = allAlbums) {
 	}
 
 	// Sort direct album variants (`'edition'`) first, then standalone collected albums,
-	// then overarching box sets, ordered chronologically within each group.
+	// then overarching box sets, ordered chronologically within each group—and for
+	// multi-disc families sharing a release date (such as Live at the Crucible), put the
+	// Complete multi-disc album first followed by Disc 1, Disc 2, Disc 3, Disc 4, Disc 5!
 	const relOrder = { edition: 0, 'collected-album': 1, 'box-set': 2 };
+	/** @param {OtherAlbumVersionEntry} entry */
+	const extractDiscRank = (entry) => {
+		if (/^complete\b/i.test(entry.editionBadge) || entry.discCount > 1) return 0;
+		const m = /\bdisc\s+(\d+)\b/i.exec(entry.editionBadge);
+		return m ? parseInt(m[1], 10) : 999;
+	};
 	results.sort((a, b) => {
 		const rDiff = relOrder[a.relationship] - relOrder[b.relationship];
 		if (rDiff !== 0) return rDiff;
 		const dateA = a.album.temporalCoverage || a.album.year || '9999';
 		const dateB = b.album.temporalCoverage || b.album.year || '9999';
 		if (dateA !== dateB) return dateA.localeCompare(dateB);
+		const dRankDiff = extractDiscRank(a) - extractDiscRank(b);
+		if (dRankDiff !== 0) return dRankDiff;
 		return a.album.slug.localeCompare(b.album.slug);
 	});
 

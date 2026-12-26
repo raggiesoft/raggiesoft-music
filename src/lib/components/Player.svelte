@@ -548,6 +548,26 @@
 									{musicI18n.trackVersion(player.currentTrack.version, player.currentTrack)}
 								</span>
 							{/if}
+							{#if player.currentTrack.featuredArtist}
+								{#if player.currentTrack.featuredArtistSlug}
+									<a
+										href={resolve('/[artist]', {
+											artist: player.currentTrack.featuredArtistSlug
+										})}
+										onclick={() => (player.isExpanded = false)}
+										class="inline-flex items-center gap-1 rounded-full border border-indigo-500/45 bg-indigo-950/65 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200 transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
+										title="Visiting Artist: {player.currentTrack.featuredArtist}"
+									>
+										feat. {player.currentTrack.featuredArtist}
+									</a>
+								{:else}
+									<span
+										class="inline-flex items-center gap-1 rounded-full border border-indigo-500/45 bg-indigo-950/65 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200"
+									>
+										feat. {player.currentTrack.featuredArtist}
+									</span>
+								{/if}
+							{/if}
 							{#if musicI18n.trackSungLanguageNotice(player.currentTrack)}
 								<span
 									class="inline-flex items-center gap-1 rounded-full border border-indigo-500/40 bg-indigo-950/60 px-2.5 py-0.5 text-[10px] font-semibold text-indigo-200"
@@ -1572,6 +1592,14 @@
 							? ` (${musicI18n.trackVersion(player.currentTrack.version, player.currentTrack)})`
 							: ''}
 					</h3>
+					{#if player.currentTrack.featuredArtist}
+						<span
+							class="hidden shrink-0 rounded border border-indigo-500/45 bg-indigo-950/65 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-indigo-200 sm:inline-block"
+							title="Visiting Artist: {player.currentTrack.featuredArtist}"
+						>
+							feat. {player.currentTrack.featuredArtist}
+						</span>
+					{/if}
 					{#if player.activeStreamUrl || player.currentTrack.audioUrl}
 						<button
 							type="button"

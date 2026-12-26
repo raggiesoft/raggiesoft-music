@@ -320,19 +320,28 @@
 												class="h-9 w-9 shrink-0 rounded-md object-cover"
 											/>
 											<div class="min-w-0">
-												<a
-													href={resolve('/[artist]/[album]/[track]', {
-														artist: item.album.artistSlug,
-														album: item.album.slug,
-														track: item.track.slug
-													})}
-													onclick={() => onClose()}
-													class="block truncate text-xs font-bold text-white hover:text-blue-300 hover:underline"
-												>
-													{musicI18n.trackTitle(item.track)}{item.track.version
-														? ` (${musicI18n.trackVersion(item.track.version, item.track)})`
-														: ''}
-												</a>
+												<div class="flex flex-wrap items-center gap-1.5">
+													<a
+														href={resolve('/[artist]/[album]/[track]', {
+															artist: item.album.artistSlug,
+															album: item.album.slug,
+															track: item.track.slug
+														})}
+														onclick={() => onClose()}
+														class="truncate text-xs font-bold text-white hover:text-blue-300 hover:underline"
+													>
+														{musicI18n.trackTitle(item.track)}{item.track.version
+															? ` (${musicI18n.trackVersion(item.track.version, item.track)})`
+															: ''}
+													</a>
+													{#if item.track.featuredArtist}
+														<span
+															class="rounded border border-indigo-500/45 bg-indigo-950/65 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-indigo-200"
+														>
+															feat. {item.track.featuredArtist}
+														</span>
+													{/if}
+												</div>
 												<div class="truncate text-[11px] text-slate-400">
 													{item.album.artist} &bull; {item.album.title}
 													{#if item.track.vttUrl}

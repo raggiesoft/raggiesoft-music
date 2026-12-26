@@ -1224,10 +1224,32 @@
 						<div class="text-[11px] font-bold tracking-wider text-blue-300 uppercase">
 							Featured Track Deep-Link • Disc {deepLinkedTrack.disc || 1}, Track {deepLinkedTrack.track}
 						</div>
-						<div class="text-sm font-bold text-white sm:text-base">
-							{musicI18n.trackTitle(deepLinkedTrack)}{deepLinkedTrack.version
-								? ` (${musicI18n.trackVersion(deepLinkedTrack.version, deepLinkedTrack)})`
-								: ''}
+						<div class="flex flex-wrap items-center gap-1.5 text-sm font-bold text-white sm:text-base">
+							<span>
+								{musicI18n.trackTitle(deepLinkedTrack)}{deepLinkedTrack.version
+									? ` (${musicI18n.trackVersion(deepLinkedTrack.version, deepLinkedTrack)})`
+									: ''}
+							</span>
+							{#if deepLinkedTrack.featuredArtist}
+								{#if deepLinkedTrack.featuredArtistSlug}
+									<a
+										href={resolve('/[artist]', {
+											artist: deepLinkedTrack.featuredArtistSlug
+										})}
+										class="rounded border border-indigo-500/45 bg-indigo-950/65 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200 transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
+										title="Visiting Artist: {deepLinkedTrack.featuredArtist}"
+									>
+										feat. {deepLinkedTrack.featuredArtist}
+									</a>
+								{:else}
+									<span
+										class="rounded border border-indigo-500/45 bg-indigo-950/65 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200"
+										title="Visiting Artist: {deepLinkedTrack.featuredArtist}"
+									>
+										feat. {deepLinkedTrack.featuredArtist}
+									</span>
+								{/if}
+							{/if}
 						</div>
 						<div class="mt-0.5 text-[11px] text-slate-300">
 							Autoplay on Deep-Links:
@@ -1385,6 +1407,26 @@
 													>
 														{musicI18n.trackVersion(track.version, track)}
 													</span>
+												{/if}
+												{#if track.featuredArtist}
+													{#if track.featuredArtistSlug}
+														<a
+															href={resolve('/[artist]', {
+																artist: track.featuredArtistSlug
+															})}
+															class="rounded border border-indigo-500/45 bg-indigo-950/65 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200 transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
+															title="Visiting Artist: {track.featuredArtist} — open artist page"
+														>
+															feat. {track.featuredArtist}
+														</a>
+													{:else}
+														<span
+															class="rounded border border-indigo-500/45 bg-indigo-950/65 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200"
+															title="Visiting Artist: {track.featuredArtist}"
+														>
+															feat. {track.featuredArtist}
+														</span>
+													{/if}
 												{/if}
 												{#if track.legacyTier}
 													<span

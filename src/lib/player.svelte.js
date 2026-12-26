@@ -506,6 +506,8 @@ export class AudioPlayer {
 		fileName: '',
 		title: '',
 		version: '',
+		featuredArtist: '',
+		featuredArtistSlug: '',
 		artist: '',
 		artistSlug: '',
 		artistLogo: '',
@@ -1596,6 +1598,10 @@ export class AudioPlayer {
 			this.currentTrack.title = track.title || this.currentTrack.title;
 			this.currentTrack.slug = track.slug || this.currentTrack.slug || '';
 			this.currentTrack.version = track.version ?? this.currentTrack.version ?? '';
+			this.currentTrack.featuredArtist =
+				track.featuredArtist ?? this.currentTrack.featuredArtist ?? '';
+			this.currentTrack.featuredArtistSlug =
+				track.featuredArtistSlug ?? this.currentTrack.featuredArtistSlug ?? '';
 			this.currentTrack.artist = track.artist || this.currentTrack.artist;
 			this.currentTrack.artistSlug = track.artistSlug || this.currentTrack.artistSlug;
 			this.currentTrack.artistLogo = track.artistLogo || this.currentTrack.artistLogo || '';
@@ -1698,6 +1704,8 @@ export class AudioPlayer {
 			fileName: track.fileName || '',
 			title: track.title || 'Unknown Title',
 			version: track.version || '',
+			featuredArtist: track.featuredArtist || '',
+			featuredArtistSlug: track.featuredArtistSlug || '',
 			artist: track.artist || 'Unknown Artist',
 			artistSlug: track.artistSlug || '',
 			artistLogo: track.artistLogo || '',

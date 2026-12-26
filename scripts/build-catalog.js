@@ -779,26 +779,97 @@ function buildCatalog() {
 	const catalog = [];
 	let totalTracks = 0;
 
+	/**
+	 * Resolves the canonical human-readable display name for an artist folder slug.
+	 * @param {string} slug
+	 * @returns {string}
+	 */
+	function resolveArtistDisplayName(slug) {
+		if (slug === 'the-stardust-engine') return 'The Stardust Engine';
+		if (slug === 'the-paper-wall') return 'The Paper Wall';
+		if (slug === 'fractured-prisms') return 'Fractured Prisms';
+		if (slug === 'mana-canvas') return 'Mana Canvas';
+		if (slug === 'crimson-node') return 'Crimson Node';
+		if (slug === 'the-winter-palace') return 'The Winter Palace';
+		if (slug === 'the-arctic-symphony-project') return 'The Arctic Symphony Project';
+		if (slug === 'firelight') return 'Firelight';
+		if (slug === 'steel-horizon') return 'Steel Horizon';
+		if (slug === 'the-hoshizora-ensemble') return 'The Hoshizora Ensemble';
+		return slug
+			.split('-')
+			.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+			.join(' ');
+	}
+
+	// Build a case-insensitive lookup table mapping artist display names (with and without
+	// leading "The ") and slugs to canonical `artistSlug` so any `(feat. <Artist Name>)`
+	// credit on any song automatically links to that artist's page when on the roster!
+	/** @type {Map<string, string>} */
+	const artistSlugByLowerName = new Map();
+	for (const s of artistSlugs) {
+		const disp = resolveArtistDisplayName(s);
+		artistSlugByLowerName.set(s.toLowerCase(), s);
+		artistSlugByLowerName.set(disp.toLowerCase(), s);
+		if (/^the\s+/i.test(disp)) {
+			artistSlugByLowerName.set(disp.replace(/^the\s+/i, '').toLowerCase(), s);
+		}
+	}
+
+	/**
+	 * Extracts `(feat. <Artist Name>)` / `[feat. <Artist Name>]` (also `ft.` / `featuring`)
+	 * out of a raw `tracks.json` title while keeping `tracks.json` intact on disk so
+	 * `harper.sh` continues embedding `(feat. <Artist Name>)` into generated audio files
+	 * and DistroKid upload sheets. Returns the stripped clean `title` for The Listening Room
+	 * alongside `featuredArtist` and `featuredArtistSlug` for the Visiting Artist pill!
+	 *
+	 * @param {string} rawTitleInput
+	 * @param {string} [explicitFeatured]
+	 * @returns {{ cleanTitle: string, rawTitle: string, featuredArtist: string, featuredArtistSlug: string }}
+	 */
+	function extractFeaturedArtistFromTitle(rawTitleInput, explicitFeatured = '') {
+		const rawTitle = String(rawTitleInput || '').trim();
+		/** @type {string[]} */
+		const extractedGuests = [];
+		const featRegex =
+			/\s*(?:\(\s*(?:feat\.?|ft\.?|featuring)\s+([^)]+?)\s*\)|\[\s*(?:feat\.?|ft\.?|featuring)\s+([^\]]+?)\s*\])/gi;
+
+		const stripped = rawTitle
+			.replace(featRegex, (_full, parenGuest, bracketGuest) => {
+				const guest = String(parenGuest || bracketGuest || '').trim();
+				if (guest) extractedGuests.push(guest);
+				return '';
+			})
+			.replace(/\s{2,}/g, ' ')
+			.trim();
+
+		const cleanTitle = stripped || rawTitle;
+		const featuredArtist =
+			String(explicitFeatured || '').trim() || extractedGuests.join(', ').trim();
+
+		let featuredArtistSlug = '';
+		if (featuredArtist) {
+			const direct = artistSlugByLowerName.get(featuredArtist.toLowerCase());
+			if (direct) {
+				featuredArtistSlug = direct;
+			} else {
+				const primaryGuest = featuredArtist
+					.split(/\s*(?:,|&|\band\b)\s*/i)
+					.map((p) => p.trim())
+					.find(Boolean);
+				if (primaryGuest) {
+					featuredArtistSlug = artistSlugByLowerName.get(primaryGuest.toLowerCase()) || '';
+				}
+			}
+		}
+
+		return { cleanTitle, rawTitle, featuredArtist, featuredArtistSlug };
+	}
+
 	for (const artistSlug of artistSlugs) {
 		const artistDir = path.join(assetsDir, artistSlug);
 
 		// Determine human-readable artist display name
-		let artistName = artistSlug
-			.split('-')
-			.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-			.join(' ');
-
-		if (artistSlug === 'the-stardust-engine') artistName = 'The Stardust Engine';
-		else if (artistSlug === 'the-paper-wall') artistName = 'The Paper Wall';
-		else if (artistSlug === 'fractured-prisms') artistName = 'Fractured Prisms';
-		else if (artistSlug === 'mana-canvas') artistName = 'Mana Canvas';
-		else if (artistSlug === 'crimson-node') artistName = 'Crimson Node';
-		else if (artistSlug === 'the-winter-palace') artistName = 'The Winter Palace';
-		else if (artistSlug === 'the-arctic-symphony-project')
-			artistName = 'The Arctic Symphony Project';
-		else if (artistSlug === 'firelight') artistName = 'Firelight';
-		else if (artistSlug === 'steel-horizon') artistName = 'Steel Horizon';
-		else if (artistSlug === 'the-hoshizora-ensemble') artistName = 'The Hoshizora Ensemble';
+		const artistName = resolveArtistDisplayName(artistSlug);
 
 		// Resolve artist logo if band-logo.png or band-logo.jpg exists, and check PNG IHDR
 		// colorType (byte 25: 6 = RGBA, 4 = Gray+Alpha) so transparent cutouts like
@@ -1089,7 +1160,13 @@ function buildCatalog() {
 			const formattedTracks = rawTracks.map((t, idx) => {
 				const trackNum = typeof t.track === 'number' ? t.track : idx + 1;
 				const discNum = typeof t.disc === 'number' ? t.disc : 1;
-				const trackTitle = t.title || `Track ${trackNum}`;
+				const rawInputTitle = t.title || `Track ${trackNum}`;
+				const {
+					cleanTitle: trackTitle,
+					rawTitle,
+					featuredArtist,
+					featuredArtistSlug
+				} = extractFeaturedArtistFromTitle(rawInputTitle, t.featuredArtist || '');
 				const trackVersion = t.version ? String(t.version).trim() : '';
 				const isrc = t.isrc || '';
 				const legacyTier = t.legacyTier || '';
@@ -1194,8 +1271,10 @@ function buildCatalog() {
 				const hasRecordingOrIsrc = Boolean(hasPhysicalMp3 || hasPhysicalHqMp3 || isrc);
 
 				if (!loreNote || (!lyrics && hasRecordingOrIsrc)) {
-					const lookupKey = `${artistName.toLowerCase()}:::${trackTitle.toLowerCase()}`;
-					const narrative = metadataMap.get(lookupKey) || '';
+					const lookupKeyClean = `${artistName.toLowerCase()}:::${trackTitle.toLowerCase()}`;
+					const lookupKeyRaw = `${artistName.toLowerCase()}:::${rawTitle.toLowerCase()}`;
+					const narrative =
+						metadataMap.get(lookupKeyClean) || metadataMap.get(lookupKeyRaw) || '';
 					if (narrative.includes('**LORE NOTE:**')) {
 						const parts = narrative.split('**LORE NOTE:**');
 						const loreSection = parts[1].split('**LYRICS:**')[0].trim();
@@ -1354,6 +1433,9 @@ function buildCatalog() {
 					discName: t.discName || '',
 					track: trackNum,
 					title: trackTitle,
+					...(rawTitle && rawTitle !== trackTitle ? { rawTitle } : {}),
+					...(featuredArtist ? { featuredArtist } : {}),
+					...(featuredArtistSlug ? { featuredArtistSlug } : {}),
 					version: trackVersion,
 					sungLanguage,
 					duration,
