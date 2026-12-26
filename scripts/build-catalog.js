@@ -1063,10 +1063,41 @@ function buildCatalog() {
 					seenTrackSlugs
 				);
 
-				// Extract lore note and lyrics from direct track definitions, per-album lyrics/*.md, or metadata.json
+				// Optional Zero-Duplicate Cross-Album Source Pointer (`sourceAlbum` & `sourceFileName`):
+				// Multi-disc archival box sets (such as `2012-from-plastic-sky-to-emancipation`)
+				// re-present canonical recordings from earlier studio, live, or vault releases
+				// alongside brand-new bonus discs. Instead of duplicating `.mp3`, `.md`, and `.vtt`
+				// files across multiple folders on disk and DigitalOcean Spaces CDN, a track in
+				// `tracks.json` can point back to its canonical home folder:
+				//   "sourceAlbum": "1987-electric-color",
+				//   "sourceFileName": "1-01-electric-color"
+				// Plain-English Fallback Order:
+				//   1. Always check the current album's own folder (`albumDir`) first so local
+				//      overrides or newly mastered box-set tracks win automatically.
+				//   2. If no local file exists and `sourceAlbum` is declared, fall back cleanly
+				//      to `sourceAlbumDir` and emit its canonical `https://assets.raggiesoft.com/...`
+				//      audio and WebVTT URLs with zero duplicate CDN storage!
+				const sourceAlbumSlug = t.sourceAlbum ? String(t.sourceAlbum).trim() : '';
+				const sourceAlbumDir = sourceAlbumSlug ? path.join(artistDir, sourceAlbumSlug) : null;
+				const sourceFileName = sourceAlbumSlug
+					? String(t.sourceFileName || fileName).trim()
+					: fileName;
+
+				// Extract lore note and lyrics from direct track definitions, per-album lyrics/*.md
+				// (or `sourceAlbum` lyrics/*.md when shared), or metadata.json
 				let loreNote = t.loreNote || '';
 				let lyrics = t.lyrics || '';
-				const trackMdPath = fileName ? path.join(albumDir, 'lyrics', `${fileName}.md`) : null;
+				const localTrackMdPath = fileName ? path.join(albumDir, 'lyrics', `${fileName}.md`) : null;
+				const sourceTrackMdPath =
+					sourceAlbumDir && sourceFileName
+						? path.join(sourceAlbumDir, 'lyrics', `${sourceFileName}.md`)
+						: null;
+				const trackMdPath =
+					localTrackMdPath && fs.existsSync(localTrackMdPath)
+						? localTrackMdPath
+						: sourceTrackMdPath && fs.existsSync(sourceTrackMdPath)
+							? sourceTrackMdPath
+							: localTrackMdPath;
 
 				if ((!loreNote || !lyrics) && trackMdPath) {
 					if (fs.existsSync(trackMdPath)) {
@@ -1092,10 +1123,28 @@ function buildCatalog() {
 					}
 				}
 
-				const mp3Path = fileName ? path.join(webMp3Dir, `${fileName}.mp3`) : null;
-				const hqMp3Path = fileName ? path.join(hqMp3Dir, `${fileName}.mp3`) : null;
-				const hasPhysicalMp3 = Boolean(mp3Path && fs.existsSync(mp3Path));
-				const hasPhysicalHqMp3 = Boolean(hqMp3Path && fs.existsSync(hqMp3Path));
+				const localMp3Path = fileName ? path.join(webMp3Dir, `${fileName}.mp3`) : null;
+				const localHqMp3Path = fileName ? path.join(hqMp3Dir, `${fileName}.mp3`) : null;
+				const hasLocalMp3 = Boolean(localMp3Path && fs.existsSync(localMp3Path));
+				const hasLocalHqMp3 = Boolean(localHqMp3Path && fs.existsSync(localHqMp3Path));
+
+				const sourceMp3Path =
+					!hasLocalMp3 && !hasLocalHqMp3 && sourceAlbumDir && sourceFileName
+						? path.join(sourceAlbumDir, 'web-mp3', `${sourceFileName}.mp3`)
+						: null;
+				const sourceHqMp3Path =
+					!hasLocalMp3 && !hasLocalHqMp3 && sourceAlbumDir && sourceFileName
+						? path.join(sourceAlbumDir, 'hq-mp3', `${sourceFileName}.mp3`)
+						: null;
+				const hasSourceMp3 = Boolean(sourceMp3Path && fs.existsSync(sourceMp3Path));
+				const hasSourceHqMp3 = Boolean(sourceHqMp3Path && fs.existsSync(sourceHqMp3Path));
+
+				const useSourceAudio = !hasLocalMp3 && !hasLocalHqMp3 && (hasSourceMp3 || hasSourceHqMp3);
+				const audioOwnerAlbumSlug = useSourceAudio ? sourceAlbumSlug : albumSlug;
+				const audioOwnerFileName = useSourceAudio ? sourceFileName : fileName;
+				const mp3Path = useSourceAudio ? sourceMp3Path : localMp3Path;
+				const hasPhysicalMp3 = useSourceAudio ? hasSourceMp3 : hasLocalMp3;
+				const hasPhysicalHqMp3 = useSourceAudio ? hasSourceHqMp3 : hasLocalHqMp3;
 				const hasRecordingOrIsrc = Boolean(hasPhysicalMp3 || hasPhysicalHqMp3 || isrc);
 
 				if (!loreNote || (!lyrics && hasRecordingOrIsrc)) {
@@ -1124,43 +1173,61 @@ function buildCatalog() {
 				}
 
 				const audioUrl = hasPhysicalMp3
-					? `${CDN_BASE}/${artistSlug}/${albumSlug}/web-mp3/${fileName}.mp3`
+					? `${CDN_BASE}/${artistSlug}/${audioOwnerAlbumSlug}/web-mp3/${audioOwnerFileName}.mp3`
 					: hasPhysicalHqMp3
-						? `${CDN_BASE}/${artistSlug}/${albumSlug}/hq-mp3/${fileName}.mp3`
+						? `${CDN_BASE}/${artistSlug}/${audioOwnerAlbumSlug}/hq-mp3/${audioOwnerFileName}.mp3`
 						: '';
 				const hqAudioUrl = hasPhysicalHqMp3
-					? `${CDN_BASE}/${artistSlug}/${albumSlug}/hq-mp3/${fileName}.mp3`
+					? `${CDN_BASE}/${artistSlug}/${audioOwnerAlbumSlug}/hq-mp3/${audioOwnerFileName}.mp3`
 					: '';
 
-				// Detect WebVTT synchronized lyrics if available on disk & check HUMAN_VERIFIED status.
+				// Detect WebVTT synchronized lyrics if available on disk & check HUMAN_VERIFIED status
+				// (checking local `albumDir` first, then falling back to `sourceAlbumDir` when shared).
 				// We append a deterministic 8-character content fingerprint (`?v=<sha256_8>`) to `vttUrl`
 				// so browser HTTP disk caches, PWA sessions, and CDN edge caches immediately fetch fresh
 				// synchronized lyrics whenever any `.vtt` timing cue is updated, while `static/sw.js`
 				// continues matching offline cached tracks cleanly via `{ ignoreSearch: true }`.
 				let vttUrl = '';
 				let vttVerified = false;
-				const vttPath1 = fileName ? path.join(albumDir, 'lyrics', `${fileName}.vtt`) : null;
-				const vttPath2 = fileName
+				const localVttPath1 = fileName ? path.join(albumDir, 'lyrics', `${fileName}.vtt`) : null;
+				const localVttPath2 = fileName
 					? path.join(albumDir, 'streaming-services', 'lyrics', `${fileName}.vtt`)
 					: null;
+				const sourceVttPath1 =
+					sourceAlbumDir && sourceFileName
+						? path.join(sourceAlbumDir, 'lyrics', `${sourceFileName}.vtt`)
+						: null;
+				const sourceVttPath2 =
+					sourceAlbumDir && sourceFileName
+						? path.join(sourceAlbumDir, 'streaming-services', 'lyrics', `${sourceFileName}.vtt`)
+						: null;
+
+				const hasLocalVtt = Boolean(
+					(localVttPath1 && fs.existsSync(localVttPath1)) ||
+						(localVttPath2 && fs.existsSync(localVttPath2))
+				);
+				const vttOwnerAlbumSlug = hasLocalVtt || !sourceAlbumSlug ? albumSlug : sourceAlbumSlug;
+				const vttOwnerFileName = hasLocalVtt || !sourceAlbumSlug ? fileName : sourceFileName;
+				const vttPath1 = hasLocalVtt || !sourceAlbumSlug ? localVttPath1 : sourceVttPath1;
+				const vttPath2 = hasLocalVtt || !sourceAlbumSlug ? localVttPath2 : sourceVttPath2;
 
 				if (vttPath1 && fs.existsSync(vttPath1)) {
 					try {
 						const vttRaw = fs.readFileSync(vttPath1, 'utf-8');
 						vttVerified = vttRaw.includes('SYNC_TYPE: HUMAN_VERIFIED');
 						const vttHash = crypto.createHash('sha256').update(vttRaw).digest('hex').slice(0, 8);
-						vttUrl = `${CDN_BASE}/${artistSlug}/${albumSlug}/lyrics/${fileName}.vtt?v=${vttHash}`;
+						vttUrl = `${CDN_BASE}/${artistSlug}/${vttOwnerAlbumSlug}/lyrics/${vttOwnerFileName}.vtt?v=${vttHash}`;
 					} catch {
-						vttUrl = `${CDN_BASE}/${artistSlug}/${albumSlug}/lyrics/${fileName}.vtt`;
+						vttUrl = `${CDN_BASE}/${artistSlug}/${vttOwnerAlbumSlug}/lyrics/${vttOwnerFileName}.vtt`;
 					}
 				} else if (vttPath2 && fs.existsSync(vttPath2)) {
 					try {
 						const vttRaw = fs.readFileSync(vttPath2, 'utf-8');
 						vttVerified = vttRaw.includes('SYNC_TYPE: HUMAN_VERIFIED');
 						const vttHash = crypto.createHash('sha256').update(vttRaw).digest('hex').slice(0, 8);
-						vttUrl = `${CDN_BASE}/${artistSlug}/${albumSlug}/streaming-services/lyrics/${fileName}.vtt?v=${vttHash}`;
+						vttUrl = `${CDN_BASE}/${artistSlug}/${vttOwnerAlbumSlug}/streaming-services/lyrics/${vttOwnerFileName}.vtt?v=${vttHash}`;
 					} catch {
-						vttUrl = `${CDN_BASE}/${artistSlug}/${albumSlug}/streaming-services/lyrics/${fileName}.vtt`;
+						vttUrl = `${CDN_BASE}/${artistSlug}/${vttOwnerAlbumSlug}/streaming-services/lyrics/${vttOwnerFileName}.vtt`;
 					}
 				}
 
@@ -1416,6 +1483,66 @@ function buildCatalog() {
 				dspNotice,
 				tracks: formattedTracks
 			});
+		}
+	}
+
+	// =========================================================================
+	// Permanent Single-ISRC Lockstep (`enforceIsrcSlideshowLockstep`):
+	// Under Engine Room Records' Single-ISRC Rule, identical ISRCs across
+	// different albums (for example, `1987-electric-color` Track 1 and Disc 1
+	// Track 1 of `2012-from-plastic-sky-to-emancipation`) represent the exact
+	// same sound recording!
+	//   - If one appearance defines a rich Story Cinema™ `stageMedia` / `stageShows`
+	//     presentation (or canonical `loreNote` / `lyrics`), every shared-ISRC
+	//     sibling that omits its own local copy inherits those Story Cinema™
+	//     presentations and fallback text automatically—without copying massive
+	//     JSON arrays across multiple `tracks.json` files!
+	// =========================================================================
+	/** @type {Map<string, any>} */
+	const canonicalIsrcDonorMap = new Map();
+	for (const album of catalog) {
+		for (const tr of album.tracks) {
+			if (!tr.isrc) continue;
+			const key = tr.isrc.trim().toUpperCase();
+			const existing = canonicalIsrcDonorMap.get(key);
+			const trStageScore =
+				(Array.isArray(tr.stageShows) ? tr.stageShows.length * 100 : 0) +
+				(Array.isArray(tr.stageMedia) ? tr.stageMedia.length : 0);
+			const existingScore = existing
+				? (Array.isArray(existing.stageShows) ? existing.stageShows.length * 100 : 0) +
+					(Array.isArray(existing.stageMedia) ? existing.stageMedia.length : 0)
+				: -1;
+			if (!existing || trStageScore > existingScore) {
+				canonicalIsrcDonorMap.set(key, tr);
+			}
+		}
+	}
+	for (const album of catalog) {
+		for (const tr of album.tracks) {
+			if (!tr.isrc) continue;
+			const donor = canonicalIsrcDonorMap.get(tr.isrc.trim().toUpperCase());
+			if (!donor || donor === tr) continue;
+			if ((!tr.stageMedia || tr.stageMedia.length === 0) && Array.isArray(donor.stageMedia) && donor.stageMedia.length > 0) {
+				tr.stageMedia = donor.stageMedia;
+				tr.hasCustomStageProduction = true;
+				if (!tr.stageAspect && donor.stageAspect) tr.stageAspect = donor.stageAspect;
+				if (!tr.ogBadge && donor.ogBadge) tr.ogBadge = donor.ogBadge;
+				if (!tr.storyCinemaFormat && donor.storyCinemaFormat)
+					tr.storyCinemaFormat = donor.storyCinemaFormat;
+				if (!tr.storyCinemaSubtitle && donor.storyCinemaSubtitle)
+					tr.storyCinemaSubtitle = donor.storyCinemaSubtitle;
+				if (!tr.storyCinemaDescription && donor.storyCinemaDescription)
+					tr.storyCinemaDescription = donor.storyCinemaDescription;
+			}
+			if ((!tr.stageShows || tr.stageShows.length === 0) && Array.isArray(donor.stageShows) && donor.stageShows.length > 1) {
+				tr.stageShows = donor.stageShows;
+			}
+			if (!tr.loreNote && donor.loreNote) {
+				tr.loreNote = donor.loreNote;
+			}
+			if (!tr.lyrics && donor.lyrics) {
+				tr.lyrics = donor.lyrics;
+			}
 		}
 	}
 

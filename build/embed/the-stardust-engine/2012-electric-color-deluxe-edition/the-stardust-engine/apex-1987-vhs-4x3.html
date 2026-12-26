@@ -1,0 +1,949 @@
+<!doctype html>
+<!--
+	============================================================================
+	src/app.html — Master HTML Document Shell for The Listening Room
+	============================================================================
+	Plain-English Overview (100-Level JavaScript & Web Guide):
+	  Every page on `music.raggiesoft.com` starts from this single HTML skeleton.
+	  SvelteKit takes this file and fills in two special template slots:
+	    1. The head slot inside `<head>`: Replaced with each page's title,
+	       meta tags, canonical `rel="canonical"` URL, and CSS/JS bundle imports.
+	    2. The body slot inside `<body>`: Replaced with the rendered HTML from
+	       `src/routes/+layout.svelte` and the current route's `+page.svelte`.
+
+	  Why is there an inline `<script>` inside `<head>` BEFORE any CSS or body?
+	    Browsers execute synchronous `<script>` tags in `<head>` BEFORE painting
+	    a single pixel on screen. By reading `localStorage.getItem('engine_room_settings')`
+	    and `window.matchMedia('(prefers-color-scheme: dark)')` right here, we set
+	    `data-theme` and `data-color-scheme` on `<html>` immediately—preventing a
+	    jarring "Flash of Unstyled/Wrong-Theme Content" (FOUC) when someone reloads
+	    the page in Light Mode or Sepia Mode!
+	============================================================================
+-->
+<html lang="en-US" data-theme="studio" data-color-scheme="dark" data-color-mode="auto">
+	<head>
+		<!-- UTF-8 character encoding ensures curly quotes, em-dashes, and musical symbols render cleanly -->
+		<meta charset="utf-8" />
+		<!-- `viewport-fit=cover` extends background surfaces into iOS notch / Dynamic Island safe areas -->
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<!-- Respects OS-level dynamic text scaling for low-vision accessibility -->
+		<meta name="text-scale" content="scale" />
+
+		<!--
+			========================================================================
+			SYNCHRONOUS THEME, STANDALONE PWA & LEGACY PATH INITIALIZER (ZERO-FOUC)
+			========================================================================
+			Executes prior to first paint to read saved theme preferences from
+			localStorage (`engine_room_settings`), resolve `prefers-color-scheme`,
+			and tag standalone PWA display mode. Server-side 301 redirects for
+			`/artists/*` are enforced by Nginx and `src/hooks.server.js`; the
+			client check remains solely as an offline Service Worker fallback.
+			Note: Written as an IIFE `(function () { ... })();` using ES5 `var` so
+			variables stay private and never collide with global `window` scope.
+			========================================================================
+		-->
+		<script>
+			(function () {
+				try {
+					// 1. Offline Service Worker & desktop WebView2 fallback redirects for legacy `/artists/<slug>`,
+					//    `/videos` (renamed to canonical `/story-cinema`), and Crimson Node's two renamed track slugs.
+					//    (Bare `/artists` is now the canonical Artists & Bands directory!)
+					if (window.location && /^\/artists\/.+/i.test(window.location.pathname)) {
+						var cleanPath = window.location.pathname.replace(/^\/artists\//i, '/').replace(/\/+$/, '') || '/artists';
+						window.location.replace(
+							cleanPath + (window.location.search || '') + (window.location.hash || '')
+						);
+						return;
+					}
+					if (window.location && /^\/videos(\/|$|\.html$)/i.test(window.location.pathname)) {
+						window.location.replace(
+							'/story-cinema' + (window.location.search || '') + (window.location.hash || '')
+						);
+						return;
+					}
+					if (
+						window.location &&
+						window.location.hash &&
+						window.location.hash.toLowerCase() === '#music-videos'
+					) {
+						window.location.hash = '#story-cinema';
+					}
+					// 1b. Legacy Crimson Node track slugs (renamed Dec 8, 2026 to match their titles).
+					//     `legacySlugs` is a simple lookup table: old filename piece -> new filename piece.
+					//     Nginx already 301-redirects the old track PAGES, but old album deep links like
+					//     `?track=1-04-the-illusion-safe-mode` keep the old name inside the query string,
+					//     which the server never rewrites. So we patch BOTH the path and the query here,
+					//     and only reload the page if something actually changed.
+					if (
+						window.location &&
+						/^\/crimson-node\/2002-crimson-node(\/|$)/i.test(window.location.pathname)
+					) {
+						var legacySlugs = {
+							'the-illusion-safe-mode': 'the-illusion-syntax-error',
+							'the-gymnastics-mat': 'safe-mode-the-gymnastic-mat'
+						};
+						var oldUrl = window.location.pathname + (window.location.search || '');
+						var newUrl = oldUrl;
+						for (var oldSlug in legacySlugs) {
+							// `split(...).join(...)` replaces EVERY copy of the old text (ES5-safe replaceAll)
+							newUrl = newUrl.split(oldSlug).join(legacySlugs[oldSlug]);
+						}
+						if (newUrl !== oldUrl) {
+							// `replace()` swaps the page without adding a Back-button history entry
+							window.location.replace(newUrl + (window.location.hash || ''));
+							return;
+						}
+					}
+					// 2. Read saved theme palette & light/dark mode preference from browser localStorage
+					var raw = localStorage.getItem('engine_room_settings');
+					var parsed = raw ? JSON.parse(raw) : {};
+					var theme = parsed.theme || 'studio';
+					var colorMode = parsed.colorMode || 'auto';
+					// Check if the visitor's OS (macOS, Windows, iOS, Android) prefers Dark Mode
+					var osDark =
+						window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+					var scheme =
+						colorMode === 'light'
+							? 'light'
+							: colorMode === 'dark'
+								? 'dark'
+								: osDark
+									? 'dark'
+									: 'light';
+					// Stamp resolved attributes onto `<html>` (`document.documentElement`) before first paint
+					var root = document.documentElement;
+					root.setAttribute('data-theme', theme);
+					root.setAttribute('data-color-scheme', scheme);
+					root.setAttribute('data-color-mode', colorMode);
+					root.style.colorScheme = scheme;
+
+					// 3. Detect if launched from an installed OS Home Screen / Desktop PWA icon
+					var isPwa =
+						(window.navigator && window.navigator.standalone === true) ||
+						(document.referrer && document.referrer.indexOf('android-app://') === 0) ||
+						(window.matchMedia &&
+							window.matchMedia(
+								'(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui), (display-mode: fullscreen)'
+							).matches);
+					if (isPwa) {
+						root.classList.add('is-pwa-standalone');
+					}
+
+					// 4. Enforce canonical `en-US` document language & expire any legacy `rs_valdaura_locale` cookie
+					root.setAttribute('lang', 'en-US');
+					root.setAttribute('data-site-locale', 'en-us');
+					localStorage.removeItem('rs_valdaura_locale');
+					document.cookie =
+						'rs_valdaura_locale=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+					document.cookie =
+						'rs_valdaura_locale=; Domain=.raggiesoft.com; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure';
+				} catch (e) {}
+			})();
+		</script>
+
+		<!--
+			========================================================================
+			ROUTE-SPECIFIC SEO, CANONICAL, OPENGRAPH & STRUCTURED DATA PRIORITY SLOT
+			========================================================================
+			Placed near the very top of head (and post-build hoisted above
+			modulepreload links by staticPwaAdapter in vite.config.js) so search
+			crawlers and social unfurlers parse page titles, canonical URLs, og:*,
+			and music:* tags within the first ~2 KB—well ahead of the 68 iOS PWA
+			startup splash screen links below.
+			========================================================================
+		-->
+		<!-- Brand logo & locale for OpenGraph validators and social feed publisher headers -->
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:logo" content="https://music.raggiesoft.com/icons/icon-512.png" />
+		<!--z9lyns--><meta name="description" content="Fluid Story Cinema™ embedded edition (1987 4:3 Broadcast VHS Edition) for The Stardust Engine by The Stardust Engine."/> <meta name="robots" content="noindex, follow"/> <link rel="canonical" href="https://music.raggiesoft.com/the-stardust-engine/2012-electric-color-deluxe-edition/the-stardust-engine"/><!----><title>The Stardust Engine (1987 4:3 Broadcast VHS) — Story Cinema™
+		Embed</title>
+		<link href="/_app/immutable/entry/start.Bg1yvJmo.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CRzLMJPS.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CbraoRdY.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CuSzdaVF.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DXGU38Dl.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CXdiNXUl.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DxgbMuMP.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/3iuf3Lfu.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.Cj0gOTG4.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.5K-juX9X.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/-yjBOPOo.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/SDhuZkqL.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DHrcI9Lf.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Do3ZlII4.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/ImoDO0ph.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DqDaK_QC.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DxsocupV.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/2dzIw3bb.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CLtRgkBq.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B2RnNyiV.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DkfpsZWy.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CIvS4FB1.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DVjYjTNs.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DUJw0Epg.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Dwb47p0n.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/12.BXo--hna.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CLD3L2jP.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DD4zrKpA.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/SXovlmTK.js" rel="modulepreload">
+		<link href="/_app/immutable/assets/VocalPauseDots.B2ggknAn.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/PlanetariumDomePlaceholder.Dj3JgQGo.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/0.KpkDMIND.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/StoryCinemaEmbedPlayer.EAVLOn95.css" rel="stylesheet">
+
+		<!-- PWA Manifest, Standards-Compliant Web App Meta & Dynamic OS Theme Colors -->
+		<link rel="manifest" href="/manifest.json" />
+		<meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-title" content="Listening Room" />
+
+		<!-- Adaptive Favicons & Full-Bleed Touch Icons (macOS Dock, iOS/iPadOS, visionOS) -->
+		<link rel="icon" href="/favicon.ico?v=20261207" sizes="32x32" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261207" />
+		<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=20261207" />
+		<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=20261207" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-icon-180.png?v=20261207" />
+		<link rel="apple-touch-icon" sizes="512x512" href="/icons/apple-icon-512.png?v=20261207" />
+
+		<!-- Global Entity Graph (Organization, Creator, WebSite & Music Discovery WebApplication) -->
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@graph": [
+					{
+						"@type": "Organization",
+						"@id": "https://engineroom.raggiesoft.com/#organization",
+						"name": "Engine Room Records",
+						"url": "https://engineroom.raggiesoft.com",
+						"logo": {
+							"@type": "ImageObject",
+							"@id": "https://engineroom.raggiesoft.com/#logo",
+							"url": "https://assets.raggiesoft.com/engine-room-records/images/logos/engine-room-records-logo.png",
+							"contentUrl": "https://assets.raggiesoft.com/engine-room-records/images/logos/engine-room-records-logo.png",
+							"caption": "Engine Room Records"
+						},
+						"description": "Independent real-world music publishing imprint founded and operated by Michael P. Ragsdale (US ISRC Prefix: QTAHP), releasing original concept albums, rock operas, and soundtracks across global streaming platforms and under CC BY-SA 4.0.",
+						"disambiguatingDescription": "Engine Room Records is the real-world unincorporated music imprint of Michael P. Ragsdale, distinct from the fictional in-universe label Engine Room Records, LLC depicted in RaggieSoft novels.",
+						"sameAs": [
+							"https://engineroom.raggiesoft.com",
+							"https://engineroom-records.com",
+							"https://store.raggiesoft.com",
+							"https://github.com/raggiesoft"
+						],
+						"founder": { "@id": "https://michaelpragsdale.com/#michael-ragsdale" },
+						"parentOrganization": {
+							"@type": "Organization",
+							"@id": "https://raggiesoft.com/#organization",
+							"name": "RaggieSoft",
+							"url": "https://raggiesoft.com"
+						}
+					},
+					{
+						"@type": "Person",
+						"@id": "https://michaelpragsdale.com/#michael-ragsdale",
+						"name": "Michael P. Ragsdale",
+						"url": "https://michaelpragsdale.com",
+						"sameAs": [
+							"https://michaelpragsdale.com",
+							"https://raggiesoft.com",
+							"https://github.com/raggiesoft"
+						]
+					},
+					{
+						"@type": "WebSite",
+						"@id": "https://music.raggiesoft.com/#website",
+						"url": "https://music.raggiesoft.com/",
+						"name": "The Listening Room",
+						"alternateName": "The Listening Room — Engine Room Records",
+						"description": "Official music streaming and discovery platform for Engine Room Records where listeners stream songs free in 320 kbps High Quality (with 128 kbps Data Saver mode), read synchronized lyrics and story lore, and connect to Spotify, Apple Music, Amazon Music, and YouTube Music.",
+						"publisher": { "@id": "https://engineroom.raggiesoft.com/#organization" },
+						"creator": { "@id": "https://michaelpragsdale.com/#michael-ragsdale" },
+						"inLanguage": "en-US"
+					},
+					{
+						"@type": "WebApplication",
+						"@id": "https://music.raggiesoft.com/#webapp",
+						"name": "The Listening Room",
+						"url": "https://music.raggiesoft.com/",
+						"applicationCategory": "MultimediaApplication",
+						"operatingSystem": "Web, macOS, Windows, Linux, iOS, Android",
+						"description": "Free music streaming web application for Engine Room Records offering adaptive 320 kbps High-Quality and 128 kbps Data-Saver playback, time-synced lyrics, offline album saving, and companion novel integration.",
+						"author": { "@id": "https://michaelpragsdale.com/#michael-ragsdale" },
+						"publisher": { "@id": "https://engineroom.raggiesoft.com/#organization" },
+						"license": "https://opensource.org/licenses/MIT",
+						"isAccessibleForFree": true,
+						"offers": {
+							"@type": "Offer",
+							"price": "0",
+							"priceCurrency": "USD"
+						}
+					}
+				]
+			}
+		</script>
+
+		<!-- Cross-Network Navigation Assets, Unified Settings Engine, Portfolio Switchable UI Shell & Async GA4 Telemetry -->
+		<link
+			rel="stylesheet"
+			href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261214a"
+		/>
+		<link
+			rel="stylesheet"
+			href="https://assets.raggiesoft.com/common/css/raggiesoft-settings.css?v=20261214a"
+		/>
+		<link rel="stylesheet" href="/shell/raggiesoft-ui-shell.css?v=20261221c" />
+		<script
+			src="https://assets.raggiesoft.com/common/js/raggiesoft-settings.js?v=20261214a"
+			defer
+		></script>
+		<script
+			src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261214a"
+			defer
+		></script>
+		<script src="/shell/raggiesoft-ui-shell.js?v=20261221c" defer></script>
+		<script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
+		<script>
+			window.dataLayer = window.dataLayer || [];
+			function gtag() {
+				dataLayer.push(arguments);
+			}
+			gtag('js', new Date());
+			// Map social click IDs (`fbclid`, `igshid`, `ttclid`, `li_fat_id`, `twclid`, `rdt_cid`)
+			// into GA4 `campaign_source` / `campaign_medium` so mobile social app visits without a referrer
+			// are credited to `facebook / social` instead of `(direct)`, and scrub noisy click tokens from URLs.
+			(function () {
+				var cfg = {};
+				var socialEvt = null;
+				try {
+					var u = new URL(window.location.href);
+					var sp = u.searchParams;
+					var ref = (document.referrer || '').toLowerCase();
+					var fbSrc =
+						ref.indexOf('instagram.com') !== -1
+							? 'instagram'
+							: ref.indexOf('threads.net') !== -1
+								? 'threads'
+								: 'facebook';
+					var clickMap = [
+						['fbclid', fbSrc, 'social'],
+						['mibextid', 'facebook', 'social'],
+						['sfnsn', 'facebook', 'social'],
+						['fb_source', 'facebook', 'social'],
+						['fb_ref', 'facebook', 'social'],
+						['igshid', 'instagram', 'social'],
+						['igsh', 'instagram', 'social'],
+						['ttclid', 'tiktok', 'social'],
+						['li_fat_id', 'linkedin', 'social'],
+						['twclid', 'x', 'social'],
+						['rdt_cid', 'reddit', 'social'],
+						['msclkid', 'bing', 'cpc']
+					];
+					for (var i = 0; i < clickMap.length; i++) {
+						if (sp.has(clickMap[i][0])) {
+							if (!sp.has('utm_source')) cfg.campaign_source = clickMap[i][1];
+							if (!sp.has('utm_medium')) cfg.campaign_medium = clickMap[i][2];
+							if (!sp.has('utm_campaign')) cfg.campaign_name = clickMap[i][1] + '_share';
+							socialEvt = {
+								social_network: clickMap[i][1],
+								click_id_param: clickMap[i][0],
+								landing_path: u.pathname || '/'
+							};
+							break;
+						}
+					}
+					var noiseKeys = [
+						'fbclid',
+						'mibextid',
+						'sfnsn',
+						'fb_action_ids',
+						'fb_action_types',
+						'fb_source',
+						'fb_ref',
+						'igshid',
+						'igsh',
+						'ttclid',
+						'li_fat_id',
+						'twclid',
+						'rdt_cid',
+						'msclkid'
+					];
+					var stripped = false;
+					for (var j = 0; j < noiseKeys.length; j++) {
+						if (sp.has(noiseKeys[j])) {
+							sp.delete(noiseKeys[j]);
+							stripped = true;
+						}
+					}
+					if (stripped) {
+						var cleanQuery = sp.toString();
+						var cleanRel = u.pathname + (cleanQuery ? '?' + cleanQuery : '') + u.hash;
+						cfg.page_location = u.origin + cleanRel;
+						var cleanBar = function () {
+							try {
+								if (window.history && typeof window.history.replaceState === 'function') {
+									window.history.replaceState(window.history.state, '', cleanRel);
+								}
+							} catch (e2) {}
+						};
+						if (document.readyState === 'complete') cleanBar();
+						else window.addEventListener('load', cleanBar, { once: true });
+					}
+				} catch (e) {}
+				gtag('config', 'G-P9RG9JVYB6', cfg);
+				if (socialEvt) gtag('event', 'social_click_arrival', socialEvt);
+			})();
+		</script>
+
+		<!--
+			========================================================================
+			PWA iOS STARTUP SPLASH SCREENS (LIGHT MODE & DARK MODE)
+			========================================================================
+			Placed at the bottom of `<head>` so 68 device-specific media-query
+			links never push `<title>`, canonical, or OpenGraph tags out of the
+			initial social-unfurler buffer.
+			========================================================================
+		-->
+		<!-- iPad Pro 12.9" (1024x1366 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2048-2732.jpg?v=3"
+			media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2732-2048.jpg?v=3"
+			media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2048-2732.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2732-2048.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad Pro 13" M4 (1032x1376 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2064-2752.jpg?v=3"
+			media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2752-2064.jpg?v=3"
+			media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2064-2752.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2752-2064.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad Pro 11" M4 (834x1210 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1668-2420.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2420-1668.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1668-2420.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2420-1668.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad Pro 11" (834x1194 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1668-2388.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2388-1668.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1668-2388.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2388-1668.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad Air 10.5" / iPad Pro 10.5" (834x1112 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1668-2224.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2224-1668.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1668-2224.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2224-1668.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad 9.7" / iPad mini 5 (768x1024 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1536-2048.jpg?v=3"
+			media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2048-1536.jpg?v=3"
+			media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1536-2048.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2048-1536.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad Air 10.9" / iPad 10th Gen (820x1180 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1640-2360.jpg?v=3"
+			media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2360-1640.jpg?v=3"
+			media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1640-2360.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2360-1640.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad 10.2" (810x1080 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1620-2160.jpg?v=3"
+			media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2160-1620.jpg?v=3"
+			media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1620-2160.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2160-1620.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad mini 6th Gen (744x1133 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1488-2266.jpg?v=3"
+			media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2266-1488.jpg?v=3"
+			media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1488-2266.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2266-1488.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 16 Pro Max (440x956 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1320-2868.jpg?v=3"
+			media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2868-1320.jpg?v=3"
+			media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1320-2868.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2868-1320.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 16 Pro (402x874 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1206-2622.jpg?v=3"
+			media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2622-1206.jpg?v=3"
+			media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1206-2622.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2622-1206.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone Air / 420x912 @ 3x -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1260-2736.jpg?v=3"
+			media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2736-1260.jpg?v=3"
+			media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1260-2736.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2736-1260.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 15 Pro Max / 15 Plus / 14 Pro Max (430x932 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1290-2796.jpg?v=3"
+			media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2796-1290.jpg?v=3"
+			media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1290-2796.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2796-1290.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 15 Pro / 15 / 14 Pro (393x852 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1179-2556.jpg?v=3"
+			media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2556-1179.jpg?v=3"
+			media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1179-2556.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2556-1179.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 14 / 13 / 13 Pro / 12 / 12 Pro (390x844 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1170-2532.jpg?v=3"
+			media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2532-1170.jpg?v=3"
+			media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1170-2532.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2532-1170.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 14 Plus / 13 Pro Max / 12 Pro Max (428x926 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1284-2778.jpg?v=3"
+			media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2778-1284.jpg?v=3"
+			media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1284-2778.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2778-1284.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 13 mini / 12 mini (360x780 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1080-2340.jpg?v=3"
+			media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2340-1080.jpg?v=3"
+			media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1080-2340.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2340-1080.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 11 Pro Max / XS Max (414x896 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1242-2688.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2688-1242.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1242-2688.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2688-1242.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 11 Pro / X / XS (375x812 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1125-2436.jpg?v=3"
+			media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2436-1125.jpg?v=3"
+			media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1125-2436.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2436-1125.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 11 / XR (414x896 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-828-1792.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1792-828.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-828-1792.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1792-828.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 8 Plus / 7 Plus / 6s Plus (414x736 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1242-2208.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2208-1242.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1242-2208.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2208-1242.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone SE (2nd/3rd Gen) / 8 / 7 / 6s (375x667 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-750-1334.jpg?v=3"
+			media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1334-750.jpg?v=3"
+			media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-750-1334.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1334-750.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone SE (1st Gen) / 5s (320x568 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-640-1136.jpg?v=3"
+			media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1136-640.jpg?v=3"
+			media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-640-1136.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1136-640.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+	</head>
+	<!--
+		`data-sveltekit-preload-data="hover"`: When a user hovers their mouse (or begins a tap)
+		over an internal `<a href="...">` link, SvelteKit preloads the next page's code/data in
+		the background so clicking feels instantaneous!
+		`style="display: contents"` makes the wrapper `<div>` layout-transparent to CSS Flexbox/Grid.
+	-->
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><!--[0--><main id="main-content" class="w-full bg-slate-950 text-slate-100"><!--[--><!--[-1--><!--[--><div role="region" aria-label="Story Cinema™ Embedded Player: The Stardust Engine" class="relative flex w-full flex-col overflow-hidden bg-slate-950 text-slate-100 select-none h-screen svelte-oidw2e"><audio src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/hq-mp3/1-13-the-stardust-engine.mp3" preload="none" class="svelte-oidw2e"></audio> <div class="relative flex w-full items-center justify-center overflow-hidden bg-black min-h-0 flex-1 svelte-oidw2e"><div class="relative overflow-hidden bg-black h-full w-full svelte-oidw2e"><!--[0--><img src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/the-stardust-engine--ad-astra-draft-1-og.jpg?v=e8de6a40" alt="Story Cinema™ poster for The Stardust Engine" width="1200" height="630" class="h-full w-full object-cover svelte-oidw2e"/> <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-slate-950/65 svelte-oidw2e"></div><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--> <header class="absolute inset-x-0 top-0 z-30 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-slate-950/90 via-slate-950/55 to-transparent px-3.5 py-2.5 transition-opacity duration-300 opacity-100 svelte-oidw2e"><div class="min-w-0 flex-1 svelte-oidw2e"><div class="flex items-center gap-2 svelte-oidw2e"><span class="shrink-0 rounded-full border border-rose-500/50 bg-rose-950/85 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-rose-200 uppercase svelte-oidw2e">Story Cinema™</span> <!--[-1--><!--]--></div> <h1 class="mt-0.5 truncate text-xs font-extrabold text-white sm:text-sm svelte-oidw2e">The Stardust Engine</h1></div> <div class="flex shrink-0 flex-wrap items-center gap-1.5 svelte-oidw2e"><!--[0--><div class="flex items-center gap-1 rounded-full border border-white/15 bg-slate-950/80 p-0.5 svelte-oidw2e"><!--[--><button type="button" aria-pressed="true" class="rounded-full px-2 py-0.5 text-[10px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 bg-rose-600 text-white svelte-oidw2e">X-1 Stardust Prototype</button><button type="button" aria-pressed="false" class="rounded-full px-2 py-0.5 text-[10px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 text-slate-300 hover:text-white svelte-oidw2e">1987 4:3 Broadcast VHS</button><button type="button" aria-pressed="false" class="rounded-full px-2 py-0.5 text-[10px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 text-slate-300 hover:text-white svelte-oidw2e">1987 Studio Widescreen</button><!--]--></div><!--]--> <a href="https://music.raggiesoft.com/the-stardust-engine/2012-electric-color-deluxe-edition/the-stardust-engine/apex-1987-vhs-4x3" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-full border border-white/20 bg-slate-900/85 px-2.5 py-1 text-[11px] font-bold text-slate-100 shadow transition-colors hover:border-blue-400 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 svelte-oidw2e" aria-label="Open The Stardust Engine in The Listening Room (opens in new tab)"><span class="svelte-oidw2e">Listening Room ↗</span></a></div></header> <!--[0--><div class="absolute inset-0 z-20 flex flex-col items-center justify-center p-4 svelte-oidw2e"><button type="button" class="group flex items-center gap-3 rounded-full border border-rose-400/60 bg-rose-600/95 px-6 py-3.5 text-sm font-extrabold text-white shadow-2xl transition-all hover:scale-105 hover:bg-rose-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-300 sm:text-base svelte-oidw2e" aria-label="Play Story Cinema™ presentation: The Stardust Engine"><svg class="h-5 w-5 fill-current svelte-oidw2e" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" class="svelte-oidw2e"></path></svg> <span class="svelte-oidw2e">Play Story Cinema™</span></button> <p class="mt-2.5 text-center text-xs font-medium text-slate-300 drop-shadow svelte-oidw2e">The Stardust Engine • 1987 4:3 Broadcast VHS</p></div><!--]--> <!--[-1--><!--]--></div></div> <!--[-1--><!--]--></div><!--]--><!--]--><!--]--><!----></main><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_nbahlp = {
+						base: "",
+						version: "1798261056018"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("/_app/immutable/entry/start.Bg1yvJmo.js").then(async (kit) => {
+						kit.init(__sveltekit_nbahlp);
+						const app = await import("/_app/immutable/entry/app.Cj0gOTG4.js");
+						kit.start(app, element, {
+							node_ids: [0, 12],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

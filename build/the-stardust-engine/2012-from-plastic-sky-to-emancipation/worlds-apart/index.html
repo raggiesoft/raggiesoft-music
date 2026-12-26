@@ -1,0 +1,1323 @@
+<!doctype html>
+<!--
+	============================================================================
+	src/app.html — Master HTML Document Shell for The Listening Room
+	============================================================================
+	Plain-English Overview (100-Level JavaScript & Web Guide):
+	  Every page on `music.raggiesoft.com` starts from this single HTML skeleton.
+	  SvelteKit takes this file and fills in two special template slots:
+	    1. The head slot inside `<head>`: Replaced with each page's title,
+	       meta tags, canonical `rel="canonical"` URL, and CSS/JS bundle imports.
+	    2. The body slot inside `<body>`: Replaced with the rendered HTML from
+	       `src/routes/+layout.svelte` and the current route's `+page.svelte`.
+
+	  Why is there an inline `<script>` inside `<head>` BEFORE any CSS or body?
+	    Browsers execute synchronous `<script>` tags in `<head>` BEFORE painting
+	    a single pixel on screen. By reading `localStorage.getItem('engine_room_settings')`
+	    and `window.matchMedia('(prefers-color-scheme: dark)')` right here, we set
+	    `data-theme` and `data-color-scheme` on `<html>` immediately—preventing a
+	    jarring "Flash of Unstyled/Wrong-Theme Content" (FOUC) when someone reloads
+	    the page in Light Mode or Sepia Mode!
+	============================================================================
+-->
+<html lang="en-US" data-theme="studio" data-color-scheme="dark" data-color-mode="auto">
+	<head>
+		<!-- UTF-8 character encoding ensures curly quotes, em-dashes, and musical symbols render cleanly -->
+		<meta charset="utf-8" />
+		<!-- `viewport-fit=cover` extends background surfaces into iOS notch / Dynamic Island safe areas -->
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<!-- Respects OS-level dynamic text scaling for low-vision accessibility -->
+		<meta name="text-scale" content="scale" />
+
+		<!--
+			========================================================================
+			SYNCHRONOUS THEME, STANDALONE PWA & LEGACY PATH INITIALIZER (ZERO-FOUC)
+			========================================================================
+			Executes prior to first paint to read saved theme preferences from
+			localStorage (`engine_room_settings`), resolve `prefers-color-scheme`,
+			and tag standalone PWA display mode. Server-side 301 redirects for
+			`/artists/*` are enforced by Nginx and `src/hooks.server.js`; the
+			client check remains solely as an offline Service Worker fallback.
+			Note: Written as an IIFE `(function () { ... })();` using ES5 `var` so
+			variables stay private and never collide with global `window` scope.
+			========================================================================
+		-->
+		<script>
+			(function () {
+				try {
+					// 1. Offline Service Worker & desktop WebView2 fallback redirects for legacy `/artists/<slug>`,
+					//    `/videos` (renamed to canonical `/story-cinema`), and Crimson Node's two renamed track slugs.
+					//    (Bare `/artists` is now the canonical Artists & Bands directory!)
+					if (window.location && /^\/artists\/.+/i.test(window.location.pathname)) {
+						var cleanPath = window.location.pathname.replace(/^\/artists\//i, '/').replace(/\/+$/, '') || '/artists';
+						window.location.replace(
+							cleanPath + (window.location.search || '') + (window.location.hash || '')
+						);
+						return;
+					}
+					if (window.location && /^\/videos(\/|$|\.html$)/i.test(window.location.pathname)) {
+						window.location.replace(
+							'/story-cinema' + (window.location.search || '') + (window.location.hash || '')
+						);
+						return;
+					}
+					if (
+						window.location &&
+						window.location.hash &&
+						window.location.hash.toLowerCase() === '#music-videos'
+					) {
+						window.location.hash = '#story-cinema';
+					}
+					// 1b. Legacy Crimson Node track slugs (renamed Dec 8, 2026 to match their titles).
+					//     `legacySlugs` is a simple lookup table: old filename piece -> new filename piece.
+					//     Nginx already 301-redirects the old track PAGES, but old album deep links like
+					//     `?track=1-04-the-illusion-safe-mode` keep the old name inside the query string,
+					//     which the server never rewrites. So we patch BOTH the path and the query here,
+					//     and only reload the page if something actually changed.
+					if (
+						window.location &&
+						/^\/crimson-node\/2002-crimson-node(\/|$)/i.test(window.location.pathname)
+					) {
+						var legacySlugs = {
+							'the-illusion-safe-mode': 'the-illusion-syntax-error',
+							'the-gymnastics-mat': 'safe-mode-the-gymnastic-mat'
+						};
+						var oldUrl = window.location.pathname + (window.location.search || '');
+						var newUrl = oldUrl;
+						for (var oldSlug in legacySlugs) {
+							// `split(...).join(...)` replaces EVERY copy of the old text (ES5-safe replaceAll)
+							newUrl = newUrl.split(oldSlug).join(legacySlugs[oldSlug]);
+						}
+						if (newUrl !== oldUrl) {
+							// `replace()` swaps the page without adding a Back-button history entry
+							window.location.replace(newUrl + (window.location.hash || ''));
+							return;
+						}
+					}
+					// 2. Read saved theme palette & light/dark mode preference from browser localStorage
+					var raw = localStorage.getItem('engine_room_settings');
+					var parsed = raw ? JSON.parse(raw) : {};
+					var theme = parsed.theme || 'studio';
+					var colorMode = parsed.colorMode || 'auto';
+					// Check if the visitor's OS (macOS, Windows, iOS, Android) prefers Dark Mode
+					var osDark =
+						window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+					var scheme =
+						colorMode === 'light'
+							? 'light'
+							: colorMode === 'dark'
+								? 'dark'
+								: osDark
+									? 'dark'
+									: 'light';
+					// Stamp resolved attributes onto `<html>` (`document.documentElement`) before first paint
+					var root = document.documentElement;
+					root.setAttribute('data-theme', theme);
+					root.setAttribute('data-color-scheme', scheme);
+					root.setAttribute('data-color-mode', colorMode);
+					root.style.colorScheme = scheme;
+
+					// 3. Detect if launched from an installed OS Home Screen / Desktop PWA icon
+					var isPwa =
+						(window.navigator && window.navigator.standalone === true) ||
+						(document.referrer && document.referrer.indexOf('android-app://') === 0) ||
+						(window.matchMedia &&
+							window.matchMedia(
+								'(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui), (display-mode: fullscreen)'
+							).matches);
+					if (isPwa) {
+						root.classList.add('is-pwa-standalone');
+					}
+
+					// 4. Enforce canonical `en-US` document language & expire any legacy `rs_valdaura_locale` cookie
+					root.setAttribute('lang', 'en-US');
+					root.setAttribute('data-site-locale', 'en-us');
+					localStorage.removeItem('rs_valdaura_locale');
+					document.cookie =
+						'rs_valdaura_locale=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+					document.cookie =
+						'rs_valdaura_locale=; Domain=.raggiesoft.com; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure';
+				} catch (e) {}
+			})();
+		</script>
+
+		<!--
+			========================================================================
+			ROUTE-SPECIFIC SEO, CANONICAL, OPENGRAPH & STRUCTURED DATA PRIORITY SLOT
+			========================================================================
+			Placed near the very top of head (and post-build hoisted above
+			modulepreload links by staticPwaAdapter in vite.config.js) so search
+			crawlers and social unfurlers parse page titles, canonical URLs, og:*,
+			and music:* tags within the first ~2 KB—well ahead of the 68 iOS PWA
+			startup splash screen links below.
+			========================================================================
+		-->
+		<!-- Brand logo & locale for OpenGraph validators and social feed publisher headers -->
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:logo" content="https://music.raggiesoft.com/icons/icon-512.png" />
+		<!--1xrmusi--><meta name="description" content="Play a free sample of Worlds Apart (Track 9 on From Plastic Sky to Emancipation) by The Stardust Engine, read lyrics &amp; 2012 lore, and stream in lossless…"/> <!--[-1--><!--]--> <link rel="canonical" href="https://music.raggiesoft.com/the-stardust-engine/2012-from-plastic-sky-to-emancipation/worlds-apart"/> <meta property="og:type" content="music.song"/> <meta property="og:site_name" content="The Listening Room — Engine Room Records"/> <meta property="og:url" content="https://music.raggiesoft.com/the-stardust-engine/2012-from-plastic-sky-to-emancipation/worlds-apart"/> <meta property="og:title" content="Worlds Apart (From Plastic Sky to Emancipation) — The…"/> <meta property="og:description" content="Play a free sample of Worlds Apart (Track 9 on From Plastic Sky to Emancipation) by The Stardust Engine, read lyrics &amp; 2012 lore, and stream in lossless…"/> <meta property="og:image" content="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-from-plastic-sky-to-emancipation/og/worlds-apart-og.jpg?v=894738a6"/> <meta property="og:image:secure_url" content="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-from-plastic-sky-to-emancipation/og/worlds-apart-og.jpg?v=894738a6"/> <meta property="og:image:type" content="image/jpeg"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta property="og:image:alt" content="Worlds Apart from From Plastic Sky to Emancipation by The Stardust Engine"/> <!--[0--><meta property="music:musician" content="https://music.raggiesoft.com/the-stardust-engine"/> <meta property="music:album" content="https://music.raggiesoft.com/the-stardust-engine/2012-from-plastic-sky-to-emancipation"/> <meta property="music:album:disc" content="1"/> <meta property="music:album:track" content="9"/> <meta property="music:release_date" content="2026-12-25"/> <!--[0--><meta property="music:duration" content="252"/><!--]--><!--]--> <!--[0--><meta property="og:audio" content="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-from-plastic-sky-to-emancipation/web-mp3/1-09-worlds-apart.mp3"/> <meta property="og:audio:type" content="audio/mpeg"/><!--]--> <meta name="twitter:card" content="summary_large_image"/> <meta name="twitter:title" content="Worlds Apart (From Plastic Sky to Emancipation) — The…"/> <meta name="twitter:description" content="Play a free sample of Worlds Apart (Track 9 on From Plastic Sky to Emancipation) by The Stardust Engine, read lyrics &amp; 2012 lore, and stream in lossless…"/> <meta name="twitter:image" content="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-from-plastic-sky-to-emancipation/og/worlds-apart-og.jpg?v=894738a6"/> <meta name="twitter:image:alt" content="Worlds Apart from From Plastic Sky to Emancipation by The Stardust Engine"/>  <!----><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"MusicRecording","@id":"https://music.raggiesoft.com/the-stardust-engine/1987-electric-color/worlds-apart#recording","name":"Worlds Apart","url":"https://music.raggiesoft.com/the-stardust-engine/1987-electric-color/worlds-apart","mainEntityOfPage":"https://music.raggiesoft.com/the-stardust-engine/2012-from-plastic-sky-to-emancipation/worlds-apart","image":"https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-from-plastic-sky-to-emancipation/album-art.jpg?v=56d2b731","duration":"PT4M12S","position":9,"isrcCode":"QZTB52600727","datePublished":"2026-12-25","temporalCoverage":"2012-09-19","genre":"80s Synth-Rock, AOR, Live Arena Rock, Archival Box Set","inLanguage":"en-US","publisher":{"@id":"https://engineroom.raggiesoft.com/#organization"},"creator":{"@id":"https://michaelpragsdale.com/#michael-ragsdale"},"copyrightHolder":{"@id":"https://michaelpragsdale.com/#michael-ragsdale"},"copyrightYear":2026,"license":"https://creativecommons.org/licenses/by-sa/4.0/","disambiguatingDescription":"Original 2026 sound recording produced and owned by Michael P. Ragsdale under Engine Room Records; the 2012 release date, The Stardust Engine band lore, and any in-universe label references (such as Apex Records or OmniCorp) belong to the fictional RaggieSoft story universe.","description":"Original 2026 80s Synth-Rock, AOR, Live Arena Rock, Archival Box Set sound recording written and produced by Michael P. Ragsdale (Engine Room Records), set in-universe on The Stardust Engine's 2012 anthology \"From Plastic Sky to Emancipation\". Free 128 kbps reference preview available on The Listening Room with full high-resolution streaming on official music platforms. Story context: An epic mid-tempo rock ballad that defied the studio's attempt to separate the band's \"Stardust\" and \"Engine\" personas. It features a massive, soaring duet between Ryan and Cassidy, proving their voices worked best when fighting together rather than apart. The lyrics in the third verse (\"They want the 'Stardust,' they want the 'Engine'\") are a direct meta-commentary on their struggle with Apex Records.","byArtist":{"@type":"MusicGroup","@id":"https://music.raggiesoft.com/the-stardust-engine#artist","name":"The Stardust Engine","url":"https://music.raggiesoft.com/the-stardust-engine"},"inAlbum":[{"@type":"MusicAlbum","@id":"https://music.raggiesoft.com/the-stardust-engine/2012-from-plastic-sky-to-emancipation#album","name":"From Plastic Sky to Emancipation","url":"https://music.raggiesoft.com/the-stardust-engine/2012-from-plastic-sky-to-emancipation","numTracks":73,"recordLabel":{"@id":"https://engineroom.raggiesoft.com/#organization"}},{"@type":"MusicAlbum","@id":"https://music.raggiesoft.com/the-stardust-engine/1987-electric-color#album","name":"Electric Color","url":"https://music.raggiesoft.com/the-stardust-engine/1987-electric-color","numTracks":13,"recordLabel":{"@id":"https://engineroom.raggiesoft.com/#organization"}}],"recordingOf":{"@type":"MusicComposition","@id":"https://music.raggiesoft.com/the-stardust-engine/1987-electric-color/worlds-apart#composition","name":"Worlds Apart","url":"https://music.raggiesoft.com/the-stardust-engine/1987-electric-color/worlds-apart","composer":{"@id":"https://michaelpragsdale.com/#michael-ragsdale"},"lyricist":{"@id":"https://michaelpragsdale.com/#michael-ragsdale"},"inLanguage":"en-US"},"audio":{"@type":"AudioObject","name":"Worlds Apart (Free 128 kbps Discovery Sample)","contentUrl":"https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-from-plastic-sky-to-emancipation/web-mp3/1-09-worlds-apart.mp3","encodingFormat":"audio/mpeg","bitrate":"128kbps","duration":"PT4M12S","uploadDate":"2026-12-25","isAccessibleForFree":true,"description":"Free 128 kbps reference preview sample of Worlds Apart by The Stardust Engine on The Listening Room"},"sameAs":["https://engineroom.raggiesoft.com/isrc?code=QZTB52600727"],"isPartOf":{"@id":"https://music.raggiesoft.com/#website"}},{"@type":"BreadcrumbList","@id":"https://music.raggiesoft.com/the-stardust-engine/2012-from-plastic-sky-to-emancipation/worlds-apart#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://music.raggiesoft.com/"},{"@type":"ListItem","position":2,"name":"Discography","item":"https://music.raggiesoft.com/discography"},{"@type":"ListItem","position":3,"name":"The Stardust Engine","item":"https://music.raggiesoft.com/the-stardust-engine"},{"@type":"ListItem","position":4,"name":"From Plastic Sky to Emancipation","item":"https://music.raggiesoft.com/the-stardust-engine/2012-from-plastic-sky-to-emancipation"},{"@type":"ListItem","position":5,"name":"Worlds Apart","item":"https://music.raggiesoft.com/the-stardust-engine/2012-from-plastic-sky-to-emancipation/worlds-apart"}]}]}</script><!----><!----><title>Worlds Apart (From Plastic Sky to Emancipation) by The Stardust Engine: Free Sample, Lyrics &amp; Stream</title>
+		<link href="/_app/immutable/entry/start.Bg1yvJmo.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CRzLMJPS.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CbraoRdY.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CuSzdaVF.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DXGU38Dl.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CXdiNXUl.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DxgbMuMP.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/3iuf3Lfu.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.Cj0gOTG4.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.5K-juX9X.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/-yjBOPOo.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/SDhuZkqL.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DHrcI9Lf.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Do3ZlII4.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/ImoDO0ph.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DqDaK_QC.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DxsocupV.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/2dzIw3bb.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CLtRgkBq.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B2RnNyiV.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DkfpsZWy.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CIvS4FB1.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DVjYjTNs.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DUJw0Epg.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Dwb47p0n.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/6.DRaCvhax.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Cz0G6RmE.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CLD3L2jP.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DlEpvN7m.js" rel="modulepreload">
+		<link href="/_app/immutable/assets/VocalPauseDots.B2ggknAn.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/PlanetariumDomePlaceholder.Dj3JgQGo.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/0.KpkDMIND.css" rel="stylesheet">
+
+		<!-- PWA Manifest, Standards-Compliant Web App Meta & Dynamic OS Theme Colors -->
+		<link rel="manifest" href="/manifest.json" />
+		<meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-title" content="Listening Room" />
+
+		<!-- Adaptive Favicons & Full-Bleed Touch Icons (macOS Dock, iOS/iPadOS, visionOS) -->
+		<link rel="icon" href="/favicon.ico?v=20261207" sizes="32x32" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261207" />
+		<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=20261207" />
+		<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=20261207" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-icon-180.png?v=20261207" />
+		<link rel="apple-touch-icon" sizes="512x512" href="/icons/apple-icon-512.png?v=20261207" />
+
+		<!-- Global Entity Graph (Organization, Creator, WebSite & Music Discovery WebApplication) -->
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@graph": [
+					{
+						"@type": "Organization",
+						"@id": "https://engineroom.raggiesoft.com/#organization",
+						"name": "Engine Room Records",
+						"url": "https://engineroom.raggiesoft.com",
+						"logo": {
+							"@type": "ImageObject",
+							"@id": "https://engineroom.raggiesoft.com/#logo",
+							"url": "https://assets.raggiesoft.com/engine-room-records/images/logos/engine-room-records-logo.png",
+							"contentUrl": "https://assets.raggiesoft.com/engine-room-records/images/logos/engine-room-records-logo.png",
+							"caption": "Engine Room Records"
+						},
+						"description": "Independent real-world music publishing imprint founded and operated by Michael P. Ragsdale (US ISRC Prefix: QTAHP), releasing original concept albums, rock operas, and soundtracks across global streaming platforms and under CC BY-SA 4.0.",
+						"disambiguatingDescription": "Engine Room Records is the real-world unincorporated music imprint of Michael P. Ragsdale, distinct from the fictional in-universe label Engine Room Records, LLC depicted in RaggieSoft novels.",
+						"sameAs": [
+							"https://engineroom.raggiesoft.com",
+							"https://engineroom-records.com",
+							"https://store.raggiesoft.com",
+							"https://github.com/raggiesoft"
+						],
+						"founder": { "@id": "https://michaelpragsdale.com/#michael-ragsdale" },
+						"parentOrganization": {
+							"@type": "Organization",
+							"@id": "https://raggiesoft.com/#organization",
+							"name": "RaggieSoft",
+							"url": "https://raggiesoft.com"
+						}
+					},
+					{
+						"@type": "Person",
+						"@id": "https://michaelpragsdale.com/#michael-ragsdale",
+						"name": "Michael P. Ragsdale",
+						"url": "https://michaelpragsdale.com",
+						"sameAs": [
+							"https://michaelpragsdale.com",
+							"https://raggiesoft.com",
+							"https://github.com/raggiesoft"
+						]
+					},
+					{
+						"@type": "WebSite",
+						"@id": "https://music.raggiesoft.com/#website",
+						"url": "https://music.raggiesoft.com/",
+						"name": "The Listening Room",
+						"alternateName": "The Listening Room — Engine Room Records",
+						"description": "Official music streaming and discovery platform for Engine Room Records where listeners stream songs free in 320 kbps High Quality (with 128 kbps Data Saver mode), read synchronized lyrics and story lore, and connect to Spotify, Apple Music, Amazon Music, and YouTube Music.",
+						"publisher": { "@id": "https://engineroom.raggiesoft.com/#organization" },
+						"creator": { "@id": "https://michaelpragsdale.com/#michael-ragsdale" },
+						"inLanguage": "en-US"
+					},
+					{
+						"@type": "WebApplication",
+						"@id": "https://music.raggiesoft.com/#webapp",
+						"name": "The Listening Room",
+						"url": "https://music.raggiesoft.com/",
+						"applicationCategory": "MultimediaApplication",
+						"operatingSystem": "Web, macOS, Windows, Linux, iOS, Android",
+						"description": "Free music streaming web application for Engine Room Records offering adaptive 320 kbps High-Quality and 128 kbps Data-Saver playback, time-synced lyrics, offline album saving, and companion novel integration.",
+						"author": { "@id": "https://michaelpragsdale.com/#michael-ragsdale" },
+						"publisher": { "@id": "https://engineroom.raggiesoft.com/#organization" },
+						"license": "https://opensource.org/licenses/MIT",
+						"isAccessibleForFree": true,
+						"offers": {
+							"@type": "Offer",
+							"price": "0",
+							"priceCurrency": "USD"
+						}
+					}
+				]
+			}
+		</script>
+
+		<!-- Cross-Network Navigation Assets, Unified Settings Engine, Portfolio Switchable UI Shell & Async GA4 Telemetry -->
+		<link
+			rel="stylesheet"
+			href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261214a"
+		/>
+		<link
+			rel="stylesheet"
+			href="https://assets.raggiesoft.com/common/css/raggiesoft-settings.css?v=20261214a"
+		/>
+		<link rel="stylesheet" href="/shell/raggiesoft-ui-shell.css?v=20261221c" />
+		<script
+			src="https://assets.raggiesoft.com/common/js/raggiesoft-settings.js?v=20261214a"
+			defer
+		></script>
+		<script
+			src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261214a"
+			defer
+		></script>
+		<script src="/shell/raggiesoft-ui-shell.js?v=20261221c" defer></script>
+		<script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
+		<script>
+			window.dataLayer = window.dataLayer || [];
+			function gtag() {
+				dataLayer.push(arguments);
+			}
+			gtag('js', new Date());
+			// Map social click IDs (`fbclid`, `igshid`, `ttclid`, `li_fat_id`, `twclid`, `rdt_cid`)
+			// into GA4 `campaign_source` / `campaign_medium` so mobile social app visits without a referrer
+			// are credited to `facebook / social` instead of `(direct)`, and scrub noisy click tokens from URLs.
+			(function () {
+				var cfg = {};
+				var socialEvt = null;
+				try {
+					var u = new URL(window.location.href);
+					var sp = u.searchParams;
+					var ref = (document.referrer || '').toLowerCase();
+					var fbSrc =
+						ref.indexOf('instagram.com') !== -1
+							? 'instagram'
+							: ref.indexOf('threads.net') !== -1
+								? 'threads'
+								: 'facebook';
+					var clickMap = [
+						['fbclid', fbSrc, 'social'],
+						['mibextid', 'facebook', 'social'],
+						['sfnsn', 'facebook', 'social'],
+						['fb_source', 'facebook', 'social'],
+						['fb_ref', 'facebook', 'social'],
+						['igshid', 'instagram', 'social'],
+						['igsh', 'instagram', 'social'],
+						['ttclid', 'tiktok', 'social'],
+						['li_fat_id', 'linkedin', 'social'],
+						['twclid', 'x', 'social'],
+						['rdt_cid', 'reddit', 'social'],
+						['msclkid', 'bing', 'cpc']
+					];
+					for (var i = 0; i < clickMap.length; i++) {
+						if (sp.has(clickMap[i][0])) {
+							if (!sp.has('utm_source')) cfg.campaign_source = clickMap[i][1];
+							if (!sp.has('utm_medium')) cfg.campaign_medium = clickMap[i][2];
+							if (!sp.has('utm_campaign')) cfg.campaign_name = clickMap[i][1] + '_share';
+							socialEvt = {
+								social_network: clickMap[i][1],
+								click_id_param: clickMap[i][0],
+								landing_path: u.pathname || '/'
+							};
+							break;
+						}
+					}
+					var noiseKeys = [
+						'fbclid',
+						'mibextid',
+						'sfnsn',
+						'fb_action_ids',
+						'fb_action_types',
+						'fb_source',
+						'fb_ref',
+						'igshid',
+						'igsh',
+						'ttclid',
+						'li_fat_id',
+						'twclid',
+						'rdt_cid',
+						'msclkid'
+					];
+					var stripped = false;
+					for (var j = 0; j < noiseKeys.length; j++) {
+						if (sp.has(noiseKeys[j])) {
+							sp.delete(noiseKeys[j]);
+							stripped = true;
+						}
+					}
+					if (stripped) {
+						var cleanQuery = sp.toString();
+						var cleanRel = u.pathname + (cleanQuery ? '?' + cleanQuery : '') + u.hash;
+						cfg.page_location = u.origin + cleanRel;
+						var cleanBar = function () {
+							try {
+								if (window.history && typeof window.history.replaceState === 'function') {
+									window.history.replaceState(window.history.state, '', cleanRel);
+								}
+							} catch (e2) {}
+						};
+						if (document.readyState === 'complete') cleanBar();
+						else window.addEventListener('load', cleanBar, { once: true });
+					}
+				} catch (e) {}
+				gtag('config', 'G-P9RG9JVYB6', cfg);
+				if (socialEvt) gtag('event', 'social_click_arrival', socialEvt);
+			})();
+		</script>
+
+		<!--
+			========================================================================
+			PWA iOS STARTUP SPLASH SCREENS (LIGHT MODE & DARK MODE)
+			========================================================================
+			Placed at the bottom of `<head>` so 68 device-specific media-query
+			links never push `<title>`, canonical, or OpenGraph tags out of the
+			initial social-unfurler buffer.
+			========================================================================
+		-->
+		<!-- iPad Pro 12.9" (1024x1366 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2048-2732.jpg?v=3"
+			media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2732-2048.jpg?v=3"
+			media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2048-2732.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2732-2048.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad Pro 13" M4 (1032x1376 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2064-2752.jpg?v=3"
+			media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2752-2064.jpg?v=3"
+			media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2064-2752.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2752-2064.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad Pro 11" M4 (834x1210 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1668-2420.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2420-1668.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1668-2420.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2420-1668.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad Pro 11" (834x1194 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1668-2388.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2388-1668.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1668-2388.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2388-1668.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad Air 10.5" / iPad Pro 10.5" (834x1112 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1668-2224.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2224-1668.jpg?v=3"
+			media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1668-2224.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2224-1668.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad 9.7" / iPad mini 5 (768x1024 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1536-2048.jpg?v=3"
+			media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2048-1536.jpg?v=3"
+			media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1536-2048.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2048-1536.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad Air 10.9" / iPad 10th Gen (820x1180 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1640-2360.jpg?v=3"
+			media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2360-1640.jpg?v=3"
+			media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1640-2360.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2360-1640.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad 10.2" (810x1080 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1620-2160.jpg?v=3"
+			media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2160-1620.jpg?v=3"
+			media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1620-2160.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2160-1620.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPad mini 6th Gen (744x1133 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1488-2266.jpg?v=3"
+			media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2266-1488.jpg?v=3"
+			media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1488-2266.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2266-1488.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 16 Pro Max (440x956 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1320-2868.jpg?v=3"
+			media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2868-1320.jpg?v=3"
+			media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1320-2868.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2868-1320.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 16 Pro (402x874 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1206-2622.jpg?v=3"
+			media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2622-1206.jpg?v=3"
+			media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1206-2622.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2622-1206.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone Air / 420x912 @ 3x -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1260-2736.jpg?v=3"
+			media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2736-1260.jpg?v=3"
+			media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1260-2736.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2736-1260.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 15 Pro Max / 15 Plus / 14 Pro Max (430x932 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1290-2796.jpg?v=3"
+			media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2796-1290.jpg?v=3"
+			media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1290-2796.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2796-1290.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 15 Pro / 15 / 14 Pro (393x852 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1179-2556.jpg?v=3"
+			media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2556-1179.jpg?v=3"
+			media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1179-2556.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2556-1179.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 14 / 13 / 13 Pro / 12 / 12 Pro (390x844 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1170-2532.jpg?v=3"
+			media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2532-1170.jpg?v=3"
+			media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1170-2532.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2532-1170.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 14 Plus / 13 Pro Max / 12 Pro Max (428x926 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1284-2778.jpg?v=3"
+			media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2778-1284.jpg?v=3"
+			media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1284-2778.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2778-1284.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 13 mini / 12 mini (360x780 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1080-2340.jpg?v=3"
+			media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2340-1080.jpg?v=3"
+			media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1080-2340.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2340-1080.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 11 Pro Max / XS Max (414x896 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1242-2688.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2688-1242.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1242-2688.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2688-1242.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 11 Pro / X / XS (375x812 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1125-2436.jpg?v=3"
+			media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2436-1125.jpg?v=3"
+			media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1125-2436.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2436-1125.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 11 / XR (414x896 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-828-1792.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1792-828.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-828-1792.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1792-828.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone 8 Plus / 7 Plus / 6s Plus (414x736 @ 3x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1242-2208.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-2208-1242.jpg?v=3"
+			media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1242-2208.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-2208-1242.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone SE (2nd/3rd Gen) / 8 / 7 / 6s (375x667 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-750-1334.jpg?v=3"
+			media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1334-750.jpg?v=3"
+			media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-750-1334.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1334-750.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+
+		<!-- iPhone SE (1st Gen) / 5s (320x568 @ 2x) -->
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-640-1136.jpg?v=3"
+			media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-1136-640.jpg?v=3"
+			media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-640-1136.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="https://assets.raggiesoft.com/engine-room-records/images/pwa-icons/apple-splash-dark-1136-640.jpg?v=3"
+			media="(prefers-color-scheme: dark) and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+	</head>
+	<!--
+		`data-sveltekit-preload-data="hover"`: When a user hovers their mouse (or begins a tap)
+		over an internal `<a href="...">` link, SvelteKit preloads the next page's code/data in
+		the background so clicking feels instantaneous!
+		`style="display: contents"` makes the wrapper `<div>` layout-transparent to CSS Flexbox/Grid.
+	-->
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><!--[-1--><div class="flex min-h-screen max-w-full flex-col overflow-x-clip bg-slate-950 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] text-slate-100 selection:bg-blue-600 selection:text-white"><a href="#main-content" class="rs-skip-link er-skip-link">Skip to main content</a> <nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network"><div class="rs-network-bar-inner"><span class="rs-network-label">✦ RaggieSoft Network:</span> <ul class="rs-network-links"><li><a href="https://raggiesoft.com">🌐 Hub</a></li> <li><a href="https://nebulae.raggiesoft.com">🌌 Nebulae</a></li> <li><a href="https://books.raggiesoft.com">📚 Books</a></li> <li class="rs-network-dropdown"><button type="button" class="rs-network-dropdown-toggle is-active" aria-expanded="false" aria-controls="rs-static-err-menu"><span aria-hidden="true">⚙️</span> <span>Engine Room</span> <span class="rs-network-caret" aria-hidden="true">▾</span></button> <ul id="rs-static-err-menu" class="rs-network-dropdown-menu" aria-label="Engine Room Records &amp; Band Roster"><li><a href="https://engineroom.raggiesoft.com"><span aria-hidden="true">⚙️</span><span>Engine Room Records Hub</span></a></li> <li><a href="https://music.raggiesoft.com" aria-current="page" class="is-active"><span aria-hidden="true">🎧</span><span>The Listening Room</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists"><span aria-hidden="true">🎸</span><span>All Artists Directory (8)</span></a></li> <li><a href="https://engineroom.raggiesoft.com/isrc"><span aria-hidden="true">🏷️</span><span>Official Music Catalog Registry</span></a></li> <li><a href="https://engineroom.raggiesoft.com/dsp-verification"><span aria-hidden="true">🔍</span><span>DSP Verification Ledger</span></a></li> <li class="rs-network-dropdown-divider" aria-hidden="true"></li> <li class="rs-network-dropdown-header" aria-hidden="true">✦ Band Roster (A–Z)</li> <li><a href="https://engineroom.raggiesoft.com/artists/crimson-node"><span aria-hidden="true">🔴</span><span>Crimson Node</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists/firelight"><span aria-hidden="true">🔥</span><span>Firelight</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists/fractured-prisms"><span aria-hidden="true">💎</span><span>Fractured Prisms</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists/mana-canvas"><span aria-hidden="true">🎨</span><span>Mana Canvas</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists/the-arctic-symphony-project"><span aria-hidden="true">❄️</span><span>The Arctic Symphony Project</span></a></li> <li><a href="https://engineroom.raggiesoft.com/artists/the-paper-wall"><span aria-hidden="true">🧱</span><span>The Paper Wall</span></a></li> <li><a href="https://stardust.raggiesoft.com"><span aria-hidden="true">🚀</span><span>The Stardust Engine</span></a></li></ul></li> <li><a href="https://corporate.raggiesoft.com">🏢 Corporate</a></li> <li><a href="https://storetrainer.raggiesoft.com">💾 StoreTrainer</a></li> <li><a href="https://michaelpragsdale.com">👔 Portfolio &amp; Resume</a></li></ul></div></nav> <div id="rs-music-desktop-shell-wrap" class="sticky top-0 z-40 hidden md:block"><rs-ui-shell id="rs-music-ui-shell" app-slug="listening-room" app-name="The Listening Room" family="consumer" brand-href="/" brand-logo="/icons/icon-192.png?v=3" brand-icon="audio-waveform" allow-focus="true"><script type="application/json" data-rs-shell-config="">
+				{
+					"commands": [
+						{
+							"id": "nav-home",
+							"menu": "Music",
+							"label": "Home",
+							"shortLabel": "Home",
+							"icon": "home",
+							"href": "/",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactShowLabel": true,
+							"active": true
+						},
+						{
+							"id": "nav-artists",
+							"menu": "Music",
+							"label": "Browse Artists & Bands",
+							"shortLabel": "Artists",
+							"icon": "artists-group",
+							"href": "/artists",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactShowLabel": true
+						},
+						{
+							"id": "nav-discography",
+							"menu": "Music",
+							"label": "Browse Albums",
+							"shortLabel": "Albums",
+							"icon": "cd-disc",
+							"href": "/discography",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactShowLabel": true
+						},
+						{
+							"id": "nav-story-cinema",
+							"menu": "Music",
+							"label": "Story Cinema",
+							"shortLabel": "Story Cinema",
+							"icon": "scorm-slide",
+							"href": "/story-cinema",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactShowLabel": true
+						},
+						{
+							"id": "nav-playlists",
+							"menu": "Music",
+							"label": "Story & Custom Playlists",
+							"shortLabel": "Playlists",
+							"icon": "signpost",
+							"href": "/playlists",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactShowLabel": true
+						},
+						{
+							"id": "nav-radio",
+							"menu": "Music",
+							"label": "The Listening Room Radio",
+							"shortLabel": "Radio",
+							"icon": "audio-waveform",
+							"href": "/radio",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Browse",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactShowLabel": true
+						},
+						{
+							"id": "music-offline",
+							"menu": "Music",
+							"label": "Saved Offline Music...",
+							"shortLabel": "Offline",
+							"icon": "download-offline",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": false,
+							"dividerBefore": true
+						},
+						{
+							"id": "music-favorites",
+							"menu": "Music",
+							"label": "Favorite Songs & Albums...",
+							"shortLabel": "Favorites",
+							"icon": "bookmark",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": true,
+							"classicShowLabel": false,
+							"compactStrip": false
+						},
+						{
+							"id": "music-addons",
+							"menu": "Music",
+							"label": "Album Add-Ons...",
+							"shortLabel": "Add-Ons",
+							"icon": "folder-add",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "music-backup",
+							"menu": "Music",
+							"label": "Backup & Restore Collection...",
+							"shortLabel": "Backup",
+							"icon": "save-disk",
+							"ribbonTab": "Music",
+							"ribbonGroup": "My Collection",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "music-share",
+							"menu": "Music",
+							"label": "Share Page or Song Link...",
+							"shortLabel": "Share",
+							"icon": "globe",
+							"ribbonTab": "Music",
+							"ribbonGroup": "Share",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true,
+							"dividerBefore": true
+						},
+						{
+							"id": "view-stage",
+							"menu": "View",
+							"label": "Listening Stage (Full Screen)",
+							"shortLabel": "Stage",
+							"icon": "focus-maximize",
+							"ribbonTab": "Appearance",
+							"ribbonGroup": "Display",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true,
+							"dividerBefore": true
+						},
+						{
+							"id": "nav-settings",
+							"menu": "View",
+							"label": "Color Theme & Preferences",
+							"shortLabel": "Appearance",
+							"icon": "moon-theme",
+							"href": "/settings",
+							"ribbonTab": "Appearance",
+							"ribbonGroup": "Display",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true
+						},
+						{
+							"id": "play-toggle",
+							"menu": "Playback",
+							"label": "Play or Pause",
+							"shortLabel": "Play/Pause",
+							"icon": "play-build",
+							"shortcut": "Space",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Controls",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-prev",
+							"menu": "Playback",
+							"label": "Previous Song",
+							"shortLabel": "Previous",
+							"icon": "undo",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Controls",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-next",
+							"menu": "Playback",
+							"label": "Next Song",
+							"shortLabel": "Next",
+							"icon": "redo",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Controls",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-lyrics",
+							"menu": "Playback",
+							"label": "Sing-Along Lyrics & Queue",
+							"shortLabel": "Lyrics",
+							"icon": "book-open",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": true,
+							"classicShowLabel": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-sound",
+							"menu": "Playback",
+							"label": "Switch Sound Preset",
+							"shortLabel": "Sound",
+							"icon": "audio-waveform",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-quality",
+							"menu": "Playback",
+							"label": "Switch Audio Streaming Quality",
+							"shortLabel": "Quality",
+							"icon": "audio-waveform",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "play-sleep",
+							"menu": "Playback",
+							"label": "Cycle Sleep Timer",
+							"shortLabel": "Sleep Timer",
+							"icon": "moon-theme",
+							"ribbonTab": "Now Playing",
+							"ribbonGroup": "Lyrics & Sound",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "comp-books",
+							"menu": "Companion",
+							"label": "Open RaggieSoft Book Reader",
+							"shortLabel": "Books",
+							"icon": "book-open",
+							"href": "https://books.raggiesoft.com",
+							"external": true,
+							"ribbonTab": "Companion",
+							"ribbonGroup": "Story World",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "comp-backstage",
+							"menu": "Companion",
+							"label": "Open RaggieSoft Backstage",
+							"shortLabel": "Backstage",
+							"icon": "wizard-compass",
+							"href": "https://backstage.raggiesoft.com",
+							"external": true,
+							"ribbonTab": "Companion",
+							"ribbonGroup": "Story World",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "nav-bts",
+							"menu": "Companion",
+							"label": "Behind the Music & Process",
+							"shortLabel": "Behind Music",
+							"icon": "gear",
+							"href": "/behind-the-scenes",
+							"ribbonTab": "Companion",
+							"ribbonGroup": "Story World",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "help-search",
+							"menu": "Help",
+							"label": "Search Songs & Albums...",
+							"shortLabel": "Search",
+							"icon": "search",
+							"ribbonTab": "Help",
+							"ribbonGroup": "Find & Legal",
+							"classicToolbar": true,
+							"classicShowLabel": true,
+							"compactStrip": true,
+							"compactRight": true
+						},
+						{
+							"id": "nav-privacy",
+							"menu": "Help",
+							"label": "Privacy & Offline Storage",
+							"shortLabel": "Privacy",
+							"icon": "check-shield",
+							"href": "/privacy",
+							"ribbonTab": "Help",
+							"ribbonGroup": "Find & Legal",
+							"classicToolbar": false,
+							"compactStrip": false
+						},
+						{
+							"id": "nav-terms",
+							"menu": "Help",
+							"label": "About & Work of Fiction Notice",
+							"shortLabel": "About",
+							"icon": "help",
+							"href": "/terms",
+							"ribbonTab": "Help",
+							"ribbonGroup": "Find & Legal",
+							"classicToolbar": true,
+							"classicShowLabel": false,
+							"compactStrip": false
+						}
+					]
+				}
+			</script><!----></rs-ui-shell></div> <header class="er-global-header sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 px-3 py-1.5 backdrop-blur-md sm:px-4 sm:py-1.5 md:hidden"><div class="mx-auto flex max-w-7xl items-center justify-between gap-2"><a href="/" title="Return to The Listening Room Home (music.raggiesoft.com)" aria-label="The Listening Room by Engine Room Records — Home" class="group flex min-w-0 items-center gap-2 rounded-lg p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:gap-2.5"><div class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-700/80 bg-slate-900/90 shadow-sm transition-transform group-hover:scale-105 sm:h-9 sm:w-9"><img src="/icons/icon-192.png?v=3" alt="The Listening Room App Icon" width="36" height="36" decoding="async" class="h-full w-full object-cover"/></div> <div class="min-w-0"><span class="block truncate text-sm leading-tight font-extrabold tracking-tight text-white sm:text-base">The Listening Room</span> <span class="flex items-center gap-1 truncate text-[10px] font-semibold tracking-wider text-blue-400 uppercase sm:text-[11px]"><img src="https://assets.raggiesoft.com/engine-room-records/images/logos/engine-room-records-logo.png" alt="" width="14" height="14" decoding="async" aria-hidden="true" class="er-logo-light inline-block h-3.5 w-3.5 shrink-0 object-contain"/> <img src="https://assets.raggiesoft.com/engine-room-records/images/logos/engine-room-records-logo-white.png" alt="" width="14" height="14" decoding="async" aria-hidden="true" class="er-logo-dark inline-block h-3.5 w-3.5 shrink-0 object-contain"/> <span>by Engine Room Records</span></span></div></a> <div class="flex shrink-0 items-center gap-1.5 sm:gap-2"><nav class="hidden items-center gap-1 text-xs font-semibold md:flex lg:gap-2 lg:text-sm" aria-label="Global Navigation"><!--[-1--><!--]--> <a href="/" class="rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 text-slate-300 hover:bg-slate-800 hover:text-white">Home</a> <a href="/artists" class="rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 text-slate-300 hover:bg-slate-800 hover:text-white">Artists</a> <a href="/discography" aria-current="page" class="rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 bg-blue-600 text-white shadow-sm">Albums</a> <a href="/story-cinema" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 text-slate-300 hover:bg-slate-800 hover:text-white"><span>Story Cinema</span></a> <a href="/playlists" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 text-slate-300 hover:bg-slate-800 hover:text-white"><span>Playlists</span></a> <a href="/radio" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 text-slate-300 hover:bg-slate-800 hover:text-white"><span class="h-1.5 w-1.5 rounded-full bg-red-500"></span> <span>Radio</span></a> <a href="/settings" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:px-3 text-slate-300 hover:bg-slate-800 hover:text-white" aria-label="Theme and Preferences Settings" title="Themes &amp; Settings"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> <span class="hidden lg:inline">Settings</span></a></nav> <button type="button" class="flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="Share current page or song link" title="Share Link or Direct Stage View"><svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg> <span class="hidden sm:inline">Share</span></button> <button type="button" class="flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-200 transition-colors hover:border-blue-500/50 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:px-3" aria-label="Open Search and Filter Menu" title="Search &amp; Filter Catalog"><svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg> <span class="hidden sm:inline">Search</span></button> <button type="button" id="mobile-menu-toggle" aria-expanded="false" aria-controls="music-mobile-navigation" aria-label="Open navigation menu" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/80 text-slate-200 hover:border-blue-500/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:hidden"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><!--[-1--><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" d="M4 6h16M4 12h16M4 18h16"></path><!--]--></svg></button></div></div> <div id="music-mobile-navigation" class="hidden mx-auto mt-3 max-w-7xl border-t border-slate-800 pt-3 md:hidden"><nav class="grid grid-cols-2 gap-2 text-xs font-bold" aria-label="Mobile Listening Room Navigation"><a href="/" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">🏠 Home</a> <a href="/artists" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">🎸 Artists</a> <a href="/discography" aria-current="page" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-blue-500 bg-blue-600/20 text-blue-300">💿 Albums</a> <a href="/story-cinema" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">🎬 Story Cinema</a> <a href="/playlists" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">🎶 Playlists</a> <a href="/radio" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">📻 Radio</a> <a href="/behind-the-scenes" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">🎚️ Studio Workflow</a> <a href="/settings" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 border-slate-800 bg-slate-900/90 text-slate-200">⚙️ Themes &amp; Settings</a> <button type="button" class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2.5 text-left text-slate-200">📥 Saved Offline</button> <button type="button" class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2.5 text-left text-slate-200">💾 Backup &amp; Favorites</button> <button type="button" class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-blue-500/40 bg-blue-950/35 px-3 py-2.5 text-center text-blue-200">🔗 Share Current Page or Stage View Link</button></nav></div></header> <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-7xl flex-grow overflow-x-clip px-4 py-8 outline-none sm:px-6 lg:px-8"><aside class="mb-6" aria-label="Dual Timelines and DSP Copyright Verification Disclaimer"><details class="group rounded-xl border border-slate-800/90 bg-slate-900/60 px-3.5 py-2 text-xs text-slate-300 transition-colors open:border-amber-500/35 open:bg-amber-950/25 sm:px-4"><summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 focus:outline-none"><span class="flex flex-wrap items-center gap-2"><span class="font-bold tracking-wide text-amber-300/95">Story Timeline &amp; Release Note</span> <span class="hidden text-slate-500 sm:inline" aria-hidden="true">•</span> <span class="hidden text-slate-400 sm:inline">Fictional story dates vs. real-world recordings</span></span> <span class="font-semibold text-slate-400 transition-colors group-hover:text-white"><span class="group-open:hidden">Details ↓</span> <span class="hidden group-open:inline">Hide ↑</span></span></summary> <div class="mt-2.5 space-y-2 border-t border-slate-800/80 pt-2.5 leading-relaxed text-amber-100/95"><p><!--[0--><!----><strong>The Stardust Engine</strong> and the historical release date for <em>From Plastic Sky to Emancipation</em> (September 19, 2012) represent <strong>in-universe story dates</strong> within the fictional RaggieSoft literary universe. In the real world, <strong>100% of all sound recordings, lyrics, and arrangements on this release are original December 25, 2026 studio creations</strong> written, produced, and owned by <strong>Michael P. Ragsdale</strong> under his real-world creative imprint <strong>Engine Room Records</strong> (<a href="https://engineroom-records.com/" class="text-amber-300 underline hover:text-white">engineroom-records.com</a> &bull; DSP Operations Contact: <code>dsp.operations@engineroom-records.com</code>).<!----><!--]--></p> <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold"><a href="https://engineroom.raggiesoft.com/dsp-verification/?artist=the-stardust-engine&amp;album=2012-from-plastic-sky-to-emancipation&amp;track=1-09-worlds-apart" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline hover:text-white">DSP Verification (The Stardust Engine — From Plastic Sky to Emancipation) ↗</a> <!--[0--><span class="text-amber-500/60" aria-hidden="true">•</span> <a href="https://engineroom.raggiesoft.com/dsp-verification/" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline hover:text-white">Official Catalog Registry ↗</a><!--]--> <span class="text-amber-500/60" aria-hidden="true">•</span> <a href="/behind-the-scenes" class="text-amber-300 underline hover:text-white">Behind the Scenes →</a></div></div></details></aside> <!--[--><!--[-1--><!--[--><article class="space-y-10"><nav class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-400 sm:text-sm" aria-label="Breadcrumb"><a href="/" class="transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">Home</a> <span class="text-slate-600" aria-hidden="true">/</span> <a href="/discography" class="transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">Discography</a> <span class="text-slate-600" aria-hidden="true">/</span> <a href="/the-stardust-engine" class="transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">The Stardust Engine</a> <span class="text-slate-600" aria-hidden="true">/</span> <a href="/the-stardust-engine/2012-from-plastic-sky-to-emancipation" class="transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">From Plastic Sky to Emancipation</a> <span class="text-slate-600" aria-hidden="true">/</span> <!--[-1--><span class="font-semibold text-slate-200">Worlds Apart</span><!--]--></nav>  <section class="relative rounded-3xl border border-slate-800/80 bg-gradient-to-b from-slate-900/90 via-slate-900/60 to-slate-950/80 p-6 shadow-2xl backdrop-blur-xl sm:p-10"><div class="flex flex-col gap-8 md:flex-row md:items-start lg:gap-12"><div class="group relative mx-auto h-60 w-60 shrink-0 overflow-hidden rounded-2xl border border-slate-700/80 shadow-2xl sm:h-72 sm:w-72 md:mx-0"><a href="/the-stardust-engine/2012-from-plastic-sky-to-emancipation" class="block h-full w-full" title="View full album From Plastic Sky to Emancipation by The Stardust Engine"><img src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-from-plastic-sky-to-emancipation/album-art.jpg?v=56d2b731" alt="Album cover artwork for From Plastic Sky to Emancipation by The Stardust Engine, featuring the song Worlds Apart" width="600" height="600" fetchpriority="high" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"/></a> <!--[0--><button type="button" class="absolute right-3 bottom-3 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-xl shadow-blue-600/50 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400" aria-label="Play Worlds Apart (320 kbps)"><!--[-1--><svg class="h-7 w-7 translate-x-0.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg><!--]--></button><!--]--></div> <div class="flex flex-1 flex-col justify-between text-left"><div><div class="mb-3 flex flex-wrap items-center gap-2"><span class="rounded-md border border-blue-700/50 bg-blue-950/80 px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider text-blue-300 uppercase">Disc 1, Track 9</span> <span class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-200">4:12</span> <span class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 text-xs font-semibold text-slate-300">80s Synth-Rock, AOR, Live Arena Rock, Archival Box Set</span> <!--[0--><span class="rounded-md border border-indigo-600/50 bg-indigo-950/70 px-2.5 py-0.5 text-xs font-bold tracking-wider text-indigo-300 uppercase">Sibling Duet</span><!--]--> <!--[-1--><!--]--></div> <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">Worlds Apart</h1> <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm sm:text-base"><a href="/the-stardust-engine" class="inline-flex items-center gap-2 font-bold text-blue-400 hover:underline"><!--[0--><img src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/band-logo.png?v=d66e060c" alt="The Stardust Engine emblem" width="28" height="28" decoding="async" class="h-7 w-7 shrink-0 rounded-full border border-slate-700/80 bg-slate-950 object-cover"/><!--]--> <span>The Stardust Engine</span></a> <span class="text-slate-600" aria-hidden="true">•</span> <span class="text-slate-300"><a href="/the-stardust-engine/2012-from-plastic-sky-to-emancipation" class="font-bold text-white underline decoration-slate-600 underline-offset-4 hover:text-blue-300 hover:decoration-blue-400">From Plastic Sky to Emancipation</a> <!--[0--><span class="text-slate-400">(Electric Color (Original Summer 1987 Studio Album))</span><!--]--></span></div>  <dl class="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-800/90 bg-slate-950/70 p-4 text-xs sm:grid-cols-2 lg:grid-cols-3"><div><dt class="font-bold tracking-wider text-amber-300 uppercase">Narrative Release</dt> <dd class="mt-0.5 font-mono text-sm font-semibold text-white">September 19, 2012</dd> <dd class="text-[11px] text-slate-400">In-universe story era</dd></div> <div><dt class="font-bold tracking-wider text-emerald-300 uppercase">Real-World DSP Release</dt> <!--[0--><dd class="mt-0.5 font-mono text-sm font-semibold text-white">December 25, 2026</dd> <dd class="text-[11px] text-slate-400">Sound recording: ℗ 2026 Engine Room Records</dd><!--]--></div> <div><dt class="font-bold tracking-wider text-blue-300 uppercase">Credits &amp; Registry</dt> <dd class="mt-0.5 text-slate-200"><strong class="text-white">Michael P. Ragsdale</strong></dd> <dd class="mt-0.5 text-[11px] text-slate-400">Engine Room Records <!--[0-->• <a href="https://engineroom.raggiesoft.com/isrc?code=QZTB52600727" target="_blank" rel="noopener noreferrer" class="font-mono text-amber-300 underline hover:text-white">ISRC QZTB52600727</a><!--]--></dd></div></dl> <p class="mt-3 text-xs leading-relaxed text-slate-400"><!----><strong class="text-slate-200">Dual Chronology Note:</strong> The Stardust Engine is a fictional band within the RaggieSoft story universe (2012 narrative setting). This commercial sound recording and its lyrics were produced and published in the real world in 2026 by Michael P. Ragsdale under Engine Room Records.<!----></p></div> <div class="mt-6 space-y-3 border-t border-slate-800/80 pt-5"><div class="flex flex-wrap items-center gap-3"><!--[0--><button type="button" class="flex items-center gap-2.5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"><!--[-1--><svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg> <span>Play Song</span><!--]--></button> <!--[0--><button type="button" class="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition-all hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400" title="Play Worlds Apart and open full-screen Story Cinema &amp; Sing-Along Stage"><span>Sing-Along Stage</span></button><!--]--> <a href="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-from-plastic-sky-to-emancipation/hq-mp3/1-09-worlds-apart.mp3" download="1-09-worlds-apart.mp3" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 rounded-xl border border-emerald-500/50 bg-emerald-950/50 px-4 py-3 text-sm font-semibold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-900/60 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400" title="Download free MP3 of Worlds Apart under CC BY-SA 4.0"><span>⬇ Free MP3 Download</span></a> <button type="button" class="rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-emerald-500/50 hover:bg-slate-700 hover:text-white">+ Add to Playlist</button> <button type="button" class="rounded-xl border px-4 py-3 text-sm font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 border-rose-500/50 bg-rose-950/50 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white" title="Copy a direct link that opens Worlds Apart straight into full-screen Stage View">Copy Stage Link</button><!--]--> <button type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"><svg class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg> <span>Share Song</span></button> <a href="https://engineroom.raggiesoft.com/dsp-verification/?artist=the-stardust-engine&amp;album=2012-from-plastic-sky-to-emancipation&amp;track=1-09-worlds-apart" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-xs font-semibold text-slate-300 transition-colors hover:border-amber-500/50 hover:text-amber-300 sm:text-sm">Real-World DSP Verification ↗</a> <!--[-1--><!--]--><!----></div></div></div></div></section>  <nav aria-label="Album track sequence navigation" class="grid grid-cols-1 gap-3 sm:grid-cols-3"><!--[0--><a href="/the-stardust-engine/2012-from-plastic-sky-to-emancipation/break-the-walls" class="group flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/60 p-4 transition-all hover:border-blue-500/50 hover:bg-slate-900"><span class="font-mono text-[11px] font-bold tracking-wider text-slate-400 uppercase">← Previous Song (Track 8)</span> <span class="mt-1 truncate text-sm font-bold text-white group-hover:text-blue-400">Break the Walls</span></a><!--]--> <a href="/the-stardust-engine/2012-from-plastic-sky-to-emancipation" class="flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-center transition-all hover:border-blue-500/50 hover:bg-slate-900"><span class="font-mono text-[11px] font-bold tracking-wider text-blue-400 uppercase">Full Album Tracklist</span> <span class="mt-1 truncate text-sm font-bold text-white">From Plastic Sky to Emancipation (73 Songs)</span></a> <!--[0--><a href="/the-stardust-engine/2012-from-plastic-sky-to-emancipation/another-night" class="group flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-right transition-all hover:border-blue-500/50 hover:bg-slate-900"><span class="font-mono text-[11px] font-bold tracking-wider text-slate-400 uppercase">Next Song (Track 10) →</span> <span class="mt-1 truncate text-sm font-bold text-white group-hover:text-blue-400">Another Night</span></a><!--]--></nav>  <!--[-1--><!--]-->  <div class="grid grid-cols-1 gap-8 lg:grid-cols-12"><section class="space-y-6 lg:col-span-5"><div class="rounded-2xl border border-indigo-500/30 bg-indigo-950/20 p-6 shadow-xl"><h2 class="text-lg font-extrabold tracking-tight text-indigo-300 uppercase sm:text-xl">Song Story &amp; Lore Context</h2> <!--[0--><div class="er-lore-prose mt-3 text-sm leading-relaxed text-slate-200"><!----><p>An epic mid-tempo rock ballad that defied the studio's attempt to separate the band's "Stardust" and "Engine" personas. It features a massive, soaring duet between Ryan and Cassidy, proving their voices worked best when fighting together rather than apart. The lyrics in the third verse ("They want the 'Stardust,' they want the 'Engine'") are a direct meta-commentary on their struggle with Apex Records.</p><!----></div><!--]--> <!--[0--><div class="mt-5 border-t border-indigo-500/20 pt-4"><h3 class="text-xs font-bold tracking-wider text-indigo-300 uppercase">Connected Books &amp; Lore Archives</h3> <div class="mt-2.5 flex flex-wrap gap-2"><!--[--><a href="https://books.raggiesoft.com/stardust-engine/book-2-live-in-chicago-mile-marker-98-1989-1990/chapter-1-live-in-chicago-the-thirty-minute-box-the-backstage-vow-october-14-1989/part-6-live-in-minneapolis-fifteen-thousand-voices-waiting-breaking-the-thirty-minute-cage" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-indigo-500/40 bg-indigo-950/60 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition-colors hover:border-indigo-400 hover:text-white">Read Book 2: Live in Chicago, The Midwest Fifteen &amp; The Northern Lakes Arena Triumph ↗</a><!--]--></div></div><!--]--></div> <!--[-1--><!--]--></section> <section class="lg:col-span-7"><div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-xl sm:p-8"><div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4"><div><div class="flex flex-wrap items-center gap-2"><h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">Official Lyrics</h2> <!--[-1--><!--]--></div> <p class="mt-0.5 text-xs text-slate-400">Written by Michael P. Ragsdale • Licensed under CC BY-SA 4.0</p></div> <!--[1--><button type="button" class="rounded-full border border-emerald-500/40 bg-emerald-950/60 px-3 py-1 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-900/70 hover:text-white">Open Time-Synced Sing-Along</button><!--]--></div> <!--[2--><div class="er-lyrics-prose mt-5 font-sans text-sm leading-relaxed text-slate-200 sm:text-base"><!----><p>(Verse 1)<br />
+Another mile on a lonely road<br />
+Just trying to get back to you<br />
+I'm carrying this heavy load<br />
+They're telling me what I have to do</p>
+<p>(Verse 2)<br />
+The lights are bright, the stage is cold<br />
+They're trying to fit me in their mold<br />
+I see your face across the black<br />
+I know that we can find our way back</p>
+<p>(Chorus)<br />
+We're worlds apart, but our hearts beat the same (Oh-oh)<br />
+I can hear you call my name<br />
+Through the distance, through the static and the dark<br />
+We're finding a way back to the start (Oh-oh)<br />
+Even when we're worlds apart</p>
+<p>(Verse 3)<br />
+They want the "Stardust," they want the "Engine"<br />
+A different version for a different show<br />
+But we're the ones who'll be here in the end<br />
+We've got a fire they'll never know</p>
+<p>(Chorus)<br />
+We're worlds apart, but our hearts beat the same (Oh-oh)<br />
+I can hear you call my name<br />
+Through the distance, through the static and the dark<br />
+We're finding a way back to the start (Oh-oh)<br />
+Even when we're worlds apart</p>
+<p>(Guitar Solo)</p>
+<p>(Bridge)<br />
+And when the mountains fall<br />
+And when the oceans rise<br />
+I'll find you (I'll find you!)</p>
+<p>(Chorus)<br />
+We're worlds apart, but our hearts beat the same (Oh-oh)<br />
+I can hear you call my name<br />
+Through the distance, through the static and the dark<br />
+We're finding a way back to the start (Oh-oh)<br />
+Even when we're worlds apart</p>
+<p>(Outro)<br />
+Worlds apart...<br />
+(fades)</p><!----></div><!--]--></div></section></div>  <!--[0--><section class="space-y-4 rounded-2xl border border-purple-500/40 bg-purple-950/15 p-6 shadow-xl"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-bold tracking-tight text-white">Alternate Versions &amp; Related Recordings (3)</h2> <p class="text-xs text-slate-300 sm:text-sm">Compare studio masters, demos, remixes, and live concert performances of this song
+						across the Engine Room Records catalog.</p></div> <!--[0--><button type="button" class="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-purple-600/30 transition-colors hover:bg-purple-500 sm:text-sm">▶ Compare All 2 Playable Versions</button><!--]--></div> <div class="grid grid-cols-1 gap-3 md:grid-cols-2"><!--[--><div class="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-3.5 transition-colors hover:border-purple-500/40"><div class="flex min-w-0 items-center gap-3"><img src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/album-art.jpg?v=afa27879" alt="Cover artwork for Electric Color by The Stardust Engine" width="48" height="48" loading="lazy" decoding="async" class="h-12 w-12 shrink-0 rounded-lg border border-slate-700 object-cover"/> <div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><span class="rounded border border-purple-500/40 bg-purple-950/80 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-purple-200 uppercase">1987 • Studio Recording</span> <!--[0--><span class="rounded border border-emerald-600/50 bg-emerald-950/70 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">Same Audio as This Album</span><!--]--></div> <div class="mt-1 truncate text-sm font-bold text-white"><!--[0--><a href="/the-stardust-engine/1987-electric-color/worlds-apart" class="hover:text-blue-400 hover:underline">Worlds Apart</a><!--]--></div> <div class="truncate text-xs text-slate-400"><a href="/the-stardust-engine/1987-electric-color" class="hover:text-slate-200 hover:underline">Electric Color</a> (The Stardust Engine)</div></div></div> <div class="flex shrink-0 items-center gap-2"><!--[0--><button type="button" class="rounded-lg border border-blue-500/50 bg-blue-950/60 px-2.5 py-1.5 text-xs font-bold text-blue-200 transition-colors hover:bg-blue-600 hover:text-white">▶ Play</button><!--]--> <!--[0--><a href="/the-stardust-engine/1987-electric-color/worlds-apart" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white">Song →</a><!--]--></div></div><div class="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-3.5 transition-colors hover:border-purple-500/40"><div class="flex min-w-0 items-center gap-3"><img src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/album-art.jpg?v=2369b7bf" alt="Cover artwork for Starfield Calibration by The Stardust Engine" width="48" height="48" loading="lazy" decoding="async" class="h-12 w-12 shrink-0 rounded-lg border border-slate-700 object-cover"/> <div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><span class="rounded border border-purple-500/40 bg-purple-950/80 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-purple-200 uppercase">2011 • Cosmic Tidal Lock Mix</span> <!--[-1--><!--]--></div> <div class="mt-1 truncate text-sm font-bold text-white"><!--[0--><a href="/the-stardust-engine/2011-starfield-calibration/worlds-apart" class="hover:text-blue-400 hover:underline">Worlds Apart</a><!--]--></div> <div class="truncate text-xs text-slate-400"><a href="/the-stardust-engine/2011-starfield-calibration" class="hover:text-slate-200 hover:underline">Starfield Calibration</a> (The Stardust Engine)</div></div></div> <div class="flex shrink-0 items-center gap-2"><!--[0--><button type="button" class="rounded-lg border border-blue-500/50 bg-blue-950/60 px-2.5 py-1.5 text-xs font-bold text-blue-200 transition-colors hover:bg-blue-600 hover:text-white">▶ Play</button><!--]--> <!--[0--><a href="/the-stardust-engine/2011-starfield-calibration/worlds-apart" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white">Song →</a><!--]--></div></div><div class="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-3.5 transition-colors hover:border-purple-500/40"><div class="flex min-w-0 items-center gap-3"><img src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/album-art.jpg?v=4aa36306" alt="Cover artwork for Electric Color (Deluxe Edition) by The Stardust Engine" width="48" height="48" loading="lazy" decoding="async" class="h-12 w-12 shrink-0 rounded-lg border border-slate-700 object-cover"/> <div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><span class="rounded border border-purple-500/40 bg-purple-950/80 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-purple-200 uppercase">2012 • Studio Recording</span> <!--[0--><span class="rounded border border-emerald-600/50 bg-emerald-950/70 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">Same Audio as 1987 Electric Color</span><!--]--></div> <div class="mt-1 truncate text-sm font-bold text-white"><!--[0--><a href="/the-stardust-engine/2012-electric-color-deluxe-edition/worlds-apart" class="hover:text-blue-400 hover:underline">Worlds Apart</a><!--]--></div> <div class="truncate text-xs text-slate-400"><a href="/the-stardust-engine/2012-electric-color-deluxe-edition" class="hover:text-slate-200 hover:underline">Electric Color (Deluxe Edition)</a> (The Stardust Engine)</div></div></div> <div class="flex shrink-0 items-center gap-2"><!--[0--><button type="button" class="rounded-lg border border-blue-500/50 bg-blue-950/60 px-2.5 py-1.5 text-xs font-bold text-blue-200 transition-colors hover:bg-blue-600 hover:text-white">▶ Play</button><!--]--> <!--[0--><a href="/the-stardust-engine/2012-electric-color-deluxe-edition/worlds-apart" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white">Song →</a><!--]--></div></div><!--]--></div></section><!--]-->  <!--[0--><section class="space-y-4 border-t border-slate-800/80 pt-8"><div class="flex items-center justify-between"><div><h2 class="text-xl font-bold tracking-tight text-white">From the Same Narrative Era (2012)</h2> <p class="text-xs text-slate-400">Explore contemporary releases across the Engine Room Records story timeline</p></div> <a href="/discography" class="text-xs font-semibold text-blue-400 hover:text-blue-300">Full Label Timeline →</a></div> <div class="grid grid-cols-2 gap-4 sm:grid-cols-4"><!--[--><a href="/the-stardust-engine/2012-electric-color-deluxe-edition" class="group flex flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 p-3 transition-all hover:border-blue-600/60 hover:bg-slate-900"><div class="aspect-square w-full overflow-hidden rounded-lg border border-slate-800"><img src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/album-art.jpg?v=4aa36306" alt="Cover artwork for Electric Color (Deluxe Edition) by The Stardust Engine" width="300" height="300" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/></div> <div class="mt-2.5 min-w-0"><h3 class="truncate text-xs font-bold text-white group-hover:text-blue-400 sm:text-sm">Electric Color (Deluxe Edition)</h3> <p class="truncate text-[11px] text-slate-400">The Stardust Engine • 2012</p></div></a><a href="/the-stardust-engine/2012-live-in-minneapolis" class="group flex flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 p-3 transition-all hover:border-blue-600/60 hover:bg-slate-900"><div class="aspect-square w-full overflow-hidden rounded-lg border border-slate-800"><img src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-live-in-minneapolis/album-art.jpg?v=d042532f" alt="Cover artwork for Live in Minneapolis by The Stardust Engine" width="300" height="300" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/></div> <div class="mt-2.5 min-w-0"><h3 class="truncate text-xs font-bold text-white group-hover:text-blue-400 sm:text-sm">Live in Minneapolis</h3> <p class="truncate text-[11px] text-slate-400">The Stardust Engine • 2012</p></div></a><a href="/the-stardust-engine/2012-neon-hearts-deluxe-edition" class="group flex flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 p-3 transition-all hover:border-blue-600/60 hover:bg-slate-900"><div class="aspect-square w-full overflow-hidden rounded-lg border border-slate-800"><img src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/album-art.jpg?v=b61592ff" alt="Cover artwork for Neon Hearts (Deluxe Edition) by The Stardust Engine" width="300" height="300" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/></div> <div class="mt-2.5 min-w-0"><h3 class="truncate text-xs font-bold text-white group-hover:text-blue-400 sm:text-sm">Neon Hearts (Deluxe Edition)</h3> <p class="truncate text-[11px] text-slate-400">The Stardust Engine • 2012</p></div></a><a href="/the-stardust-engine/2011-starfield-calibration" class="group flex flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 p-3 transition-all hover:border-blue-600/60 hover:bg-slate-900"><div class="aspect-square w-full overflow-hidden rounded-lg border border-slate-800"><img src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2011-starfield-calibration/album-art.jpg?v=2369b7bf" alt="Cover artwork for Starfield Calibration by The Stardust Engine" width="300" height="300" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/></div> <div class="mt-2.5 min-w-0"><h3 class="truncate text-xs font-bold text-white group-hover:text-blue-400 sm:text-sm">Starfield Calibration</h3> <p class="truncate text-[11px] text-slate-400">The Stardust Engine • 2011</p></div></a><!--]--></div></section><!--]--> <div id="share-song-section" class="pt-4"><section class="overflow-hidden rounded-3xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-xl backdrop-blur-md sm:p-8" aria-label="Share Worlds Apart"><div class="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8"><div class="space-y-4 lg:col-span-7"><div class="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-blue-400 uppercase"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg> Spread the Word</div> <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Share "Worlds Apart"</h2> <p class="text-xs leading-relaxed text-slate-300 sm:text-sm">Share this song's page or send a Direct Stage View link that opens straight into the full-screen Story Cinema™ presentation &amp; sing-along lyrics.
+				Every link includes a widescreen social preview card for Facebook, Bluesky, Discord, Slack, and iMessage.</p> <!--[0--><div class="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-950/75 p-3"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-[11px] font-bold tracking-wider text-slate-300 uppercase">Where should this song link open?</span> <!--[-1--><!--]--></div> <!--[-1--><div class="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Choose link destination"><button type="button" role="radio" aria-checked="true" class="flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 border-blue-500/70 bg-blue-950/50 text-white shadow-sm"><span class="text-xs font-extrabold">Song Page</span> <span class="mt-0.5 text-[11px] text-slate-400">Lyrics, story notes, credits &amp; streaming apps</span></button> <button type="button" role="radio" aria-checked="false" class="flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white"><span class="text-xs font-extrabold">Direct Stage View</span> <span class="mt-0.5 text-[11px] text-slate-400">Opens straight into full-screen sing-along lyrics</span></button></div><!--]--> <!--[-1--><!--]--></div><!--]--> <div class="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/90 p-2.5"><span class="truncate px-2 font-mono text-xs text-slate-300 select-all">https://music.raggiesoft.com/the-stardust-engine/2012-from-plastic-sky-to-emancipation/worlds-apart</span> <button type="button" class="ml-auto shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 bg-blue-600 text-white hover:bg-blue-500">Copy URL</button></div> <div class="flex flex-wrap items-center gap-2.5 pt-1"><!--[0--><button type="button" class="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:text-sm border-rose-500/60 bg-rose-950/60 text-rose-100 hover:border-rose-400 hover:bg-rose-600 hover:text-white"><span>Copy Stage View Link</span></button><!--]-->  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmusic.raggiesoft.com%2Fthe-stardust-engine%2F2012-from-plastic-sky-to-emancipation%2Fworlds-apart" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-2.5 text-xs font-bold text-slate-200 shadow-sm transition-all hover:border-blue-500/60 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm" aria-label="Share on Facebook (opens in new tab)"><svg class="h-4 w-4 fill-current text-blue-400" viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"></path></svg> Facebook</a> <a href="https://bsky.app/intent/compose?text=Listening%20to%20%22Worlds%20Apart%22%20(The%20Stardust%20Engine%20%E2%80%94%20From%20Plastic%20Sky%20to%20Emancipation)%20on%20The%20Listening%20Room!%20https%3A%2F%2Fmusic.raggiesoft.com%2Fthe-stardust-engine%2F2012-from-plastic-sky-to-emancipation%2Fworlds-apart" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-2.5 text-xs font-bold text-slate-200 shadow-sm transition-all hover:border-sky-500/60 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:text-sm" aria-label="Share on Bluesky (opens in new tab)"><svg class="h-4 w-4 fill-current text-sky-400" viewBox="0 0 24 24"><path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z"></path></svg> Bluesky</a>  <button type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-2.5 text-xs font-bold text-slate-200 shadow-sm transition-all hover:border-slate-600 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm"><svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg> Copy Link</button> <button type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-2.5 text-xs font-bold text-slate-200 shadow-sm transition-all hover:border-slate-600 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm"><svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg> More Options...</button> <!--[-1--><!--]--></div> <!--[-1--><!--]--></div> <div class="lg:col-span-5"><div class="overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950/90 shadow-2xl"><div class="relative aspect-[1200/630] w-full overflow-hidden bg-slate-900"><img src="https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-from-plastic-sky-to-emancipation/og/worlds-apart-og.jpg?v=894738a6" alt="Social preview card for Worlds Apart" width="1200" height="630" decoding="async" class="h-full w-full object-cover" loading="lazy"/> <span class="absolute top-2.5 right-2.5 rounded px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase backdrop-blur-md bg-black/75 text-slate-200">Social Preview</span></div> <div class="border-t border-slate-800/80 p-3.5"><p class="font-mono text-[10px] tracking-wider text-slate-400 uppercase">music.raggiesoft.com</p> <h3 class="mt-0.5 truncate text-sm font-bold text-white">Worlds Apart — The Stardust Engine — From Plastic Sky to Emancipation</h3> <!--[0--><p class="mt-1 line-clamp-2 text-xs text-slate-400">An epic mid-tempo rock ballad that defied the studio's attempt to separate the band's "Stardust" and "Engine" personas. It features a massive, soaring duet between Ryan and Cassidy, proving their voices worked best when fighting together rather than apart. The lyrics in the third verse ("They want the 'Stardust,' they want the 'Engine'") are a direct meta-commentary on their struggle with Apex Records.</p><!--]--></div></div></div></div></section><!----></div></article><!--]--><!--]--><!--]--><!----></main>   <footer class="mt-12 border-t border-slate-800/80 bg-slate-900/60 px-4 py-8 text-xs text-slate-400 sm:px-6 lg:px-8"><div class="mx-auto flex max-w-7xl flex-col justify-between gap-6 lg:flex-row lg:items-center"><div class="space-y-1.5"><div class="flex flex-wrap items-center gap-2 font-bold text-slate-200"><span>The Listening Room</span> <span class="text-slate-600">•</span> <span class="text-blue-400">Engine Room Records</span> <span class="text-slate-600">•</span> <span>A Division of RaggieSoft Media</span></div> <p class="leading-relaxed text-slate-400"><strong>Code:</strong> <a href="/terms" class="text-slate-300 underline hover:text-white">MIT License</a> • <strong>Creative Content &amp; Music:</strong> <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" class="text-slate-300 underline hover:text-white">CC BY-SA 4.0</a> (or applicable DSP License, or <a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial" target="_blank" rel="noopener noreferrer" class="text-blue-400 underline hover:text-blue-300">Commercial License cleared by Michael Ragsdale / RaggieSoft Media ↗</a>)</p> <p class="leading-relaxed text-slate-400"><strong class="text-slate-300">Fictitious Disclaimer:</strong> All bands, characters, universities (including Commonwealth Polytechnic Institute / CPI, The Forgers, The Ironheads, The Crucible, Virginia Dominion University / VDU, Piedmont Virginia University / PVU, and Monongahela State University / MSU), corporations (including OmniCorp, Apex Records, Prairie Coachworks, and Sainte-Claire), transit agencies (Blue Ridge Transit), legal contracts, and historical events depicted on this site are works of fiction. Any resemblance to actual persons, living or dead, businesses, institutions, or events is purely coincidental.</p></div> <nav class="flex flex-wrap items-center gap-x-5 gap-y-2 font-semibold text-slate-300" aria-label="Footer Legal and Behind the Scenes Links"><a href="/behind-the-scenes" class="transition-colors hover:text-blue-400">Behind the Scenes (AI &amp; Process)</a> <a href="/terms" class="transition-colors hover:text-blue-400">Terms &amp; Licensing</a> <a href="/privacy" class="transition-colors hover:text-blue-400">Privacy Policy</a> <a href="https://raggiesoft.com/about/privacy" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-blue-400">Network Privacy ↗</a> <a href="https://raggiesoft.com/about/terms" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-blue-400">Network Terms ↗</a> <a href="https://raggiesoft.com/about/ai-disclaimer" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-blue-400">AI &amp; Creative Process ↗</a> <a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial" target="_blank" rel="noopener noreferrer" class="text-amber-300 transition-colors hover:text-amber-200">Commercial Licensing ↗</a></nav></div></footer></div>  <!--[-1--><!--]--><!----> <!--[-1--><!--]--><!----> <!--[-1--><!--]--><!----> <!--[-1--><!--]--><!----> <!--[-1--><!--]--><!----> <!--[-1--><!--]--><!----> <!--[-1--><!--]--> <audio crossorigin="anonymous" preload="none"></audio> <div class="sr-only" aria-live="polite" aria-atomic="true"><!--[-1--><!--]--></div>  <!--[-1--><!--]-->  <!--[-1--><!--]-->  <!--[-1--><!--]-->  <nav class="er-bottom-player-bar fixed bottom-0 left-0 z-40 w-full border-t border-slate-800/90 bg-slate-900/95 text-white shadow-2xl backdrop-blur-xl" aria-label="Audio Player Controls"><div class="group relative h-2 w-full cursor-pointer bg-slate-800"><div class="absolute top-0 left-0 h-full bg-blue-500 transition-all duration-100" style="width: 0%;"></div> <input type="range" min="0" max="100" step="0.1" value="0" disabled="" aria-label="Track progress slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00 of 0:00" class="absolute top-0 left-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"/></div> <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-4 sm:py-2.5"><div class="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3.5"><button class="group relative shrink-0 overflow-hidden rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="View album artwork and canonical lore"><!--[-1--><div class="flex h-11 w-11 items-center justify-center rounded-md border border-slate-700 bg-slate-800 text-slate-500 sm:h-13 sm:w-13">♫</div><!--]--> <div class="absolute inset-0 flex items-center justify-center bg-black/40 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg></div></button> <div class="min-w-0 truncate text-left"><div class="flex items-center gap-1.5 truncate"><h3 class="truncate text-xs leading-snug font-bold text-white sm:text-sm">The Listening Room</h3> <!--[-1--><!--]--> <!--[-1--><!--]--></div> <div class="mt-0.5 flex items-center gap-1.5 truncate"><!--[-1--><!--]--> <p class="truncate text-[11px] text-slate-400 sm:text-xs">Select any song or album to begin listening</p> <!--[-1--><!--]--></div> <!--[-1--><!--]--></div></div> <div class="flex shrink-0 flex-col items-center justify-center"><div class="flex items-center gap-1 sm:gap-3"><button type="button" class="hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-all sm:flex border-slate-700/80 bg-slate-800/60 text-slate-400 hover:border-slate-600 hover:text-white" aria-label="Shuffle is off" aria-pressed="false" title="Shuffle is OFF: Playing queue in track order (Click to shuffle)"><svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg> <span>Shuffle</span></button> <button type="button" disabled="" aria-label="Previous track" title="Previous Track" class="rounded-full p-1.5 text-slate-400 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-40 sm:p-2"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"></path></svg></button> <button type="button" disabled="" aria-label="Play" class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-40 sm:h-11 sm:w-11"><!--[-1--><svg class="h-5 w-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg><!--]--></button> <button type="button" disabled="" aria-label="Next track" title="Next Track" class="rounded-full p-1.5 text-slate-400 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-40 sm:p-2"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path></svg></button> <button type="button" class="relative hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-all sm:flex border-slate-700/80 bg-slate-800/60 text-slate-400 hover:border-slate-600 hover:text-white" aria-label="Toggle repeat mode (currently none)" title="Repeat is OFF: Play queue once and stop (Click to Repeat Entire Queue)"><svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4m14 1v2a4 4 0 01-4 4H3"></path></svg> <span>Repeat: Off</span></button></div> <div class="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] text-slate-400 sm:mt-1 sm:gap-2 sm:text-xs"><span>0:00</span> <span>/</span> <span>0:00</span></div></div> <div class="flex shrink-0 items-center justify-end gap-1.5 sm:flex-1 sm:gap-2.5"><!--[-1--><!--]--> <!--[-1--><!--]--> <button type="button" class="hidden rounded-lg border border-slate-700/80 bg-slate-800/80 px-2 py-1 text-[11px] font-bold text-slate-200 transition hover:border-blue-400 hover:text-white xl:inline-flex" title="Switch Sound Preset (Studio Original)">Original</button> <button type="button" disabled="" class="inline-flex rounded-lg border px-2.5 py-1 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 border-blue-500/40 bg-blue-950/50 text-blue-200 hover:bg-blue-600 hover:text-white" title="Open Full-Screen Sing-Along Stage with large synchronized lyrics and ambient visualizer">Stage</button> <!--[-1--><!--]--> <button aria-label="Toggle canonical lore and lyrics" title="Lore &amp; Lyrics" class="relative rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg> <!--[-1--><!--]--></button> <div class="hidden items-center gap-2 md:flex"><button aria-label="Mute" class="rounded-md p-1.5 text-slate-400 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"><!--[-1--><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg><!--]--></button> <input type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume level slider" class="h-1.5 w-20 cursor-pointer appearance-none rounded-lg bg-slate-700 accent-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"/></div></div></div></nav><!----><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_nbahlp = {
+						base: "",
+						version: "1798261056018"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("/_app/immutable/entry/start.Bg1yvJmo.js").then(async (kit) => {
+						kit.init(__sveltekit_nbahlp);
+						const app = await import("/_app/immutable/entry/app.Cj0gOTG4.js");
+						kit.start(app, element, {
+							node_ids: [0, 6],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>
