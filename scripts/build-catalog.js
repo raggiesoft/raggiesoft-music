@@ -1005,20 +1005,35 @@ function buildCatalog() {
 			let albumType = 'studio';
 			let albumTypeLabel = 'Studio Album';
 
+			// Explicit `albumCategory` ('live', 'box-set', 'compilation', 'soundtrack', 'studio')
+			// or explicit `LiveAlbum` production type always wins so multi-disc live concert albums
+			// (such as the 5-disc Live at the Crucible) remain in Live Concert Recordings rather than
+			// being hijacked into Box Sets by multi-disc / subtitle heuristics.
 			if (
 				rawProdType === 'BoxSetAlbum' ||
 				explicitCategory === 'box-set' ||
-				(mentionsBoxSet && maxDiscInRawTracks >= 3)
+				(!explicitCategory &&
+					rawProdType !== 'LiveAlbum' &&
+					mentionsBoxSet &&
+					maxDiscInRawTracks >= 3)
 			) {
 				albumType = 'box-set';
 				albumTypeLabel = 'Box Set';
-			} else if (rawProdType === 'LiveAlbum' || albumSlug.includes('live-in-chicago')) {
+			} else if (
+				explicitCategory === 'live' ||
+				rawProdType === 'LiveAlbum' ||
+				albumSlug.includes('live-in-chicago')
+			) {
 				albumType = 'live';
 				albumTypeLabel = 'Live Album';
-			} else if (rawProdType === 'CompilationAlbum' || albumSlug.includes('war-chest')) {
+			} else if (
+				explicitCategory === 'compilation' ||
+				rawProdType === 'CompilationAlbum' ||
+				albumSlug.includes('war-chest')
+			) {
 				albumType = 'compilation';
 				albumTypeLabel = 'Compilation';
-			} else if (rawProdType === 'SoundtrackAlbum') {
+			} else if (explicitCategory === 'soundtrack' || rawProdType === 'SoundtrackAlbum') {
 				albumType = 'soundtrack';
 				albumTypeLabel = 'Soundtrack';
 			}
