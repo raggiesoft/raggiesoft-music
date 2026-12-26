@@ -42,7 +42,8 @@
 		catalogStats,
 		fetchFreshCatalog,
 		formatAlbumQueue,
-		formatReleaseDate
+		formatReleaseDate,
+		getOtherAlbumVersions
 	} from '#lib/data/musicData.js';
 	import { buildBreadcrumbJsonLdScript, ensureRealWorldDate } from '#lib/seo.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
@@ -99,6 +100,7 @@
 		if (activeTypeFilter === 'studio') return 'Studio Albums';
 		if (activeTypeFilter === 'live') return 'Live Concert Recordings';
 		if (activeTypeFilter === 'compilation') return 'Compilations & Anthologies';
+		if (activeTypeFilter === 'box-set') return 'Box Sets & Archival Collections';
 		if (activeTypeFilter === 'soundtrack') return 'Soundtracks & Cinematic Scores';
 		return 'Complete Discography';
 	});
@@ -592,6 +594,33 @@
 											>
 												{musicI18n.albumDescription(album)}
 											</p>
+
+											{#snippet discogOtherVersions(/** @type {any} */ currentAlb)}
+												{@const directVariants = getOtherAlbumVersions(
+													currentAlb,
+													currentCatalog
+												).filter((v) => v.relationship === 'edition')}
+												{#if directVariants.length > 0}
+													<div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+														<span class="font-bold tracking-wider text-amber-300 uppercase">
+															Other Versions:
+														</span>
+														{#each directVariants as ver (ver.album.id)}
+															<a
+																href={resolve('/[artist]/[album]', {
+																	artist: ver.album.artistSlug,
+																	album: ver.album.slug
+																})}
+																class="inline-flex items-center gap-1 rounded-md border border-amber-500/45 bg-amber-950/35 px-2 py-0.5 font-semibold text-amber-200 transition-colors hover:border-amber-400 hover:bg-amber-900/50 hover:text-white"
+															>
+																<span>{ver.editionBadge} ({ver.trackCount})</span>
+																<span aria-hidden="true">&rarr;</span>
+															</a>
+														{/each}
+													</div>
+												{/if}
+											{/snippet}
+											{@render discogOtherVersions(album)}
 										</div>
 
 										<!-- Card Action Bar (Primary Play in The Listening Room + Secondary External DSP) -->

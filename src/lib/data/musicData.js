@@ -109,6 +109,8 @@ import rawCatalog from './musicCatalog.json';
  * @property {string} [rockOperaSetId]
  * @property {string} [albumType]
  * @property {string} [albumTypeLabel]
+ * @property {string} [albumFamilyId]
+ * @property {string} [editionLabel]
  * @property {string} status
  * @property {string} statusLabel
  * @property {number} playableTrackCount
@@ -180,6 +182,13 @@ export const albumTypeDefinitions = [
 		icon: '💿',
 		badgeClass: 'border-purple-600/50 bg-purple-950/80 text-purple-300',
 		description: 'Curated war chests, greatest hits collections, and archival anthologies.'
+	},
+	{
+		id: 'box-set',
+		title: 'Box Sets & Archival Collections',
+		icon: '📦',
+		badgeClass: 'border-amber-500/50 bg-amber-950/80 text-amber-300',
+		description: 'Multi-disc archival box sets, complete era collections, and vault retrospectives.'
 	},
 	{
 		id: 'soundtrack',
@@ -605,11 +614,20 @@ export function buildRadioBroadcast(catalog = allAlbums) {
 	 * 1. Rock Operas come first (in chronological order by `temporalCoverage || year`, then `slug`),
 	 *    ensuring multi-album series (`Guiding Stars` -> `Book 1` -> `Book 2`) are assembled in exact narrative order.
 	 * 2. Standard Studio / Live / Soundtrack albums come second.
-	 * 3. Compilations (`albumType === 'compilation'`) come last so original studio masters win ISRC deduplication.
+	 * 3. Compilations (`albumType === 'compilation'`) and Box Sets (`albumType === 'box-set'`)
+	 *    come last so original studio and live masters win ISRC deduplication.
 	 */
 	const orderedAlbums = [...catalog].sort((a, b) => {
-		const rankA = a.isRockOpera ? 0 : a.albumType === 'compilation' ? 2 : 1;
-		const rankB = b.isRockOpera ? 0 : b.albumType === 'compilation' ? 2 : 1;
+		const rankType = (/** @type {Album} */ alb) =>
+			alb.isRockOpera
+				? 0
+				: alb.albumType === 'box-set'
+					? 3
+					: alb.albumType === 'compilation'
+						? 2
+						: 1;
+		const rankA = rankType(a);
+		const rankB = rankType(b);
 		if (rankA !== rankB) return rankA - rankB;
 
 		const dateA = a.temporalCoverage || a.year || '9999';
@@ -959,6 +977,9 @@ export function describeTrackVersion(track, album) {
 	if (album?.albumType === 'live') {
 		return 'Live Concert Recording';
 	}
+	if (album?.albumType === 'box-set') {
+		return 'Box Set Collection';
+	}
 	if (album?.albumType === 'compilation') {
 		return 'Anthology / Compilation';
 	}
@@ -1069,7 +1090,7 @@ export function getRelatedSongs(track, currentAlbumOrSlug = null, catalog = allA
 				album,
 				candidate,
 				releaseYear: rawYear || album.year || '',
-				isComp: album.albumType === 'compilation' ? 1 : 0,
+				isComp: album.albumType === 'box-set' ? 2 : album.albumType === 'compilation' ? 1 : 0,
 				sortDate: album.temporalCoverage || album.year || '9999'
 			});
 		}
@@ -1209,8 +1230,8 @@ export function buildSongFamilyComparisonQueue(
 		const dateA = a.album.temporalCoverage || a.album.year || '9999';
 		const dateB = b.album.temporalCoverage || b.album.year || '9999';
 		if (dateA !== dateB) return dateA.localeCompare(dateB);
-		const compA = a.album.albumType === 'compilation' ? 1 : 0;
-		const compB = b.album.albumType === 'compilation' ? 1 : 0;
+		const compA = a.album.albumType === 'box-set' ? 2 : a.album.albumType === 'compilation' ? 1 : 0;
+		const compB = b.album.albumType === 'box-set' ? 2 : b.album.albumType === 'compilation' ? 1 : 0;
 		if (compA !== compB) return compA - compB;
 		if ((a.track.disc || 1) !== (b.track.disc || 1)) {
 			return (a.track.disc || 1) - (b.track.disc || 1);
@@ -1341,11 +1362,7 @@ export function getFeaturedTracksForArtist(artistSlug, catalog = allAlbums, maxC
 			if (track.loreNote) score += 15;
 			if (track.lyrics) score += 10;
 			const tier = (track.legacyTier || '').toLowerCase();
-			if (
-				tier.includes('smash') ||
-				tier.includes('masterpiece') ||
-				tier.includes('magnum opus')
-			)
+			if (tier.includes('smash') || tier.includes('masterpiece') || tier.includes('magnum opus'))
 				score += 25;
 			else if (tier.includes('anthem') || tier.includes('classic') || tier.includes('favorite'))
 				score += 15;
@@ -1558,8 +1575,7 @@ export function getArtistShowcaseSlideshow(artistSlug, catalog = allAlbums) {
 	const album = catalog.find((a) => a.artistSlug === def.artistSlug && a.slug === def.albumSlug);
 	if (!album) return null;
 	const track = (album.tracks || []).find(
-		(t) =>
-			t.fileName === def.fileName && Array.isArray(t.stageMedia) && t.stageMedia.length > 0
+		(t) => t.fileName === def.fileName && Array.isArray(t.stageMedia) && t.stageMedia.length > 0
 	);
 	if (!track) return null;
 	return {
@@ -1684,6 +1700,7 @@ export function getMusicVideos(catalog = allAlbums) {
 	// of 1995's raw Warehouse Tapes demo archival album for QZTB62697616).
 	const rankedAlbums = [...catalog].sort((a, b) => {
 		const rankAlbum = (/** @type {Album} */ alb) => {
+			if (alb.albumType === 'box-set') return 3;
 			if (alb.albumType === 'compilation') return 2;
 			if (alb.slug === '1995-the-warehouse-tapes') return 1;
 			return 0;
@@ -1771,8 +1788,7 @@ export function getMusicVideos(catalog = allAlbums) {
 							description: show.description || '',
 							aspect: String(show.aspect || track.stageAspect || '16:9').trim(),
 							sceneCount: Array.isArray(show.media) ? show.media.length : 0,
-							thumbnailUrl:
-								show.socialPreview || pickMusicVideoThumbnail(show.media, track, album),
+							thumbnailUrl: show.socialPreview || pickMusicVideoThumbnail(show.media, track, album),
 							stagePath: `${songPath}/${show.id}`,
 							media: Array.isArray(show.media) ? show.media : track.stageMedia || []
 						}))
@@ -1788,8 +1804,7 @@ export function getMusicVideos(catalog = allAlbums) {
 								aspect: String(track.stageAspect || '16:9').trim(),
 								sceneCount: track.stageMedia.length,
 								thumbnailUrl:
-									track.socialPreview ||
-									pickMusicVideoThumbnail(track.stageMedia, track, album),
+									track.socialPreview || pickMusicVideoThumbnail(track.stageMedia, track, album),
 								stagePath: `${songPath}?stage=1`,
 								media: track.stageMedia
 							}
@@ -1865,8 +1880,7 @@ export function buildMusicVideoQueueItem(videoEntry, editionId = '') {
 	const base = { ...videoEntry.playerTrack };
 	const desiredId = String(editionId || '').trim();
 	if (videoEntry.editions.length > 1) {
-		const matched =
-			videoEntry.editions.find((e) => e.id === desiredId) || videoEntry.editions[0];
+		const matched = videoEntry.editions.find((e) => e.id === desiredId) || videoEntry.editions[0];
 		if (matched) {
 			base.activeStageShowId = matched.id;
 			base.stageMedia = matched.media;
@@ -1874,6 +1888,243 @@ export function buildMusicVideoQueueItem(videoEntry, editionId = '') {
 		}
 	}
 	return base;
+}
+
+/**
+ * Regular expression matching trailing album-edition qualifiers inside `(...)` or `[...]`
+ * (for example, `"(Deluxe Edition)"`, `"(20th Anniversary Edition)"`, `"(Remastered)"`,
+ * `"(Acoustic Edition)"`, `"(Expanded Edition)"`, `"(Super Deluxe)"`, `"(Director's Cut)"`).
+ * Deliberately excludes `"Live"` and `"Book 1 / Book I / Vol. 1"` so standalone live
+ * concert albums and multi-volume rock operas never falsely merge into one edition family!
+ */
+const ALBUM_VARIANT_PAREN_RE =
+	/\s*(?:\(|\[)\s*(?:(?:\d+(?:st|nd|rd|th)\s+)?anniversary(?:\s+(?:deluxe|expanded|remastered|special))?(?:\s+(?:edition|version|reissue|remaster))?|super\s+deluxe(?:\s+(?:edition|version))?|deluxe(?:\s+(?:edition|version))?|expanded(?:\s+(?:edition|version))?|special\s+edition|collector'?s\s+edition|limited\s+edition|ultimate\s+edition|complete\s+edition|archival\s+edition|remaster(?:ed)?(?:\s+\d{4})?|\d{4}\s+remaster(?:ed)?|reissue|restored(?:\s+edition)?|acoustic(?:\s+(?:edition|version|sessions))?|piano\s*(?:&|and)\s*guitar(?:\s+(?:edition|version|sessions))?|unplugged(?:\s+(?:edition|version))?|instrumental(?:\s+(?:edition|version))?|commentary(?:\s+edition)?|director'?s\s+cut|tour\s+edition|bonus\s+track(?:s)?(?:\s+(?:edition|version))?|clean(?:\s+version)?|explicit(?:\s+version)?|mono(?:\s+edition)?|stereo(?:\s+edition)?|international\s+edition|japanese\s+edition|uk\s+edition|us\s+edition)\s*(?:\)|\])\s*$/i;
+
+/**
+ * Matches the same edition qualifiers when separated by a trailing hyphen, dash, or colon
+ * (e.g., `"Electric Color - Deluxe Edition"` or `"Neon Hearts: 20th Anniversary Edition"`).
+ */
+const ALBUM_VARIANT_SEPARATOR_RE =
+	/\s*(?:[-–—:]\s*)(?:(?:\d+(?:st|nd|rd|th)\s+)?anniversary(?:\s+(?:deluxe|expanded|remastered|special))?(?:\s+(?:edition|version|reissue|remaster))?|super\s+deluxe(?:\s+(?:edition|version))?|deluxe(?:\s+(?:edition|version))?|expanded(?:\s+(?:edition|version))?|special\s+edition|collector'?s\s+edition|limited\s+edition|ultimate\s+edition|complete\s+edition|archival\s+edition|remaster(?:ed)?(?:\s+\d{4})?|\d{4}\s+remaster(?:ed)?|acoustic(?:\s+(?:edition|version|sessions))?|piano\s*(?:&|and)\s*guitar(?:\s+(?:edition|version|sessions))?|unplugged(?:\s+(?:edition|version))?|instrumental(?:\s+(?:edition|version))?|director'?s\s+cut|tour\s+edition|bonus\s+track(?:s)?(?:\s+(?:edition|version))?)\s*$/i;
+
+/**
+ * Computes a deterministic, artist-scoped Album Family Key so different editions or
+ * variants of the same album by ANY artist (e.g., `"Electric Color"` and
+ * `"Electric Color (Deluxe Edition)"`, or any future Remastered / Expanded / Anniversary /
+ * Acoustic edition across the catalog) automatically link to each other under
+ * Apple Music-style `"Other Versions"`.
+ *
+ * Developers can also override grouping explicitly in `album.json` via `"albumFamilyId"`.
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @returns {string}
+ */
+export function getAlbumFamilyKey(album) {
+	if (!album || !album.artistSlug || !album.title) return '';
+	const explicitFamily = String(album.albumFamilyId || '')
+		.trim()
+		.toLowerCase();
+	if (explicitFamily) {
+		return `${album.artistSlug}::${explicitFamily}`;
+	}
+
+	// Strip up to 3 stacked trailing edition qualifiers (e.g., "Title (Remastered) (Deluxe Edition)")
+	let cleaned = String(album.title).trim();
+	for (let pass = 0; pass < 3; pass++) {
+		const next = cleaned
+			.replace(ALBUM_VARIANT_PAREN_RE, '')
+			.replace(ALBUM_VARIANT_SEPARATOR_RE, '')
+			.trim();
+		if (next === cleaned || !next) break;
+		cleaned = next;
+	}
+
+	const slugBase = cleaned
+		.toLowerCase()
+		.replace(/[’‘']/g, '')
+		.replace(/&/g, ' and ')
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '');
+
+	return slugBase ? `${album.artistSlug}::${slugBase}` : '';
+}
+
+/**
+ * Counts how many distinct disc numbers (`track.disc || 1`) appear on an album.
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @returns {number}
+ */
+function countAlbumDiscs(album) {
+	if (!album || !Array.isArray(album.tracks) || album.tracks.length === 0) return 1;
+	const discSet = new Set(album.tracks.map((t) => Number(t.disc || 1)));
+	return Math.max(1, discSet.size);
+}
+
+/**
+ * Derives a clear, consumer-friendly edition badge for an `"Other Versions"` card
+ * (e.g., `"2-Disc Deluxe Edition"`, `"Original 1987 Release"`, `"7-Disc Box Set"`).
+ *
+ * @param {Album} candidate
+ * @param {'edition' | 'box-set' | 'collected-album'} relationship
+ * @returns {string}
+ */
+function describeAlbumEditionBadge(candidate, relationship) {
+	if (candidate.editionLabel && candidate.editionLabel.trim()) {
+		return candidate.editionLabel.trim();
+	}
+	const discCount = countAlbumDiscs(candidate);
+	const discPrefix = discCount > 1 ? `${discCount}-Disc ` : '';
+	const combined = `${candidate.title || ''} ${candidate.subtitle || ''}`;
+
+	if (relationship === 'box-set' || candidate.albumType === 'box-set') {
+		return `${discPrefix}Box Set`;
+	}
+	if (/super\s+deluxe/i.test(combined)) return `${discPrefix}Super Deluxe Edition`;
+	if (/\bdeluxe\b/i.test(combined)) return `${discPrefix}Deluxe Edition`;
+	if (/\bexpanded\b/i.test(combined)) return `${discPrefix}Expanded Edition`;
+	if (/\banniversary\b/i.test(combined)) return `${discPrefix}Anniversary Edition`;
+	if (/\bremaster(?:ed)?\b/i.test(combined)) return `${discPrefix}Remastered Edition`;
+	if (/\b(?:acoustic|piano\s*(?:&|and)\s*guitar|unplugged)\b/i.test(combined)) {
+		return `${discPrefix}Acoustic Edition`;
+	}
+	if (/\binstrumental\b/i.test(combined)) return `${discPrefix}Instrumental Edition`;
+	if (/\bdirector'?s\s+cut\b/i.test(combined)) return `${discPrefix}Director's Cut`;
+	if (/\bcollector'?s\b/i.test(combined)) return `${discPrefix}Collector's Edition`;
+	if (/\bspecial\s+edition\b/i.test(combined)) return `${discPrefix}Special Edition`;
+
+	if (relationship === 'collected-album') {
+		if (candidate.albumType === 'live') return 'Standalone Live Album';
+		return `${discPrefix}Standalone Album`;
+	}
+	return candidate.year ? `Original ${candidate.year} Edition` : 'Standard Edition';
+}
+
+/**
+ * @typedef {Object} OtherAlbumVersionEntry
+ * @property {Album} album - The alternate album edition or box set
+ * @property {'edition' | 'box-set' | 'collected-album'} relationship - Direct album variant, containing box set, or standalone album collected inside a box set
+ * @property {string} editionBadge - Consumer-friendly edition pill (e.g. `"2-Disc Deluxe Edition"`, `"Original 1987 Edition"`, `"7-Disc Box Set"`)
+ * @property {number} discCount - Number of discs on the candidate release
+ * @property {number} trackCount - Total tracks on the candidate release
+ * @property {string} comparisonNote - Helpful delta description (e.g. `"+23 bonus tracks"`, `"Includes complete album"`)
+ */
+
+/**
+ * Finds all Apple Music-style `"Other Versions"` for `album` across ANY artist in the catalog:
+ *   1. Direct Album Editions (`relationship: 'edition'`): Same artist + identical
+ *      `getAlbumFamilyKey(album)` (e.g., `Electric Color` <-> `Electric Color (Deluxe Edition)`,
+ *      `Neon Hearts` <-> `Neon Hearts (Deluxe Edition)`, plus any future Deluxe, Remastered,
+ *      Expanded, Anniversary, or Acoustic edition by any band!).
+ *   2. Full-Album Box Set Inclusion (`relationship: 'box-set'`): Any `'box-set'` by the same
+ *      artist that contains 100% of this album's ISRC-registered recordings (`>= 5` tracks),
+ *      letting listeners jump straight from a standalone album into its complete box set.
+ *   3. Standalone Albums Collected in a Box Set (`relationship: 'collected-album'`): When viewing
+ *      a `'box-set'` page itself, lists every standalone album or Deluxe Edition (`>= 5` ISRCs)
+ *      collected in full inside that box set so listeners can bounce effortlessly in both directions!
+ *
+ * @param {Album | null | undefined} album
+ * @param {Album[]} [catalog=allAlbums]
+ * @returns {OtherAlbumVersionEntry[]}
+ */
+export function getOtherAlbumVersions(album, catalog = allAlbums) {
+	if (!album || !album.artistSlug) return [];
+
+	const sourceFamilyKey = getAlbumFamilyKey(album);
+	const sourceTrackCount = Number(album.totalTracksCount || album.tracks?.length || 0);
+	const sourceIsrcs = new Set(
+		(album.tracks || [])
+			.map((t) =>
+				String(t.isrc || '')
+					.trim()
+					.toUpperCase()
+			)
+			.filter(Boolean)
+	);
+
+	/** @type {OtherAlbumVersionEntry[]} */
+	const results = [];
+
+	for (const candidate of catalog) {
+		if (candidate.artistSlug !== album.artistSlug || candidate.slug === album.slug) continue;
+
+		const candFamilyKey = getAlbumFamilyKey(candidate);
+		const candTrackCount = Number(candidate.totalTracksCount || candidate.tracks?.length || 0);
+		const candDiscCount = countAlbumDiscs(candidate);
+		const candIsrcs = new Set(
+			(candidate.tracks || [])
+				.map((t) =>
+					String(t.isrc || '')
+						.trim()
+						.toUpperCase()
+				)
+				.filter(Boolean)
+		);
+
+		/** @type {'edition' | 'box-set' | 'collected-album' | null} */
+		let relationship = null;
+
+		if (sourceFamilyKey && candFamilyKey === sourceFamilyKey) {
+			relationship = 'edition';
+		} else if (
+			candidate.albumType === 'box-set' &&
+			sourceIsrcs.size >= 5 &&
+			Array.from(sourceIsrcs).every((code) => candIsrcs.has(code))
+		) {
+			relationship = 'box-set';
+		} else if (
+			album.albumType === 'box-set' &&
+			candidate.albumType !== 'box-set' &&
+			candIsrcs.size >= 5 &&
+			Array.from(candIsrcs).every((code) => sourceIsrcs.has(code))
+		) {
+			relationship = 'collected-album';
+		}
+
+		if (!relationship) continue;
+
+		const editionBadge = describeAlbumEditionBadge(candidate, relationship);
+		/** @type {string} */
+		let comparisonNote;
+
+		if (relationship === 'edition') {
+			const delta = candTrackCount - sourceTrackCount;
+			if (delta > 0) {
+				comparisonNote = `Includes +${delta} bonus ${delta === 1 ? 'track' : 'tracks'}${candDiscCount > 1 ? ` across ${candDiscCount} discs` : ''}`;
+			} else if (delta < 0) {
+				comparisonNote = `Original ${candTrackCount}-track ${candidate.albumType === 'live' ? 'concert' : 'studio'} sequence`;
+			} else {
+				comparisonNote = `${candTrackCount}-track alternate edition`;
+			}
+		} else if (relationship === 'box-set') {
+			comparisonNote = `Includes this complete release across ${candDiscCount} discs (${candTrackCount} tracks)`;
+		} else {
+			comparisonNote = `Standalone ${candDiscCount > 1 ? `${candDiscCount}-disc, ` : ''}${candTrackCount}-track release included in this box set`;
+		}
+
+		results.push({
+			album: candidate,
+			relationship,
+			editionBadge,
+			discCount: candDiscCount,
+			trackCount: candTrackCount,
+			comparisonNote
+		});
+	}
+
+	// Sort direct album variants (`'edition'`) first, then standalone collected albums,
+	// then overarching box sets, ordered chronologically within each group.
+	const relOrder = { edition: 0, 'collected-album': 1, 'box-set': 2 };
+	results.sort((a, b) => {
+		const rDiff = relOrder[a.relationship] - relOrder[b.relationship];
+		if (rDiff !== 0) return rDiff;
+		const dateA = a.album.temporalCoverage || a.album.year || '9999';
+		const dateB = b.album.temporalCoverage || b.album.year || '9999';
+		if (dateA !== dateB) return dateA.localeCompare(dateB);
+		return a.album.slug.localeCompare(b.album.slug);
+	});
+
+	return results;
 }
 
 /**

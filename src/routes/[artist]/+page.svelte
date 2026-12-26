@@ -35,7 +35,8 @@
 		albumTypeDefinitions,
 		allAlbums,
 		buildMusicVideoQueueItem,
-		formatAlbumQueue
+		formatAlbumQueue,
+		getOtherAlbumVersions
 	} from '#lib/data/musicData.js';
 	import { getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
@@ -154,10 +155,7 @@
 	let activeArtistShowcaseTrack = $derived(
 		artistShowcasePlaylist?.tracks?.length
 			? artistShowcasePlaylist.tracks[
-					Math.min(
-						Math.max(0, artistShowcaseChapterIdx),
-						artistShowcasePlaylist.tracks.length - 1
-					)
+					Math.min(Math.max(0, artistShowcaseChapterIdx), artistShowcasePlaylist.tracks.length - 1)
 				]
 			: showcaseSlideshow?.track || null
 	);
@@ -171,9 +169,7 @@
 			: showcaseSlideshow?.album || null
 	);
 	let artistShowcaseScenes = $derived(
-		Array.isArray(activeArtistShowcaseTrack?.stageMedia)
-			? activeArtistShowcaseTrack.stageMedia
-			: []
+		Array.isArray(activeArtistShowcaseTrack?.stageMedia) ? activeArtistShowcaseTrack.stageMedia : []
 	);
 	let activeArtistShowcaseScene = $derived(
 		artistShowcaseScenes.length > 0
@@ -304,10 +300,7 @@
 		if (artistShowcasePlaylist?.tracks?.length) {
 			const startChapter = fromBeginning
 				? 0
-				: Math.min(
-						Math.max(0, artistShowcaseChapterIdx),
-						artistShowcasePlaylist.tracks.length - 1
-					);
+				: Math.min(Math.max(0, artistShowcaseChapterIdx), artistShowcasePlaylist.tracks.length - 1);
 			const targetSeek = fromBeginning ? 0 : seekSec || 0;
 			player.launchStoryCinemaQueue(artistShowcasePlaylist.tracks, startChapter, targetSeek, true);
 			return;
@@ -531,7 +524,11 @@
 								href="#story-cinema"
 								class="flex items-center gap-2 rounded-xl border border-rose-500/50 bg-rose-950/65 px-4 py-3 text-sm font-bold text-rose-100 shadow-md shadow-rose-950/30 transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
 							>
-								<svg class="h-4 w-4 fill-current text-rose-300" viewBox="0 0 24 24" aria-hidden="true">
+								<svg
+									class="h-4 w-4 fill-current text-rose-300"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+								>
 									<path d="M8 5v14l11-7z" />
 								</svg>
 								<span>Story Cinema ({artistVideos.length})</span>
@@ -635,10 +632,7 @@
 							{#each artistShowcaseScenes as scene, idx (idx)}
 								{@const isActiveScene =
 									idx ===
-									Math.min(
-										Math.max(0, artistShowcaseSceneIdx),
-										artistShowcaseScenes.length - 1
-									)}
+									Math.min(Math.max(0, artistShowcaseSceneIdx), artistShowcaseScenes.length - 1)}
 								<img
 									src={scene.poster || scene.src}
 									alt={isActiveScene ? musicI18n.sceneAlt(scene) : ''}
@@ -846,9 +840,9 @@
 							<p class="mt-1 text-sm font-semibold text-slate-300">
 								{#if artistShowcasePlaylist}
 									<span class="font-bold text-rose-300">
-										Chapter {artistShowcaseChapterIdx + 1}: {musicI18n.trackTitle(scTrack)}{scTrack.version
-											? ` (${scTrack.version})`
-											: ''}
+										Chapter {artistShowcaseChapterIdx + 1}: {musicI18n.trackTitle(
+											scTrack
+										)}{scTrack.version ? ` (${scTrack.version})` : ''}
 									</span>
 									<span class="text-slate-500">&bull;</span>
 									<span class="font-mono text-xs text-slate-400">
@@ -1508,6 +1502,33 @@
 											>
 												{musicI18n.albumDescription(album)}
 											</p>
+
+											{#snippet artistCardOtherVersions(/** @type {any} */ currentAlb)}
+												{@const directVariants = getOtherAlbumVersions(
+													currentAlb,
+													allAlbums
+												).filter((v) => v.relationship === 'edition')}
+												{#if directVariants.length > 0}
+													<div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+														<span class="font-bold tracking-wider text-amber-300 uppercase">
+															Other Versions:
+														</span>
+														{#each directVariants as ver (ver.album.id)}
+															<a
+																href={resolve('/[artist]/[album]', {
+																	artist: ver.album.artistSlug,
+																	album: ver.album.slug
+																})}
+																class="inline-flex items-center gap-1 rounded-md border border-amber-500/45 bg-amber-950/35 px-2 py-0.5 font-semibold text-amber-200 transition-colors hover:border-amber-400 hover:bg-amber-900/50 hover:text-white"
+															>
+																<span>{ver.editionBadge} ({ver.trackCount})</span>
+																<span aria-hidden="true">&rarr;</span>
+															</a>
+														{/each}
+													</div>
+												{/if}
+											{/snippet}
+											{@render artistCardOtherVersions(album)}
 										</div>
 
 										<!-- Action Buttons (Primary Stream in The Listening Room + Secondary External DSP) -->

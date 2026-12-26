@@ -368,7 +368,7 @@ const trackTitleCollisionMap = (() => {
 			if (!buckets.has(key)) buckets.set(key, []);
 			buckets.get(key)?.push({
 				albumSlug: album.slug,
-				isComp: album.albumType === 'compilation' ? 1 : 0,
+				isComp: album.albumType === 'box-set' ? 2 : album.albumType === 'compilation' ? 1 : 0,
 				hasAudio: track.isPlayable || track.isrc ? 0 : 1,
 				sortDate: album.temporalCoverage || album.year || '9999'
 			});
@@ -500,7 +500,7 @@ const primaryRecordingByIsrcMap = (() => {
 			buckets.get(cleanIsrc)?.push({
 				album,
 				track,
-				isComp: album.albumType === 'compilation' ? 1 : 0,
+				isComp: album.albumType === 'box-set' ? 2 : album.albumType === 'compilation' ? 1 : 0,
 				sortDate: album.temporalCoverage || album.year || '9999'
 			});
 		}
@@ -601,11 +601,13 @@ export function buildAlbumSeoMeta(album) {
 	const typeWord =
 		album.albumType === 'live'
 			? 'live album'
-			: album.albumType === 'compilation'
-				? 'anthology'
-				: album.albumType === 'soundtrack'
-					? 'soundtrack'
-					: 'album';
+			: album.albumType === 'box-set'
+				? 'box set'
+				: album.albumType === 'compilation'
+					? 'anthology'
+					: album.albumType === 'soundtrack'
+						? 'soundtrack'
+						: 'album';
 	const realYear = ensureRealWorldDate(album.datePublished).slice(0, 4);
 	const description = truncateMeta(
 		`Play free song samples from ${album.title}, the ${album.year} story ${typeWord} by ${album.artist} (${realYear} release), read lyrics & lore, and stream lossless HD.`,
@@ -700,7 +702,10 @@ export function buildTrackSlideshowSeoMeta(track, album, show) {
 	const canonicalUrl = `${SITE_ORIGIN}/${album.artistSlug}/${album.slug}/${trackSlug}/${show.id}`;
 	const stageUrl = canonicalUrl;
 	const socialPreview =
-		show.socialPreview || track.socialPreview || album.socialPreview || `${SITE_ORIGIN}/og-image.jpg`;
+		show.socialPreview ||
+		track.socialPreview ||
+		album.socialPreview ||
+		`${SITE_ORIGIN}/og-image.jpg`;
 	const displayTitle = getTrackDisplayTitle(track);
 	const cleanShowShort = String(show.shortLabel || show.label || 'Story Cinema')
 		.replace(/\s*\(\d+\s*(?:pages?|scenes?)\)\s*$/i, '')
@@ -881,7 +886,7 @@ export function buildAlbumJsonLdScript(album) {
 		albumProductionType:
 			album.albumType === 'live'
 				? 'https://schema.org/LiveAlbum'
-				: album.albumType === 'compilation'
+				: album.albumType === 'compilation' || album.albumType === 'box-set'
 					? 'https://schema.org/CompilationAlbum'
 					: album.albumType === 'soundtrack'
 						? 'https://schema.org/SoundtrackAlbum'
@@ -1087,11 +1092,13 @@ export function buildTrackJsonLdScript(track, album) {
 	const albumTypeWord =
 		album.albumType === 'live'
 			? 'live album'
-			: album.albumType === 'compilation'
-				? 'anthology'
-				: album.albumType === 'soundtrack'
-					? 'soundtrack'
-					: 'album';
+			: album.albumType === 'box-set'
+				? 'box set'
+				: album.albumType === 'compilation'
+					? 'anthology'
+					: album.albumType === 'soundtrack'
+						? 'soundtrack'
+						: 'album';
 	const fullLoreSummary = stripPlainText(track.loreNote);
 	const groundedLead = `Original ${realYear} ${album.genre} sound recording written and produced by Michael P. Ragsdale (Engine Room Records), set in-universe on ${album.artist}'s ${album.year} ${albumTypeWord} "${album.title}". Free 128 kbps reference preview available on The Listening Room with full high-resolution streaming on official music platforms.`;
 	const fullDescription = fullLoreSummary

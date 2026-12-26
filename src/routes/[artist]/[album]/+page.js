@@ -35,6 +35,7 @@ import { error } from '@sveltejs/kit';
 import {
 	allAlbums,
 	getAdjacentArtistReleases,
+	getOtherAlbumVersions,
 	getRelatedArtists,
 	getSameNarrativeEraAlbums
 } from '#lib/data/musicData.js';
@@ -77,10 +78,24 @@ export function load({ params }) {
 		);
 	}
 
-	// Related releases by the same artist (excluding the album currently being viewed).
-	const relatedAlbums = allAlbums.filter(
+	// Apple Music-style "Other Versions" for this album (works for ANY artist across
+	// Standard <-> Deluxe / Remastered / Anniversary / Acoustic variants and Box Sets).
+	const otherVersions = getOtherAlbumVersions(album);
+	const directVariantSlugs = new Set(
+		otherVersions.filter((v) => v.relationship === 'edition').map((v) => v.album.slug)
+	);
+
+	// Related releases by the same artist (excluding the album currently being viewed,
+	// and avoiding duplicate cards in "More by..." for direct variants already spotlighted
+	// in "Other Versions" right above it—unless the artist has no other albums yet).
+	const allOtherArtistAlbums = allAlbums.filter(
 		(a) => a.artistSlug === album.artistSlug && a.slug !== album.slug
 	);
+	const nonVariantArtistAlbums = allOtherArtistAlbums.filter(
+		(a) => !directVariantSlugs.has(a.slug)
+	);
+	const relatedAlbums =
+		nonVariantArtistAlbums.length > 0 ? nonVariantArtistAlbums : allOtherArtistAlbums;
 
 	// Immediate `previous` and `next` releases in this band's chronological discography
 	// (used for the "Earlier Release / Next Release" navigation cards).
@@ -98,6 +113,7 @@ export function load({ params }) {
 	// Hand everything to `[artist]/[album]/+page.svelte` via `let { data } = $props()`.
 	return {
 		album,
+		otherVersions,
 		relatedAlbums,
 		adjacentReleases,
 		sameEraAlbums,

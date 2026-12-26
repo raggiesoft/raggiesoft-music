@@ -58,8 +58,10 @@
 	let { data } = $props();
 
 	// Wrap incoming `data` fields in `$derived(...)` so clicking between albums
-	// (e.g., "Earlier Release" / "Next Release") updates every reactive dependency!
+	// (e.g., "Other Versions" or "Earlier Release" / "Next Release") updates every reactive dependency!
 	let album = $derived(data.album);
+	let otherVersions = $derived(data.otherVersions || []);
+	let directOtherEditions = $derived(otherVersions.filter((v) => v.relationship === 'edition'));
 	let relatedAlbums = $derived(data.relatedAlbums);
 	let adjacentReleases = $derived(data.adjacentReleases || { previous: null, next: null });
 	let sameEraAlbums = $derived(data.sameEraAlbums || []);
@@ -316,6 +318,19 @@
 	 */
 	function playAlbum() {
 		const queue = formatAlbumQueue(album);
+		if (queue.length > 0) {
+			player.loadQueue(queue, 0, true);
+		}
+	}
+
+	/**
+	 * Starts continuous playback of an alternate edition or box set directly from
+	 * the Apple Music-style "Other Versions" shelf without leaving the page!
+	 *
+	 * @param {import('#lib/data/musicData.js').Album} targetAlbum
+	 */
+	function playOtherAlbumEdition(targetAlbum) {
+		const queue = formatAlbumQueue(targetAlbum);
 		if (queue.length > 0) {
 			player.loadQueue(queue, 0, true);
 		}
@@ -588,6 +603,12 @@
 							>
 								Live Album ⚡
 							</span>
+						{:else if album.albumType === 'box-set'}
+							<span
+								class="rounded-md border border-amber-500/60 bg-amber-950/85 px-2.5 py-0.5 text-xs font-bold tracking-wider text-amber-300 uppercase shadow-sm"
+							>
+								Box Set 📦
+							</span>
 						{:else if album.albumType === 'compilation'}
 							<span
 								class="rounded-md border border-purple-600/50 bg-purple-950/80 px-2.5 py-0.5 text-xs font-bold tracking-wider text-purple-300 uppercase shadow-sm"
@@ -702,6 +723,43 @@
 							(Michael P. Ragsdale)
 						</span>
 					</div>
+
+					<!-- Instant Hero Version Switcher (Apple Music-style 1-click bounce between Standard & Deluxe / Box Set) -->
+					{#if otherVersions.length > 0}
+						<div
+							class="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-950/20 px-3.5 py-2.5 text-xs"
+							aria-label="Other versions of this release"
+						>
+							<span class="font-bold tracking-wider text-amber-300 uppercase">
+								{album.albumType === 'box-set' ? 'In This Box Set:' : 'Other Versions:'}
+							</span>
+							{#each directOtherEditions.length > 0 ? directOtherEditions : otherVersions.slice(0, 2) as ver (ver.album.id)}
+								<a
+									href={resolve('/[artist]/[album]', {
+										artist: ver.album.artistSlug,
+										album: ver.album.slug
+									})}
+									class="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/45 bg-slate-900/90 px-2.5 py-1 font-semibold text-amber-100 transition-colors hover:border-amber-300 hover:bg-amber-900/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+								>
+									<span>{ver.album.title}</span>
+									<span
+										class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300"
+									>
+										{ver.editionBadge} &bull; {ver.trackCount} Songs
+									</span>
+									<span aria-hidden="true">&rarr;</span>
+								</a>
+							{/each}
+							{#if otherVersions.length > (directOtherEditions.length > 0 ? directOtherEditions.length : 2)}
+								<a
+									href="#other-versions"
+									class="font-semibold text-blue-300 underline decoration-blue-400/60 underline-offset-2 hover:text-white"
+								>
+									See all {otherVersions.length} versions &darr;
+								</a>
+							{/if}
+						</div>
+					{/if}
 
 					{#if localizedLinerNotes.length > 0}
 						<div class="mt-4 space-y-3">
@@ -1361,9 +1419,12 @@
 															track: track.slug
 														})}#slideshow-picker"
 														class="rounded border border-indigo-500/55 bg-indigo-950/70 px-2 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200 uppercase transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
-														title="Open the Story Cinema Edition Picker for {track.title} ({track.stageShows.length} Story Cinema™ editions)"
+														title="Open the Story Cinema Edition Picker for {track.title} ({track
+															.stageShows.length} Story Cinema™ editions)"
 													>
-														{track.stageShows.length} Editions{track.storyCinemaWip ? ' (WIP)' : ' (Pick)'}
+														{track.stageShows.length} Editions{track.storyCinemaWip
+															? ' (WIP)'
+															: ' (Pick)'}
 													</a>
 												{:else if Array.isArray(track.stageMedia) && track.stageMedia.length > 0}
 													<a
@@ -1796,6 +1857,132 @@
 		</div>
 	</section>
 
+	<!-- Apple Music-Style "Other Versions" Shelf (Works for ANY Artist's Deluxe Editions, Variants & Box Sets) -->
+	{#if otherVersions.length > 0}
+		<section
+			id="other-versions"
+			class="space-y-4 border-t border-slate-800/80 pt-8"
+			aria-labelledby="other-versions-heading"
+		>
+			<div class="flex flex-wrap items-end justify-between gap-3">
+				<div>
+					<h2
+						id="other-versions-heading"
+						class="text-xl font-bold tracking-tight text-white sm:text-2xl"
+					>
+						{album.albumType === 'box-set'
+							? 'Other Versions & Standalone Releases'
+							: 'Other Versions'}
+					</h2>
+					<p class="mt-0.5 text-xs text-slate-400 sm:text-sm">
+						{#if album.albumType === 'box-set'}
+							Standalone original albums, deluxe editions, and live recordings collected inside {album.title}
+						{:else}
+							Switch between standard, deluxe, and archival box set editions of {album.title}
+						{/if}
+					</p>
+				</div>
+			</div>
+
+			<div
+				class="grid grid-cols-1 gap-4 {otherVersions.length === 1
+					? 'md:grid-cols-1 lg:max-w-2xl'
+					: otherVersions.length === 2
+						? 'md:grid-cols-2'
+						: 'md:grid-cols-2 lg:grid-cols-3'}"
+			>
+				{#each otherVersions as ver (ver.album.id)}
+					<div
+						class="group flex flex-col justify-between rounded-2xl border p-4 shadow-lg transition-all {ver.relationship ===
+						'edition'
+							? 'border-amber-500/45 bg-gradient-to-br from-amber-950/25 via-slate-900/90 to-slate-950 hover:border-amber-400'
+							: 'border-slate-800 bg-slate-900/75 hover:border-blue-500/60 hover:bg-slate-900'}"
+					>
+						<a
+							href={resolve('/[artist]/[album]', {
+								artist: ver.album.artistSlug,
+								album: ver.album.slug
+							})}
+							class="flex items-start gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+						>
+							<div
+								class="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-slate-700/80 shadow-md sm:h-24 sm:w-24"
+							>
+								<img
+									src={ver.album.artwork}
+									alt="Cover artwork for {ver.album.title}"
+									width="160"
+									height="160"
+									loading="lazy"
+									decoding="async"
+									class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+								/>
+							</div>
+
+							<div class="min-w-0 flex-1">
+								<div class="mb-1.5 flex flex-wrap items-center gap-1.5">
+									<span
+										class="rounded-md border px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase {ver.relationship ===
+										'edition'
+											? 'border-amber-400/50 bg-amber-950/80 text-amber-200'
+											: ver.relationship === 'box-set'
+												? 'border-purple-500/50 bg-purple-950/80 text-purple-200'
+												: 'border-cyan-500/45 bg-cyan-950/75 text-cyan-200'}"
+									>
+										{ver.editionBadge}
+									</span>
+									<span class="font-mono text-[11px] font-semibold text-slate-400">
+										{ver.album.year} &bull; {ver.discCount > 1
+											? `${ver.discCount} Discs • `
+											: ''}{ver.trackCount} Songs
+									</span>
+								</div>
+
+								<h3 class="text-sm font-bold text-white group-hover:text-blue-400 sm:text-base">
+									{ver.album.title}
+								</h3>
+
+								{#if ver.comparisonNote}
+									<p class="mt-1 text-xs leading-snug text-slate-300">
+										{ver.comparisonNote}
+									</p>
+								{/if}
+							</div>
+						</a>
+
+						<div
+							class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3"
+						>
+							{#if ver.album.playableTrackCount > 0}
+								<button
+									type="button"
+									onclick={() => playOtherAlbumEdition(ver.album)}
+									class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+									aria-label="Play {ver.album.title}"
+								>
+									<span>▶ Play Edition</span>
+								</button>
+							{:else}
+								<span></span>
+							{/if}
+
+							<a
+								href={resolve('/[artist]/[album]', {
+									artist: ver.album.artistSlug,
+									album: ver.album.slug
+								})}
+								class="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-1.5 text-xs font-bold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+							>
+								<span>Open Edition</span>
+								<span aria-hidden="true">&rarr;</span>
+							</a>
+						</div>
+					</div>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
 	<!-- Previous & Next Release in Artist Chronology -->
 	{#if adjacentReleases.previous || adjacentReleases.next}
 		<section class="space-y-4 border-t border-slate-800/80 pt-8">
@@ -1907,7 +2094,9 @@
 							<div class="text-xs font-bold tracking-wider text-indigo-300 uppercase">
 								{pl.subtitle}
 							</div>
-							<h3 class="mt-1 text-base font-bold text-white group-hover:text-indigo-300 sm:text-lg">
+							<h3
+								class="mt-1 text-base font-bold text-white group-hover:text-indigo-300 sm:text-lg"
+							>
 								{pl.title}
 							</h3>
 							<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400 sm:text-sm">

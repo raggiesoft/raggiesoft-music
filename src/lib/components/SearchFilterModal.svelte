@@ -60,10 +60,17 @@
 		isStandaloneGlobal = false
 	} = $props();
 
-	// Compute counts for release production types (`studio`, `live`, `compilation`, `soundtrack`)
+	// Compute counts for release production types (`studio`, `live`, `compilation`, `box-set`, `soundtrack`)
 	let typeCounts = $derived.by(() => {
 		/** @type {Record<string, number>} */
-		const counts = { all: allAlbums.length, studio: 0, live: 0, compilation: 0, soundtrack: 0 };
+		const counts = {
+			all: allAlbums.length,
+			studio: 0,
+			live: 0,
+			compilation: 0,
+			'box-set': 0,
+			soundtrack: 0
+		};
 		for (const alb of allAlbums) {
 			const t = alb.albumType || 'studio';
 			if (counts[t] !== undefined) counts[t]++;
@@ -529,6 +536,18 @@
 							>
 								Compilations ({typeCounts.compilation})
 							</button>
+							{#if typeCounts['box-set'] > 0}
+								<button
+									type="button"
+									onclick={() => (activeTypeFilter = 'box-set')}
+									class="rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all {activeTypeFilter ===
+									'box-set'
+										? 'bg-amber-600 text-white'
+										: 'border border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800'}"
+								>
+									Box Sets ({typeCounts['box-set']})
+								</button>
+							{/if}
 							{#if typeCounts.soundtrack > 0}
 								<button
 									type="button"

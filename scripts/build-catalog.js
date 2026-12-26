@@ -985,12 +985,34 @@ function buildCatalog() {
 				albumTitle.toLowerCase().includes('book 3')
 			);
 
-			// Resolve album production type (StudioAlbum, LiveAlbum, CompilationAlbum)
+			// Resolve album production type (StudioAlbum, LiveAlbum, CompilationAlbum, BoxSetAlbum, SoundtrackAlbum).
+			// Any artist across the catalog can mark a multi-disc retrospective as a Box Set via
+			// `"albumProductionType": "BoxSetAlbum"`, `"albumCategory": "box-set"`, or `"Box Set"` in genre/title.
 			const rawProdType = albumData.albumProductionType || 'StudioAlbum';
+			const explicitCategory = String(
+				albumData.albumCategory || albumData.albumType || matchedManifestAlbum.albumCategory || ''
+			)
+				.trim()
+				.toLowerCase();
+			const maxDiscInRawTracks = rawTracks.reduce(
+				(maxD, tr) => Math.max(maxD, Number(tr?.disc || 1)),
+				1
+			);
+			const mentionsBoxSet = /\bbox\s*set\b/i.test(
+				`${genre} ${albumTitle} ${albumData.subtitle || ''} ${albumData.dspNotice || ''}`
+			);
+
 			let albumType = 'studio';
 			let albumTypeLabel = 'Studio Album';
 
-			if (rawProdType === 'LiveAlbum' || albumSlug.includes('live-in-chicago')) {
+			if (
+				rawProdType === 'BoxSetAlbum' ||
+				explicitCategory === 'box-set' ||
+				(mentionsBoxSet && maxDiscInRawTracks >= 3)
+			) {
+				albumType = 'box-set';
+				albumTypeLabel = 'Box Set';
+			} else if (rawProdType === 'LiveAlbum' || albumSlug.includes('live-in-chicago')) {
 				albumType = 'live';
 				albumTypeLabel = 'Live Album';
 			} else if (rawProdType === 'CompilationAlbum' || albumSlug.includes('war-chest')) {
@@ -1000,6 +1022,15 @@ function buildCatalog() {
 				albumType = 'soundtrack';
 				albumTypeLabel = 'Soundtrack';
 			}
+
+			// Optional explicit album-edition family overrides (`albumFamilyId` & `editionLabel`)
+			// for Apple Music-style "Other Versions" grouping across any artist's catalog.
+			const albumFamilyId = String(
+				albumData.albumFamilyId || matchedManifestAlbum.albumFamilyId || ''
+			).trim();
+			const editionLabel = String(
+				albumData.editionLabel || matchedManifestAlbum.editionLabel || ''
+			).trim();
 
 			// Resolve cover artwork URL (1:1 square master)
 			let artwork = `${CDN_BASE}/${artistSlug}/${albumSlug}/album-art.jpg`;
@@ -1204,7 +1235,7 @@ function buildCatalog() {
 
 				const hasLocalVtt = Boolean(
 					(localVttPath1 && fs.existsSync(localVttPath1)) ||
-						(localVttPath2 && fs.existsSync(localVttPath2))
+					(localVttPath2 && fs.existsSync(localVttPath2))
 				);
 				const vttOwnerAlbumSlug = hasLocalVtt || !sourceAlbumSlug ? albumSlug : sourceAlbumSlug;
 				const vttOwnerFileName = hasLocalVtt || !sourceAlbumSlug ? fileName : sourceFileName;
@@ -1459,6 +1490,8 @@ function buildCatalog() {
 				rockOperaSetId,
 				albumType,
 				albumTypeLabel,
+				...(albumFamilyId ? { albumFamilyId } : {}),
+				...(editionLabel ? { editionLabel } : {}),
 				status,
 				statusLabel,
 				playableTrackCount,
@@ -1522,7 +1555,11 @@ function buildCatalog() {
 			if (!tr.isrc) continue;
 			const donor = canonicalIsrcDonorMap.get(tr.isrc.trim().toUpperCase());
 			if (!donor || donor === tr) continue;
-			if ((!tr.stageMedia || tr.stageMedia.length === 0) && Array.isArray(donor.stageMedia) && donor.stageMedia.length > 0) {
+			if (
+				(!tr.stageMedia || tr.stageMedia.length === 0) &&
+				Array.isArray(donor.stageMedia) &&
+				donor.stageMedia.length > 0
+			) {
 				tr.stageMedia = donor.stageMedia;
 				tr.hasCustomStageProduction = true;
 				if (!tr.stageAspect && donor.stageAspect) tr.stageAspect = donor.stageAspect;
@@ -1534,7 +1571,11 @@ function buildCatalog() {
 				if (!tr.storyCinemaDescription && donor.storyCinemaDescription)
 					tr.storyCinemaDescription = donor.storyCinemaDescription;
 			}
-			if ((!tr.stageShows || tr.stageShows.length === 0) && Array.isArray(donor.stageShows) && donor.stageShows.length > 1) {
+			if (
+				(!tr.stageShows || tr.stageShows.length === 0) &&
+				Array.isArray(donor.stageShows) &&
+				donor.stageShows.length > 1
+			) {
 				tr.stageShows = donor.stageShows;
 			}
 			if (!tr.loreNote && donor.loreNote) {
@@ -1821,7 +1862,11 @@ function stampSocialPreviewContentHashes(catalog, assetsArtistsDir) {
 
 	// Keep curated playlist artwork, Home Hero Spotlight plates & Story Cinema Theater OG stamped in 1:1 SHA-256 lockstep
 	const projectRoot = path.resolve(__dirname, '..');
-	stampCdnUrlsInFile(path.join(projectRoot, 'src/lib/playlists.svelte.js'), assetsRootDir, digestMemo);
+	stampCdnUrlsInFile(
+		path.join(projectRoot, 'src/lib/playlists.svelte.js'),
+		assetsRootDir,
+		digestMemo
+	);
 	stampCdnUrlsInFile(path.join(projectRoot, 'src/routes/+page.svelte'), assetsRootDir, digestMemo);
 	stampCdnUrlsInFile(
 		path.join(projectRoot, 'src/routes/story-cinema/+page.svelte'),
