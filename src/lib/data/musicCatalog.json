@@ -30372,10 +30372,11 @@
           {
             "start": 296,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/aubrie/e008/c004/p007/crucible-bus-loop-forgers-shuttle.jpg?v=9e8a3b4f",
-            "alt": "Outside the illuminated stone arches of The Crucible after the concert, an accessible campus shuttle reading GO FORGERS deploys its curbside front wheelchair ramp",
-            "kicker": "\"We Love You! We're Home! Goodnight!\" • Kneeling Shuttle Home",
-            "caption": "\"We love you! We're home! Goodnight!\" — As the final gong rings out into the spring night, accessible campus shuttles kneel along the Crucible bus loop to carry everyone safely home.",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-01-false-blackout-rainbow-handoff-300-marching-forgers.jpg?v=0d3e1534",
+            "alt": "Elevated midfield view inside the sold-out open-air night bowl of The Crucible in Blacksburg where sixty-five thousand glowing rainbow wristbands illuminate the lower and upper decks, the 120-foot stage screen sits dark on standby, and all three hundred uniformed CPI Marching Forgers stand at attention behind The Stardust Engine",
+            "kicker": "\"We Love You! We're Home! Goodnight!\" • Yet Nobody Leaves the Risers...",
+            "caption": "\"We love you! We're home! Goodnight!\" — As the final gong shimmers across sixty-five thousand glowing rainbow wristbands, the stage drops to amber half-dark... yet the house floodlights stay off and not one of the three hundred Marching Forgers lowers a horn.",
+            "motion": "pull-out",
             "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-6-reignition-live-at-the-crucible-2015-2016/chapter-1-live-at-the-crucible-may-21-2016/part-7-act-vii-electric-color-lights-out-on-progress-street",
             "bookSlug": "stardust-engine"
           }
@@ -30408,7 +30409,175 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible/hq-mp3/5-11-the-flight-path.mp3?v=1aec76a7",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible/lyrics/5-11-the-flight-path.vtt?v=4e6e1fe3",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible/og/the-flight-path-og.jpg?v=2e169c72",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible/og/the-flight-path-og.jpg?v=84ef06f7",
+        "hasCustomStageProduction": true,
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-01-false-blackout-rainbow-handoff-300-marching-forgers.jpg?v=0d3e1534",
+            "alt": "Elevated midfield view inside the sold-out open-air night bowl of The Crucible in Blacksburg where sixty-five thousand glowing rainbow wristbands illuminate the lower and upper decks, the 120-foot stage screen sits dark on standby, and all three hundred uniformed CPI Marching Forgers stand at attention behind The Stardust Engine",
+            "kicker": "May 21, 2016 • 11:10 PM False Blackout — 300 Marching Forgers Hold the Risers",
+            "caption": "One heartbeat after the final gong of Electric Color, the house work-lights still refuse to come on: sixty-five thousand rainbow wristbands shimmer across every sold-out tier of The Crucible while all three hundred CPI Marching Forgers stay at attention and the drumline ignites a midnight cadence.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 10,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-02-floodlights-snap-on-ryan-wait-a-second-blacksburg.jpg?v=3317edbc",
+            "alt": "Stage-front view inside open-air The Crucible at night as bright concert floodlights snap back on over Ryan O'Connell in his manual wheelchair at the downstage mic beside Cassidy, Evan, and Tyler, backed by three hundred CPI Marching Forgers and a glowing 1980s vector Interstate 81 coordinate grid on the 120-foot LED stage back wall",
+            "kicker": "\"Wait a Second, Blacksburg! Nobody Told the Marching Forgers to Pack Up Their Horns Yet!\"",
+            "caption": "Blazing stage floodlights snap back on over three hundred gleaming brass bells and two side-by-side drum kits as Ryan O'Connell rolls forward grinning—and the 120-foot stage screen wakes with a glowing 1980s vector flight trace running straight down Interstate 81 from Charlottesville to Blacksburg.",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 38,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-03-crimson-node-arrives-up-ada-wing-ramp-maroon-orange.jpg?v=caa4daf6",
+            "alt": "From the Audience-Left 1:12 ADA wheelchair stage-wing ramp inside open-air The Crucible at night, Emily Miller, Courtney Evans Miller, Shiloh Brooks, Jessica Brooks, and Rachel Miller walk onto the illuminated stage deck wearing CPI Maroon t-shirts to a roaring sold-out stadium ovation",
+            "kicker": "Fourteen Years After The Chancellery • Crimson Node Arrives in Maroon & Burnt Orange",
+            "caption": "\"Forger Nation! Welcome onto our stage... CRIMSON NODE!\" — Fourteen years after five Ironheads wore Navy Blue and Old Gold into Charlottesville, Emily, Rachel, Shiloh, Jessica, and proud UP alumna Courtney Evans Miller—beaming in CPI Maroon and Orange for Matt—step onto The Crucible deck.",
+            "motion": "pan-right",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 64,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-04-emily-take-us-up-twin-kits-artillery-countdown.jpg?v=57c4a736",
+            "alt": "Center-stage night view inside The Crucible showing Cassidy O'Connell and Emily Miller at the front vocal microphones while directly behind them Tyler Wright and Rachel Miller raise four drumsticks in mirror-image unison in front of the CPI Marching Forgers snare drumline and glowing vector telemetry",
+            "kicker": "\"Rachel and Tyler on Twin Drum Kits... Emily, Take Us Up!\"",
+            "caption": "Cassidy hands the launch off to Emily at center stage as Tyler Wright and Rachel Miller lift four drumsticks at the exact same mirror-image angle—detonating a fifteen-second dual-kit and Marching Forgers snare-battery artillery countdown that shakes Jeremiah Vance's Ironstone tiers.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 86,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-05-300-marching-forgers-brass-fanfare-section-104-jordan.jpg?v=6661e092",
+            "alt": "From right behind Front Row A of Accessible Field Section 104 with Jordan Fuller in his titanium wheelchair and his family cheering shoulder-to-shoulder against the front steel barricade, all nine musicians of The Stardust Engine and Crimson Node perform beneath uniformed CPI Marching Forgers brass horns and a sweeping emerald-and-crimson vector horizon on the 120-foot stage screen",
+            "kicker": "Three Hundred Gleaming Brass Horns • Full Stadium Overture From Front Row A",
+            "caption": "Viewed right across Front Row A of Accessible Field Section 104—where Jordan Fuller in his titanium wheelchair and his family roar shoulder-to-shoulder against the front steel barricade—three hundred Marching Forgers lift golden brass bells beneath the 120-foot flight-corridor screen.",
+            "motion": "climb",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 110,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-06-verse-1-three-wide-female-front-line-and-ryan.jpg?v=5b5e06fb",
+            "alt": "Full End-Stage performance view inside open-air The Crucible showing Evan Wright on bass, Cassidy O'Connell, Emily Miller, and Courtney Evans Miller singing three-wide at the center mics, Ryan O'Connell in his wheelchair beside Shiloh Brooks on her guitar stool, and Jessica Brooks at her inward-angled two-tier synthesizer stack",
+            "kicker": "\"The Static Clears, the Room Is Standing Still\" • Three Women Up Front, One Anchor beside Them",
+            "caption": "Standing three-wide across the downstage boom mics, Cassidy, Emily, and Courtney weave distinct three-part power vocals across Verse 1 before Ryan answers solo from his manual wheelchair beside Shiloh on her wooden guitar stool and Jessica at her two-tier analog synthesizer stack.",
+            "motion": "pan-right",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 146,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-07-pre-chorus-1-double-tap-green-light-launch.jpg?v=26d0b96e",
+            "alt": "Closer downstage concert shot inside The Crucible as Ryan O'Connell raises two fingers in a double-tap gesture from his wheelchair while Cassidy, Emily, and Courtney belt into their front microphones and the 120-foot LED back wall flashes bright emerald green telemetry behind the Marching Forgers",
+            "kicker": "\"The Double-Tap Upon My Hand — We Never Launch Without the Green Light!\"",
+            "caption": "Ryan flashes the tactile two-finger double-tap confirmation before Cassidy, Emily, Courtney, and Jessica ignite the pre-chorus climb—turning the 120-foot Story Cinema™ LED wall behind the brass risers emerald green across the entire Blacksburg night sky.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 167,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-08-chorus-1-reverse-twin-drum-kits-lockstep-into-the-anvil.jpg?v=14cd7a80",
+            "alt": "180-degree reverse concert angle from behind Tyler Wright's natural-maple drum kit and Rachel Miller's dark-red drum kit striking in exact mirror-image unison, looking out past the front-line singers over sixty-five thousand sold-out Maroon-and-Orange fans into The Anvil's galvanized-metal bleachers",
+            "kicker": "Mirror-Image Twin-Kit Lockstep • Looking Past Rachel & Tyler Straight Into The Anvil",
+            "caption": "From behind the center drum riser, Tyler Wright and Rachel Miller strike both snare heads at the exact microsecond—two drummers fused into one chest-slamming super-kit you can only tell apart with your eyes—looking straight across sixty-five thousand fans into The Anvil's metal bleachers.",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 199,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-09-verse-2-heavy-crane-emily-points-to-foh-sarah-matt.jpg?v=4d13c08a",
+            "alt": "Dynamic stage view inside open-air The Crucible as Emily Miller smiles and points straight out toward the midfield soundboard while Cassidy and Courtney sing beside her, Jessica Brooks plays her inward-angled two-tier analog synthesizer stack on Audience-Right, and three hundred brass players punctuate the groove",
+            "kicker": "\"The Heavy Crane Is Ready on the Line!\" • Tribute Across the Turf to Sarah & Matt",
+            "caption": "As Evan's bass and Jessica's pulsing two-tier analog synth-bass lock into Verse 2, Emily grins at center mic and points straight across the fifty-yard line toward six-foot-four Dr. Sarah Miller and Matt out at the Front-of-House mixing console.",
+            "motion": "pan-left",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 255,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-10-chorus-2-four-fifteen-three-women-crowd-trade-off.jpg?v=2ea56398",
+            "alt": "Sweeping stage-apron view inside sold-out open-air The Crucible at 4:15 as Cassidy O'Connell, Emily Miller, and Courtney Evans Miller lean forward together at the front vocal microphones trading chorus lines with sixty-five thousand cheering fans packed to the top floodlight towers",
+            "kicker": "4:15 Second Chorus • Cassidy, Emily & Courtney Trade Lines With 65,000 Forgers",
+            "caption": "\"We are charting the flight path, perfectly aligned! / Leaving the gravity far behind!\" — Sixty-five thousand voices roar every call line down from the steep vertical bowls while Cassidy, Emily, and Courtney soar back three-wide over three hundred blaring collegiate horns.",
+            "motion": "drift-up-right",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 287,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-11-bridge-foh-soundboard-matt-joy-tears-sarah-holly-gordy.jpg?v=5a2876fc",
+            "alt": "Inside the barrier-free midfield Front-of-House soundboard island looking toward the illuminated End-Stage, 35-year-old Matt Miller cries happy tears in his manual wheelchair while 6'4\" Dr. Sarah Miller kneels at his left wheel and Holly O'Connell in her olive vest kneels at his right wheel comforting him together as silver-bearded engineer Gordy solo-monitors the 64-channel console",
+            "kicker": "Midfield 64-Channel Soundboard • Sarah & Holly Ground an Overwhelmed Matt While Gordy Rides Solo",
+            "caption": "Overwhelmed with pure joy hearing sixty-five thousand people and both bands roar his garage anthem, Matt cries openly behind the console meters—so Dr. Sarah and Holly O'Connell (by permission and double-tap) kneel at either wheel to ground him together while retiring veteran Gordy solo-pilots all sixty-four faders.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 315,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-12-rachel-and-tyler-marching-drumline-artillery-breakdown.jpg?v=8e0bb538",
+            "alt": "Tight mid-stage shot on the center drum riser inside The Crucible showing Tyler Wright on his natural-maple kit and Rachel Miller on her dark-red kit striking tom and snare fills in razor-sharp mirror-image unison directly in front of the uniformed CPI Marching Forgers snare and bass drumline",
+            "kicker": "5:15 Percussion Breakdown • Twin Rock Kits & Marching Forgers Snare Battery in Unison",
+            "caption": "The guitars drop away for fourteen thunderous seconds as Tyler Wright, Rachel Miller, and the entire CPI Marching Forgers snare, tenor, and bass drumline hammer an artillery-grade unison breakdown that echoes off every slab of Ironstone in Blacksburg.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 330,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-13-shiloh-stool-and-ryan-wheelchair-536-twin-lead-shred.jpg?v=59cc5707",
+            "alt": "Spotlight concert shot at downstage right-center inside open-air The Crucible showing Ryan O'Connell in his manual wheelchair playing his cherry-sunburst electric guitar side by side with Shiloh Brooks seated on her wooden stage stool shredding her crimson-red electric guitar while 300 brass horns roar behind them",
+            "kicker": "5:36 Twin-Lead Guitar Duel • Shiloh Brooks & Ryan O'Connell Shred Side by Side",
+            "caption": "Side by side at downstage right-center—Ryan in his titanium manual wheelchair on cherry-sunburst lead and Shiloh seated on her wooden stage stool on crimson-red lead—both guitarists unleash a blistering harmonized twin-lead shred backed by dual analog synths and three hundred horns!",
+            "motion": "climb",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 357,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-14-final-chorus-hushed-clear-into-double-tap-cleared-to-fly.jpg?v=4943926b",
+            "alt": "Epic wide concert climax inside sold-out open-air The Crucible as Cassidy, Emily, Courtney, Jessica, and Ryan belt the final double-tap chorus while all three hundred CPI Marching Forgers raise gleaming brass bells beneath a golden-and-crimson horizon across the 120-foot stage LED wall",
+            "kicker": "\"Double-Tap, We Are Cleared to Fly! Double-Tap, Reaching for the Sky!\"",
+            "caption": "Dropping to an intimate multi-woman hush on \"The flight path is clear...\" before Ryan roars \"The anchor is here!\", Cassidy, Emily, Courtney, and Jessica detonate the final stadium climax beneath a blazing golden starfield horizon across the 120-foot Story Cinema™ screen!",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 404,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-15-curtain-call-goodnight-blacksburg-for-real-this-time.jpg?v=601f3ef6",
+            "alt": "Joyful midnight curtain call along the front apron of open-air The Crucible showing Evan, Tyler with drumsticks, Cassidy beside Ryan's wheelchair, Ryan flashing twin two-finger double-tap salutes from his wheelchair, Emily, Courtney, Shiloh seated on her wooden chair, Jessica, and Rachel with drumsticks waving to sixty-five thousand cheering fans in front of uniformed CPI Marching Forgers",
+            "kicker": "\"Thank You, Crimson Node! Thank You, Marching Forgers! Goodnight, Blacksburg—For Real This Time.\"",
+            "caption": "As the three-hundred-horn victory fanfare and final twin-kit crash ring into the Appalachian spring night and Gordy pulls his final career faders at midfield, both Virginia bands embrace shoulder to shoulder in Maroon and Burnt Orange to close out thirty years on the road.",
+            "motion": "float",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          }
+        ],
         "isPlayable": true,
         "lastmod": "2026-12-28"
       }
@@ -31210,10 +31379,11 @@
           {
             "start": 296,
             "kind": "image",
-            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/aubrie/e008/c004/p007/crucible-bus-loop-forgers-shuttle.jpg?v=9e8a3b4f",
-            "alt": "Outside the illuminated stone arches of The Crucible after the concert, an accessible campus shuttle reading GO FORGERS deploys its curbside front wheelchair ramp",
-            "kicker": "\"We Love You! We're Home! Goodnight!\" • Kneeling Shuttle Home",
-            "caption": "\"We love you! We're home! Goodnight!\" — As the final gong rings out into the spring night, accessible campus shuttles kneel along the Crucible bus loop to carry everyone safely home.",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-01-false-blackout-rainbow-handoff-300-marching-forgers.jpg?v=0d3e1534",
+            "alt": "Elevated midfield view inside the sold-out open-air night bowl of The Crucible in Blacksburg where sixty-five thousand glowing rainbow wristbands illuminate the lower and upper decks, the 120-foot stage screen sits dark on standby, and all three hundred uniformed CPI Marching Forgers stand at attention behind The Stardust Engine",
+            "kicker": "\"We Love You! We're Home! Goodnight!\" • Yet Nobody Leaves the Risers...",
+            "caption": "\"We love you! We're home! Goodnight!\" — As the final gong shimmers across sixty-five thousand glowing rainbow wristbands, the stage drops to amber half-dark... yet the house floodlights stay off and not one of the three hundred Marching Forgers lowers a horn.",
+            "motion": "pull-out",
             "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-6-reignition-live-at-the-crucible-2015-2016/chapter-1-live-at-the-crucible-may-21-2016/part-7-act-vii-electric-color-lights-out-on-progress-street",
             "bookSlug": "stardust-engine"
           }
@@ -31246,7 +31416,175 @@
         "hqAudioUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible-operation-anvil/hq-mp3/1-11-the-flight-path.mp3?v=fc43e842",
         "vttUrl": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible-operation-anvil/lyrics/1-11-the-flight-path.vtt?v=4e6e1fe3",
         "vttVerified": true,
-        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible-operation-anvil/og/the-flight-path-og.jpg?v=80d2991a",
+        "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2016-live-at-the-crucible-operation-anvil/og/the-flight-path-og.jpg?v=4976a67b",
+        "hasCustomStageProduction": true,
+        "stageMedia": [
+          {
+            "start": 0,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-01-false-blackout-rainbow-handoff-300-marching-forgers.jpg?v=0d3e1534",
+            "alt": "Elevated midfield view inside the sold-out open-air night bowl of The Crucible in Blacksburg where sixty-five thousand glowing rainbow wristbands illuminate the lower and upper decks, the 120-foot stage screen sits dark on standby, and all three hundred uniformed CPI Marching Forgers stand at attention behind The Stardust Engine",
+            "kicker": "May 21, 2016 • 11:10 PM False Blackout — 300 Marching Forgers Hold the Risers",
+            "caption": "One heartbeat after the final gong of Electric Color, the house work-lights still refuse to come on: sixty-five thousand rainbow wristbands shimmer across every sold-out tier of The Crucible while all three hundred CPI Marching Forgers stay at attention and the drumline ignites a midnight cadence.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 10,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-02-floodlights-snap-on-ryan-wait-a-second-blacksburg.jpg?v=3317edbc",
+            "alt": "Stage-front view inside open-air The Crucible at night as bright concert floodlights snap back on over Ryan O'Connell in his manual wheelchair at the downstage mic beside Cassidy, Evan, and Tyler, backed by three hundred CPI Marching Forgers and a glowing 1980s vector Interstate 81 coordinate grid on the 120-foot LED stage back wall",
+            "kicker": "\"Wait a Second, Blacksburg! Nobody Told the Marching Forgers to Pack Up Their Horns Yet!\"",
+            "caption": "Blazing stage floodlights snap back on over three hundred gleaming brass bells and two side-by-side drum kits as Ryan O'Connell rolls forward grinning—and the 120-foot stage screen wakes with a glowing 1980s vector flight trace running straight down Interstate 81 from Charlottesville to Blacksburg.",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 38,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-03-crimson-node-arrives-up-ada-wing-ramp-maroon-orange.jpg?v=caa4daf6",
+            "alt": "From the Audience-Left 1:12 ADA wheelchair stage-wing ramp inside open-air The Crucible at night, Emily Miller, Courtney Evans Miller, Shiloh Brooks, Jessica Brooks, and Rachel Miller walk onto the illuminated stage deck wearing CPI Maroon t-shirts to a roaring sold-out stadium ovation",
+            "kicker": "Fourteen Years After The Chancellery • Crimson Node Arrives in Maroon & Burnt Orange",
+            "caption": "\"Forger Nation! Welcome onto our stage... CRIMSON NODE!\" — Fourteen years after five Ironheads wore Navy Blue and Old Gold into Charlottesville, Emily, Rachel, Shiloh, Jessica, and proud UP alumna Courtney Evans Miller—beaming in CPI Maroon and Orange for Matt—step onto The Crucible deck.",
+            "motion": "pan-right",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 64,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-04-emily-take-us-up-twin-kits-artillery-countdown.jpg?v=57c4a736",
+            "alt": "Center-stage night view inside The Crucible showing Cassidy O'Connell and Emily Miller at the front vocal microphones while directly behind them Tyler Wright and Rachel Miller raise four drumsticks in mirror-image unison in front of the CPI Marching Forgers snare drumline and glowing vector telemetry",
+            "kicker": "\"Rachel and Tyler on Twin Drum Kits... Emily, Take Us Up!\"",
+            "caption": "Cassidy hands the launch off to Emily at center stage as Tyler Wright and Rachel Miller lift four drumsticks at the exact same mirror-image angle—detonating a fifteen-second dual-kit and Marching Forgers snare-battery artillery countdown that shakes Jeremiah Vance's Ironstone tiers.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 86,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-05-300-marching-forgers-brass-fanfare-section-104-jordan.jpg?v=6661e092",
+            "alt": "From right behind Front Row A of Accessible Field Section 104 with Jordan Fuller in his titanium wheelchair and his family cheering shoulder-to-shoulder against the front steel barricade, all nine musicians of The Stardust Engine and Crimson Node perform beneath uniformed CPI Marching Forgers brass horns and a sweeping emerald-and-crimson vector horizon on the 120-foot stage screen",
+            "kicker": "Three Hundred Gleaming Brass Horns • Full Stadium Overture From Front Row A",
+            "caption": "Viewed right across Front Row A of Accessible Field Section 104—where Jordan Fuller in his titanium wheelchair and his family roar shoulder-to-shoulder against the front steel barricade—three hundred Marching Forgers lift golden brass bells beneath the 120-foot flight-corridor screen.",
+            "motion": "climb",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 110,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-06-verse-1-three-wide-female-front-line-and-ryan.jpg?v=5b5e06fb",
+            "alt": "Full End-Stage performance view inside open-air The Crucible showing Evan Wright on bass, Cassidy O'Connell, Emily Miller, and Courtney Evans Miller singing three-wide at the center mics, Ryan O'Connell in his wheelchair beside Shiloh Brooks on her guitar stool, and Jessica Brooks at her inward-angled two-tier synthesizer stack",
+            "kicker": "\"The Static Clears, the Room Is Standing Still\" • Three Women Up Front, One Anchor beside Them",
+            "caption": "Standing three-wide across the downstage boom mics, Cassidy, Emily, and Courtney weave distinct three-part power vocals across Verse 1 before Ryan answers solo from his manual wheelchair beside Shiloh on her wooden guitar stool and Jessica at her two-tier analog synthesizer stack.",
+            "motion": "pan-right",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 146,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-07-pre-chorus-1-double-tap-green-light-launch.jpg?v=26d0b96e",
+            "alt": "Closer downstage concert shot inside The Crucible as Ryan O'Connell raises two fingers in a double-tap gesture from his wheelchair while Cassidy, Emily, and Courtney belt into their front microphones and the 120-foot LED back wall flashes bright emerald green telemetry behind the Marching Forgers",
+            "kicker": "\"The Double-Tap Upon My Hand — We Never Launch Without the Green Light!\"",
+            "caption": "Ryan flashes the tactile two-finger double-tap confirmation before Cassidy, Emily, Courtney, and Jessica ignite the pre-chorus climb—turning the 120-foot Story Cinema™ LED wall behind the brass risers emerald green across the entire Blacksburg night sky.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 167,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-08-chorus-1-reverse-twin-drum-kits-lockstep-into-the-anvil.jpg?v=14cd7a80",
+            "alt": "180-degree reverse concert angle from behind Tyler Wright's natural-maple drum kit and Rachel Miller's dark-red drum kit striking in exact mirror-image unison, looking out past the front-line singers over sixty-five thousand sold-out Maroon-and-Orange fans into The Anvil's galvanized-metal bleachers",
+            "kicker": "Mirror-Image Twin-Kit Lockstep • Looking Past Rachel & Tyler Straight Into The Anvil",
+            "caption": "From behind the center drum riser, Tyler Wright and Rachel Miller strike both snare heads at the exact microsecond—two drummers fused into one chest-slamming super-kit you can only tell apart with your eyes—looking straight across sixty-five thousand fans into The Anvil's metal bleachers.",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 199,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-09-verse-2-heavy-crane-emily-points-to-foh-sarah-matt.jpg?v=4d13c08a",
+            "alt": "Dynamic stage view inside open-air The Crucible as Emily Miller smiles and points straight out toward the midfield soundboard while Cassidy and Courtney sing beside her, Jessica Brooks plays her inward-angled two-tier analog synthesizer stack on Audience-Right, and three hundred brass players punctuate the groove",
+            "kicker": "\"The Heavy Crane Is Ready on the Line!\" • Tribute Across the Turf to Sarah & Matt",
+            "caption": "As Evan's bass and Jessica's pulsing two-tier analog synth-bass lock into Verse 2, Emily grins at center mic and points straight across the fifty-yard line toward six-foot-four Dr. Sarah Miller and Matt out at the Front-of-House mixing console.",
+            "motion": "pan-left",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 255,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-10-chorus-2-four-fifteen-three-women-crowd-trade-off.jpg?v=2ea56398",
+            "alt": "Sweeping stage-apron view inside sold-out open-air The Crucible at 4:15 as Cassidy O'Connell, Emily Miller, and Courtney Evans Miller lean forward together at the front vocal microphones trading chorus lines with sixty-five thousand cheering fans packed to the top floodlight towers",
+            "kicker": "4:15 Second Chorus • Cassidy, Emily & Courtney Trade Lines With 65,000 Forgers",
+            "caption": "\"We are charting the flight path, perfectly aligned! / Leaving the gravity far behind!\" — Sixty-five thousand voices roar every call line down from the steep vertical bowls while Cassidy, Emily, and Courtney soar back three-wide over three hundred blaring collegiate horns.",
+            "motion": "drift-up-right",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 287,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-11-bridge-foh-soundboard-matt-joy-tears-sarah-holly-gordy.jpg?v=5a2876fc",
+            "alt": "Inside the barrier-free midfield Front-of-House soundboard island looking toward the illuminated End-Stage, 35-year-old Matt Miller cries happy tears in his manual wheelchair while 6'4\" Dr. Sarah Miller kneels at his left wheel and Holly O'Connell in her olive vest kneels at his right wheel comforting him together as silver-bearded engineer Gordy solo-monitors the 64-channel console",
+            "kicker": "Midfield 64-Channel Soundboard • Sarah & Holly Ground an Overwhelmed Matt While Gordy Rides Solo",
+            "caption": "Overwhelmed with pure joy hearing sixty-five thousand people and both bands roar his garage anthem, Matt cries openly behind the console meters—so Dr. Sarah and Holly O'Connell (by permission and double-tap) kneel at either wheel to ground him together while retiring veteran Gordy solo-pilots all sixty-four faders.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 315,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-12-rachel-and-tyler-marching-drumline-artillery-breakdown.jpg?v=8e0bb538",
+            "alt": "Tight mid-stage shot on the center drum riser inside The Crucible showing Tyler Wright on his natural-maple kit and Rachel Miller on her dark-red kit striking tom and snare fills in razor-sharp mirror-image unison directly in front of the uniformed CPI Marching Forgers snare and bass drumline",
+            "kicker": "5:15 Percussion Breakdown • Twin Rock Kits & Marching Forgers Snare Battery in Unison",
+            "caption": "The guitars drop away for fourteen thunderous seconds as Tyler Wright, Rachel Miller, and the entire CPI Marching Forgers snare, tenor, and bass drumline hammer an artillery-grade unison breakdown that echoes off every slab of Ironstone in Blacksburg.",
+            "motion": "push-in",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 330,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-13-shiloh-stool-and-ryan-wheelchair-536-twin-lead-shred.jpg?v=59cc5707",
+            "alt": "Spotlight concert shot at downstage right-center inside open-air The Crucible showing Ryan O'Connell in his manual wheelchair playing his cherry-sunburst electric guitar side by side with Shiloh Brooks seated on her wooden stage stool shredding her crimson-red electric guitar while 300 brass horns roar behind them",
+            "kicker": "5:36 Twin-Lead Guitar Duel • Shiloh Brooks & Ryan O'Connell Shred Side by Side",
+            "caption": "Side by side at downstage right-center—Ryan in his titanium manual wheelchair on cherry-sunburst lead and Shiloh seated on her wooden stage stool on crimson-red lead—both guitarists unleash a blistering harmonized twin-lead shred backed by dual analog synths and three hundred horns!",
+            "motion": "climb",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 357,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-14-final-chorus-hushed-clear-into-double-tap-cleared-to-fly.jpg?v=4943926b",
+            "alt": "Epic wide concert climax inside sold-out open-air The Crucible as Cassidy, Emily, Courtney, Jessica, and Ryan belt the final double-tap chorus while all three hundred CPI Marching Forgers raise gleaming brass bells beneath a golden-and-crimson horizon across the 120-foot stage LED wall",
+            "kicker": "\"Double-Tap, We Are Cleared to Fly! Double-Tap, Reaching for the Sky!\"",
+            "caption": "Dropping to an intimate multi-woman hush on \"The flight path is clear...\" before Ryan roars \"The anchor is here!\", Cassidy, Emily, Courtney, and Jessica detonate the final stadium climax beneath a blazing golden starfield horizon across the 120-foot Story Cinema™ screen!",
+            "motion": "pull-out",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          },
+          {
+            "start": 404,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/stardust-engine/slides-crucible-flight-path/fp-15-curtain-call-goodnight-blacksburg-for-real-this-time.jpg?v=601f3ef6",
+            "alt": "Joyful midnight curtain call along the front apron of open-air The Crucible showing Evan, Tyler with drumsticks, Cassidy beside Ryan's wheelchair, Ryan flashing twin two-finger double-tap salutes from his wheelchair, Emily, Courtney, Shiloh seated on her wooden chair, Jessica, and Rachel with drumsticks waving to sixty-five thousand cheering fans in front of uniformed CPI Marching Forgers",
+            "kicker": "\"Thank You, Crimson Node! Thank You, Marching Forgers! Goodnight, Blacksburg—For Real This Time.\"",
+            "caption": "As the three-hundred-horn victory fanfare and final twin-kit crash ring into the Appalachian spring night and Gordy pulls his final career faders at midfield, both Virginia bands embrace shoulder to shoulder in Maroon and Burnt Orange to close out thirty years on the road.",
+            "motion": "float",
+            "bookUrl": "https://books.raggiesoft.com/aubrie/spring-semester-2016/live-at-the-crucible-senior-commencement/part-7-electric-color-lights-out-on-progress-street",
+            "bookSlug": "aubrie"
+          }
+        ],
         "isPlayable": true,
         "lastmod": "2026-12-28"
       }
