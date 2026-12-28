@@ -1,0 +1,1 @@
+export{t as component,n as universal}from"../chunks/BEZ7bnz5.js";
