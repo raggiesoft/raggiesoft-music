@@ -34,8 +34,8 @@
 // Versioned app-shell & static bundle caches (rotated automatically on app updates
 // so installed Safari Web Apps and PWAs immediately flush stale HTML/bundle caches
 // while preserving `OFFLINE_AUDIO_CACHE` untouched!).
-const CACHE_NAME = 'err-pwa-v24';
-const STATIC_CACHE = 'err-static-v24';
+const CACHE_NAME = 'err-pwa-v25';
+const STATIC_CACHE = 'err-static-v25';
 
 // Persistent user-saved offline music, cover artwork, and synchronized lyric cache.
 // CRITICAL: Kept in `PROTECTED_CACHES` so app updates never delete saved albums!
