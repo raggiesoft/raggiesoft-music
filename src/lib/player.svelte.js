@@ -660,13 +660,36 @@ export class AudioPlayer {
 	);
 
 	/**
-	 * Determines whether `<audio>` can safely attach `crossorigin="anonymous"`
-	 * for Web Audio EQ & Stage visualization (`assets.raggiesoft.com` and same-origin
-	 * paths support CORS; `corsSafeMode` automatically drops `crossorigin` if any
-	 * custom imported third-party URL lacks CORS headers!).
+	 * Detects iOS and iPadOS WebKit browsers (Safari, Home-Screen Web Apps, and iOS third-party browsers).
+	 *
+	 * Plain-English Why This Matters for Background Lock-Screen Audio on iPhone & iPad:
+	 *   On iOS WebKit, attaching an `<audio>` element to a Web Audio API `AudioContext` via
+	 *   `createMediaElementSource()` permanently moves audio rendering off Apple's native
+	 *   `CoreMedia` (`AVPlayer` / `AVAudioSessionCategoryPlayback`) pipeline onto WebKit's
+	 *   foreground-only Web Audio render thread. The moment a listener locks their iPhone
+	 *   screen, iOS suspends `AudioContext`—cutting off the music and preventing the iOS Lock
+	 *   Screen / Dynamic Island (`MPNowPlayingInfoCenter`) from owning background playback!
+	 *   Keeping iOS/iPadOS on direct native `<audio>` output guarantees rock-solid locked-screen
+	 *   playback, Control Center / AirPods / CarPlay controls, and zero dropouts!
+	 *
+	 * @returns {boolean}
+	 */
+	isAppleMobileWebKit() {
+		if (typeof navigator === 'undefined') return false;
+		const ua = navigator.userAgent || '';
+		if (/iPhone|iPad|iPod/i.test(ua)) return true;
+		// iPadOS 13+ desktop-class UA reports `Macintosh` alongside multi-touch hardware
+		return /Macintosh/i.test(ua) && Number(navigator.maxTouchPoints || 0) > 1;
+	}
+
+	/**
+	 * Determines whether `<audio>` should attach `crossorigin="anonymous"`
+	 * for desktop Web Audio EQ & Stage visualization (`assets.raggiesoft.com` and same-origin
+	 * paths support CORS; omitted on iOS/iPadOS where `<audio>` stays on native `CoreMedia`
+	 * direct output for uninterrupted lock-screen playback, and dropped if `corsSafeMode` activates).
 	 */
 	useCorsAnonymous = $derived.by(() => {
-		if (this.corsSafeMode) return false;
+		if (this.corsSafeMode || this.isAppleMobileWebKit()) return false;
 		const u = this.activeStreamUrl || this.currentTrack.audioUrl || '';
 		if (!u) return true;
 		if (u.startsWith('/') || u.startsWith('blob:')) return true;
@@ -972,7 +995,12 @@ export class AudioPlayer {
 	 *             -> Frequency Analyser -> Speakers (`audioCtx.destination`)
 	 */
 	ensureWebAudioGraph() {
-		if (typeof window === 'undefined' || !this._audioElement || !this.useCorsAnonymous) {
+		if (
+			typeof window === 'undefined' ||
+			!this._audioElement ||
+			!this.useCorsAnonymous ||
+			this.isAppleMobileWebKit()
+		) {
 			return false;
 		}
 		if (this._sourceNode && this._boundElement === this._audioElement) {
@@ -1178,13 +1206,15 @@ export class AudioPlayer {
 			}
 			this.isPlaying = true;
 			this._playTrigger += 1;
-			if (this.isStageOpen && this.useCorsAnonymous) {
+			const wantsDesktopStageAnalyser =
+				this.isStageOpen &&
+				typeof window !== 'undefined' &&
+				window.innerWidth >= 640 &&
+				!this.isAppleMobileWebKit();
+			if ((this.soundPreset !== 'studio' || wantsDesktopStageAnalyser) && this.useCorsAnonymous) {
 				this.ensureWebAudioGraph();
 			} else if (this._audioCtx && this._audioCtx.state === 'suspended') {
 				this._audioCtx.resume().catch(() => {});
-			}
-			if (this.soundPreset !== 'studio' && this.useCorsAnonymous) {
-				this.ensureWebAudioGraph();
 			}
 			if (this._audioElement) {
 				if (this._audioElement.ended) {
@@ -1282,7 +1312,14 @@ export class AudioPlayer {
 	 */
 	toggleStage(forceState) {
 		this.isStageOpen = typeof forceState === 'boolean' ? forceState : !this.isStageOpen;
-		if (this.isStageOpen && this.isPlaying && this.useCorsAnonymous) {
+		if (
+			this.isStageOpen &&
+			this.isPlaying &&
+			this.useCorsAnonymous &&
+			!this.isAppleMobileWebKit() &&
+			typeof window !== 'undefined' &&
+			window.innerWidth >= 640
+		) {
 			this.ensureWebAudioGraph();
 		}
 	}
@@ -1395,8 +1432,11 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Warms the browser's HTTP / Service Worker cache for `nextUrl` in an off-DOM
-	 * `Audio` element (strictly client-side so SSR HTML keeps `<audio preload="none">`).
+	 * Warms the browser's HTTP / Service Worker cache for `nextUrl` ahead of track transition.
+	 * On iOS/iPadOS WebKit, we warm the opening 256 KB via a plain `fetch` byte-range request
+	 * instead of creating a second `HTMLAudioElement` (`new Audio()`), because instantiating
+	 * a second `HTMLAudioElement` while locked can steal WebKit's `PlatformMediaSession`
+	 * away from the currently playing song!
 	 * @param {string} nextUrl
 	 */
 	prebufferAudioUrl(nextUrl) {
@@ -1404,6 +1444,13 @@ export class AudioPlayer {
 			return;
 		}
 		this._prebufferedUrl = nextUrl;
+		if (this.isAppleMobileWebKit()) {
+			fetch(nextUrl, {
+				method: 'GET',
+				headers: { Range: 'bytes=0-262143' }
+			}).catch(() => {});
+			return;
+		}
 		try {
 			if (!this._preloadAudio) {
 				this._preloadAudio = new Audio();
@@ -1794,7 +1841,12 @@ export class AudioPlayer {
 		}
 
 		if (autoPlay) {
-			if (this.isStageOpen && this.useCorsAnonymous) {
+			if (
+				(this.soundPreset !== 'studio' ||
+					(this.isStageOpen && typeof window !== 'undefined' && window.innerWidth >= 640)) &&
+				this.useCorsAnonymous &&
+				!this.isAppleMobileWebKit()
+			) {
 				this.ensureWebAudioGraph();
 			}
 			this.startCrossfadeInIfNeeded(previousSnapshot, this.currentTrack);

@@ -121,10 +121,11 @@
 			const scrollIntoCenter = () => {
 				const activeEl = container.querySelector(`#drawer-timeline-${activeItem.id}`);
 				if (activeEl instanceof HTMLElement) {
-					const containerHeight = container.clientHeight;
-					const elTop = activeEl.offsetTop;
-					const elHeight = Math.max(20, activeEl.clientHeight);
-					const targetScrollTop = elTop - containerHeight / 2 + elHeight / 2;
+					const containerRect = container.getBoundingClientRect();
+					const elRect = activeEl.getBoundingClientRect();
+					const elTopInScroll = elRect.top - containerRect.top + container.scrollTop;
+					const elHeight = Math.max(20, elRect.height || activeEl.clientHeight);
+					const targetScrollTop = elTopInScroll - container.clientHeight / 2 + elHeight / 2;
 
 					container.scrollTo({
 						top: Math.max(0, targetScrollTop),
@@ -144,6 +145,9 @@
 	// Returning a cleanup arrow function `() => player.setAudioElement(null)` tells Svelte to clean up
 	// the reference automatically if `Player.svelte` is ever unmounted.
 	$effect(() => {
+		if (audioElement) {
+			audioElement.setAttribute('x-webkit-airplay', 'allow');
+		}
 		player.setAudioElement(audioElement);
 		return () => player.setAudioElement(null);
 	});
@@ -181,44 +185,177 @@
 		audioElement.playbackRate = player.playbackRate;
 	});
 
-	// EFFECT 6: W3C `navigator.mediaSession` integration for OS lock screens, Bluetooth headphones,
-	// CarPlay / Android Auto, and MacBook / desktop hardware media keys (`play`, `pause`, `nexttrack`, etc.)
-	$effect(() => {
+	// Throttle timestamp for `navigator.mediaSession.setPositionState` updates (1 Hz during playback)
+	let lastMediaPositionSyncMs = 0;
+
+	/**
+	 * Resolves a track cover image path into a full `https://` URL and MIME type
+	 * required by iOS `MPNowPlayingInfoCenter` / Lock Screen / Dynamic Island / CarPlay.
+	 * @param {string} rawArtwork
+	 * @returns {Array<{ src: string, sizes: string, type: string }>}
+	 */
+	function buildMediaSessionArtwork(rawArtwork) {
+		if (typeof window === 'undefined') return [];
+		const candidate = String(rawArtwork || '/icons/icon-512.png?v=3').trim();
+		if (!candidate) return [];
+		let absUrl = candidate;
+		try {
+			absUrl = new URL(candidate, window.location.origin).href;
+		} catch {
+			return [];
+		}
+		const lower = absUrl.split('?')[0].toLowerCase();
+		const mimeType = lower.endsWith('.png')
+			? 'image/png'
+			: lower.endsWith('.webp')
+				? 'image/webp'
+				: 'image/jpeg';
+		return [
+			{ src: absUrl, sizes: '96x96', type: mimeType },
+			{ src: absUrl, sizes: '192x192', type: mimeType },
+			{ src: absUrl, sizes: '256x256', type: mimeType },
+			{ src: absUrl, sizes: '512x512', type: mimeType }
+		];
+	}
+
+	/**
+	 * Pushes the active `<audio>` duration, playbackRate, and currentTime to the OS Lock Screen
+	 * & Dynamic Island timeline scrubber, clamped strictly to `0 <= position <= duration` so
+	 * Safari never throws a `TypeError` on sub-millisecond EOF overshoot.
+	 * @param {boolean} [force=false]
+	 */
+	function syncMediaSessionPosition(force = false) {
 		if (
 			typeof navigator === 'undefined' ||
 			!('mediaSession' in navigator) ||
-			!player.currentTrack.audioUrl
+			typeof navigator.mediaSession.setPositionState !== 'function' ||
+			!audioElement
 		) {
 			return;
 		}
+		const now = Date.now();
+		if (!force && now - lastMediaPositionSyncMs < 1000) return;
+		const dur =
+			Number.isFinite(audioElement.duration) && audioElement.duration > 0
+				? audioElement.duration
+				: Number.isFinite(player.duration) && player.duration > 0
+					? player.duration
+					: 0;
+		if (dur <= 0) return;
+		const rawPos = Number.isFinite(audioElement.currentTime)
+			? audioElement.currentTime
+			: player.currentTime || 0;
+		const pos = Math.max(0, Math.min(dur, rawPos));
+		const rate =
+			Number.isFinite(audioElement.playbackRate) && audioElement.playbackRate > 0
+				? audioElement.playbackRate
+				: 1;
+		try {
+			navigator.mediaSession.setPositionState({
+				duration: dur,
+				playbackRate: rate,
+				position: pos
+			});
+			lastMediaPositionSyncMs = now;
+		} catch {
+			// Ignore transient duration NaN states while switching tracks
+		}
+	}
 
-		navigator.mediaSession.metadata = new MediaMetadata({
-			title: musicI18n.trackTitle(player.currentTrack) || 'Unknown Title',
-			artist: player.currentTrack.artist || 'Engine Room Records',
-			album: player.currentTrack.album || 'Engine Room Records',
-			artwork: player.currentTrack.artwork
-				? [
-						{ src: player.currentTrack.artwork, sizes: '512x512', type: 'image/jpeg' },
-						{ src: player.currentTrack.artwork, sizes: '256x256', type: 'image/jpeg' }
-					]
-				: []
+	/**
+	 * Registers W3C `navigator.mediaSession` metadata, `playbackState`, and music transport
+	 * action handlers (`play`, `pause`, `previoustrack`, `nexttrack`, `seekto`).
+	 *
+	 * Plain-English iOS Lock-Screen Detail:
+	 *   On iOS WebKit (`MPNowPlayingInfoCenter`), registering `seekbackward` / `seekforward`
+	 *   tells iOS the page is a Podcast and replaces the Lock Screen Previous Song (`|<<`) and
+	 *   Next Song (`>>|`) buttons with `-10s` / `+10s` skip buttons! Explicitly clearing
+	 *   `seekbackward` and `seekforward` to `null` gives listeners true Apple Music-style
+	 *   Previous Track, Play/Pause, Next Track, and interactive Lock Screen timeline scrubbing!
+	 */
+	function syncMediaSessionMetadataAndHandlers() {
+		if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+		const hasTrack = Boolean(
+			player.activeStreamUrl || player.currentTrack.audioUrl || player.currentTrack.hqAudioUrl
+		);
+		if (!hasTrack) {
+			navigator.mediaSession.playbackState = 'none';
+			return;
+		}
+
+		const baseArtist = player.currentTrack.artist || 'Engine Room Records';
+		const artistLabel = player.currentTrack.featuredArtist
+			? `${baseArtist} (feat. ${player.currentTrack.featuredArtist})`
+			: baseArtist;
+
+		try {
+			navigator.mediaSession.metadata = new MediaMetadata({
+				title: musicI18n.trackTitle(player.currentTrack) || 'The Listening Room',
+				artist: artistLabel,
+				album: player.currentTrack.album || 'Engine Room Records',
+				artwork: buildMediaSessionArtwork(player.currentTrack.artwork)
+			});
+		} catch {
+			// Ignore metadata construction errors on older embedded WebViews
+		}
+
+		navigator.mediaSession.playbackState = player.isPlaying ? 'playing' : 'paused';
+
+		const safeSetHandler = (
+			/** @type {MediaSessionAction} */ action,
+			/** @type {MediaSessionActionHandler | null} */ fn
+		) => {
+			try {
+				navigator.mediaSession.setActionHandler(action, fn);
+			} catch {
+				// Unsupported action on older browser
+			}
+		};
+
+		safeSetHandler('play', () => {
+			player.play();
+			navigator.mediaSession.playbackState = 'playing';
+			syncMediaSessionPosition(true);
 		});
-
-		navigator.mediaSession.setActionHandler('play', () => player.play());
-		navigator.mediaSession.setActionHandler('pause', () => player.pause());
-		navigator.mediaSession.setActionHandler('previoustrack', () => player.prev());
-		navigator.mediaSession.setActionHandler('nexttrack', () => player.next());
-		navigator.mediaSession.setActionHandler('seekto', (details) => {
+		safeSetHandler('pause', () => {
+			player.pause();
+			navigator.mediaSession.playbackState = 'paused';
+			syncMediaSessionPosition(true);
+		});
+		safeSetHandler('previoustrack', () => player.prev());
+		safeSetHandler('nexttrack', () => player.next());
+		safeSetHandler('seekto', (details) => {
 			if (details.seekTime !== undefined && details.seekTime !== null) {
-				player.seek(details.seekTime);
+				if (details.fastSeek && audioElement && typeof audioElement.fastSeek === 'function') {
+					audioElement.fastSeek(details.seekTime);
+					player.currentTime = details.seekTime;
+				} else {
+					player.seek(details.seekTime);
+				}
+				syncMediaSessionPosition(true);
 			}
 		});
-		navigator.mediaSession.setActionHandler('seekforward', () => {
-			player.seekRelative(10);
-		});
-		navigator.mediaSession.setActionHandler('seekbackward', () => {
-			player.seekRelative(-10);
-		});
+		// Clear podcast skip handlers so iOS Lock Screen & CarPlay show Previous/Next Track buttons
+		safeSetHandler('seekbackward', null);
+		safeSetHandler('seekforward', null);
+	}
+
+	// EFFECT 6: W3C `navigator.mediaSession` integration for OS lock screens, Dynamic Island,
+	// Bluetooth headphones, CarPlay / Android Auto, and desktop hardware media keys.
+	$effect(() => {
+		// Read reactive track, stream, playback, and rate dependencies so Svelte re-syncs immediately
+		void player.activeStreamUrl;
+		void player.currentTrack.id;
+		void player.currentTrack.title;
+		void player.currentTrack.artist;
+		void player.currentTrack.featuredArtist;
+		void player.currentTrack.album;
+		void player.currentTrack.artwork;
+		void player.isPlaying;
+		void player.playbackRate;
+
+		syncMediaSessionMetadataAndHandlers();
+		syncMediaSessionPosition(true);
 	});
 
 	/**
@@ -293,7 +430,38 @@
 	src={player.activeStreamUrl || undefined}
 	crossorigin={player.useCorsAnonymous ? 'anonymous' : undefined}
 	loop={player.repeatMode === 'one'}
-	preload={player.isPlaying ? 'auto' : 'none'}
+	preload={player.activeStreamUrl ? 'auto' : 'none'}
+	onplay={() => {
+		if (!player.isPlaying) player.isPlaying = true;
+		syncMediaSessionMetadataAndHandlers();
+		syncMediaSessionPosition(true);
+	}}
+	onplaying={() => {
+		player.isLoading = false;
+		if (!player.isPlaying) player.isPlaying = true;
+		syncMediaSessionMetadataAndHandlers();
+		syncMediaSessionPosition(true);
+	}}
+	onpause={() => {
+		// Ignore automatic EOF pause right before `onended` advances to the next queued track!
+		if (audioElement && !audioElement.ended && player.isPlaying && player._pendingQualitySeekTime === null) {
+			player.isPlaying = false;
+			player.saveSession();
+			player.broadcastCompanionState();
+		}
+		if (typeof navigator !== 'undefined' && 'mediaSession' in navigator && audioElement && !audioElement.ended) {
+			navigator.mediaSession.playbackState = 'paused';
+		}
+		syncMediaSessionPosition(true);
+	}}
+	ondurationchange={() => {
+		if (audioElement && Number.isFinite(audioElement.duration) && audioElement.duration > 0) {
+			player.duration = audioElement.duration;
+			syncMediaSessionPosition(true);
+		}
+	}}
+	onratechange={() => syncMediaSessionPosition(true)}
+	onseeked={() => syncMediaSessionPosition(true)}
 	ontimeupdate={() => {
 		if (!isScrubbing && audioElement && !audioElement.ended) {
 			const rawT = audioElement.currentTime;
@@ -308,12 +476,15 @@
 				return;
 			}
 			player.handleTimeTick(rawT);
+			syncMediaSessionPosition(false);
 		}
 	}}
 	onloadedmetadata={() => {
 		if (audioElement) {
 			player.duration = audioElement.duration;
 			player.isLoading = false;
+			syncMediaSessionMetadataAndHandlers();
+			syncMediaSessionPosition(true);
 			if (player._pendingQualitySeekTime !== null) {
 				const targetSeek = Math.min(
 					Math.max(0, player._pendingQualitySeekTime),
@@ -696,25 +867,23 @@
 							</div>
 						</div>
 
-						<!-- Playback Action Controls Row -->
-						<div class="mt-5 flex items-center justify-center gap-3 md:justify-start">
-							<!-- Shuffle Toggle -->
-							<!-- Shuffle Toggle (Criss-Crossing Arrows + Explicit Label) -->
+						<!-- Playback Action Controls Row (Fits 320px+ phones without clipping Repeat!) -->
+						<div class="mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 md:justify-start">
+							<!-- Shuffle Toggle (Criss-Crossing Arrows + Responsive Label) -->
 							<button
 								type="button"
 								onclick={() => player.toggleShuffle()}
-								class="flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {player.isShuffle
-									? 'border-blue-500/60 bg-blue-600/25 text-blue-300 shadow-sm'
-									: 'border-slate-700/80 bg-slate-800/60 text-slate-400 hover:border-slate-600 hover:text-white'}"
+								class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {player.isShuffle
+									? 'border-blue-500/60 bg-blue-600 text-white shadow-sm'
+									: 'border-slate-700/80 bg-slate-800/80 text-slate-300 hover:border-slate-600 hover:text-white'}"
 								title={player.isShuffle
 									? 'Shuffle is ON: Playing queue in random order (Click to turn off)'
 									: 'Shuffle is OFF: Playing queue in track order (Click to shuffle)'}
 								aria-label={player.isShuffle ? 'Shuffle is on' : 'Shuffle is off'}
 								aria-pressed={player.isShuffle}
 							>
-								<!-- Criss-Crossing Shuffle Arrows Icon -->
 								<svg
-									class="h-3.5 w-3.5 shrink-0"
+									class="h-4 w-4 shrink-0"
 									fill="none"
 									viewBox="0 0 24 24"
 									stroke="currentColor"
@@ -726,7 +895,7 @@
 										d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"
 									/>
 								</svg>
-								<span>{player.isShuffle ? 'Shuffle: On' : 'Shuffle'}</span>
+								<span class="hidden sm:inline">{player.isShuffle ? 'Shuffle: On' : 'Shuffle'}</span>
 							</button>
 
 							<!-- Previous Track -->
@@ -734,7 +903,7 @@
 								type="button"
 								onclick={() => player.prev()}
 								disabled={!player.currentTrack.audioUrl}
-								class="rounded-full p-2.5 text-slate-300 hover:text-white disabled:opacity-40"
+								class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/80 p-2.5 text-slate-200 hover:text-white disabled:opacity-40"
 								aria-label="Previous track"
 								title="Previous Track"
 							>
@@ -767,7 +936,7 @@
 								type="button"
 								onclick={() => player.next()}
 								disabled={!player.hasNext && !player.isShuffle}
-								class="rounded-full p-2.5 text-slate-300 hover:text-white disabled:opacity-40"
+								class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/80 p-2.5 text-slate-200 hover:text-white disabled:opacity-40"
 								aria-label="Next track"
 								title="Next Track"
 							>
@@ -780,10 +949,10 @@
 							<button
 								type="button"
 								onclick={() => player.toggleRepeat()}
-								class="relative flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {player.repeatMode !==
+								class="relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {player.repeatMode !==
 								'none'
-									? 'border-blue-500/60 bg-blue-600/25 text-blue-300 shadow-sm'
-									: 'border-slate-700/80 bg-slate-800/60 text-slate-400 hover:border-slate-600 hover:text-white'}"
+									? 'border-blue-500/60 bg-blue-600 text-white shadow-sm'
+									: 'border-slate-700/80 bg-slate-800/80 text-slate-300 hover:border-slate-600 hover:text-white'}"
 								title={player.repeatMode === 'none'
 									? 'Repeat is OFF: Play queue once (Click to Repeat Entire Queue)'
 									: player.repeatMode === 'all'
@@ -791,9 +960,8 @@
 										: 'Repeat 1 Song: Looping current track continuously (Click to turn Repeat Off)'}
 								aria-label="Toggle repeat mode (currently {player.repeatMode})"
 							>
-								<!-- Rectangular Loop Icon -->
 								<svg
-									class="h-3.5 w-3.5 shrink-0"
+									class="h-4 w-4 shrink-0"
 									fill="none"
 									viewBox="0 0 24 24"
 									stroke="currentColor"
@@ -805,7 +973,10 @@
 										d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4m14 1v2a4 4 0 01-4 4H3"
 									/>
 								</svg>
-								<span>
+								{#if player.repeatMode === 'one'}
+									<span class="font-mono text-[11px] font-extrabold sm:hidden">1</span>
+								{/if}
+								<span class="hidden sm:inline">
 									{player.repeatMode === 'none'
 										? 'Repeat: Off'
 										: player.repeatMode === 'all'
@@ -1542,9 +1713,247 @@
 		/>
 	</div>
 
-	<!-- Controls & Metadata Grid -->
+	<!-- ===================================================================
+	     MOBILE 2-ROW MINI-PLAYER DECK (`< 640px`, `sm:hidden`):
+	     Because a single mobile row doesn't have horizontal width for Repeat,
+	     Shuffle, Sing Along, AND a readable Song Title at once, phones get a
+	     clean two-tier layout:
+	       - Row 1: Cover Art + Un-truncated Song Title / Artist / Time + Sing Along + Lore Drawer
+	       - Row 2: Dedicated ergonomic transport row with Shuffle, Prev, Play/Pause, Next, Repeat (with "1" badge), & Share!
+	     =================================================================== -->
+	<div class="flex flex-col gap-1.5 px-3 py-2 sm:hidden">
+		<!-- Mobile Row 1: Artwork + Readable Song Title/Artist/Timestamp + Sing Along & Drawer -->
+		<div class="flex items-center justify-between gap-2">
+			<button
+				type="button"
+				onclick={() => player.toggleExpanded()}
+				class="flex min-w-0 flex-1 items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+				aria-label="Open Now Playing drawer, lyrics, and album details"
+			>
+				{#if player.currentTrack.artwork}
+					<img
+						src={player.currentTrack.artwork}
+						alt="Cover artwork for {player.currentTrack.title}"
+						width="40"
+						height="40"
+						decoding="async"
+						class="h-10 w-10 shrink-0 rounded-md object-cover shadow-md"
+					/>
+				{:else}
+					<div
+						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-slate-800 text-slate-500"
+					>
+						♫
+					</div>
+				{/if}
+
+				<div class="min-w-0 flex-1">
+					<h3 class="truncate text-xs leading-tight font-extrabold text-white">
+						{musicI18n.trackTitle(player.currentTrack) || musicI18n.t('The Listening Room')}
+					</h3>
+					<div class="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-slate-400">
+						{#if player.currentTrack.artistLogo}
+							<img
+								src={player.currentTrack.artistLogo}
+								alt=""
+								aria-hidden="true"
+								width="13"
+								height="13"
+								decoding="async"
+								class="h-3.5 w-3.5 shrink-0 rounded-full border border-slate-700/80 bg-slate-950 object-cover"
+							/>
+						{/if}
+						<span class="truncate">
+							{player.currentTrack.artist || 'Pick a song to begin'}
+						</span>
+						{#if player.currentTrack.audioUrl || player.activeStreamUrl}
+							<span class="shrink-0 font-mono text-[10px] text-slate-400">
+								• {player.formattedCurrentTime} / {player.formattedDuration}
+							</span>
+						{/if}
+					</div>
+				</div>
+			</button>
+
+			<div class="flex shrink-0 items-center gap-1.5">
+				{#if !player.currentTrack.id && player.hasSavedSession}
+					<button
+						type="button"
+						onclick={() => player.resumeLastSession(true)}
+						class="rounded-full border border-blue-400/50 bg-blue-600/20 px-2.5 py-1 text-[10px] font-bold text-blue-200 transition hover:bg-blue-600 hover:text-white"
+					>
+						Resume &rarr;
+					</button>
+				{/if}
+
+				<button
+					type="button"
+					onclick={() => player.toggleStage(true)}
+					disabled={!player.currentTrack.id}
+					class="inline-flex min-h-9 items-center rounded-lg border px-2.5 py-1 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 {player
+						.cues.length > 0
+						? 'border-emerald-500/50 bg-emerald-950/60 text-emerald-200 hover:bg-emerald-600 hover:text-white'
+						: 'border-blue-500/40 bg-blue-950/50 text-blue-200 hover:bg-blue-600 hover:text-white'}"
+				>
+					{player.cues.length > 0 ? 'Sing Along' : 'Stage'}
+				</button>
+
+				<button
+					type="button"
+					onclick={() => player.toggleExpanded()}
+					aria-label="Open lyrics, queue, and liner notes"
+					title="Lyrics, Queue & Liner Notes"
+					class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/70 text-slate-300 transition-colors hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+				>
+					<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+						/>
+					</svg>
+					{#if player.currentTrack.loreNote}
+						<span class="absolute top-1 right-1 h-2 w-2 rounded-full bg-indigo-500"></span>
+					{/if}
+				</button>
+			</div>
+		</div>
+
+		<!-- Mobile Row 2: Full Transport Strip Including Shuffle, Prev, Play/Pause, Next, Repeat & Share -->
+		<div class="flex items-center justify-between gap-1.5 border-t border-slate-800/70 pt-1.5">
+			<!-- Mobile Shuffle Pill -->
+			<button
+				type="button"
+				onclick={() => player.toggleShuffle()}
+				aria-pressed={player.isShuffle}
+				aria-label={player.isShuffle ? 'Turn Shuffle off' : 'Turn Shuffle on'}
+				class="inline-flex h-10 min-w-11 items-center justify-center rounded-full border px-2.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {player.isShuffle
+					? 'border-blue-400 bg-blue-600 text-white shadow-sm'
+					: 'border-slate-700/80 bg-slate-800/80 text-slate-300 hover:text-white'}"
+			>
+				<svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"
+					/>
+				</svg>
+			</button>
+
+			<!-- Mobile Previous Track -->
+			<button
+				type="button"
+				onclick={() => player.prev()}
+				disabled={!player.currentTrack.audioUrl}
+				aria-label="Previous track"
+				class="inline-flex h-10 min-w-11 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/80 text-slate-200 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-40"
+			>
+				<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+					<path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+				</svg>
+			</button>
+
+			<!-- Mobile Play / Pause Primary Pill -->
+			<button
+				type="button"
+				onclick={() => player.togglePlay()}
+				disabled={!player.currentTrack.audioUrl}
+				aria-label={player.isPlaying ? 'Pause' : 'Play'}
+				class="inline-flex h-10 flex-1 max-w-32 items-center justify-center gap-1.5 rounded-full bg-blue-600 px-4 text-xs font-extrabold text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-40"
+			>
+				{#if player.isLoading}
+					<svg class="h-4 w-4 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+						<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+						<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+					</svg>
+				{:else if player.isPlaying}
+					<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+						<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+					</svg>
+					<span>Pause</span>
+				{:else}
+					<svg class="h-4 w-4 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+						<path d="M8 5v14l11-7z" />
+					</svg>
+					<span>Play</span>
+				{/if}
+			</button>
+
+			<!-- Mobile Next Track -->
+			<button
+				type="button"
+				onclick={() => player.next()}
+				disabled={!player.hasNext && !player.isShuffle}
+				aria-label="Next track"
+				class="inline-flex h-10 min-w-11 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/80 text-slate-200 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-40"
+			>
+				<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+					<path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+				</svg>
+			</button>
+
+			<!-- Mobile 3-Way Repeat Pill (`Off` -> `Repeat Queue` -> `Repeat 1 Song`) -->
+			<button
+				type="button"
+				onclick={() => player.toggleRepeat()}
+				aria-label="Repeat mode: {player.repeatMode === 'none'
+					? 'Off'
+					: player.repeatMode === 'all'
+						? 'Repeat Queue'
+						: 'Repeat One Song'}"
+				class="inline-flex h-10 min-w-11 items-center justify-center gap-1 rounded-full border px-2.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {player.repeatMode !==
+				'none'
+					? 'border-blue-400 bg-blue-600 text-white shadow-sm'
+					: 'border-slate-700/80 bg-slate-800/80 text-slate-300 hover:text-white'}"
+			>
+				<svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4m14 1v2a4 4 0 01-4 4H3"
+					/>
+				</svg>
+				{#if player.repeatMode === 'one'}
+					<span class="font-mono text-[11px] font-extrabold">1</span>
+				{/if}
+			</button>
+
+			<!-- Mobile Favorite / Share Quick Action -->
+			{#if player.currentTrack.id && player.currentTrack.artistSlug && player.currentTrack.albumSlug}
+				<button
+					type="button"
+					onclick={() =>
+						shareManager.openForTrack(player.currentTrack, undefined, {
+							preferStage:
+								Array.isArray(player.currentTrack.stageMedia) &&
+								player.currentTrack.stageMedia.length > 0,
+							activeTimestampSeconds:
+								player.currentTime >= 3 ? Math.floor(player.currentTime) : null
+						})}
+					aria-label="Share current song or Stage link"
+					class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/80 text-slate-300 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+				>
+					<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+						/>
+					</svg>
+				</button>
+			{/if}
+		</div>
+	</div>
+
+	<!-- ===================================================================
+	     DESKTOP & TABLET SINGLE-ROW DECK (`>= 640px`, `hidden sm:flex`)
+	     =================================================================== -->
 	<div
-		class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-4 sm:py-2.5"
+		class="mx-auto hidden max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:flex sm:gap-4 sm:px-4 sm:py-2.5"
 	>
 		<!-- 1. LEFT: Album Art & Track Info -->
 		<div class="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3.5">

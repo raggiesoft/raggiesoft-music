@@ -88,6 +88,7 @@
 	let stageMenuDrawerEl = $state(/** @type {HTMLElement | null} */ (null));
 	let stageMenuCloseBtnEl = $state(/** @type {HTMLButtonElement | null} */ (null));
 	let stageLyricsEl = $state(/** @type {HTMLElement | null} */ (null));
+	let stageBottomBarEl = $state(/** @type {HTMLElement | null} */ (null));
 	let chapterTimelineStripEl = $state(/** @type {HTMLElement | null} */ (null));
 	let sceneTimelineStripEl = $state(/** @type {HTMLElement | null} */ (null));
 	let visualizerCanvas = $state(/** @type {HTMLCanvasElement | null} */ (null));
@@ -1089,33 +1090,68 @@
 		};
 	});
 
-	// EFFECT 2: Auto-center the active sing-along lyric line inside `stageLyricsEl`
+	// EFFECT 2: Auto-center the active sing-along lyric line inside the VISIBLE unobstructed
+	// portion of `stageLyricsEl` using `getBoundingClientRect()` (never `row.offsetTop`, which
+	// measures relative to the outer modal root and buried active lines beneath the album cover
+	// and `Sing-Along Lyrics` / `Story & Booklet` tabs on mobile!).
 	$effect(() => {
-		if (!player.isStageOpen || isFullscreenMode || stagePane !== 'lyrics' || !stageLyricsEl) {
+		const isOpen = player.isStageOpen;
+		const fs = isFullscreenMode;
+		const pane = stagePane;
+		const container = stageLyricsEl;
+		const trackId = player.currentTrack?.id || '';
+		// Also re-evaluate when visualMode or landscape layout changes
+		void visualMode;
+		void isCompactLandscape;
+
+		if (!isOpen || fs || pane !== 'lyrics' || !container) {
 			lastScrolledTimelineId = '';
 			return;
 		}
 		const activeItem = player.lyricPlaybackState.activeItem;
 		const activeId = activeItem ? activeItem.id : '';
-		if (activeId && activeId !== lastScrolledTimelineId) {
-			lastScrolledTimelineId = activeId;
-			const container = stageLyricsEl;
+		const scrollKey = `${trackId}:${pane}:${visualMode}:${isCompactLandscape ? 'land' : 'port'}:${activeId}`;
+		if (activeId && scrollKey !== lastScrolledTimelineId) {
+			lastScrolledTimelineId = scrollKey;
 			const scrollRowIntoCenter = () => {
 				const row = container.querySelector(`#stage-timeline-${activeId}`);
 				if (row instanceof HTMLElement) {
-					const targetTop =
-						row.offsetTop - container.clientHeight / 2 + Math.max(20, row.clientHeight) / 2;
+					const containerRect = container.getBoundingClientRect();
+					const rowRect = row.getBoundingClientRect();
+					const rowTopInScroll = rowRect.top - containerRect.top + container.scrollTop;
+					const rowHeight = Math.max(24, rowRect.height || row.clientHeight);
+
+					// Account for the floating bottom playback deck (`stageBottomBarEl`) overlaying
+					// the bottom of `stageLyricsEl` so the active sung lyric always sits dead-center
+					// in the open space BETWEEN the `Sing-Along Lyrics` tabs and the bottom player card!
+					const barHeight =
+						stageBottomBarEl && typeof window !== 'undefined' && window.innerWidth < 1024
+							? Math.min(container.clientHeight * 0.48, stageBottomBarEl.offsetHeight || 0)
+							: stageBottomBarEl && effectiveControlsVisible
+								? Math.max(
+										0,
+										Math.min(
+											container.clientHeight * 0.45,
+											containerRect.bottom - stageBottomBarEl.getBoundingClientRect().top
+										)
+									)
+								: 0;
+					const visibleWindowHeight = Math.max(110, container.clientHeight - barHeight);
+					const targetTop = rowTopInScroll - visibleWindowHeight / 2 + rowHeight / 2;
+
 					container.scrollTo({
 						top: Math.max(0, targetTop),
 						behavior: prefersReducedMotion ? 'auto' : 'smooth'
 					});
 				}
 			};
-			if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-				window.requestAnimationFrame(scrollRowIntoCenter);
-			} else {
-				scrollRowIntoCenter();
-			}
+			tick().then(() => {
+				if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+					window.requestAnimationFrame(scrollRowIntoCenter);
+				} else {
+					scrollRowIntoCenter();
+				}
+			});
 		}
 	});
 
@@ -2463,7 +2499,7 @@
 							onscroll={() => {
 								if (effectiveControlsVisible) scheduleAutoHide();
 							}}
-							class="min-h-0 flex-1 overflow-y-auto px-3.5 pt-4 pb-36 sm:px-6 sm:pt-6 lg:pb-12"
+							class="relative min-h-0 flex-1 overflow-y-auto px-3.5 pt-4 pb-44 sm:px-6 sm:pt-6 lg:pb-16"
 						>
 							{#if player.lyricTimeline.length > 0}
 								{#each player.lyricTimeline as item, tIdx (item.id)}
@@ -2514,15 +2550,15 @@
 											}}
 											class="block min-h-11 w-full rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCinemaFocusMode
 												? isCurrent
-													? 'my-1 border border-rose-500/40 bg-rose-600/20 px-3.5 py-2.5 text-base leading-snug font-extrabold text-white shadow-sm sm:text-lg'
+													? 'my-1.5 border border-l-4 border-rose-500/55 border-l-rose-500 bg-rose-600/20 px-3.5 py-2.5 text-base leading-snug font-extrabold text-white shadow-md ring-1 ring-rose-500/30 sm:text-lg'
 													: isUpNextAfterPause
 														? 'my-1 bg-slate-800/60 px-3.5 py-2 text-sm leading-snug font-semibold text-slate-100 hover:bg-slate-800 hover:text-white'
-														: 'my-1 px-3.5 py-2 text-sm leading-snug font-medium text-slate-300 hover:bg-slate-800/60 hover:text-slate-100'
+														: 'my-1 px-3.5 py-2 text-sm leading-snug font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
 												: isCurrent
-													? 'my-1.5 border border-blue-500/40 bg-blue-600/20 px-4 py-2.5 text-lg font-extrabold text-white shadow-sm sm:text-2xl'
+													? 'my-1.5 border border-l-4 border-blue-500/55 border-l-blue-500 bg-blue-600/20 px-4 py-3 text-lg leading-snug font-extrabold text-white shadow-md ring-1 ring-blue-500/30 sm:text-2xl'
 													: isUpNextAfterPause
 														? 'my-1.5 bg-slate-800/60 px-4 py-2.5 text-base font-semibold text-slate-100 hover:bg-slate-800 hover:text-white sm:text-lg'
-														: 'my-1.5 px-4 py-2.5 text-base font-medium text-slate-300 hover:bg-slate-800/60 hover:text-slate-100 sm:text-lg'}"
+														: 'my-1.5 px-4 py-2.5 text-base font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 sm:text-lg'}"
 										>
 											{item.text}
 										</button>
@@ -2676,6 +2712,7 @@
 		     playback and reappears immediately on tap, mouse move, click, or keypress!
 		-->
 		<div
+			bind:this={stageBottomBarEl}
 			role="toolbar"
 			aria-label="Stage playback controls"
 			tabindex="-1"

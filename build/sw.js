@@ -34,13 +34,43 @@
 // Versioned app-shell & static bundle caches (rotated automatically on app updates
 // so installed Safari Web Apps and PWAs immediately flush stale HTML/bundle caches
 // while preserving `OFFLINE_AUDIO_CACHE` untouched!).
-const CACHE_NAME = 'err-pwa-v27';
-const STATIC_CACHE = 'err-static-v27';
+const CACHE_NAME = 'err-pwa-v28';
+const STATIC_CACHE = 'err-static-v28';
 
 // Persistent user-saved offline music, cover artwork, and synchronized lyric cache.
 // CRITICAL: Kept in `PROTECTED_CACHES` so app updates never delete saved albums!
 const OFFLINE_AUDIO_CACHE = 'err-offline-audio-v1';
 const PROTECTED_CACHES = new Set([CACHE_NAME, STATIC_CACHE, OFFLINE_AUDIO_CACHE]);
+
+// Synchronous in-memory index of normalized URLs stored inside `OFFLINE_AUDIO_CACHE`.
+// Why do we keep an in-memory Set here?
+//   On iOS Safari and installed iPhone Web Apps, locking the phone screen freezes the
+//   JavaScript Service Worker process within a couple of seconds. If `sw.js` intercepts
+//   a live streaming `.mp3` via `event.respondWith(async () => await fetch(request))`,
+//   iOS's frozen Service Worker stalls the next HTTP `206` byte-range chunk and cuts off
+//   locked-screen audio! By checking `offlineAudioUrls` synchronously, any online song
+//   that is NOT saved offline simply `return;`s without calling `event.respondWith()`,
+//   handing the stream straight to Apple's native OS `CoreMedia` / `AVPlayer` engine!
+const offlineAudioUrls = new Set();
+let offlineIndexHydrated = false;
+
+async function hydrateOfflineAudioIndex() {
+	try {
+		const cache = await caches.open(OFFLINE_AUDIO_CACHE);
+		const keys = await cache.keys();
+		const nextSet = new Set();
+		for (const req of keys) {
+			const u = new URL(req.url);
+			nextSet.add(`${u.origin}${u.pathname}`);
+		}
+		offlineAudioUrls.clear();
+		for (const entry of nextSet) offlineAudioUrls.add(entry);
+		offlineIndexHydrated = true;
+	} catch {
+		offlineIndexHydrated = true;
+	}
+}
+void hydrateOfflineAudioIndex();
 
 // Core App Shell assets pre-cached on initial Service Worker installation,
 // including our local copy of the RaggieSoft Switchable UI Shell (`<rs-ui-shell>`).
@@ -160,10 +190,19 @@ self.addEventListener('install', (event) => {
 	self.skipWaiting();
 });
 
-// Allow client pages to explicitly request immediate activation if a worker ever waits.
+// Allow client pages to request immediate activation or push updated offline URL indexes.
 self.addEventListener('message', (event) => {
 	if (event.data && event.data.type === 'SKIP_WAITING') {
 		self.skipWaiting();
+	} else if (event.data && event.data.type === 'REFRESH_OFFLINE_INDEX') {
+		if (Array.isArray(event.data.urls)) {
+			offlineAudioUrls.clear();
+			for (const u of event.data.urls) {
+				if (typeof u === 'string' && u) offlineAudioUrls.add(u);
+			}
+			offlineIndexHydrated = true;
+		}
+		void hydrateOfflineAudioIndex();
 	}
 });
 
@@ -173,11 +212,14 @@ self.addEventListener('message', (event) => {
 // ============================================================================
 self.addEventListener('activate', (event) => {
 	event.waitUntil(
-		caches.keys().then((keys) => {
-			return Promise.all(
-				keys.filter((key) => !PROTECTED_CACHES.has(key)).map((key) => caches.delete(key))
-			);
-		})
+		Promise.all([
+			hydrateOfflineAudioIndex(),
+			caches.keys().then((keys) => {
+				return Promise.all(
+					keys.filter((key) => !PROTECTED_CACHES.has(key)).map((key) => caches.delete(key))
+				);
+			})
+		])
 	);
 	self.clients.claim();
 });
@@ -221,15 +263,29 @@ self.addEventListener('fetch', (event) => {
 	//        offline (airplane mode / subway) and the *other* quality tier WAS saved offline,
 	//        transparently serve that saved sibling MP3 so offline albums always play!
 	if (isAudioOrRangeRequest) {
+		const cleanLookupUrl = `${url.origin}${url.pathname}`;
+		const siblingLookupUrl = cleanLookupUrl.includes('/hq-mp3/')
+			? cleanLookupUrl.replace('/hq-mp3/', '/web-mp3/')
+			: cleanLookupUrl.includes('/web-mp3/')
+				? cleanLookupUrl.replace('/web-mp3/', '/hq-mp3/')
+				: '';
+
+		// CRITICAL iOS LOCKED-SCREEN STREAMING BYPASS:
+		// When the device is online and this song is NOT saved in `OFFLINE_AUDIO_CACHE`,
+		// do NOT call `event.respondWith()`—returning synchronously lets iOS `AVPlayer`
+		// stream directly through native OS `CoreMedia` even after the screen locks!
+		const isOnline = self.navigator.onLine !== false;
+		if (
+			isOnline &&
+			offlineIndexHydrated &&
+			!offlineAudioUrls.has(cleanLookupUrl) &&
+			(!siblingLookupUrl || !offlineAudioUrls.has(siblingLookupUrl))
+		) {
+			return;
+		}
+
 		event.respondWith(
 			(async () => {
-				const cleanLookupUrl = `${url.origin}${url.pathname}`;
-				const siblingLookupUrl = cleanLookupUrl.includes('/hq-mp3/')
-					? cleanLookupUrl.replace('/hq-mp3/', '/web-mp3/')
-					: cleanLookupUrl.includes('/web-mp3/')
-						? cleanLookupUrl.replace('/web-mp3/', '/hq-mp3/')
-						: '';
-
 				let offlineCache = null;
 				try {
 					offlineCache = await caches.open(OFFLINE_AUDIO_CACHE);
@@ -336,7 +392,16 @@ self.addEventListener('fetch', (event) => {
 	}
 
 	// 3. Cover artwork, synchronized lyric cues, and JSON metadata:
-	//    Check `OFFLINE_AUDIO_CACHE` first if offline, otherwise Network-First with cache fallback.
+	//    When online and fetching cross-origin CDN assets not saved offline, allow native
+	//    browser caching directly; otherwise check `OFFLINE_AUDIO_CACHE` fallback when offline.
+	if (
+		url.origin !== self.location.origin &&
+		self.navigator.onLine !== false &&
+		offlineIndexHydrated &&
+		!offlineAudioUrls.has(`${url.origin}${url.pathname}`)
+	) {
+		return;
+	}
 	event.respondWith(
 		fetch(request).catch(async () => {
 			const offlineCache = await caches.open(OFFLINE_AUDIO_CACHE);

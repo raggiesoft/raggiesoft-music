@@ -138,7 +138,33 @@ class OfflineAudioManager {
 		}
 
 		this.initialized = true;
+		this.notifyServiceWorkerOfflineIndex();
 		this.refreshStorageEstimate();
+	}
+
+	/**
+	 * Signals `/sw.js` to refresh its synchronous in-memory `Set` of saved offline URLs
+	 * so live online `.mp3` streams that are NOT saved offline bypass `event.respondWith()`
+	 * and stream directly through iOS's native locked-screen `CoreMedia` pipeline.
+	 */
+	notifyServiceWorkerOfflineIndex() {
+		if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+		try {
+			const urls = [];
+			for (const item of this.items) {
+				if (Array.isArray(item?.cachedUrls)) {
+					for (const u of item.cachedUrls) {
+						if (u) urls.push(normalizeCacheUrl(u));
+					}
+				}
+			}
+			navigator.serviceWorker.controller?.postMessage({
+				type: 'REFRESH_OFFLINE_INDEX',
+				urls
+			});
+		} catch {
+			// Non-fatal if Service Worker is still installing
+		}
 	}
 
 	/**
@@ -151,6 +177,7 @@ class OfflineAudioManager {
 		} catch (err) {
 			console.warn('Unable to save offline music manifest:', err);
 		}
+		this.notifyServiceWorkerOfflineIndex();
 	}
 
 	/**
