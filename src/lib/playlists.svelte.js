@@ -45,7 +45,19 @@
  * ============================================================================
  */
 
-import { allAlbums, formatAlbumQueue, parseDurationToSeconds } from '#lib/data/musicData.js';
+import {
+	allAlbums,
+	artistLoreMetadata,
+	formatAlbumQueue,
+	getArtistBySlug,
+	parseDurationToSeconds
+} from '#lib/data/musicData.js';
+
+/**
+ * URL slug prefix reserved for dynamic per-artist complete studio album marathons
+ * (e.g., `studio-albums-the-stardust-engine` -> `/playlists/studio-albums-the-stardust-engine`).
+ */
+export const STUDIO_PLAYLIST_PREFIX = 'studio-albums-';
 
 const STORAGE_KEY = 'engine_room_user_playlists_v1';
 
@@ -72,10 +84,14 @@ const STORAGE_KEY = 'engine_room_user_playlists_v1';
  * @property {string} subtitle - Secondary tagline or narrative subtitle.
  * @property {string} curator - Band or in-universe author who published the playlist.
  * @property {string} artistSlug - Primary artist slug for navigation.
+ * @property {string} [artistName] - Human-readable artist display name.
+ * @property {string | null} [artistLogo] - Optional band emblem URL on `assets.raggiesoft.com`.
  * @property {string} year - In-universe publication / timeline coverage.
  * @property {string} badge - Category badge label.
+ * @property {boolean} [isDynamicStudioDiscography] - `true` when dynamically assembled from an artist's chronological studio albums.
  * @property {boolean} [isStoryCinemaMovie] - `true` when every track in this playlist is a sequential chapter in a continuous Story Cinema slideshow movie.
  * @property {boolean} [isWorkInProgress] - `true` when this Story Cinema™ Feature is an active Work in Progress screening with Dome Theater previews on chapters still being built.
+ * @property {Array<{ slug: string, title: string, year: string, temporalCoverage: string, artwork: string, trackCount: number, startTrackIndex: number, formattedDuration: string }>} [includedAlbums] - Chronological studio albums included in a dynamic artist discography playlist.
  * @property {string} artwork - 1:1 square cover image URL on `assets.raggiesoft.com`.
  * @property {string} socialPreview - 16:9 OpenGraph banner image URL on `assets.raggiesoft.com`.
  * @property {string} description - Short summary for cards and OpenGraph tags.
@@ -1306,13 +1322,361 @@ export function computePlaylistDuration(tracks) {
 }
 
 /**
- * Look up a curated playlist by its route slug and hydrate its track list.
+ * Truncates text cleanly on a word boundary so dynamic OpenGraph titles (`<= 60`)
+ * and meta descriptions (`<= 155`) always pass strict social-card length budgets.
+ *
+ * @param {string} text
+ * @param {number} maxLen
+ * @returns {string}
+ */
+function truncatePlaylistMeta(text, maxLen) {
+	const clean = String(text || '')
+		.replace(/\s+/g, ' ')
+		.trim();
+	if (clean.length <= maxLen) return clean;
+	const sliced = clean.slice(0, maxLen - 1);
+	const lastSpace = sliced.lastIndexOf(' ');
+	if (lastSpace > Math.floor(maxLen * 0.6)) {
+		return `${sliced.slice(0, lastSpace).replace(/[,;:\-–—]+$/, '')}…`;
+	}
+	return `${sliced.replace(/[,;:\-–—]+$/, '')}…`;
+}
+
+/**
+ * Strips trailing parenthetical or bracketed reissue suffixes such as
+ * `"(Deluxe Edition)"`, `"(20th Anniversary Edition)"`, or `"(Expanded Edition)"`
+ * so we can detect when a later expanded reissue duplicates an artist's original
+ * canonical studio album.
+ *
+ * @param {string | undefined | null} title
+ * @returns {string}
+ */
+export function normalizeStudioAlbumBaseTitle(title) {
+	return String(title || '')
+		.replace(/\s*[\(\[](?:deluxe|anniversary|expanded|remastered|special)[^)\]]*[\)\]]\s*$/i, '')
+		.trim()
+		.toLowerCase();
+}
+
+/**
+ * Determines whether an album belongs in an artist's canonical beginning-to-end
+ * Studio Albums marathon playlist.
+ *
+ *Plain-English Filtering Rules (100-Level Data Modeling Guide):
+ *   1. Strictly `albumType === 'studio'`:
+ *      Excludes `'live'` concert recordings (*Live in Chicago*, *Live at the Crucible*,
+ *      *Live in Minneapolis*, *Runebreaker Live*, *Live at Independence Stadium*),
+ *      `'compilation'` anthologies (*Forger Nation War Chest*, *Lost Sounds*,
+ *      *Draper & Progress Blueprints*, *Sunset Boulevard Neon*, *Without the Leash*,
+ *      *The Forger's Call*), and `'box-set'` collections (*From Plastic Sky to Emancipation*).
+ *   2. Expanded Deluxe / Anniversary Reissue Deduplication:
+ *      Some 20th-anniversary reissues (such as 2012's *Electric Color (Deluxe Edition)*
+ *      and *Neon Hearts (Deluxe Edition)*) carry `albumType: 'studio'` in the catalog,
+ *      even though the band's original 1987 and 1989 studio albums are already present.
+ *      If an album is marked as a Deluxe/Anniversary Edition AND an earlier studio
+ *      album by the same band already has that base title, we skip the duplicate reissue
+ *      so listeners hear each studio album once in true chronological story order!
+ *
+ * @param {import('#lib/data/musicData.js').Album} album
+ * @param {import('#lib/data/musicData.js').Album[]} artistAlbums
+ * @returns {boolean}
+ */
+export function isCanonicalStudioAlbumForPlaylist(album, artistAlbums) {
+	if (!album || (album.albumType || 'studio') !== 'studio') {
+		return false;
+	}
+
+	const isExpandedReissue =
+		/\b(?:deluxe|anniversary)\s+edition\b/i.test(String(album.title || '')) ||
+		/-(?:deluxe|anniversary)-edition$/i.test(String(album.slug || ''));
+
+	if (!isExpandedReissue) {
+		return true;
+	}
+
+	const baseTitle = normalizeStudioAlbumBaseTitle(album.title);
+	if (!baseTitle) {
+		return true;
+	}
+
+	const thisSortDate = String(album.temporalCoverage || album.year || '9999').trim();
+	const hasEarlierOriginalStudioEdition = (artistAlbums || []).some((other) => {
+		if (!other || other.slug === album.slug) return false;
+		if ((other.albumType || 'studio') !== 'studio') return false;
+		const otherIsExpanded =
+			/\b(?:deluxe|anniversary)\s+edition\b/i.test(String(other.title || '')) ||
+			/-(?:deluxe|anniversary)-edition$/i.test(String(other.slug || ''));
+		if (otherIsExpanded) return false;
+		if (normalizeStudioAlbumBaseTitle(other.title) !== baseTitle) return false;
+		const otherSortDate = String(other.temporalCoverage || other.year || '9999').trim();
+		return otherSortDate <= thisSortDate;
+	});
+
+	return !hasEarlierOriginalStudioEdition;
+}
+
+/**
+ * Sorts an artist's canonical studio albums in ascending chronological story order
+ * (`temporalCoverage || year`), with an explicit narrative tie-breaker placing
+ * October 10, 2003's *Sanctuary (Zero-G)* [Moon 1] ahead of *Mile Marker 98* [Moon 2],
+ * followed by deterministic slug ordering (`book-1` -> `book-2`, `book-i` -> `book-ii`).
+ *
+ * @param {import('#lib/data/musicData.js').Album} a
+ * @param {import('#lib/data/musicData.js').Album} b
+ * @returns {number}
+ */
+export function compareStudioAlbumsChronologically(a, b) {
+	const dateA = String(a?.temporalCoverage || a?.year || '9999').trim();
+	const dateB = String(b?.temporalCoverage || b?.year || '9999').trim();
+	if (dateA !== dateB) {
+		return dateA.localeCompare(dateB);
+	}
+
+	// Same-day Twin Moons double-album release (October 10, 2003):
+	// Moon 1 (`2003-sanctuary-zero-g`) always plays before Moon 2 (`2003-mile-marker-98`).
+	const isSanctuaryA = String(a?.slug || '').includes('sanctuary-zero-g');
+	const isSanctuaryB = String(b?.slug || '').includes('sanctuary-zero-g');
+	if (isSanctuaryA !== isSanctuaryB) {
+		return isSanctuaryA ? -1 : 1;
+	}
+
+	return String(a?.slug || '').localeCompare(String(b?.slug || ''));
+}
+
+/**
+ * Dynamically builds a complete beginning-to-end Studio Albums playlist for a single
+ * Engine Room Records artist (`studio-albums-<artistSlug>`).
+ *
+ * Because this function derives everything directly from `catalog` (`allAlbums`),
+ * dropping a new studio album or newly mastered songs onto an artist automatically
+ * populates their studio marathon playlist with zero hardcoded track arrays!
+ *
+ * @param {string} artistSlug
+ * @param {import('#lib/data/musicData.js').Album[]} [catalog=allAlbums]
+ */
+export function getArtistStudioPlaylist(artistSlug, catalog = allAlbums) {
+	const cleanArtistSlug = String(artistSlug || '').trim();
+	if (!cleanArtistSlug) return null;
+
+	const artistAlbums = (catalog || []).filter((a) => a.artistSlug === cleanArtistSlug);
+	if (artistAlbums.length === 0) return null;
+
+	const orderedStudioAlbums = artistAlbums
+		.filter((alb) => isCanonicalStudioAlbumForPlaylist(alb, artistAlbums))
+		.sort(compareStudioAlbumsChronologically);
+
+	/**
+	 * @type {Array<{
+	 *   slug: string,
+	 *   title: string,
+	 *   year: string,
+	 *   temporalCoverage: string,
+	 *   artwork: string,
+	 *   trackCount: number,
+	 *   startTrackIndex: number,
+	 *   formattedDuration: string
+	 * }>}
+	 */
+	const includedAlbums = [];
+	/** @type {Array<any>} */
+	const rawStudioTracks = [];
+
+	for (const album of orderedStudioAlbums) {
+		const playableQueue = formatAlbumQueue(album);
+		if (playableQueue.length === 0) continue;
+
+		const startTrackIndex = rawStudioTracks.length;
+		const albumDuration = computePlaylistDuration(playableQueue);
+		includedAlbums.push({
+			slug: album.slug,
+			title: album.title,
+			year: album.year,
+			temporalCoverage: album.temporalCoverage || album.year,
+			artwork: album.artwork,
+			trackCount: playableQueue.length,
+			startTrackIndex,
+			formattedDuration: albumDuration.formatted
+		});
+
+		for (const track of playableQueue) {
+			rawStudioTracks.push({
+				track,
+				album,
+				albumNumber: includedAlbums.length
+			});
+		}
+	}
+
+	if (rawStudioTracks.length === 0 || includedAlbums.length === 0) {
+		return null;
+	}
+
+	const artistSummary = getArtistBySlug(cleanArtistSlug, catalog);
+	const loreMeta = artistLoreMetadata[cleanArtistSlug];
+	const artistName = artistSummary?.name || orderedStudioAlbums[0].artist;
+	const slug = `${STUDIO_PLAYLIST_PREFIX}${cleanArtistSlug}`;
+	const title = `${artistName}: Complete Studio Albums`;
+
+	const firstAlbum = includedAlbums[0];
+	const lastAlbum = includedAlbums[includedAlbums.length - 1];
+	const yearSpan =
+		firstAlbum.year === lastAlbum.year
+			? firstAlbum.year
+			: `${firstAlbum.year}–${lastAlbum.year}`;
+
+	const albumWord = includedAlbums.length === 1 ? 'Studio Album' : 'Studio Albums';
+	const albumWordLower = includedAlbums.length === 1 ? 'studio album' : 'studio albums';
+	const songWordLower = rawStudioTracks.length === 1 ? 'song' : 'songs';
+
+	const tracks = rawStudioTracks.map(({ track, album, albumNumber }, idx) => {
+		const posLabel =
+			(track.disc || 1) > 1 ? `Disc ${track.disc}, Track ${track.track}` : `Track ${track.track}`;
+		return {
+			...track,
+			playlistSlug: slug,
+			playlistTitle: title,
+			isStoryCinemaMovie: false,
+			isWorkInProgressMovie: false,
+			chapterNumber: idx + 1,
+			totalChapters: rawStudioTracks.length,
+			chapterShortTitle: `${album.title} (${album.year})`,
+			playlistIndex: idx + 1,
+			albumSequenceNumber: albumNumber,
+			totalStudioAlbums: includedAlbums.length,
+			actLabel:
+				includedAlbums.length > 1
+					? `Studio Album ${albumNumber} of ${includedAlbums.length} • ${album.title} (${album.year}) • ${posLabel}`
+					: `${album.title} (${album.year}) • ${posLabel}`,
+			chapterTitle: '',
+			chapterUrl: '',
+			storySummary: '',
+			pov: ''
+		};
+	});
+
+	const durationInfo = computePlaylistDuration(tracks);
+	const flagshipStudioAlbum = orderedStudioAlbums.find(
+		(a) => a.slug === loreMeta?.flagshipAlbumSlug && (a.playableTrackCount || 0) > 0
+	);
+	const coverArtwork = flagshipStudioAlbum?.artwork || firstAlbum.artwork;
+	const socialPreview =
+		artistSummary?.socialPreview ||
+		orderedStudioAlbums[0]?.socialPreview ||
+		coverArtwork;
+
+	const albumTitleList = includedAlbums.map((a) => `${a.title} (${a.year})`).join(', ');
+	const subtitle =
+		includedAlbums.length > 1
+			? `Beginning-to-End Chronological Studio Marathon (${yearSpan} • ${includedAlbums.length} ${albumWord})`
+			: `Complete Studio Album Sequence (${firstAlbum.year} • ${firstAlbum.title})`;
+
+	const description =
+		includedAlbums.length > 1
+			? `Play every official studio album by ${artistName} straight through from beginning to end in chronological release order—from ${firstAlbum.title} (${firstAlbum.year}) to ${lastAlbum.title} (${lastAlbum.year})—with live concert albums and compilation anthologies excluded.`
+			: `Play the complete studio album ${firstAlbum.title} (${firstAlbum.year}) by ${artistName} straight through from Track 1 to the closing chord—automatically expanding whenever new ${artistName} studio recordings arrive.`;
+
+	const storyParagraphs =
+		includedAlbums.length > 1
+			? [
+					`Built for uninterrupted front-to-back album listening, this dynamic playlist queues all ${includedAlbums.length} studio albums by ${artistName} in chronological story order (${albumTitleList}). Every album plays from its opening downbeat through its closing track before rolling seamlessly into the band's next studio chapter.`,
+					`Live concert recordings, compilation war chests, archival box sets, and duplicate anniversary reissues are intentionally left out so you hear each studio era once—and whenever new studio albums or newly finished studio songs are added for ${artistName}, they join this marathon automatically.`
+				]
+			: [
+					`Built for uninterrupted front-to-back album listening, this dynamic studio playlist plays ${firstAlbum.title} (${firstAlbum.year}) by ${artistName} straight through in original album order from Track 1 to the finale.`,
+					`Live concert albums and compilation anthologies are excluded, and as new studio albums or newly finished studio recordings by ${artistName} arrive in The Listening Room, this playlist grows automatically.`
+				];
+
+	const ogTitle = truncatePlaylistMeta(`${artistName} — Complete Studio Albums`, 60);
+	const ogDescription = truncatePlaylistMeta(
+		`Stream all ${includedAlbums.length} ${albumWordLower} by ${artistName} in chronological order (${tracks.length} ${songWordLower}, ${durationInfo.formatted})—no live or compilation releases.`,
+		155
+	);
+
+	return {
+		slug,
+		isDynamicStudioDiscography: true,
+		isStoryCinemaMovie: false,
+		isWorkInProgress: false,
+		title,
+		ogTitle,
+		ogDescription,
+		subtitle,
+		curator: `${artistName} • Engine Room Records`,
+		artistSlug: cleanArtistSlug,
+		artistName,
+		artistLogo: artistSummary?.logo || orderedStudioAlbums[0]?.artistLogo || null,
+		year: `${yearSpan} (${includedAlbums.length} ${albumWord})`,
+		badge: `Dynamic Studio Albums (${includedAlbums.length})`,
+		artwork: coverArtwork,
+		socialPreview,
+		description,
+		storyParagraphs,
+		loreUrl: artistSummary?.loreUrl || orderedStudioAlbums[0]?.loreUrl || '',
+		bookUrl: '',
+		hubBookUrl: '',
+		crossUniverseLinks: [],
+		includedAlbums,
+		trackSpecs: tracks.map((t) => ({
+			artistSlug: t.artistSlug,
+			albumSlug: t.albumSlug,
+			trackId: t.id
+		})),
+		tracks,
+		totalDurationSeconds: durationInfo.totalSeconds,
+		formattedDuration: durationInfo.formatted
+	};
+}
+
+/**
+ * Returns one dynamic Studio Albums marathon playlist for every artist on the
+ * Engine Room Records roster that currently has at least one playable studio song,
+ * sorted with the deepest multi-album studio discographies first.
+ *
+ * @param {import('#lib/data/musicData.js').Album[]} [catalog=allAlbums]
+ */
+export function getArtistStudioPlaylists(catalog = allAlbums) {
+	/** @type {Set<string>} */
+	const artistSlugs = new Set();
+	for (const album of catalog || []) {
+		if (album?.artistSlug) {
+			artistSlugs.add(album.artistSlug);
+		}
+	}
+
+	const playlists = [];
+	for (const slug of artistSlugs) {
+		const built = getArtistStudioPlaylist(slug, catalog);
+		if (built) {
+			playlists.push(built);
+		}
+	}
+
+	return playlists.sort((a, b) => {
+		if (b.tracks.length !== a.tracks.length) {
+			return b.tracks.length - a.tracks.length;
+		}
+		if (b.includedAlbums.length !== a.includedAlbums.length) {
+			return b.includedAlbums.length - a.includedAlbums.length;
+		}
+		return a.artistName.localeCompare(b.artistName);
+	});
+}
+
+/**
+ * Look up an official playlist (either a hand-curated narrative suite OR a dynamic
+ * `studio-albums-<artistSlug>` artist marathon) by its route slug and hydrate its track list.
  *
  * @param {string} slug
  * @param {import('#lib/data/musicData.js').Album[]} [catalog=allAlbums]
  */
 export function getCuratedPlaylistBySlug(slug, catalog = allAlbums) {
-	const found = curatedPlaylists.find((p) => p.slug === slug);
+	const cleanSlug = String(slug || '').trim();
+	if (cleanSlug.startsWith(STUDIO_PLAYLIST_PREFIX)) {
+		const artistSlug = cleanSlug.slice(STUDIO_PLAYLIST_PREFIX.length);
+		return getArtistStudioPlaylist(artistSlug, catalog);
+	}
+
+	const found = curatedPlaylists.find((p) => p.slug === cleanSlug);
 	if (!found) return null;
 
 	const tracks = resolvePlaylistTracks(found.trackSpecs, catalog, found);

@@ -38,7 +38,7 @@
 		formatAlbumQueue,
 		getOtherAlbumVersions
 	} from '#lib/data/musicData.js';
-	import { getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
+	import { getArtistStudioPlaylist, getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
 	import { buildArtistJsonLdScript, buildArtistSeoMeta, ensureRealWorldDate } from '#lib/seo.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
@@ -238,8 +238,23 @@
 			(activeStatusFilter !== 'all' ? 1 : 0)
 	);
 
+	// Dynamic beginning-to-end Studio Albums marathon playlist for this band
+	// (excludes live albums, compilations, box sets, and duplicate deluxe reissues).
+	let artistStudioPlaylist = $derived(getArtistStudioPlaylist(artist.slug, allAlbums));
+
 	// Canonical Schema.org MusicGroup + BreadcrumbList JSON-LD (@graph)
 	let jsonLdScript = $derived(buildArtistJsonLdScript(artist, artistAlbums));
+
+	/**
+	 * Plays all canonical studio albums by this artist in chronological front-to-back order
+	 * (excluding live albums, compilation war chests, and duplicate anniversary reissues).
+	 */
+	function playArtistStudioAlbums() {
+		if (artistStudioPlaylist?.tracks?.length) {
+			player.isShuffle = false;
+			player.loadQueue(artistStudioPlaylist.tracks, 0, true);
+		}
+	}
 
 	/**
 	 * Plays all playable tracks across the artist's entire discography in chronological order.
@@ -505,7 +520,31 @@
 				<!-- Hero Action Buttons (The Listening Room Primary, External DSPs Secondary) -->
 				<div class="mt-6 border-t border-slate-800/80 pt-5">
 					<div class="flex flex-wrap items-center justify-center gap-3 md:justify-start">
-						<!-- 1. Primary Onsite High-Quality Stream -->
+						<!-- 1. Primary Onsite High-Quality Stream (Studio Albums Marathon + Full Catalog) -->
+						{#if artistStudioPlaylist?.tracks?.length}
+							<button
+								type="button"
+								onclick={playArtistStudioAlbums}
+								class="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/30 transition-all hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+							>
+								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M8 5v14l11-7z" />
+								</svg>
+								<span>
+									Play Studio Albums ({artistStudioPlaylist.includedAlbums.length}
+									{artistStudioPlaylist.includedAlbums.length === 1 ? 'Album' : 'Albums'} &bull; {artistStudioPlaylist
+										.tracks.length} Songs)
+								</span>
+							</button>
+
+							<a
+								href={resolve('/playlists/[slug]', { slug: artistStudioPlaylist.slug })}
+								class="flex items-center gap-2 rounded-xl border border-emerald-500/45 bg-emerald-950/50 px-4 py-3 text-sm font-bold text-emerald-100 transition-colors hover:border-emerald-400 hover:bg-emerald-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+							>
+								<span>Studio Playlist &rarr;</span>
+							</a>
+						{/if}
+
 						{#if artist.playableTrackCount > 0}
 							<button
 								type="button"
@@ -515,7 +554,7 @@
 								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								<span>Play Catalog ({artist.playableTrackCount} Songs)</span>
+								<span>Play Full Catalog ({artist.playableTrackCount} Songs)</span>
 							</button>
 						{/if}
 

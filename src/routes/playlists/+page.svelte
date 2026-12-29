@@ -31,10 +31,16 @@
 	import { page } from '$app/state';
 	import { player } from '#lib/player.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
-	import { allAlbums, catalogStats, formatAlbumQueue } from '#lib/data/musicData.js';
+	import {
+		allAlbums,
+		catalogStats,
+		fetchFreshCatalog,
+		formatAlbumQueue
+	} from '#lib/data/musicData.js';
 	import { buildBreadcrumbJsonLdScript } from '#lib/seo.js';
 	import {
 		getAllCuratedPlaylists,
+		getArtistStudioPlaylists,
 		playlistManager,
 		resolvePlaylistTracks,
 		computePlaylistDuration
@@ -42,8 +48,10 @@
 	import { musicI18n } from '#lib/i18n.svelte.js';
 	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
 
-	// Catalog & official story playlists (recomputed reactively if `currentCatalog` updates).
+	// Catalog, dynamic per-artist studio marathons, & official story playlists
+	// (recomputed reactively if `currentCatalog` updates from live CDN `catalog.json`).
 	let currentCatalog = $state(allAlbums);
+	let studioArtistPlaylists = $derived(getArtistStudioPlaylists(currentCatalog));
 	let rawOfficialPlaylists = $derived(getAllCuratedPlaylists(currentCatalog));
 	let officialPlaylists = $derived(rawOfficialPlaylists.map((pl) => musicI18n.playlist(pl)));
 	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
@@ -108,6 +116,14 @@
 	});
 
 	onMount(() => {
+		// Refresh live catalog metadata in the background so newly published studio
+		// albums or songs immediately join each band's dynamic studio playlist!
+		fetchFreshCatalog().then((remoteData) => {
+			if (remoteData) {
+				currentCatalog = remoteData;
+			}
+		});
+
 		// Load any saved custom playlists from `localStorage`.
 		playlistManager.init();
 
@@ -131,13 +147,19 @@
 	});
 
 	/**
-	 * Plays a hydrated track list in the global player starting at `startIndex`
-	 * (defaults to `0`, the first song, when omitted).
+	 * Plays a hydrated track list in sequential order (forcing Shuffle OFF when
+	 * `forceSequential` is `true` so studio albums play front-to-back from Track 1)
+	 * starting at `startIndex` (defaults to `0`, the first song).
+	 *
 	 * @param {Array<any>} tracks
 	 * @param {number} [startIndex=0]
+	 * @param {boolean} [forceSequential=false]
 	 */
-	function playTrackList(tracks, startIndex = 0) {
+	function playTrackList(tracks, startIndex = 0, forceSequential = false) {
 		if (Array.isArray(tracks) && tracks.length > 0) {
+			if (forceSequential) {
+				player.isShuffle = false;
+			}
 			player.loadQueue(tracks, startIndex, true);
 		}
 	}
@@ -263,6 +285,155 @@
 			✓ {musicI18n.t(importNotice)}
 		</div>
 	{/if}
+
+	<!-- ===================================================================== -->
+	<!-- SECTION 0: DYNAMIC STUDIO ALBUMS BY ARTIST (FRONT-TO-BACK MARATHONS)  -->
+	<!-- ===================================================================== -->
+	<section class="space-y-6" aria-labelledby="studio-albums-by-artist-heading">
+		<div
+			class="flex flex-col justify-between gap-2 border-b border-slate-800 pb-4 sm:flex-row sm:items-end"
+		>
+			<div>
+				<span class="text-xs font-bold tracking-widest text-emerald-400 uppercase">
+					Dynamic Per-Artist Discography Queues &bull; Auto-Updated
+				</span>
+				<h2
+					id="studio-albums-by-artist-heading"
+					class="mt-1 text-2xl font-extrabold text-white sm:text-3xl"
+				>
+					Studio Albums by Artist
+				</h2>
+			</div>
+			<p class="text-xs text-slate-400">
+				Every official studio album in chronological order &bull; Live &amp; compilation albums excluded
+			</p>
+		</div>
+
+		<p class="max-w-4xl text-sm leading-relaxed text-slate-300">
+			Pick any band below to stream their complete studio albums straight through from beginning to
+			end—or tap any individual album chip to jump directly into that album and keep rolling forward
+			chronologically. As new studio albums and songs arrive, each band’s playlist updates automatically.
+		</p>
+
+		<div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+			{#each studioArtistPlaylists as studioPl (studioPl.slug)}
+				{@const isThisArtistStudioQueueActive =
+					player.currentTrack?.playlistSlug === studioPl.slug && player.isPlaying}
+				<article
+					class="flex flex-col justify-between overflow-hidden rounded-3xl border bg-slate-900/90 p-5 shadow-xl transition-colors sm:p-6 {isThisArtistStudioQueueActive
+						? 'border-emerald-500/70 shadow-emerald-950/30'
+						: 'border-slate-800 hover:border-slate-700'}"
+				>
+					<div class="space-y-4">
+						<!-- Card Header: Cover Art + Band Name + Album/Song/Duration Totals -->
+						<div class="flex items-start gap-4">
+							<a
+								href={resolve('/playlists/[slug]', { slug: studioPl.slug })}
+								class="group relative block h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-lg sm:h-24 sm:w-24"
+							>
+								<img
+									src={studioPl.artwork}
+									alt="{studioPl.title} cover artwork"
+									width="96"
+									height="96"
+									loading="lazy"
+									decoding="async"
+									class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+								/>
+							</a>
+
+							<div class="min-w-0 flex-1 space-y-1.5">
+								<div class="flex flex-wrap items-center gap-2">
+									<span
+										class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-300"
+									>
+										{studioPl.includedAlbums.length}
+										{studioPl.includedAlbums.length === 1 ? 'Studio Album' : 'Studio Albums'}
+									</span>
+									<span class="font-mono text-xs font-semibold text-slate-400">
+										{studioPl.tracks.length}
+										{studioPl.tracks.length === 1 ? 'Song' : 'Songs'} &bull; {studioPl.formattedDuration}
+									</span>
+								</div>
+
+								<h3 class="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+									<a
+										href={resolve('/playlists/[slug]', { slug: studioPl.slug })}
+										class="transition-colors hover:text-emerald-300"
+									>
+										{studioPl.artistName}
+									</a>
+								</h3>
+
+								<p class="text-xs font-medium text-blue-300">
+									{studioPl.subtitle}
+								</p>
+							</div>
+						</div>
+
+						<!-- Chronological Studio Album Jump Chips (1-Tap Start From Any Album!) -->
+						<div class="space-y-2 rounded-2xl border border-slate-800/90 bg-slate-950/60 p-3.5">
+							<p class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+								Chronological Studio Sequence &mdash; Tap Any Album to Start There:
+							</p>
+							<div class="flex flex-wrap gap-1.5">
+								{#each studioPl.includedAlbums as alb, albIdx (alb.slug)}
+									{@const isAlbumPlaying =
+										player.currentTrack?.artistSlug === studioPl.artistSlug &&
+										player.currentTrack?.albumSlug === alb.slug &&
+										player.isPlaying}
+									<button
+										type="button"
+										onclick={() => playTrackList(studioPl.tracks, alb.startTrackIndex, true)}
+										class="inline-flex min-h-8 items-center gap-1.5 rounded-xl border px-2.5 py-1 text-left text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 {isAlbumPlaying
+											? 'border-emerald-400 bg-emerald-600 text-white shadow-sm'
+											: 'border-slate-700/90 bg-slate-900/90 text-slate-200 hover:border-emerald-400/60 hover:bg-slate-800 hover:text-white'}"
+										title="Start {studioPl.artistName} studio marathon at {alb.title} ({alb.year} • {alb.trackCount} {alb.trackCount === 1 ? 'song' : 'songs'})"
+									>
+										<span class="font-mono text-[11px] opacity-80">{albIdx + 1}.</span>
+										<span>{alb.title}</span>
+										<span class="text-[11px] opacity-75">({alb.year})</span>
+									</button>
+								{/each}
+							</div>
+						</div>
+					</div>
+
+					<!-- Bottom Action Row: 1-Tap Sequential Play + Full Playlist + Artist Profile -->
+					<div class="mt-4 flex flex-wrap items-center gap-2.5 border-t border-slate-800/80 pt-4">
+						<button
+							type="button"
+							onclick={() => playTrackList(studioPl.tracks, 0, true)}
+							class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-emerald-950/40 transition-colors hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:text-sm"
+						>
+							<svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M8 5v14l11-7z" />
+							</svg>
+							<span>
+								Play Studio Albums ({studioPl.tracks.length}
+								{studioPl.tracks.length === 1 ? 'Song' : 'Songs'})
+							</span>
+						</button>
+
+						<a
+							href={resolve('/playlists/[slug]', { slug: studioPl.slug })}
+							class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2.5 text-xs font-bold text-slate-100 transition-colors hover:border-blue-400 hover:bg-slate-800 hover:text-white"
+						>
+							<span>Open Playlist</span>
+							<span aria-hidden="true">&rarr;</span>
+						</a>
+
+						<a
+							href={resolve('/[artist]', { artist: studioPl.artistSlug })}
+							class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2.5 text-xs font-semibold text-slate-300 transition-colors hover:border-slate-600 hover:text-white"
+						>
+							Band Page
+						</a>
+					</div>
+				</article>
+			{/each}
+		</div>
+	</section>
 
 	<!-- ===================================================================== -->
 	<!-- SECTION 1: OFFICIAL CURATED STORY PLAYLISTS                           -->

@@ -21,17 +21,26 @@
  * ============================================================================
  */
 import { error } from '@sveltejs/kit';
-import { curatedPlaylists, getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
+import {
+	curatedPlaylists,
+	getArtistStudioPlaylists,
+	getCuratedPlaylistBySlug
+} from '#lib/playlists.svelte.js';
 
-// Enable static build-time HTML generation for every curated playlist route.
+// Enable static build-time HTML generation for every curated story playlist
+// AND every dynamic per-artist complete studio albums playlist (`studio-albums-[artist]`).
 export const prerender = true;
 
 /**
- * Generates static paths for all curated story playlists at build time.
+ * Generates static paths for all curated story playlists plus one dynamic
+ * beginning-to-end Studio Albums playlist per active roster artist at build time.
  * Each object `{ slug: p.slug }` fills in the `[slug]` dynamic folder name.
  */
 export function entries() {
-	return curatedPlaylists.map((p) => ({ slug: p.slug }));
+	return [
+		...curatedPlaylists.map((p) => ({ slug: p.slug })),
+		...getArtistStudioPlaylists().map((p) => ({ slug: p.slug }))
+	];
 }
 
 /**

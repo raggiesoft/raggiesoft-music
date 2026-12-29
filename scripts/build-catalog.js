@@ -305,28 +305,93 @@ function writeXmlSitemaps(catalog) {
 	trackEntries.sort((a, b) => a.loc.localeCompare(b.loc));
 
 	// 4. Playlists Sitemap (`/sitemaps/playlists.xml`)
+	// Includes both hand-curated narrative story suites in `src/lib/playlists.svelte.js`
+	// AND dynamically derived per-artist Studio Albums marathons (`studio-albums-<artistSlug>`)
+	// so `/sitemaps/playlists.xml` and `/sitemap.xml` maintain 100% 1-to-1 parity with
+	// SvelteKit's prerendered `build/playlists/*.html` pages whenever albums are added!
 	const playlistsSourceFile = path.join(projectRoot, 'src/lib/playlists.svelte.js');
 	const playlistRouteFile = path.join(projectRoot, 'src/routes/playlists/[slug]/+page.svelte');
 	const playlistLastmod = getLatestMtimeDate(
 		[playlistsSourceFile, playlistRouteFile],
 		'2026-04-01'
 	);
-	/** @type {string[]} */
-	const playlistSlugs = [];
+	/** @type {Map<string, string>} slug -> lastmod */
+	const playlistLastmodMap = new Map();
 	if (fs.existsSync(playlistsSourceFile)) {
 		const rawPlaylists = fs.readFileSync(playlistsSourceFile, 'utf-8');
 		const slugRegex = /^\s*slug:\s*['"]([^'"]+)['"]/gm;
 		let m;
 		while ((m = slugRegex.exec(rawPlaylists)) !== null) {
-			if (m[1] && !playlistSlugs.includes(m[1])) {
-				playlistSlugs.push(m[1]);
+			if (m[1] && !playlistLastmodMap.has(m[1])) {
+				playlistLastmodMap.set(m[1], playlistLastmod);
 			}
 		}
 	}
-	const playlistEntries = playlistSlugs.sort().map((slug) => ({
-		loc: `${SITE_ORIGIN}/playlists/${slug}`,
-		lastmod: playlistLastmod
-	}));
+
+	// Derive dynamic `studio-albums-<artistSlug>` entries directly from `catalog`
+	// using the exact same canonical studio filter as `getArtistStudioPlaylists()`.
+	const normalizeBaseStudioTitle = (/** @type {string} */ rawTitle) =>
+		String(rawTitle || '')
+			.replace(/\s*[\(\[](?:deluxe|anniversary|expanded|remastered|special)[^)\]]*[\)\]]\s*$/i, '')
+			.trim()
+			.toLowerCase();
+
+	/** @type {Map<string, Array<any>>} */
+	const albumsByArtistSlug = new Map();
+	for (const album of catalog) {
+		if (!album?.artistSlug) continue;
+		if (!albumsByArtistSlug.has(album.artistSlug)) {
+			albumsByArtistSlug.set(album.artistSlug, []);
+		}
+		albumsByArtistSlug.get(album.artistSlug)?.push(album);
+	}
+
+	for (const [artistSlug, artistAlbums] of albumsByArtistSlug.entries()) {
+		let hasPlayableStudioAlbum = false;
+		let maxStudioMod = playlistLastmod;
+
+		for (const album of artistAlbums) {
+			if ((album.albumType || 'studio') !== 'studio') continue;
+			const isExpandedReissue =
+				/\b(?:deluxe|anniversary)\s+edition\b/i.test(String(album.title || '')) ||
+				/-(?:deluxe|anniversary)-edition$/i.test(String(album.slug || ''));
+			if (isExpandedReissue) {
+				const baseTitle = normalizeBaseStudioTitle(album.title);
+				const thisSortDate = String(album.temporalCoverage || album.year || '9999').trim();
+				const hasEarlierOriginal = artistAlbums.some((other) => {
+					if (!other || other.slug === album.slug) return false;
+					if ((other.albumType || 'studio') !== 'studio') return false;
+					const otherExpanded =
+						/\b(?:deluxe|anniversary)\s+edition\b/i.test(String(other.title || '')) ||
+						/-(?:deluxe|anniversary)-edition$/i.test(String(other.slug || ''));
+					if (otherExpanded) return false;
+					if (normalizeBaseStudioTitle(other.title) !== baseTitle) return false;
+					const otherSortDate = String(other.temporalCoverage || other.year || '9999').trim();
+					return otherSortDate <= thisSortDate;
+				});
+				if (hasEarlierOriginal) continue;
+			}
+
+			if ((album.playableTrackCount || 0) > 0) {
+				hasPlayableStudioAlbum = true;
+				const candidateMod = album.lastmod || album.datePublished || '2026-04-01';
+				if (candidateMod > maxStudioMod) {
+					maxStudioMod = candidateMod;
+				}
+			}
+		}
+
+		if (hasPlayableStudioAlbum) {
+			playlistLastmodMap.set(`studio-albums-${artistSlug}`, maxStudioMod);
+		}
+	}
+
+	const playlistEntries = Array.from(playlistLastmodMap.entries())
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([slug, lastmod]) => ({
+			loc: `${SITE_ORIGIN}/playlists/${slug}`,
+			lastmod
+		}));
 
 	// 5. Editorial & Hub Sitemap (`/sitemaps/editorial.xml`)
 	const maxCatalogLastmod = albumEntries.reduce(
@@ -357,7 +422,7 @@ function writeXmlSitemaps(catalog) {
 		{
 			loc: `${SITE_ORIGIN}/playlists`,
 			files: [path.join(projectRoot, 'src/routes/playlists/+page.svelte'), playlistsSourceFile],
-			includeCatalogMod: false
+			includeCatalogMod: true
 		},
 		{
 			loc: `${SITE_ORIGIN}/radio`,

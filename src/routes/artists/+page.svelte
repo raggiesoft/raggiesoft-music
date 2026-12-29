@@ -41,6 +41,7 @@
 		formatAlbumQueue,
 		getMusicVideos
 	} from '#lib/data/musicData.js';
+	import { getArtistStudioPlaylist } from '#lib/playlists.svelte.js';
 
 	// Reactive catalog state: starts with build-time `allAlbums` for instant static HTML
 	// and refreshes from the live CDN `catalog.json` inside `onMount` when online.
@@ -130,6 +131,19 @@
 			if (matchIdx !== -1) startIdx = matchIdx;
 		}
 		player.loadQueue(combinedQueue, startIdx, true);
+	}
+
+	/**
+	 * Queues and plays a band's canonical Studio Albums marathon from Track 1 of their
+	 * earliest studio album through their latest studio release (with Shuffle OFF).
+	 *
+	 * @param {string} artistSlug
+	 */
+	function playArtistStudioMarathon(artistSlug) {
+		const studioPl = getArtistStudioPlaylist(artistSlug, currentCatalog);
+		if (!studioPl?.tracks?.length) return;
+		player.isShuffle = false;
+		player.loadQueue(studioPl.tracks, 0, true);
 	}
 
 	/**
@@ -320,6 +334,7 @@
 			<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
 				{#each filteredArtists as band (band.slug)}
 					{@const bandCinema = cinemaByArtist[band.slug] || []}
+					{@const bandStudioPlaylist = getArtistStudioPlaylist(band.slug, currentCatalog)}
 					{@const hasPlayableSongs = (band.playableTrackCount || 0) > 0}
 					<article
 						class="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/70 shadow-lg transition-colors hover:border-blue-500/45 hover:bg-slate-900"
@@ -423,6 +438,19 @@
 									Explore Band &rarr;
 								</a>
 
+								{#if bandStudioPlaylist?.tracks?.length}
+									<button
+										type="button"
+										onclick={() => playArtistStudioMarathon(band.slug)}
+										class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-950/60 px-3.5 py-2 text-xs font-bold text-emerald-100 transition-colors hover:border-emerald-400 hover:bg-emerald-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+										aria-label="Play all studio albums by {band.name}"
+									>
+										<span>
+											&#9654; Studio Albums ({bandStudioPlaylist.includedAlbums.length})
+										</span>
+									</button>
+								{/if}
+
 								{#if hasPlayableSongs}
 									<button
 										type="button"
@@ -430,7 +458,7 @@
 										class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2 text-xs font-bold text-slate-100 transition-colors hover:border-blue-400 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 										aria-label="Play songs by {band.name}"
 									>
-										<span>&#9654; Play Songs</span>
+										<span>&#9654; All Songs</span>
 									</button>
 								{/if}
 

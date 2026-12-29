@@ -27,9 +27,9 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { player } from '#lib/player.svelte.js';
-	import { playlistManager } from '#lib/playlists.svelte.js';
+	import { getCuratedPlaylistBySlug, playlistManager } from '#lib/playlists.svelte.js';
 	import { offlineAudioManager } from '#lib/offlineAudio.svelte.js';
-	import { formatStardustMarkdown } from '#lib/data/musicData.js';
+	import { allAlbums, fetchFreshCatalog, formatStardustMarkdown } from '#lib/data/musicData.js';
 	import { buildPlaylistJsonLdScript, truncateMeta } from '#lib/seo.js';
 	import { buildPlaylistStageShareUrl, shareManager } from '#lib/share.svelte.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
@@ -39,9 +39,19 @@
 	// Receive `{ playlist }` returned from `playlists/[slug]/+page.js` -> `load()`.
 	let { data } = $props();
 
-	// Keep `rawPlaylist` for build-time SEO & JSON-LD, and `playlist` localized reactively!
+	// Refresh live catalog in the background so dynamic `studio-albums-[artist]` pages
+	// pick up newly synced CDN studio albums/tracks immediately on mount!
+	let currentCatalog = $state(allAlbums);
+
+	// Keep `rawPlaylist` for build-time SEO & JSON-LD parity, while `playlist`
+	// re-hydrates dynamically against `currentCatalog` when viewing a studio marathon.
 	let rawPlaylist = $derived(data.playlist);
-	let playlist = $derived(musicI18n.playlist(rawPlaylist));
+	let hydratedPlaylist = $derived(
+		rawPlaylist?.isDynamicStudioDiscography
+			? getCuratedPlaylistBySlug(rawPlaylist.slug, currentCatalog) || rawPlaylist
+			: rawPlaylist
+	);
+	let playlist = $derived(musicI18n.playlist(hydratedPlaylist));
 	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 
 	// Tracks which song card's "Lyrics & Lore" accordion is currently open (`null` = all closed).
@@ -71,19 +81,25 @@
 		}
 	}
 
+	// Dynamic per-artist studio album marathons (`isDynamicStudioDiscography`) are audio-first
+	// front-to-back album queues rather than multi-chapter Story Cinema™ movies.
 	let playlistStoryCinemaChapterCount = $derived(
-		(playlist?.tracks || []).filter(
-			(/** @type {any} */ t) =>
-				(Array.isArray(t?.stageMedia) && t.stageMedia.length > 0) ||
-				Boolean(t?.domeProjectionScene)
-		).length
+		playlist?.isDynamicStudioDiscography
+			? 0
+			: (playlist?.tracks || []).filter(
+					(/** @type {any} */ t) =>
+						(Array.isArray(t?.stageMedia) && t.stageMedia.length > 0) ||
+						Boolean(t?.domeProjectionScene)
+				).length
 	);
 	let playlistStoryCinemaTotalPages = $derived(
-		(playlist?.tracks || []).reduce(
-			(/** @type {number} */ sum, /** @type {any} */ t) =>
-				sum + (Array.isArray(t?.stageMedia) ? t.stageMedia.length : 0),
-			0
-		)
+		playlist?.isDynamicStudioDiscography
+			? 0
+			: (playlist?.tracks || []).reduce(
+					(/** @type {number} */ sum, /** @type {any} */ t) =>
+						sum + (Array.isArray(t?.stageMedia) ? t.stageMedia.length : 0),
+					0
+				)
 	);
 	let canonicalPlaylistUrl = $derived(`https://music.raggiesoft.com/playlists/${playlist.slug}`);
 	let directPlaylistMovieUrl = $derived(
@@ -92,6 +108,11 @@
 
 	onMount(() => {
 		if (typeof window === 'undefined') return;
+		fetchFreshCatalog().then((remoteData) => {
+			if (remoteData) {
+				currentCatalog = remoteData;
+			}
+		});
 		const params = new URLSearchParams(window.location.search);
 		const stageFlag = (params.get('stage') || '').toLowerCase();
 		if (
@@ -294,7 +315,9 @@
 						<svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
 							<path d="M8 5v14l11-7z" />
 						</svg>
-						Play Complete Story Arc
+						{playlist.isDynamicStudioDiscography
+							? `Play All Studio Albums (${playlist.tracks.length} Songs)`
+							: 'Play Complete Story Arc'}
 					</button>
 
 					<button
@@ -317,7 +340,11 @@
 						onclick={openShare}
 						class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-bold text-slate-200 transition-colors hover:border-blue-500/50 hover:text-white"
 					>
-						<span>🔗 Share Story Playlist</span>
+						<span>
+							🔗 {playlist.isDynamicStudioDiscography
+								? 'Share Studio Playlist'
+								: 'Share Story Playlist'}
+						</span>
 					</button>
 				</div>
 			</div>
@@ -336,18 +363,36 @@
 					</p>
 				</div>
 
-				<!-- Prominent Companion Book & Lore Gateway Box -->
+				<!-- Prominent Companion Book / Artist Profile & Lore Gateway Box -->
 				<div class="rounded-2xl border border-amber-500/40 bg-amber-950/20 p-5 shadow-inner">
 					<h2 class="text-xs font-extrabold tracking-wider text-amber-300 uppercase">
-						📚 {playlist.bookUrl
-							? musicI18n.t('Official Companion Novel & Band Lore Archive')
-							: musicI18n.t('Explore Official Sonic Architecture & Band Lore')}
+						📚 {playlist.isDynamicStudioDiscography
+							? `${playlist.artistName} Artist Profile & Official Band Lore`
+							: playlist.bookUrl
+								? musicI18n.t('Official Companion Novel & Band Lore Archive')
+								: musicI18n.t('Explore Official Sonic Architecture & Band Lore')}
 					</h2>
-					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-					<p class="mt-1 text-xs leading-relaxed text-slate-300">
-						{@html bannerCopy.playlistGatewayHtml(Boolean(playlist.loreUrl))}
-					</p>
+					{#if playlist.isDynamicStudioDiscography}
+						<p class="mt-1 text-xs leading-relaxed text-slate-300">
+							Explore the complete discography, live concert recordings, Story Cinema films, and
+							archival band lore for <strong class="text-white">{playlist.artistName}</strong>.
+						</p>
+					{:else}
+						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+						<p class="mt-1 text-xs leading-relaxed text-slate-300">
+							{@html bannerCopy.playlistGatewayHtml(Boolean(playlist.loreUrl))}
+						</p>
+					{/if}
 					<div class="mt-3.5 flex flex-wrap gap-3">
+						{#if playlist.artistSlug}
+							<a
+								href={resolve('/[artist]', { artist: playlist.artistSlug })}
+								class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-md transition-colors hover:bg-emerald-500"
+							>
+								<span>Explore {playlist.artistName || 'Artist'} Profile</span>
+								<span aria-hidden="true">&rarr;</span>
+							</a>
+						{/if}
 						{#if playlist.bookUrl}
 							<a
 								href={playlist.bookUrl}
@@ -366,7 +411,7 @@
 								rel="noopener noreferrer"
 								class="inline-flex items-center gap-2 rounded-xl border border-blue-400/50 bg-blue-600/20 px-4 py-2.5 text-xs font-extrabold text-blue-200 transition-colors hover:bg-blue-600 hover:text-white"
 							>
-								<span>🎸 Official Stardust Engine Lore Dossier</span>
+								<span>🎸 Official {playlist.artistName || 'Band'} Lore Archive</span>
 								<span>↗</span>
 							</a>
 						{/if}
@@ -458,6 +503,95 @@
 	</section>
 
 	<!-- ===================================================================== -->
+	<!-- INCLUDED STUDIO ALBUMS JUMP GRID (DYNAMIC STUDIO DISCOGRAPHY ONLY)    -->
+	<!-- ===================================================================== -->
+	{#if Array.isArray(playlist.includedAlbums) && playlist.includedAlbums.length > 0}
+		<section class="space-y-4" aria-labelledby="included-studio-albums-heading">
+			<div
+				class="flex flex-col justify-between gap-2 border-b border-slate-800 pb-3 sm:flex-row sm:items-end"
+			>
+				<div>
+					<span class="text-xs font-bold tracking-widest text-emerald-400 uppercase">
+						Chronological Album Sequence &bull; Live &amp; Compilations Excluded
+					</span>
+					<h2 id="included-studio-albums-heading" class="mt-0.5 text-2xl font-extrabold text-white">
+						Included Studio Albums ({playlist.includedAlbums.length})
+					</h2>
+				</div>
+				<p class="text-xs text-slate-400">
+					Tap &ldquo;Start Here&rdquo; on any album to begin the marathon from Track 1 of that release
+				</p>
+			</div>
+
+			<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+				{#each playlist.includedAlbums as alb, albIdx (alb.slug)}
+					{@const isThisStudioAlbumActive =
+						player.currentTrack?.artistSlug === playlist.artistSlug &&
+						player.currentTrack?.albumSlug === alb.slug &&
+						player.isPlaying}
+					<div
+						class="flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition-colors {isThisStudioAlbumActive
+							? 'border-emerald-500 bg-emerald-950/25 shadow-md'
+							: 'border-slate-800 bg-slate-900/85 hover:border-slate-700'}"
+					>
+						<div class="flex min-w-0 items-center gap-3">
+							<a
+								href={resolve('/[artist]/[album]', {
+									artist: playlist.artistSlug,
+									album: alb.slug
+								})}
+								class="block h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950"
+							>
+								<img
+									src={alb.artwork}
+									alt="{alb.title} album cover"
+									width="56"
+									height="56"
+									loading="lazy"
+									decoding="async"
+									class="h-full w-full object-cover"
+								/>
+							</a>
+							<div class="min-w-0">
+								<p class="text-[11px] font-bold text-emerald-400 uppercase">
+									Album {albIdx + 1} of {playlist.includedAlbums.length} &bull; {alb.year}
+								</p>
+								<p class="truncate text-sm font-extrabold text-white">
+									<a
+										href={resolve('/[artist]/[album]', {
+											artist: playlist.artistSlug,
+											album: alb.slug
+										})}
+										class="hover:text-blue-300 hover:underline"
+									>
+										{alb.title}
+									</a>
+								</p>
+								<p class="text-xs text-slate-400">
+									{alb.trackCount}
+									{alb.trackCount === 1 ? 'song' : 'songs'} &bull; {alb.formattedDuration}
+								</p>
+							</div>
+						</div>
+
+						<button
+							type="button"
+							onclick={() => playPlaylist(alb.startTrackIndex)}
+							class="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl px-3 py-2 text-xs font-extrabold transition-colors {isThisStudioAlbumActive
+								? 'bg-emerald-500 text-slate-950'
+								: 'bg-blue-600 text-white hover:bg-blue-500'}"
+							aria-label="Start studio marathon at {alb.title}"
+						>
+							<span>&#9654;</span>
+							<span>{isThisStudioAlbumActive ? 'Playing' : 'Start'}</span>
+						</button>
+					</div>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
+	<!-- ===================================================================== -->
 	<!-- CHAPTER-BY-CHAPTER PLAYABLE TRACK SUITE                               -->
 	<!-- ===================================================================== -->
 	<section class="space-y-4" aria-labelledby="story-tracks-heading">
@@ -466,10 +600,16 @@
 		>
 			<div>
 				<span class="text-xs font-bold tracking-widest text-blue-400 uppercase">
-					{playlist.tracks.length}-Song Curated Arc
+					{playlist.isDynamicStudioDiscography
+						? `${playlist.includedAlbums?.length || 1} Studio ${(playlist.includedAlbums?.length || 1) === 1 ? 'Album' : 'Albums'} • ${playlist.tracks.length} Songs`
+						: `${playlist.tracks.length}-Song Curated Arc`}
 				</span>
 				<h2 id="story-tracks-heading" class="mt-0.5 text-2xl font-extrabold text-white">
-					{playlist.bookUrl ? 'Chapter-by-Chapter Soundtrack' : 'Track-by-Track Evolution & Lore'}
+					{playlist.isDynamicStudioDiscography
+						? 'Complete Chronological Studio Tracklist'
+						: playlist.bookUrl
+							? 'Chapter-by-Chapter Soundtrack'
+							: 'Track-by-Track Evolution & Lore'}
 				</h2>
 			</div>
 			<p class="text-xs text-slate-400">
@@ -481,13 +621,60 @@
 
 		<div class="space-y-4">
 			<!--
-				Loop over every curated track in story-arc order, computing `isPlayingThis`
-				and `isExpanded` per row via `{@const ...}` so active playback and inline
-				Lyrics & Archival Liner Note drawers update independently per song.
+				Loop over every curated track in story-arc or chronological studio order,
+				computing `isPlayingThis` and `isExpanded` per row via `{@const ...}` so
+				active playback and inline Lyrics & Archival Liner Note drawers update
+				independently per song.
 			-->
 			{#each playlist.tracks as track, idx (track.id + '-' + idx)}
 				{@const isPlayingThis = player.currentTrack.id === track.id && player.isPlaying}
 				{@const isExpanded = expandedTrackId === track.id}
+				{@const startsNewStudioAlbum =
+					Boolean(playlist.isDynamicStudioDiscography) &&
+					(idx === 0 || playlist.tracks[idx - 1]?.albumSlug !== track.albumSlug)}
+
+				{#if startsNewStudioAlbum}
+					<div
+						class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-slate-900/95 px-4 py-3 shadow-md"
+					>
+						<div class="flex min-w-0 items-center gap-3">
+							<img
+								src={track.artwork}
+								alt="{track.album} cover art"
+								width="48"
+								height="48"
+								loading="lazy"
+								decoding="async"
+								class="h-12 w-12 shrink-0 rounded-xl border border-slate-700/80 object-cover"
+							/>
+							<div class="min-w-0">
+								<p class="text-[11px] font-extrabold tracking-wider text-emerald-400 uppercase">
+									Studio Album {track.albumSequenceNumber || 1} of {track.totalStudioAlbums || 1} &bull;
+									{track.year}
+								</p>
+								<h3 class="truncate text-base font-extrabold text-white sm:text-lg">
+									<a
+										href={resolve('/[artist]/[album]', {
+											artist: track.artistSlug,
+											album: track.albumSlug
+										})}
+										class="hover:text-blue-300 hover:underline"
+									>
+										{track.album}
+									</a>
+								</h3>
+							</div>
+						</div>
+
+						<button
+							type="button"
+							onclick={() => playPlaylist(idx)}
+							class="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white transition-colors hover:bg-emerald-500"
+						>
+							<span>&#9654; Play From {track.album}</span>
+						</button>
+					</div>
+				{/if}
 				<article
 					class="overflow-hidden rounded-2xl border transition-all {isPlayingThis
 						? 'border-blue-500 bg-blue-950/25 shadow-lg shadow-blue-950/40'
@@ -570,29 +757,36 @@
 							{#if Array.isArray(track.stageMedia) && track.stageMedia.length > 0}
 								<button
 									type="button"
-									onclick={() => launchPlaylistStoryCinema(idx)}
+									onclick={() =>
+										playlist.isDynamicStudioDiscography
+											? player.launchStoryCinemaQueue([track], 0, 0, true)
+											: launchPlaylistStoryCinema(idx)}
 									class="rounded-xl border border-rose-500/50 bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-rose-500"
 								>
-									▶ Watch Chapter {idx + 1}{track.storyCinemaWip ? ' (WIP)' : ''}
+									▶ {playlist.isDynamicStudioDiscography
+										? 'Watch Story Cinema'
+										: `Watch Chapter ${idx + 1}${track.storyCinemaWip ? ' (WIP)' : ''}`}
 								</button>
-								<button
-									type="button"
-									onclick={() =>
-										shareManager.copyPlaylistStageUrl(
-											playlist.slug,
-											`pl-ch-link:${playlist.slug}:${idx}`,
-											idx + 1
-										)}
-									class="rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors {shareManager.quickCopiedKey ===
-									`pl-ch-link:${playlist.slug}:${idx}`
-										? 'border-emerald-500 bg-emerald-600 text-white'
-										: 'border-rose-500/45 bg-rose-950/45 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
-									title="Copy a direct link starting the Story Cinema Feature at Chapter {idx + 1}"
-								>
-									{shareManager.quickCopiedKey === `pl-ch-link:${playlist.slug}:${idx}`
-										? `✓ Ch. ${idx + 1} Link Copied!`
-										: `Copy Ch. ${idx + 1} Link`}
-								</button>
+								{#if !playlist.isDynamicStudioDiscography}
+									<button
+										type="button"
+										onclick={() =>
+											shareManager.copyPlaylistStageUrl(
+												playlist.slug,
+												`pl-ch-link:${playlist.slug}:${idx}`,
+												idx + 1
+											)}
+										class="rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors {shareManager.quickCopiedKey ===
+										`pl-ch-link:${playlist.slug}:${idx}`
+											? 'border-emerald-500 bg-emerald-600 text-white'
+											: 'border-rose-500/45 bg-rose-950/45 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
+										title="Copy a direct link starting the Story Cinema Feature at Chapter {idx + 1}"
+									>
+										{shareManager.quickCopiedKey === `pl-ch-link:${playlist.slug}:${idx}`
+											? `✓ Ch. ${idx + 1} Link Copied!`
+											: `Copy Ch. ${idx + 1} Link`}
+									</button>
+								{/if}
 							{:else if track.domeProjectionScene}
 								<button
 									type="button"
