@@ -42,6 +42,7 @@
 		getMusicVideos
 	} from '#lib/data/musicData.js';
 	import { getArtistStudioPlaylist } from '#lib/playlists.svelte.js';
+	import BrowseSectionTabs from '#lib/components/BrowseSectionTabs.svelte';
 
 	// Reactive catalog state: starts with build-time `allAlbums` for instant static HTML
 	// and refreshes from the live CDN `catalog.json` inside `onMount` when online.
@@ -244,6 +245,8 @@
 </svelte:head>
 
 <div class="space-y-8">
+	<BrowseSectionTabs active="artists" />
+
 	<!-- =================================================================== -->
 	<!-- 1. ARTISTS ROSTER HEADER + INSTANT BAND / GENRE FILTER              -->
 	<!-- =================================================================== -->

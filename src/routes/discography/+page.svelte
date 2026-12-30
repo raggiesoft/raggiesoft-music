@@ -52,6 +52,7 @@
 	import SearchFilterModal from '#lib/components/SearchFilterModal.svelte';
 	import ShareModal from '#lib/components/ShareModal.svelte';
 	import ShareSection from '#lib/components/ShareSection.svelte';
+	import BrowseSectionTabs from '#lib/components/BrowseSectionTabs.svelte';
 
 	// Reactive `$state` variables driving the discography search, filters,
 	// expanded tracklist accordion (`expandedAlbumId`), and modals.
@@ -260,6 +261,8 @@
 </svelte:head>
 
 <div class="space-y-8">
+	<BrowseSectionTabs active="albums" />
+
 	<!-- =================================================================== -->
 	<!-- TOP HEADER & COLLAPSIBLE SEARCH / FILTER TOOLBAR                    -->
 	<!-- =================================================================== -->

@@ -52,6 +52,7 @@
 	} from '#lib/data/musicData.js';
 	import { getAllCuratedPlaylists } from '#lib/playlists.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
+	import BrowseSectionTabs from '#lib/components/BrowseSectionTabs.svelte';
 
 	// Svelte 5 `$state(...)` creates reactive variables: whenever `currentCatalog`,
 	// `selectedArtistSlug`, `selectedFormatFilter`, or `searchQuery` changes, Svelte
@@ -454,6 +455,8 @@
 </svelte:head>
 
 <div class="space-y-10">
+	<BrowseSectionTabs active="story-cinema" />
+
 	<!-- =================================================================== -->
 	<!-- 1. BREADCRUMB & STORY CINEMA THEATER HERO                           -->
 	<!-- =================================================================== -->

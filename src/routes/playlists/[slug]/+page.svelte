@@ -54,8 +54,9 @@
 	let playlist = $derived(musicI18n.playlist(hydratedPlaylist));
 	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 
-	// Tracks which song card's "Lyrics & Lore" accordion is currently open (`null` = all closed).
+	// Tracks which song card's "Lyrics & Lore" accordion or `•••` menu is open (`null` = all closed).
 	let expandedTrackId = $state(/** @type {string | null} */ (null));
+	let openPlaylistMenuKey = $state(/** @type {string | null} */ (null));
 
 	/**
 	 * Loads the full story playlist into the persistent bottom `<Player />` queue
@@ -210,6 +211,22 @@
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html playlistJsonLdScript}
 </svelte:head>
+
+<svelte:window
+	onclick={(e) => {
+		if (
+			openPlaylistMenuKey &&
+			!(e.target instanceof Element && e.target.closest('[data-pl-menu-root]'))
+		) {
+			openPlaylistMenuKey = null;
+		}
+	}}
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && openPlaylistMenuKey) {
+			openPlaylistMenuKey = null;
+		}
+	}}
+/>
 
 <div class="space-y-10">
 	<!-- Breadcrumb Navigation -->
@@ -629,6 +646,11 @@
 			{#each playlist.tracks as track, idx (track.id + '-' + idx)}
 				{@const isPlayingThis = player.currentTrack.id === track.id && player.isPlaying}
 				{@const isExpanded = expandedTrackId === track.id}
+				{@const rowMenuKey = `${track.id}-${idx}`}
+				{@const isRowMenuOpen = openPlaylistMenuKey === rowMenuKey}
+				{@const hasChapterCinema =
+					(Array.isArray(track.stageMedia) && track.stageMedia.length > 0) ||
+					Boolean(track.domeProjectionScene)}
 				{@const startsNewStudioAlbum =
 					Boolean(playlist.isDynamicStudioDiscography) &&
 					(idx === 0 || playlist.tracks[idx - 1]?.albumSlug !== track.albumSlug)}
@@ -676,208 +698,237 @@
 					</div>
 				{/if}
 				<article
-					class="overflow-hidden rounded-2xl border transition-all {isPlayingThis
+					class="relative rounded-2xl border transition-all {isPlayingThis
 						? 'border-blue-500 bg-blue-950/25 shadow-lg shadow-blue-950/40'
 						: 'border-slate-800 bg-slate-900/85 hover:border-slate-700'}"
 				>
-					<div class="flex flex-col gap-4 p-5">
-						<div class="flex min-w-0 items-start gap-4">
+					<div class="flex items-start justify-between gap-3 p-4 sm:p-5">
+						<div class="flex min-w-0 flex-1 items-start gap-3.5">
 							<button
 								type="button"
 								onclick={() => playPlaylist(idx)}
-								class="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border text-sm font-bold shadow-md transition-all {isPlayingThis
+								class="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border text-sm font-bold shadow-sm transition-all {isPlayingThis
 									? 'border-blue-400 bg-blue-600 text-white'
 									: 'border-slate-700 bg-slate-800 text-slate-200 hover:border-blue-500 hover:bg-blue-600 hover:text-white'}"
 								aria-label="Play {track.title}"
 							>
 								{#if isPlayingThis}
-									<span>❚❚</span>
+									<span>&#10074;&#10074;</span>
 								{:else}
-									<svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+									<svg class="h-4 w-4 translate-x-0.5 fill-current" viewBox="0 0 24 24">
 										<path d="M8 5v14l11-7z" />
 									</svg>
 								{/if}
 							</button>
 
-							<div class="min-w-0 flex-1 space-y-1.5">
-								<div class="flex flex-wrap items-center gap-2">
-									<span
-										class="rounded-md bg-blue-500/20 px-2.5 py-0.5 text-xs font-extrabold text-blue-300"
-									>
-										{musicI18n.c(track.actLabel)}
-									</span>
-									{#if track.pov}
+							<div class="min-w-0 flex-1 space-y-1">
+								<div class="flex flex-wrap items-center gap-1.5">
+									{#if track.actLabel}
 										<span
-											class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 text-xs font-semibold text-slate-300"
+											class="rounded-full bg-blue-500/20 px-2.5 py-0.5 text-[11px] font-bold text-blue-300"
 										>
-											{musicI18n.t(`POV: ${musicI18n.c(track.pov)}`)}
+											{musicI18n.c(track.actLabel)}
 										</span>
+									{/if}
+									{#if track.featuredArtist}
+										<span
+											class="rounded-full border border-indigo-500/45 bg-indigo-950/70 px-2 py-0.5 text-[10px] font-bold text-indigo-200"
+										>
+											feat. {track.featuredArtist}
+										</span>
+									{/if}
+									{#if hasChapterCinema}
+										<button
+											type="button"
+											onclick={() =>
+												playlist.isDynamicStudioDiscography
+													? player.launchStoryCinemaQueue([track], 0, 0, true)
+													: launchPlaylistStoryCinema(idx)}
+											class="rounded-full border border-rose-500/50 bg-rose-950/75 px-2.5 py-0.5 text-[10px] font-bold text-rose-200 transition hover:bg-rose-600 hover:text-white"
+										>
+											Story Cinema
+										</button>
 									{/if}
 									<a
 										href={resolve('/[artist]/[album]', {
 											artist: track.artistSlug,
 											album: track.albumSlug
 										})}
-										class="text-xs font-semibold text-slate-400 hover:text-blue-400 hover:underline"
+										class="text-xs font-medium text-slate-400 hover:text-blue-400 hover:underline"
 									>
-										{musicI18n.t(`From ${track.album} (${track.year})`)}
+										{track.album} ({track.year})
 									</a>
 								</div>
 
-								<h3 class="text-lg font-extrabold text-white sm:text-xl">
-									<a
-										href={resolve('/[artist]/[album]/[track]', {
-											artist: track.artistSlug,
-											album: track.albumSlug,
-											track: track.slug
-										})}
-										class="transition-colors hover:text-blue-400 hover:underline"
+								<h3 class="text-base font-extrabold text-white sm:text-lg">
+									<button
+										type="button"
+										onclick={() => playPlaylist(idx)}
+										class="text-left transition hover:text-blue-300"
 									>
 										{idx + 1}. {musicI18n.trackTitle(track)}
-									</a>
+									</button>
 									{#if track.chapterTitle}
 										<span class="text-sm font-medium text-amber-300">
-											— "{musicI18n.c(track.chapterTitle)}"
+											— &ldquo;{musicI18n.c(track.chapterTitle)}&rdquo;
 										</span>
 									{/if}
 								</h3>
 
 								{#if track.storySummary}
-									<p class="text-sm leading-relaxed text-slate-300">
+									<p class="text-xs leading-relaxed text-slate-300 sm:text-sm">
 										{musicI18n.c(track.storySummary)}
 									</p>
 								{/if}
 							</div>
 						</div>
 
-						<!-- Full-width wrapped chapter action toolbar below the narrative summary so buttons never squeeze prose -->
-						<div
-							class="flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3.5 sm:pl-16"
-						>
-							{#if Array.isArray(track.stageMedia) && track.stageMedia.length > 0}
+						<!-- Right Side: Clean Duration + Single `•••` Action Menu -->
+						<div class="flex shrink-0 items-center gap-1.5">
+							<span class="font-mono text-xs text-slate-400">{track.duration}</span>
+
+							<div class="relative" data-pl-menu-root>
 								<button
 									type="button"
 									onclick={() =>
-										playlist.isDynamicStudioDiscography
-											? player.launchStoryCinemaQueue([track], 0, 0, true)
-											: launchPlaylistStoryCinema(idx)}
-									class="rounded-xl border border-rose-500/50 bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-rose-500"
+										(openPlaylistMenuKey = isRowMenuOpen ? null : rowMenuKey)}
+									aria-expanded={isRowMenuOpen}
+									aria-controls="pl-track-menu-{rowMenuKey}"
+									aria-label="More options for {track.title}"
+									class="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 								>
-									▶ {playlist.isDynamicStudioDiscography
-										? 'Watch Story Cinema'
-										: `Watch Chapter ${idx + 1}${track.storyCinemaWip ? ' (WIP)' : ''}`}
+									<svg class="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+										<circle cx="5" cy="12" r="1.9" />
+										<circle cx="12" cy="12" r="1.9" />
+										<circle cx="19" cy="12" r="1.9" />
+									</svg>
 								</button>
-								{#if !playlist.isDynamicStudioDiscography}
+
+								<div
+									id="pl-track-menu-{rowMenuKey}"
+									class="{isRowMenuOpen
+										? 'block'
+										: 'hidden'} absolute top-full right-0 z-30 mt-1 w-64 rounded-2xl border border-slate-700 bg-slate-900 p-1.5 text-xs font-semibold text-slate-100 shadow-2xl"
+								>
 									<button
 										type="button"
-										onclick={() =>
-											shareManager.copyPlaylistStageUrl(
-												playlist.slug,
-												`pl-ch-link:${playlist.slug}:${idx}`,
-												idx + 1
-											)}
-										class="rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors {shareManager.quickCopiedKey ===
-										`pl-ch-link:${playlist.slug}:${idx}`
-											? 'border-emerald-500 bg-emerald-600 text-white'
-											: 'border-rose-500/45 bg-rose-950/45 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
-										title="Copy a direct link starting the Story Cinema Feature at Chapter {idx + 1}"
+										onclick={() => {
+											openPlaylistMenuKey = null;
+											playPlaylist(idx);
+										}}
+										class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
 									>
-										{shareManager.quickCopiedKey === `pl-ch-link:${playlist.slug}:${idx}`
-											? `✓ Ch. ${idx + 1} Link Copied!`
-											: `Copy Ch. ${idx + 1} Link`}
+										<span>Play From Here</span>
+										<span>&#9654;</span>
 									</button>
-								{/if}
-							{:else if track.domeProjectionScene}
-								<button
-									type="button"
-									onclick={() => launchPlaylistStoryCinema(idx)}
-									class="rounded-xl border border-dashed border-amber-400/75 bg-amber-950/60 px-3 py-1.5 text-xs font-extrabold text-amber-200 shadow-sm transition-colors hover:border-amber-300 hover:bg-amber-600 hover:text-white"
-									title="Final Story Cinema™ scene is being built — watch this chapter with the animated Planetarium Dome Theater preview"
-								>
-									▶ Watch Chapter {idx + 1} (Dome Preview &bull; Scene Being Built)
-								</button>
-							{/if}
-							{#if Array.isArray(track.stageShows) && track.stageShows.length > 1 && track.activeStageShowId}
-								<a
-									href={resolve('/[artist]/[album]/[track]/[show]', {
-										artist: track.artistSlug,
-										album: track.albumSlug,
-										track: track.slug,
-										show: track.activeStageShowId
-									})}
-									class="rounded-xl border border-indigo-500/45 bg-indigo-950/50 px-3 py-1.5 text-xs font-bold text-indigo-200 transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
-									title="Open the standalone shareable URL for this chapter's Story Cinema edition"
-								>
-									Standalone Edition
-								</a>
-							{/if}
-							<a
-								href={resolve('/[artist]/[album]/[track]', {
-									artist: track.artistSlug,
-									album: track.albumSlug,
-									track: track.slug
-								})}
-								class="rounded-xl border border-blue-500/40 bg-blue-950/50 px-3 py-1.5 text-xs font-bold text-blue-300 transition-colors hover:border-blue-400 hover:bg-blue-900/60 hover:text-white"
-							>
-								{Array.isArray(track.stageShows) && track.stageShows.length > 1
-									? 'Edition Picker'
-									: 'Song Page'} &rarr;
-							</a>
-							{#if track.audioUrl}
-								<!-- eslint-disable svelte/no-navigation-without-resolve -->
-								<a
-									href={track.audioUrl}
-									download="{track.fileName || track.id}.mp3"
-									target="_blank"
-									rel="noopener noreferrer"
-									class="rounded-xl border border-emerald-700/60 bg-emerald-950/40 px-3 py-1.5 text-xs font-bold text-emerald-300 transition-colors hover:border-emerald-500 hover:bg-emerald-900/60 hover:text-white"
-									title="Download raw 128kbps MP3 ({track.title}) — CC BY-SA 4.0"
-								>
-									⬇ MP3
-								</a>
-								<!-- eslint-enable svelte/no-navigation-without-resolve -->
-							{/if}
 
-							{#if track.chapterUrl}
-								<!-- eslint-disable svelte/no-navigation-without-resolve -->
-								<a
-									href={track.chapterUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-300 transition-colors hover:bg-amber-500/25"
-								>
-									📖 Read Scene ↗
-								</a>
-								<!-- eslint-enable svelte/no-navigation-without-resolve -->
-							{/if}
+									{#if hasChapterCinema}
+										<button
+											type="button"
+											onclick={() => {
+												openPlaylistMenuKey = null;
+												if (playlist.isDynamicStudioDiscography) {
+													player.launchStoryCinemaQueue([track], 0, 0, true);
+												} else {
+													launchPlaylistStoryCinema(idx);
+												}
+											}}
+											class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-rose-200 hover:bg-slate-800"
+										>
+											<span>Watch Story Cinema</span>
+										</button>
+									{/if}
 
-							<button
-								type="button"
-								onclick={() => toggleExpandTrack(track.id)}
-								class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200 transition-colors hover:border-blue-500/50 hover:text-white"
-							>
-								{isExpanded ? 'Hide Lyrics & Lore' : 'Lyrics & Lore'}
-							</button>
+									<button
+										type="button"
+										onclick={() => {
+											openPlaylistMenuKey = null;
+											playlistManager.openAddModal({
+												artistSlug: track.artistSlug,
+												albumSlug: track.albumSlug,
+												trackId: track.id,
+												title: track.title,
+												artist: track.artist,
+												album: track.album,
+												artwork: track.artwork
+											});
+										}}
+										class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
+									>
+										<span>Add to Playlist…</span>
+									</button>
 
-							<button
-								type="button"
-								onclick={() =>
-									playlistManager.openAddModal({
-										artistSlug: track.artistSlug,
-										albumSlug: track.albumSlug,
-										trackId: track.id,
-										title: track.title,
-										artist: track.artist,
-										album: track.album,
-										artwork: track.artwork
-									})}
-								class="rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-bold text-slate-300 transition-colors hover:border-emerald-500/50 hover:text-emerald-300"
-								title="Add {track.title} to a custom playlist"
-							>
-								+ Playlist
-							</button>
+									<button
+										type="button"
+										onclick={() => {
+											openPlaylistMenuKey = null;
+											toggleExpandTrack(track.id);
+										}}
+										class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
+									>
+										<span>{isExpanded ? 'Hide Lyrics & Story' : 'Show Lyrics & Story'}</span>
+									</button>
 
-							<span class="ml-auto font-mono text-xs text-slate-400">{track.duration}</span>
+									<a
+										href={resolve('/[artist]/[album]/[track]', {
+											artist: track.artistSlug,
+											album: track.albumSlug,
+											track: track.slug
+										})}
+										onclick={() => (openPlaylistMenuKey = null)}
+										class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
+									>
+										<span>Song Details &amp; Credits</span>
+										<span>&rarr;</span>
+									</a>
+
+									{#if Array.isArray(track.stageShows) && track.stageShows.length > 1 && track.activeStageShowId}
+										<a
+											href={resolve('/[artist]/[album]/[track]/[show]', {
+												artist: track.artistSlug,
+												album: track.albumSlug,
+												track: track.slug,
+												show: track.activeStageShowId
+											})}
+											onclick={() => (openPlaylistMenuKey = null)}
+											class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-indigo-200 hover:bg-slate-800"
+										>
+											<span>Standalone Edition Link</span>
+											<span>&rarr;</span>
+										</a>
+									{/if}
+
+									{#if track.chapterUrl}
+										<!-- eslint-disable svelte/no-navigation-without-resolve -->
+										<a
+											href={track.chapterUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											onclick={() => (openPlaylistMenuKey = null)}
+											class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-amber-200 hover:bg-slate-800"
+										>
+											<span>Read Scene in Book Reader</span>
+											<span>&nearr;</span>
+										</a>
+										<!-- eslint-enable svelte/no-navigation-without-resolve -->
+									{/if}
+
+									{#if track.audioUrl}
+										<!-- eslint-disable svelte/no-navigation-without-resolve -->
+										<a
+											href={track.audioUrl}
+											download="{track.fileName || track.id}.mp3"
+											target="_blank"
+											rel="noopener noreferrer"
+											onclick={() => (openPlaylistMenuKey = null)}
+											class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-emerald-300 hover:bg-slate-800"
+										>
+											<span>Download MP3</span>
+										</a>
+										<!-- eslint-enable svelte/no-navigation-without-resolve -->
+									{/if}
+								</div>
+							</div>
 						</div>
 					</div>
 

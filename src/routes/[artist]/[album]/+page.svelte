@@ -154,8 +154,9 @@
 		await offlineAudioManager.saveAlbumOffline(album, queue);
 	}
 
-	// Active track expanded for lore/lyrics accordion view
+	// Active track expanded for lore/lyrics accordion view & active `•••` menu row
 	let expandedTrackId = $state(/** @type {string | null} */ (null));
+	let openTrackMenuId = $state(/** @type {string | null} */ (null));
 
 	// Track ID matched via URL deep-link (?track=..., ?play=..., ?song=..., or #track-...)
 	let deepLinkedTrackId = $state(/** @type {string | null} */ (null));
@@ -319,7 +320,20 @@
 	function playAlbum() {
 		const queue = formatAlbumQueue(album);
 		if (queue.length > 0) {
+			player.isShuffle = false;
 			player.loadQueue(queue, 0, true);
+		}
+	}
+
+	/**
+	 * Shuffles all playable songs on this album starting from a random song.
+	 */
+	function shuffleAlbum() {
+		const queue = formatAlbumQueue(album);
+		if (queue.length > 0) {
+			player.isShuffle = true;
+			const randomStart = Math.floor(Math.random() * queue.length);
+			player.loadQueue(queue, randomStart, true);
 		}
 	}
 
@@ -500,6 +514,22 @@
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html jsonLdScript}
 </svelte:head>
+
+<svelte:window
+	onclick={(e) => {
+		if (
+			openTrackMenuId &&
+			!(e.target instanceof Element && e.target.closest('[data-track-menu-root]'))
+		) {
+			openTrackMenuId = null;
+		}
+	}}
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && openTrackMenuId) {
+			openTrackMenuId = null;
+		}
+	}}
+/>
 
 <div class="space-y-10">
 	<!-- Breadcrumb Navigation Bar -->
@@ -811,27 +841,41 @@
 							</span>
 						{:else if album.status === 'in-progress'}
 							<button
+								type="button"
+								data-album-play-all="true"
 								onclick={playAlbum}
 								class="flex items-center gap-2.5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 							>
 								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								Play Album ({album.playableTrackCount} Songs)
+								Play ({album.playableTrackCount})
+							</button>
+							<button
+								type="button"
+								onclick={shuffleAlbum}
+								class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-bold text-slate-100 transition hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+							>
+								<span>Shuffle</span>
 							</button>
 						{:else}
 							<button
+								type="button"
+								data-album-play-all="true"
 								onclick={playAlbum}
 								class="flex items-center gap-2.5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-								title="Stream full album free in The Listening Room ({player.preferredQualityTier ===
-								'high'
-									? 'High Quality'
-									: 'Data Saver'}) while reading lyrics & lore"
 							>
 								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								Play Album ({album.totalTracksCount} Songs)
+								Play
+							</button>
+							<button
+								type="button"
+								onclick={shuffleAlbum}
+								class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-bold text-slate-100 transition hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+							>
+								<span>Shuffle</span>
 							</button>
 						{/if}
 
@@ -1301,17 +1345,17 @@
 		<div class="space-y-8">
 			{#each discs as disc (disc.discNum)}
 				<div
-					class="overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/60 shadow-xl"
+					class="rounded-2xl border border-slate-800/80 bg-slate-900/60 shadow-xl"
 				>
 					{#if discs.length > 1}
 						<div
-							class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-gradient-to-r from-slate-800/80 via-slate-900/90 to-slate-800/60 px-6 py-4"
+							class="flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b border-slate-800 bg-gradient-to-r from-slate-800/80 via-slate-900/90 to-slate-800/60 px-5 py-3.5"
 						>
 							<div class="flex flex-wrap items-center gap-2.5">
 								<span
 									class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-950/70 px-2.5 py-1 font-mono text-xs font-extrabold tracking-wider text-cyan-200 uppercase"
 								>
-									💿 Disc {disc.discNum} of {discs.length}
+									Disc {disc.discNum} of {discs.length}
 								</span>
 								{#if disc.discName}
 									<span class="text-sm font-bold tracking-wide text-white sm:text-base">
@@ -1320,240 +1364,292 @@
 								{/if}
 							</div>
 							<div class="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-300">
-								<span class="rounded-md border border-slate-700 bg-slate-950/80 px-2.5 py-1">
-									{disc.tracks.length} Tracks
-								</span>
+								<span>{disc.tracks.length} Songs</span>
 								{#if disc.totalSeconds > 0}
-									<span
-										class="rounded-md border border-emerald-500/40 bg-emerald-950/50 px-2.5 py-1 font-semibold text-emerald-300"
-										title="Fits cleanly inside the 74:00 Red Book Digital Audio CD standard"
-									>
-										⏱ {disc.totalDurationFormatted} / 74:00 CD
-									</span>
+									<span>&bull; {disc.totalDurationFormatted}</span>
 								{/if}
 							</div>
 						</div>
 					{/if}
 
 					<div class="divide-y divide-slate-800/60">
-						<!--
-							Inside `{#each disc.tracks as track (track.id)}`, `{@const ...}` creates
-							per-track local constants (`relatedSongs` and `comparisonData`) so each row
-							can display an alternate-versions badge and expandable version comparison panel!
-						-->
 						{#each disc.tracks as track (track.id)}
 							{@const relatedSongs = getRelatedSongs(track, album)}
 							{@const comparisonData =
 								relatedSongs.length > 0
 									? buildSongFamilyComparisonQueue(track, album)
 									: { queue: [], startIndex: 0 }}
+							{@const hasRowCinema =
+								(Array.isArray(track.stageMedia) && track.stageMedia.length > 0) ||
+								Boolean(track.domeProjectionScene)}
+							{@const showDistinctVersionPill =
+								Boolean(track.version) &&
+								String(track.version).trim().toLowerCase() !==
+									String(album.title || '').trim().toLowerCase()}
+							{@const isMenuOpen = openTrackMenuId === track.id}
 							<div
 								id="track-{track.fileName || track.id}"
-								class="flex flex-col transition-colors {isCurrentTrack(track)
-									? 'bg-blue-950/20'
+								class="group relative flex flex-col transition-colors {isCurrentTrack(track)
+									? 'bg-blue-950/25'
 									: deepLinkedTrackId === track.id
 										? 'bg-indigo-950/25 ring-1 ring-blue-500/40'
-										: 'hover:bg-slate-800/40'}"
+										: 'hover:bg-slate-800/45'}"
 							>
-								<div class="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6">
-									<div class="flex min-w-0 flex-1 basis-72 items-center gap-4">
-										<!-- Track Number or Play Button -->
+								<div class="flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-5 sm:py-3">
+									<!-- Primary Tap-to-Play Track Row Surface (Apple Music / Spotify Single-Tap Row) -->
+									<div class="flex min-w-0 flex-1 items-center gap-3">
 										{#if track.isPlayable}
 											<button
+												type="button"
 												onclick={() => playTrack(track)}
-												class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-all hover:bg-blue-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {isCurrentTrack(
+												aria-label="Play {track.title}"
+												class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition {isCurrentTrack(
 													track
 												)
-													? 'bg-blue-600 text-white'
-													: ''}"
-												aria-label="Play {track.title}"
+													? 'bg-blue-600 font-bold text-white shadow-sm'
+													: 'font-mono text-xs text-slate-400 group-hover:bg-blue-600 group-hover:text-white'}"
 											>
 												{#if isCurrentTrack(track) && player.isPlaying}
-													<span class="text-xs">❚❚</span>
+													<span class="text-xs">&#10074;&#10074;</span>
+												{:else if isCurrentTrack(track)}
+													<span class="translate-x-0.5 text-xs">&#9654;</span>
 												{:else}
-													<span class="translate-x-0.5 text-xs">▶</span>
+													<span class="group-hover:hidden">{track.track}</span>
+													<span class="hidden translate-x-0.5 text-xs group-hover:inline"
+														>&#9654;</span
+													>
 												{/if}
 											</button>
 										{:else}
 											<div
-												class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/60 font-mono text-xs text-slate-500"
+												class="flex h-9 w-9 shrink-0 items-center justify-center font-mono text-xs text-slate-500"
 											>
 												{track.track}
 											</div>
 										{/if}
 
-										<div class="min-w-0">
-											<div class="flex flex-wrap items-center gap-2">
-												<h3
-													class="truncate text-sm font-semibold {isCurrentTrack(track)
-														? 'font-bold text-blue-400'
-														: 'text-white'}"
-												>
-													<a
-														href={resolve('/[artist]/[album]/[track]', {
-															artist: album.artistSlug,
-															album: album.slug,
-															track: track.slug
-														})}
-														class="transition-colors hover:text-blue-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+										<div class="min-w-0 flex-1">
+											<div class="flex flex-wrap items-center gap-1.5">
+												{#if track.isPlayable}
+													<button
+														type="button"
+														onclick={() => playTrack(track)}
+														class="truncate text-left text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCurrentTrack(
+															track
+														)
+															? 'font-extrabold text-blue-400'
+															: 'text-white group-hover:text-blue-300'}"
 													>
 														{musicI18n.trackTitle(track)}
-													</a>
-												</h3>
-												{#if track.version}
-													<span
-														class="rounded border border-cyan-500/40 bg-cyan-950/60 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-cyan-200"
-														title={musicI18n.trackVersion(track.version, track)}
-													>
-														{musicI18n.trackVersion(track.version, track)}
-													</span>
+													</button>
+												{:else}
+													<h3 class="truncate text-sm font-semibold text-slate-300">
+														{musicI18n.trackTitle(track)}
+													</h3>
 												{/if}
+
+												<!-- Visiting Artist Pill (`feat. Crimson Node`) -->
 												{#if track.featuredArtist}
 													{#if track.featuredArtistSlug}
 														<a
 															href={resolve('/[artist]', {
 																artist: track.featuredArtistSlug
 															})}
-															class="rounded border border-indigo-500/45 bg-indigo-950/65 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200 transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
-															title="Visiting Artist: {track.featuredArtist} — open artist page"
+															class="rounded-full border border-indigo-500/45 bg-indigo-950/70 px-2 py-0.5 text-[10px] font-bold text-indigo-200 transition hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
+															title="Visiting Artist: {track.featuredArtist}"
 														>
 															feat. {track.featuredArtist}
 														</a>
 													{:else}
 														<span
-															class="rounded border border-indigo-500/45 bg-indigo-950/65 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200"
-															title="Visiting Artist: {track.featuredArtist}"
+															class="rounded-full border border-indigo-500/45 bg-indigo-950/70 px-2 py-0.5 text-[10px] font-bold text-indigo-200"
 														>
 															feat. {track.featuredArtist}
 														</span>
 													{/if}
 												{/if}
-												{#if track.legacyTier}
+
+												<!-- Venue / Edition Pill (`Live at the Crucible`, shown when distinct from Album Title) -->
+												{#if showDistinctVersionPill}
 													<span
-														class="rounded border px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase {track.legacyTier.includes(
-															'Smash'
-														) || track.legacyTier.includes('Masterpiece')
-															? 'border-emerald-600/50 bg-emerald-950/70 text-emerald-300'
-															: track.legacyTier.includes('Anthem') ||
-																  track.legacyTier.includes('Classic') ||
-																  track.legacyTier.includes('Favorite')
-																? 'border-blue-600/50 bg-blue-950/70 text-blue-300'
-																: track.legacyTier.includes('Dud') ||
-																	  track.legacyTier.includes('Filler')
-																	? 'border-rose-600/50 bg-rose-950/70 text-rose-300'
-																	: 'border-slate-700 bg-slate-800/80 text-slate-300'}"
+														class="rounded-full border border-cyan-500/40 bg-cyan-950/65 px-2 py-0.5 text-[10px] font-semibold text-cyan-200"
 													>
-														{musicI18n.c(track.legacyTier)}
+														{musicI18n.trackVersion(track.version, track)}
 													</span>
 												{/if}
+
+												<!-- Story Cinema Pill -->
+												{#if hasRowCinema && track.isPlayable}
+													<button
+														type="button"
+														onclick={() => singAlongTrack(track)}
+														class="rounded-full border border-rose-500/45 bg-rose-950/70 px-2 py-0.5 text-[10px] font-bold text-rose-200 transition hover:bg-rose-600 hover:text-white"
+														title="Watch Story Cinema for {track.title}"
+													>
+														Story Cinema
+													</button>
+												{/if}
+
 												{#if !track.isPlayable}
 													<span
-														class="rounded border border-amber-800/60 bg-amber-950/80 px-1.5 py-0.5 text-[10px] font-medium text-amber-300 uppercase"
+														class="rounded-full border border-amber-800/60 bg-amber-950/80 px-2 py-0.5 text-[10px] font-medium text-amber-300 uppercase"
 													>
 														In Studio
 													</span>
 												{/if}
-												{#if Array.isArray(track.stageShows) && track.stageShows.length > 1}
-													<a
-														href="{resolve('/[artist]/[album]/[track]', {
-															artist: album.artistSlug,
-															album: album.slug,
-															track: track.slug
-														})}#slideshow-picker"
-														class="rounded border border-indigo-500/55 bg-indigo-950/70 px-2 py-0.5 text-[10px] font-bold tracking-wider text-indigo-200 uppercase transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
-														title="Open the Story Cinema Edition Picker for {track.title} ({track
-															.stageShows.length} Story Cinema™ editions)"
-													>
-														{track.stageShows.length} Editions{track.storyCinemaWip
-															? ' (WIP)'
-															: ' (Pick)'}
-													</a>
-												{:else if Array.isArray(track.stageMedia) && track.stageMedia.length > 0}
-													<a
-														href="{resolve('/[artist]/[album]/[track]', {
-															artist: album.artistSlug,
-															album: album.slug,
-															track: track.slug
-														})}#slideshow-picker"
-														class="rounded border px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase transition-colors {track.storyCinemaWip
-															? 'border-dashed border-amber-400/70 bg-amber-950/65 text-amber-200 hover:border-amber-300 hover:bg-amber-600 hover:text-white'
-															: 'border-rose-500/50 bg-rose-950/65 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
-														title="Watch the Story Cinema™ presentation for {track.title}{track.storyCinemaWip
-															? ' (Work in Progress)'
-															: ''}"
-													>
-														Story Cinema™{track.storyCinemaWip ? ' • WIP' : ''}
-													</a>
-												{:else if track.domeProjectionScene && track.isPlayable}
+											</div>
+										</div>
+									</div>
+
+									<!-- Right Side: Clean Duration + Single `•••` Action Menu -->
+									<div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+										<span class="font-mono text-xs text-slate-400">{track.duration}</span>
+
+										<div class="relative" data-track-menu-root>
+											<button
+												type="button"
+												onclick={() =>
+													(openTrackMenuId = openTrackMenuId === track.id ? null : track.id)}
+												aria-expanded={isMenuOpen}
+												aria-controls="track-menu-{track.id}"
+												aria-label="More options for {track.title}"
+												class="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+											>
+												<svg
+													class="h-5 w-5 fill-current"
+													viewBox="0 0 24 24"
+													aria-hidden="true"
+												>
+													<circle cx="5" cy="12" r="1.9" />
+													<circle cx="12" cy="12" r="1.9" />
+													<circle cx="19" cy="12" r="1.9" />
+												</svg>
+											</button>
+
+											<!--
+												SSR-Rendered Dropdown Panel (`hidden` when closed so `validate-seo.js`
+												crawls 100% of `/[artist]/[album]/[track]` & multi-show links with zero
+												orphan pages, while keeping the track row 100% clean visually!).
+											-->
+											<div
+												id="track-menu-{track.id}"
+												class="{isMenuOpen
+													? 'block'
+													: 'hidden'} absolute top-full right-0 z-30 mt-1 w-64 rounded-2xl border border-slate-700 bg-slate-900 p-1.5 text-xs font-semibold text-slate-100 shadow-2xl"
+											>
+												{#if track.isPlayable}
 													<button
 														type="button"
-														onclick={() => singAlongTrack(track)}
-														class="rounded border border-dashed border-amber-500/55 bg-amber-950/55 px-2 py-0.5 text-[10px] font-bold tracking-wider text-amber-200 uppercase transition-colors hover:border-amber-400 hover:bg-amber-600 hover:text-white"
-														title="Story Cinema™ scene being built — open Stage View with the animated Planetarium Dome Theater preview"
+														onclick={() => {
+															openTrackMenuId = null;
+															playTrack(track);
+														}}
+														class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
 													>
-														Dome Preview • Being Built
+														<span>{isCurrentTrack(track) && player.isPlaying ? 'Pause Song' : 'Play Song'}</span>
+														<span>&#9654;</span>
 													</button>
-												{/if}
-												{#if relatedSongs.length > 0}
+
 													<button
 														type="button"
-														onclick={() => toggleTrackDetails(track.id)}
-														class="inline-flex items-center gap-1 rounded border border-purple-500/50 bg-purple-950/60 px-2 py-0.5 text-[10px] font-bold tracking-wider text-purple-200 uppercase transition-colors hover:border-purple-400 hover:bg-purple-900/70 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
-														title="Compare {relatedSongs.length} other {relatedSongs.length === 1
-															? 'version or recording'
-															: 'versions and recordings'} of {track.title}"
+														onclick={() => {
+															openTrackMenuId = null;
+															singAlongTrack(track);
+														}}
+														class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
 													>
-														<span>🔀</span>
 														<span>
-															{relatedSongs.length}
-															{relatedSongs.length === 1 ? 'Other Version' : 'Other Versions'}
+															{hasRowCinema
+																? 'Open in Story Cinema'
+																: track.vttUrl
+																	? 'Open Sing-Along Lyrics'
+																	: 'Open in Now Playing'}
+														</span>
+													</button>
+
+													<button
+														type="button"
+														onclick={() => {
+															openTrackMenuId = null;
+															const queue = formatAlbumQueue(album);
+															const formatted = queue.find((t) => t.id === track.id);
+															if (formatted) player.playNextInQueue(formatted);
+														}}
+														class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
+													>
+														<span>Play Next</span>
+													</button>
+
+													{#if track.audioUrl}
+														<button
+															type="button"
+															onclick={() => {
+																openTrackMenuId = null;
+																playlistManager.openAddModal({
+																	artistSlug: album.artistSlug,
+																	albumSlug: album.slug,
+																	trackId: track.id,
+																	title: track.title,
+																	artist: album.artist,
+																	album: album.title,
+																	artwork: album.artwork
+																});
+															}}
+															class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
+														>
+															<span>Add to Playlist…</span>
+														</button>
+													{/if}
+
+													<button
+														type="button"
+														onclick={() => {
+															openTrackMenuId = null;
+															listenerVault.toggleFavoriteTrack(track.id);
+														}}
+														class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
+													>
+														<span>
+															{listenerVault.isTrackFavorite(track.id)
+																? 'Remove from Favorites'
+																: 'Save to Favorites'}
 														</span>
 													</button>
 												{/if}
-											</div>
-											<div class="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
-												{#if track.isrc}
-													<!-- eslint-disable svelte/no-navigation-without-resolve -->
-													<a
-														href="https://engineroom.raggiesoft.com/isrc?code={encodeURIComponent(
-															track.isrc
-														)}"
-														target="_blank"
-														rel="noopener noreferrer"
-														class="font-mono text-[11px] text-slate-400 underline decoration-slate-600/80 underline-offset-2 transition-colors hover:text-amber-300 hover:decoration-amber-400"
-														title="Inspect ISRC {track.isrc} in the Official Engine Room Records ISRC Registry &amp; Decoder"
-													>
-														ISRC: {track.isrc}
-													</a>
-													<!-- eslint-enable svelte/no-navigation-without-resolve -->
-												{/if}
-												{#if track.vttVerified && track.isPlayable}
+
+												{#if track.loreNote || track.lyrics || relatedSongs.length > 0}
 													<button
 														type="button"
-														onclick={() => singAlongTrack(track)}
-														class="font-semibold text-emerald-400 underline decoration-emerald-500/50 underline-offset-2 transition-colors hover:text-emerald-200"
-														title="Play {track.title} and open full-screen synced Sing-Along lyrics"
+														onclick={() => {
+															openTrackMenuId = null;
+															toggleTrackDetails(track.id);
+														}}
+														class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
 													>
-														• ✓ Verified Synced Lyrics (Sing Along)
+														<span>
+															{expandedTrackId === track.id
+																? 'Hide Story & Versions'
+																: relatedSongs.length > 0
+																	? `Story & Alternate Versions (${relatedSongs.length + 1})`
+																	: 'Song Story & Lyrics'}
+														</span>
 													</button>
-												{:else if track.vttVerified}
-													<span class="text-emerald-400/90">• ✓ Verified Synced Lyrics</span>
-												{:else if track.vttUrl && track.isPlayable}
-													<button
-														type="button"
-														onclick={() => singAlongTrack(track)}
-														class="font-semibold text-blue-400 underline decoration-blue-500/50 underline-offset-2 transition-colors hover:text-blue-200"
-														title="Play {track.title} and open full-screen synced Sing-Along lyrics"
-													>
-														• Synced Lyrics (Sing Along)
-													</button>
-												{:else if track.vttUrl}
-													<span class="text-blue-400/80">• Synced Lyrics</span>
 												{/if}
-											</div>
-											{#if Array.isArray(track.stageShows) && track.stageShows.length > 1}
-												<div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-													<span class="font-bold text-indigo-300">Direct Editions:</span>
+
+												<a
+													href={resolve('/[artist]/[album]/[track]', {
+														artist: album.artistSlug,
+														album: album.slug,
+														track: track.slug
+													})}
+													onclick={() => (openTrackMenuId = null)}
+													class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
+												>
+													<span>Song Details &amp; Credits</span>
+													<span>&rarr;</span>
+												</a>
+
+												{#if Array.isArray(track.stageShows) && track.stageShows.length > 1}
 													{#each track.stageShows as showOpt (showOpt.id)}
 														<a
 															href={resolve('/[artist]/[album]/[track]/[show]', {
@@ -1562,125 +1658,44 @@
 																track: track.slug,
 																show: showOpt.id
 															})}
-															class="rounded-md border border-indigo-500/45 bg-indigo-950/55 px-2 py-0.5 font-semibold text-indigo-200 transition-colors hover:border-indigo-400 hover:bg-indigo-600 hover:text-white"
-															title="Open direct shareable URL for {showOpt.label}"
+															onclick={() => (openTrackMenuId = null)}
+															class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-indigo-200 hover:bg-slate-800"
 														>
-															▶ {showOpt.shortLabel || showOpt.label}
+															<span>Edition: {showOpt.shortLabel || showOpt.label}</span>
+															<span>&rarr;</span>
 														</a>
 													{/each}
-												</div>
-											{/if}
+												{/if}
+
+												<button
+													type="button"
+													onclick={() => {
+														openTrackMenuId = null;
+														shareManager.openForTrack(track, album, {
+															preferStage: hasRowCinema
+														});
+													}}
+													class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-slate-800"
+												>
+													<span>Share Song…</span>
+												</button>
+
+												{#if track.isPlayable && track.audioUrl}
+													<!-- eslint-disable svelte/no-navigation-without-resolve -->
+													<a
+														href={track.audioUrl}
+														download="{track.fileName || track.id}.mp3"
+														target="_blank"
+														rel="noopener noreferrer"
+														onclick={() => (openTrackMenuId = null)}
+														class="flex min-h-9 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-emerald-300 hover:bg-slate-800"
+													>
+														<span>Download MP3</span>
+													</a>
+													<!-- eslint-enable svelte/no-navigation-without-resolve -->
+												{/if}
+											</div>
 										</div>
-									</div>
-
-									<div class="flex flex-wrap items-center gap-2">
-										<span class="font-mono text-xs text-slate-400">{track.duration}</span>
-
-										{#if track.isPlayable && track.audioUrl}
-											<!-- eslint-disable svelte/no-navigation-without-resolve -->
-											<a
-												href={track.audioUrl}
-												download="{track.fileName || track.id}.mp3"
-												target="_blank"
-												rel="noopener noreferrer"
-												class="rounded-lg border border-emerald-700/60 bg-emerald-950/40 px-2.5 py-1 text-xs font-semibold text-emerald-300 transition-colors hover:border-emerald-500 hover:bg-emerald-900/60 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-												title="Download raw 128kbps MP3 ({track.title}) — CC BY-SA 4.0"
-											>
-												⬇ MP3
-											</a>
-											<!-- eslint-enable svelte/no-navigation-without-resolve -->
-										{/if}
-
-										{#if track.isPlayable && track.vttUrl}
-											<button
-												type="button"
-												onclick={() => singAlongTrack(track)}
-												class="rounded-lg border border-emerald-500/50 bg-emerald-950/50 px-2.5 py-1 text-xs font-bold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-												title="Play {track.title} with full-screen synced Sing-Along lyrics"
-											>
-												Sing Along
-											</button>
-										{/if}
-
-										<a
-											href={resolve('/[artist]/[album]/[track]', {
-												artist: album.artistSlug,
-												album: album.slug,
-												track: track.slug
-											})}
-											class="rounded-lg border border-blue-500/40 bg-blue-950/40 px-2.5 py-1 text-xs font-semibold text-blue-200 transition-colors hover:border-blue-400 hover:bg-blue-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-											aria-label="Open full song page for {track.title}"
-										>
-											Song Page &rarr;
-										</a>
-
-										{#if track.isPlayable}
-											<button
-												type="button"
-												onclick={() =>
-													shareManager.copyTrackStageUrl(
-														track,
-														album,
-														`album-track-stage:${track.id}`
-													)}
-												class="rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {shareManager.quickCopiedKey ===
-												`album-track-stage:${track.id}`
-													? 'border-emerald-500 bg-emerald-600 text-white'
-													: 'border-rose-500/45 bg-rose-950/45 text-rose-200 hover:border-rose-400 hover:bg-rose-600 hover:text-white'}"
-												title="Copy a direct link that opens {track.title} straight into full-screen Stage View"
-											>
-												{shareManager.quickCopiedKey === `album-track-stage:${track.id}`
-													? '✓ Stage Link'
-													: 'Stage Link'}
-											</button>
-										{/if}
-
-										<button
-											type="button"
-											onclick={() =>
-												shareManager.openForTrack(track, album, {
-													preferStage:
-														Array.isArray(track.stageMedia) && track.stageMedia.length > 0
-												})}
-											class="rounded-lg border border-slate-700/60 bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-blue-500/50 hover:bg-slate-700 hover:text-blue-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-											title="Share {track.title} (Song Page or Direct Stage View link)"
-										>
-											Share
-										</button>
-
-										{#if track.isPlayable && track.audioUrl}
-											<button
-												type="button"
-												onclick={() =>
-													playlistManager.openAddModal({
-														artistSlug: album.artistSlug,
-														albumSlug: album.slug,
-														trackId: track.id,
-														title: track.title,
-														artist: album.artist,
-														album: album.title,
-														artwork: album.artwork
-													})}
-												class="rounded-lg border border-slate-700/60 bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-emerald-500/50 hover:bg-slate-700 hover:text-emerald-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-												title="Add {track.title} to a custom playlist"
-											>
-												+ Playlist
-											</button>
-										{/if}
-
-										{#if track.loreNote || track.lyrics || relatedSongs.length > 0}
-											<button
-												onclick={() => toggleTrackDetails(track.id)}
-												class="rounded-lg border border-slate-700/60 bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-												aria-expanded={expandedTrackId === track.id}
-											>
-												{expandedTrackId === track.id
-													? 'Hide Details'
-													: relatedSongs.length > 0
-														? `Lore & Versions (${relatedSongs.length + 1})`
-														: 'Lore & Lyrics'}
-											</button>
-										{/if}
 									</div>
 								</div>
 

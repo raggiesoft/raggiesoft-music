@@ -245,7 +245,52 @@
 	{@html playlistsBreadcrumbJsonLd}
 </svelte:head>
 
-<div class="space-y-12">
+<div class="space-y-10">
+	<!-- ===================================================================== -->
+	<!-- UNIFIED LIBRARY SECTION PILLS (`Playlists • Favorites • Offline`)     -->
+	<!-- ===================================================================== -->
+	<nav
+		aria-label="Your Library Sections"
+		class="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-2xl border border-slate-800/90 bg-slate-900/80 p-1.5 shadow-sm"
+	>
+		<span
+			aria-current="page"
+			class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm sm:text-sm"
+		>
+			<span>Playlists</span>
+		</span>
+
+		<button
+			type="button"
+			onclick={() => {
+				player.vaultModalInitialTab = 'favorites';
+				player.isVaultModalOpen = true;
+			}}
+			class="inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-slate-300 transition hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:text-sm"
+		>
+			<span>Favorites</span>
+		</button>
+
+		<button
+			type="button"
+			onclick={() => (player.isOfflineModalOpen = true)}
+			class="inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-slate-300 transition hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:text-sm"
+		>
+			<span>Downloaded Offline</span>
+		</button>
+
+		<button
+			type="button"
+			onclick={() => {
+				player.vaultModalInitialTab = 'backup';
+				player.isVaultModalOpen = true;
+			}}
+			class="inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-slate-300 transition hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:text-sm"
+		>
+			<span>Backup &amp; Add-Ons</span>
+		</button>
+	</nav>
+
 	<!-- ===================================================================== -->
 	<!-- HERO HEADER                                                           -->
 	<!-- ===================================================================== -->

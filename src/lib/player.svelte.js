@@ -427,13 +427,16 @@ export class AudioPlayer {
 	isLoading = $state(false);
 	error = $state(/** @type {string | null} */ (null));
 
-	// Bottom-sheet drawer state (`Player.svelte`)
+	// Unified Full-Screen Now Playing sheet state (`Cover | Story Cinema | Lyrics`, plus Queue/Story panels)
 	isExpanded = $state(false);
 	drawerTab = $state(
 		/** @type {'lyrics-lore' | 'versions' | 'queue' | 'credits'} */ ('lyrics-lore')
 	);
+	nowPlayingMode = $state(
+		/** @type {'cover' | 'cinema' | 'lyrics' | 'queue' | 'story'} */ ('cover')
+	);
 
-	// Global lockstep workspace modals & immersive views
+	// Global lockstep workspace modals & Unified Now Playing (`isStageOpen` backs Now Playing for full deep-link compatibility)
 	isStageOpen = $state(false);
 	isOfflineModalOpen = $state(false);
 	isVaultModalOpen = $state(false);
@@ -1300,18 +1303,70 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Toggles the expanded now-playing drawer (lore, lyrics, versions & queue).
+	 * Opens the Unified Full-Screen Now Playing sheet (`Cover | Story Cinema | Lyrics | Queue | Story`).
+	 * Automatically picks `'cinema'` if the track has Story Cinema plates, `'lyrics'` if synced lyrics
+	 * are loaded, or `'cover'` when `preferredMode` is omitted.
+	 * @param {'auto' | 'cover' | 'cinema' | 'lyrics' | 'queue' | 'story'} [preferredMode='auto']
 	 */
-	toggleExpanded() {
-		this.isExpanded = !this.isExpanded;
+	openNowPlaying(preferredMode = 'auto') {
+		const hasCinema =
+			(Array.isArray(this.currentTrack?.stageMedia) && this.currentTrack.stageMedia.length > 0) ||
+			Boolean(this.currentTrack?.domeProjectionScene);
+		if (preferredMode === 'auto') {
+			if (hasCinema) {
+				this.nowPlayingMode = 'cinema';
+			} else if (this.cues.length > 0 || Boolean(this.currentTrack?.vttUrl)) {
+				this.nowPlayingMode = 'lyrics';
+			} else {
+				this.nowPlayingMode = 'cover';
+			}
+		} else if (preferredMode === 'cinema' && !hasCinema) {
+			this.nowPlayingMode =
+				this.cues.length > 0 || Boolean(this.currentTrack?.vttUrl) ? 'lyrics' : 'cover';
+		} else {
+			this.nowPlayingMode = preferredMode;
+		}
+		this.isExpanded = false;
+		this.toggleStage(true);
 	}
 
 	/**
-	 * Opens or closes the Full-Screen **Listening Stage** (`F11` / Stage pill).
+	 * Legacy alias routed cleanly into Unified Full-Screen Now Playing so every caller
+	 * across the app opens one consistent Now Playing sheet instead of a competing drawer.
+	 */
+	toggleExpanded() {
+		if (this.isStageOpen) {
+			this.toggleStage(false);
+		} else {
+			const mapped =
+				this.drawerTab === 'queue'
+					? 'queue'
+					: this.drawerTab === 'versions' || this.drawerTab === 'credits'
+						? 'story'
+						: 'auto';
+			this.openNowPlaying(mapped);
+		}
+	}
+
+	/**
+	 * Opens or closes the Unified Full-Screen Now Playing sheet.
 	 * @param {boolean} [forceState]
 	 */
 	toggleStage(forceState) {
-		this.isStageOpen = typeof forceState === 'boolean' ? forceState : !this.isStageOpen;
+		const next = typeof forceState === 'boolean' ? forceState : !this.isStageOpen;
+		if (next && !this.isStageOpen) {
+			const hasCinema =
+				(Array.isArray(this.currentTrack?.stageMedia) && this.currentTrack.stageMedia.length > 0) ||
+				Boolean(this.currentTrack?.domeProjectionScene);
+			if (this.nowPlayingMode === 'cinema' && !hasCinema) {
+				this.nowPlayingMode =
+					this.cues.length > 0 || Boolean(this.currentTrack?.vttUrl) ? 'lyrics' : 'cover';
+			} else if (this.nowPlayingMode === 'cover' && hasCinema) {
+				this.nowPlayingMode = 'cinema';
+			}
+		}
+		this.isExpanded = false;
+		this.isStageOpen = next;
 		if (
 			this.isStageOpen &&
 			this.isPlaying &&
@@ -2290,7 +2345,7 @@ export class AudioPlayer {
 		const lines = vttText.split(/\r?\n/);
 		const cues = [];
 		const timeRegex =
-			/(?:(\d+):)?(\d{2}):(\d{2})\.(\d{3})\s*-->\s*(?:(\d+):)?(\d{2}):(\d{2})\.(\d{3})/;
+			/(?:(\d{1,2}):)?(\d{1,2}):(\d{2})[.,](\d{2,3})\s*-->\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})[.,](\d{2,3})/;
 
 		for (let i = 0; i < lines.length; i++) {
 			const match = lines[i].match(timeRegex);
@@ -2298,13 +2353,15 @@ export class AudioPlayer {
 				const startHours = parseInt(match[1] || '0', 10);
 				const startMins = parseInt(match[2], 10);
 				const startSecs = parseInt(match[3], 10);
-				const startMs = parseInt(match[4], 10);
+				const startMsRaw = match[4].padEnd(3, '0');
+				const startMs = parseInt(startMsRaw, 10);
 				const start = startHours * 3600 + startMins * 60 + startSecs + startMs / 1000;
 
 				const endHours = parseInt(match[5] || '0', 10);
 				const endMins = parseInt(match[6], 10);
 				const endSecs = parseInt(match[7], 10);
-				const endMs = parseInt(match[8], 10);
+				const endMsRaw = match[8].padEnd(3, '0');
+				const endMs = parseInt(endMsRaw, 10);
 				const end = endHours * 3600 + endMins * 60 + endSecs + endMs / 1000;
 
 				let text = '';
