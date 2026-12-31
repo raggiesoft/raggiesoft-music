@@ -1697,7 +1697,7 @@
 									accent="rose"
 								/>
 								{#if fsUpcomingItem?.text}
-									<p class="max-w-2xl text-xs font-semibold text-slate-300 sm:text-sm">
+									<p class="max-w-2xl whitespace-pre-line text-xs font-semibold text-slate-300 sm:text-sm">
 										{fsUpcomingItem.text}
 									</p>
 								{/if}
@@ -1706,7 +1706,7 @@
 							<div
 								class="max-w-3xl rounded-2xl border border-white/15 bg-black/85 px-5 py-2.5 text-center shadow-2xl backdrop-blur-md"
 							>
-								<p class="text-base leading-snug font-extrabold text-white sm:text-xl md:text-2xl">
+								<p class="whitespace-pre-line text-base leading-snug font-extrabold text-white sm:text-xl md:text-2xl">
 									{fsActiveItem.text}
 								</p>
 							</div>
@@ -1865,7 +1865,7 @@
 										: isUpNextAfterPause
 											? 'color: #f1f5f9;'
 											: 'color: rgba(203, 213, 225, 0.62);'}
-									class="my-1.5 block min-h-12 w-full rounded-2xl px-4 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCurrent
+									class="my-1.5 block min-h-12 w-full whitespace-pre-line rounded-2xl px-4 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {isCurrent
 										? 'border-l-4 border-blue-400 text-xl leading-snug font-black shadow-lg sm:text-3xl'
 										: isUpNextAfterPause
 											? 'bg-white/8 text-lg leading-snug font-bold sm:text-2xl'
@@ -2136,7 +2136,7 @@
 										: isUpNextAfterPause
 											? 'color: #f8fafc;'
 											: 'color: rgba(203, 213, 225, 0.65);'}
-									class="my-1 block min-h-10 w-full rounded-xl px-3.5 py-2 text-left transition {isCurrent
+									class="my-1 block min-h-10 w-full whitespace-pre-line rounded-xl px-3.5 py-2 text-left transition {isCurrent
 										? 'border-l-4 border-rose-400 text-base leading-snug font-extrabold shadow-md sm:text-lg'
 										: 'text-sm leading-snug font-semibold hover:bg-white/6 sm:text-base'}"
 								>
