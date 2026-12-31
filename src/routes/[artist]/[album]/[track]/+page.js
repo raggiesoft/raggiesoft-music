@@ -90,7 +90,7 @@ export function _resolveTrackPageData(params) {
 	if (!album) {
 		throw error(
 			404,
-			`Album "${params.artist}/${params.album}" not found in The Listening Room catalog.`
+			`Album "${params.artist}/${params.album}" not found in RaggieSoft Engine Room catalog.`
 		);
 	}
 

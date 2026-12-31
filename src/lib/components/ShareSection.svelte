@@ -200,10 +200,10 @@
 	let blueskyShareUrl = $derived.by(() => {
 		const verb =
 			useStageLink && hasStoryCinema
-				? `Watching the Story Cinema™ presentation for "${title}" (${subtitle}) on The Listening Room!`
+				? `Watching the Story Cinema™ presentation for "${title}" (${subtitle}) on RaggieSoft Engine Room!`
 				: useStageLink
-					? `Singing along to "${title}" (${subtitle}) in Stage View on The Listening Room!`
-					: `Listening to "${title}" (${subtitle}) on The Listening Room!`;
+					? `Singing along to "${title}" (${subtitle}) in Stage View on RaggieSoft Engine Room!`
+					: `Listening to "${title}" (${subtitle}) on RaggieSoft Engine Room!`;
 		return `https://bsky.app/intent/compose?text=${encodeURIComponent(`${verb} ${activeShareUrl}`)}`;
 	});
 
@@ -279,8 +279,8 @@
 			text:
 				description ||
 				(useStageLink
-					? `Watch & sing along to ${title} in Stage View on The Listening Room`
-					: `Listen to ${title} on The Listening Room`),
+					? `Watch & sing along to ${title} in Stage View on RaggieSoft Engine Room`
+					: `Listen to ${title} on RaggieSoft Engine Room`),
 			url: activeShareUrl
 		};
 

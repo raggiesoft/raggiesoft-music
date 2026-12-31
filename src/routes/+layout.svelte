@@ -548,7 +548,7 @@
 							</li>
 							<li>
 								<a href="https://music.raggiesoft.com" aria-current="page" class="is-active"
-									><span aria-hidden="true">🎧</span><span>The Listening Room</span></a
+									><span aria-hidden="true">🎧</span><span>RaggieSoft Engine Room</span></a
 								>
 							</li>
 							<li>
@@ -642,13 +642,13 @@
 									d="M15 19l-7-7 7-7"
 								/>
 							</svg>
-							<span class="max-w-24 truncate">{mobileBackTarget.label}</span>
+							<span class="whitespace-nowrap">{mobileBackTarget.label}</span>
 						</a>
 					{:else}
 						<a
 							href={resolve('/')}
 							onclick={() => (mobileMenuOpen = false)}
-							aria-label="The Listening Room by Engine Room Records — Home"
+							aria-label="RaggieSoft Engine Room by Engine Room Records — Home"
 							class="flex min-w-0 items-center gap-2 rounded-lg p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 						>
 							<div
@@ -656,7 +656,7 @@
 							>
 								<img
 									src="/icons/icon-192.png?v=3"
-									alt="The Listening Room App Icon"
+									alt="RaggieSoft Engine Room App Icon"
 									width="32"
 									height="32"
 									decoding="async"
@@ -665,7 +665,7 @@
 							</div>
 							<div class="min-w-0">
 								<span class="block truncate text-sm leading-tight font-extrabold text-white">
-									The Listening Room
+									RaggieSoft Engine Room
 								</span>
 								<span
 									class="block truncate text-[10px] font-semibold tracking-wider text-blue-400 uppercase"
@@ -762,7 +762,7 @@
 			>
 				<nav
 					class="grid grid-cols-2 gap-2 text-xs font-bold"
-					aria-label="More Listening Room Options"
+					aria-label="More Engine Room Options"
 				>
 					<button
 						type="button"
@@ -811,7 +811,7 @@
 							}}
 							class="col-span-2 flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-white"
 						>
-							<span>Install The Listening Room App</span>
+							<span>Install RaggieSoft Engine Room App</span>
 						</button>
 					{/if}
 				</nav>
@@ -824,7 +824,7 @@
 		<div class="flex w-full flex-1">
 			<!-- Apple Music / Spotify Flush-Left Sidebar (`left: 0`, `hidden md:flex`) -->
 			<aside
-				aria-label="Primary Listening Room Navigation"
+				aria-label="Primary Engine Room Navigation"
 				class="hidden shrink-0 border-r border-slate-800/85 bg-slate-900/75 md:flex md:w-60 lg:w-64"
 			>
 				<div
@@ -834,7 +834,7 @@
 						<!-- Brand Lockup -->
 						<a
 							href={resolve('/')}
-							aria-label="The Listening Room by Engine Room Records — Home"
+							aria-label="RaggieSoft Engine Room by Engine Room Records — Home"
 							class="group flex items-center gap-3 rounded-xl px-2 py-1.5 transition hover:bg-slate-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 						>
 							<div
@@ -842,7 +842,7 @@
 							>
 								<img
 									src="/icons/icon-192.png?v=3"
-									alt="The Listening Room App Icon"
+									alt="RaggieSoft Engine Room App Icon"
 									width="40"
 									height="40"
 									decoding="async"
@@ -851,7 +851,7 @@
 							</div>
 							<div class="min-w-0">
 								<span class="block truncate text-sm leading-tight font-extrabold text-white">
-									The Listening Room
+									RaggieSoft Engine Room
 								</span>
 								<span
 									class="mt-0.5 flex items-center gap-1 truncate text-[10px] font-bold tracking-wider text-blue-400 uppercase"
@@ -907,10 +907,10 @@
 								<span>Home</span>
 							</a>
 
-							<!-- 2. Browse (`Albums • Artists • Story Cinema`) -->
+							<!-- 2. Browse (`Artists • Albums • Story Cinema` — Defaults to Artists) -->
 							<div class="space-y-1">
 								<a
-									href={resolve('/discography')}
+									href={resolve('/artists')}
 									aria-current={activePrimaryTab === 'browse' ? 'page' : undefined}
 									class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {activePrimaryTab ===
 									'browse'
@@ -932,8 +932,17 @@
 									<span>Browse</span>
 								</a>
 
-								<!-- Clean Sub-Navigation for Browse -->
+								<!-- Clean Sub-Navigation for Browse (Artists first!) -->
 								<div class="ml-5 space-y-0.5 border-l border-slate-800 pl-3 text-xs font-semibold">
+									<a
+										href={resolve('/artists')}
+										aria-current={normalizedPath === '/artists' ? 'page' : undefined}
+										class="block rounded-lg px-2.5 py-1.5 transition {normalizedPath === '/artists'
+											? 'bg-slate-800 font-bold text-blue-300'
+											: 'text-slate-400 hover:bg-slate-800/50 hover:text-white'}"
+									>
+										Artists
+									</a>
 									<a
 										href={resolve('/discography')}
 										aria-current={normalizedPath === '/discography' ? 'page' : undefined}
@@ -943,15 +952,6 @@
 											: 'text-slate-400 hover:bg-slate-800/50 hover:text-white'}"
 									>
 										Albums
-									</a>
-									<a
-										href={resolve('/artists')}
-										aria-current={normalizedPath === '/artists' ? 'page' : undefined}
-										class="block rounded-lg px-2.5 py-1.5 transition {normalizedPath === '/artists'
-											? 'bg-slate-800 font-bold text-blue-300'
-											: 'text-slate-400 hover:bg-slate-800/50 hover:text-white'}"
-									>
-										Artists
 									</a>
 									<a
 										href={resolve('/story-cinema')}
@@ -1269,7 +1269,7 @@
 					>
 						<div class="space-y-1.5">
 							<div class="flex flex-wrap items-center gap-2 font-bold text-slate-200">
-								<span>{musicI18n.t('The Listening Room')}</span>
+								<span>{musicI18n.t('RaggieSoft Engine Room')}</span>
 								<span class="text-slate-600">&bull;</span>
 								<span class="text-blue-400">Engine Room Records</span>
 								<span class="text-slate-600">&bull;</span>
@@ -1382,7 +1382,7 @@
 				</a>
 
 				<a
-					href={resolve('/discography')}
+					href={resolve('/artists')}
 					aria-current={activePrimaryTab === 'browse' ? 'page' : undefined}
 					class="flex flex-col items-center justify-center gap-0.5 rounded-lg text-[10px] font-bold transition {activePrimaryTab ===
 					'browse'

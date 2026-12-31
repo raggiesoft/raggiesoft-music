@@ -579,7 +579,7 @@ export function resolveCanonicalComposition(track, album) {
  */
 export function buildArtistSeoMeta(artist) {
 	const canonicalUrl = `${SITE_ORIGIN}/${artist.slug}`;
-	const title = `${artist.name}: Free Song Samples, Albums & Lore | The Listening Room`;
+	const title = `${artist.name}: Free Song Samples, Albums & Lore | RaggieSoft Engine Room`;
 	const ogTitle = truncateMeta(`${artist.name} — Free Samples, Albums & Lore`, 60);
 	const description = truncateMeta(
 		`Discover ${artist.name}: play free song samples across ${artist.albumCount} ${artist.albumCount === 1 ? 'release' : 'releases'}, read lyrics & lore, and stream high-res audio on your favorite app.`,
@@ -714,7 +714,7 @@ export function buildTrackSlideshowSeoMeta(track, album, show) {
 	const durationSeconds = parseDurationToSeconds(track.duration);
 	const releaseDate = ensureRealWorldDate(album.datePublished);
 
-	const title = `${displayTitle} — ${cleanShowShort} (${album.artist}) | The Listening Room`;
+	const title = `${displayTitle} — ${cleanShowShort} (${album.artist}) | RaggieSoft Engine Room`;
 	const ogTitle = truncateMeta(`${displayTitle} — ${cleanShowShort}`, 60);
 	const description = show.description
 		? truncateMeta(
@@ -722,7 +722,7 @@ export function buildTrackSlideshowSeoMeta(track, album, show) {
 				155
 			)
 		: truncateMeta(
-				`Watch the ${cleanShowShort} Story Cinema™ edition & sing along to ${displayTitle} by ${album.artist} on The Listening Room.`,
+				`Watch the ${cleanShowShort} Story Cinema™ edition & sing along to ${displayTitle} by ${album.artist} on RaggieSoft Engine Room.`,
 				155
 			);
 
@@ -870,7 +870,7 @@ export function buildAlbumJsonLdScript(album) {
 		url: pageUrl,
 		image: album.artwork,
 		description:
-			`Original ${realYear} ${album.genre} release written and produced by Michael P. Ragsdale under Engine Room Records (${album.year} story setting for ${album.artist}). Free 128 kbps song samples available on The Listening Room with full high-resolution streaming on official music platforms. ${cleanAlbumDesc}`.trim(),
+			`Original ${realYear} ${album.genre} release written and produced by Michael P. Ragsdale under Engine Room Records (${album.year} story setting for ${album.artist}). Free 128 kbps song samples available on RaggieSoft Engine Room with full high-resolution streaming on official music platforms. ${cleanAlbumDesc}`.trim(),
 		disambiguatingDescription: `Original ${realYear} Engine Room Records release by Michael P. Ragsdale; the ${album.year} narrative date, ${album.artist} band lore, and any in-universe record label references (such as Apex Records or OmniCorp) belong to the fictional RaggieSoft story universe.`,
 		genre: album.genre,
 		inLanguage: 'en-US',
@@ -1100,7 +1100,7 @@ export function buildTrackJsonLdScript(track, album) {
 						? 'soundtrack'
 						: 'album';
 	const fullLoreSummary = stripPlainText(track.loreNote);
-	const groundedLead = `Original ${realYear} ${album.genre} sound recording written and produced by Michael P. Ragsdale (Engine Room Records), set in-universe on ${album.artist}'s ${album.year} ${albumTypeWord} "${album.title}". Free 128 kbps reference preview available on The Listening Room with full high-resolution streaming on official music platforms.`;
+	const groundedLead = `Original ${realYear} ${album.genre} sound recording written and produced by Michael P. Ragsdale (Engine Room Records), set in-universe on ${album.artist}'s ${album.year} ${albumTypeWord} "${album.title}". Free 128 kbps reference preview available on RaggieSoft Engine Room with full high-resolution streaming on official music platforms.`;
 	const fullDescription = fullLoreSummary
 		? `${groundedLead} Story context: ${fullLoreSummary}`
 		: groundedLead;
@@ -1148,7 +1148,7 @@ export function buildTrackJsonLdScript(track, album) {
 						...(isoDuration ? { duration: isoDuration } : {}),
 						uploadDate: realReleaseDate,
 						isAccessibleForFree: true,
-						description: `Free 128 kbps reference preview sample of ${displayTitle} by ${album.artist} on The Listening Room`
+						description: `Free 128 kbps reference preview sample of ${displayTitle} by ${album.artist} on RaggieSoft Engine Room`
 					}
 				}
 			: {}),

@@ -23,35 +23,35 @@
 </script>
 
 <svelte:head>
-	<title>Terms &amp; Licensing | The Listening Room</title>
+	<title>Terms &amp; Licensing | RaggieSoft Engine Room</title>
 	<meta
 		name="description"
-		content="Terms of Service and Licensing for The Listening Room (music.raggiesoft.com), operated by Michael P. Ragsdale. Code: MIT; Music & Lore: CC BY-SA 4.0."
+		content="Terms of Service and Licensing for RaggieSoft Engine Room (music.raggiesoft.com), operated by Michael P. Ragsdale. Code: MIT; Music & Lore: CC BY-SA 4.0."
 	/>
 	<link rel="canonical" href="https://music.raggiesoft.com/terms" />
 
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
 	<meta property="og:url" content="https://music.raggiesoft.com/terms" />
-	<meta property="og:title" content="Terms & Licensing | The Listening Room" />
+	<meta property="og:title" content="Terms & Licensing | RaggieSoft Engine Room" />
 	<meta
 		property="og:description"
-		content="Terms of Service and Licensing for The Listening Room (music.raggiesoft.com), operated by Michael P. Ragsdale. Code: MIT; Music & Lore: CC BY-SA 4.0."
+		content="Terms of Service and Licensing for RaggieSoft Engine Room (music.raggiesoft.com), operated by Michael P. Ragsdale. Code: MIT; Music & Lore: CC BY-SA 4.0."
 	/>
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="Terms &amp; Licensing — The Listening Room" />
+	<meta property="og:image:alt" content="Terms &amp; Licensing — RaggieSoft Engine Room" />
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="Terms & Licensing | The Listening Room" />
+	<meta name="twitter:title" content="Terms & Licensing | RaggieSoft Engine Room" />
 	<meta
 		name="twitter:description"
-		content="Terms of Service and Licensing for The Listening Room (music.raggiesoft.com), operated by Michael P. Ragsdale. Code: MIT; Music & Lore: CC BY-SA 4.0."
+		content="Terms of Service and Licensing for RaggieSoft Engine Room (music.raggiesoft.com), operated by Michael P. Ragsdale. Code: MIT; Music & Lore: CC BY-SA 4.0."
 	/>
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta name="twitter:image:alt" content="Terms &amp; Licensing — The Listening Room" />
+	<meta name="twitter:image:alt" content="Terms &amp; Licensing — RaggieSoft Engine Room" />
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html termsBreadcrumbJsonLd}
 </svelte:head>

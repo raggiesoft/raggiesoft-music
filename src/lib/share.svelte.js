@@ -335,7 +335,7 @@ class ShareController {
 	 * }}
 	 */
 	modalData = $state({
-		title: 'The Listening Room',
+		title: 'RaggieSoft Engine Room',
 		subtitle: 'Engine Room Records',
 		description:
 			'Stream free song previews, sing along with synchronized lyrics, and watch illustrated Story Cinema scenes across Engine Room Records.',
@@ -373,7 +373,7 @@ class ShareController {
 	openModal(config) {
 		const cleanUrl = toPublicMusicUrl(config.url || `${PUBLIC_MUSIC_ORIGIN}/`);
 		this.modalData = {
-			title: config.title || 'The Listening Room',
+			title: config.title || 'RaggieSoft Engine Room',
 			subtitle: config.subtitle || 'Engine Room Records',
 			description: config.description || '',
 			url: cleanUrl,
@@ -450,9 +450,9 @@ class ShareController {
 
 		const desc = hasStoryCinema
 			? cleanShowName
-				? `Watch the "${cleanShowName}" Story Cinema™ edition and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
-				: `Watch the Story Cinema™ presentation and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`
-			: `Listen to a free preview and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in The Listening Room.`;
+				? `Watch the "${cleanShowName}" Story Cinema™ edition and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in RaggieSoft Engine Room.`
+				: `Watch the Story Cinema™ presentation and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in RaggieSoft Engine Room.`
+			: `Listen to a free preview and sing along to "${displayTitle}" by ${artistName} (${albumTitle}) in RaggieSoft Engine Room.`;
 
 		const stageShowOptions =
 			Array.isArray(track.stageShows) && track.stageShows.length > 1
@@ -546,7 +546,7 @@ class ShareController {
 			subtitle: album.artist || 'Engine Room Records',
 			description:
 				album.description ||
-				`Play free song previews and read lyrics from ${album.title} by ${album.artist} on The Listening Room.`,
+				`Play free song previews and read lyrics from ${album.title} by ${album.artist} on RaggieSoft Engine Room.`,
 			url: `${PUBLIC_MUSIC_ORIGIN}/${album.artistSlug}/${album.slug}`,
 			stageUrl: '',
 			socialPreview: album.socialPreview || album.artwork || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
@@ -628,10 +628,10 @@ class ShareController {
 		const isStoryCinema = pathname.startsWith('/story-cinema');
 		this.openModal({
 			title: isRadio
-				? 'The Listening Room Radio'
+				? 'Engine Room Radio'
 				: isStoryCinema
-					? 'Story Cinema — The Listening Room'
-					: 'The Listening Room',
+					? 'Story Cinema — RaggieSoft Engine Room'
+					: 'RaggieSoft Engine Room',
 			subtitle: 'Engine Room Records',
 			description: isRadio
 				? 'Tune in to continuous, commercial-free shuffle broadcasts across the entire Engine Room Records catalog.'
@@ -642,11 +642,11 @@ class ShareController {
 			socialPreview: isRadio
 				? `${PUBLIC_MUSIC_ORIGIN}/og-radio.jpg`
 				: isStoryCinema
-					? 'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=488700fb'
+					? 'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=72faf983'
 					: `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
 			sharePrompt: isStoryCinema
 				? 'Share the Engine Room Records Story Cinema theater with friends.'
-				: 'Share The Listening Room with friends and fellow music fans.'
+				: 'Share RaggieSoft Engine Room with friends and fellow music fans.'
 		});
 	}
 

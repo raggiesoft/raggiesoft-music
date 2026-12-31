@@ -7,7 +7,7 @@
 	 * ============================================================================
 	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS:
 	 * Located at `src/routes/radio/+page.svelte` (prerendered into `build/radio.html`),
-	 * this component powers **The Listening Room Radio**—a continuous, commercial-free
+	 * this component powers **Engine Room Radio**—a continuous, commercial-free
 	 * broadcast station spanning every unique recording in the Engine Room Records catalog.
 	 *
 	 * HOW OUR "BLOCK-LEVEL" RADIO SHUFFLE LOGIC WORKS (VS. NORMAL RANDOM SHUFFLE):
@@ -172,22 +172,22 @@
 	}
 
 	const radioDescription =
-		'Stream The Listening Room Radio on Engine Room Records: a commercial-free broadcast preserving full Rock Operas and story series in chronological order.';
+		'Stream Engine Room Radio on Engine Room Records: a commercial-free broadcast preserving full Rock Operas and story series in chronological order.';
 
 	const radioBreadcrumbJsonLd = buildBreadcrumbJsonLdScript([
 		{ name: 'Home', url: 'https://music.raggiesoft.com/' },
-		{ name: 'The Listening Room Radio', url: 'https://music.raggiesoft.com/radio' }
+		{ name: 'Engine Room Radio', url: 'https://music.raggiesoft.com/radio' }
 	]);
 </script>
 
 <!-- Radio Station SEO, dedicated `og-radio.jpg` OpenGraph/Twitter card, and Breadcrumb JSON-LD -->
 <svelte:head>
-	<title>The Listening Room Radio | Engine Room Records</title>
+	<title>Engine Room Radio | Engine Room Records</title>
 	<meta name="description" content={radioDescription} />
 	<link rel="canonical" href="https://music.raggiesoft.com/radio" />
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
-	<meta property="og:title" content="The Listening Room Radio | Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
+	<meta property="og:title" content="Engine Room Radio | Engine Room Records" />
 	<meta property="og:description" content={radioDescription} />
 	<meta property="og:url" content="https://music.raggiesoft.com/radio" />
 	<meta property="og:image" content="https://music.raggiesoft.com/og-radio.jpg" />
@@ -197,15 +197,15 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="The Listening Room Radio — Engine Room Records Broadcast Booth"
+		content="Engine Room Radio — Engine Room Records Broadcast Booth"
 	/>
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="The Listening Room Radio | Engine Room Records" />
+	<meta name="twitter:title" content="Engine Room Radio | Engine Room Records" />
 	<meta name="twitter:description" content={radioDescription} />
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-radio.jpg" />
 	<meta
 		name="twitter:image:alt"
-		content="The Listening Room Radio — Engine Room Records Broadcast Booth"
+		content="Engine Room Radio — Engine Room Records Broadcast Booth"
 	/>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html radioBreadcrumbJsonLd}
@@ -255,7 +255,7 @@
 						id="radio-hero-heading"
 						class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl"
 					>
-						The Listening Room Radio
+						Engine Room Radio
 					</h1>
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p class="mt-3 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
@@ -314,10 +314,10 @@
 						type="button"
 						onclick={() =>
 							(shareModalData = {
-								title: 'The Listening Room Radio',
+								title: 'Engine Room Radio',
 								subtitle: 'Engine Room Records',
 								description:
-									'Tune into The Listening Room Radio on Engine Room Records! Full catalog broadcast with unbroken Rock Operas and Rock Opera Series.',
+									'Tune into Engine Room Radio on Engine Room Records! Full catalog broadcast with unbroken Rock Operas and Rock Opera Series.',
 								url: 'https://music.raggiesoft.com/radio',
 								socialPreview: 'https://music.raggiesoft.com/og-radio.jpg'
 							})}
@@ -823,7 +823,7 @@
 	<!-- 5. SHARE THE LISTENING ROOM RADIO                                   -->
 	<!-- =================================================================== -->
 	<ShareSection
-		title={musicI18n.t('The Listening Room Radio')}
+		title={musicI18n.t('Engine Room Radio')}
 		subtitle="Engine Room Records"
 		description={musicI18n.t(
 			'Curated across all studio albums, rock operas, live arena concerts & soundtracks'

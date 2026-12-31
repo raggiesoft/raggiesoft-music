@@ -19,7 +19,7 @@
 	<title>{data.track.title} — Story Cinema™ Embed | {data.album.artist}</title>
 	<meta
 		name="description"
-		content="Fluid Story Cinema™ embedded presentation for {data.track.title} by {data.album.artist} ({data.album.title}) on The Listening Room."
+		content="Fluid Story Cinema™ embedded presentation for {data.track.title} by {data.album.artist} ({data.album.title}) on RaggieSoft Engine Room."
 	/>
 	<meta name="robots" content="noindex, follow" />
 	<link rel="canonical" href={data.canonicalUrl} />

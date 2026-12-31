@@ -175,9 +175,23 @@
 			? `${baseArtist} (feat. ${player.currentTrack.featuredArtist})`
 			: baseArtist;
 
+		const baseTitle = musicI18n.trackTitle(player.currentTrack) || 'RaggieSoft Engine Room';
+		const rawVer = String(player.currentTrack.version || '').trim();
+		const cleanAlbum = String(player.currentTrack.album || '').trim();
+		const distinctMediaVer =
+			rawVer &&
+			!cleanAlbum.toLowerCase().startsWith(rawVer.toLowerCase()) &&
+			!baseTitle.toLowerCase().includes(rawVer.toLowerCase())
+				? rawVer
+				: rawVer;
+		const mediaTitle =
+			distinctMediaVer && !baseTitle.toLowerCase().includes(distinctMediaVer.toLowerCase())
+				? `${baseTitle} (${distinctMediaVer})`
+				: baseTitle;
+
 		try {
 			navigator.mediaSession.metadata = new MediaMetadata({
-				title: musicI18n.trackTitle(player.currentTrack) || 'The Listening Room',
+				title: mediaTitle,
 				artist: artistLabel,
 				album: player.currentTrack.album || 'Engine Room Records',
 				artwork: buildMediaSessionArtwork(player.currentTrack.artwork)
@@ -499,6 +513,18 @@
 							</p>
 						{:else}
 							<p class="truncate text-[11px] text-slate-400">
+								{#if player.currentTrack.version && !String(player.currentTrack.album || '')
+										.trim()
+										.toLowerCase()
+										.startsWith(String(player.currentTrack.version).trim().toLowerCase())}
+									<span class="font-semibold text-cyan-300"
+										>{musicI18n.trackVersion(
+											player.currentTrack.version,
+											player.currentTrack
+										)}</span
+									>
+									<span> &bull; </span>
+								{/if}
 								{player.currentTrack.artist}
 								{#if player.currentTrack.featuredArtist}
 									<span> &bull; feat. {player.currentTrack.featuredArtist}</span>
@@ -653,7 +679,7 @@
 						disabled={!hasActiveTrack}
 						class="truncate text-left text-sm font-extrabold text-white transition hover:text-blue-300 disabled:cursor-default disabled:hover:text-white"
 					>
-						{musicI18n.trackTitle(player.currentTrack) || 'The Listening Room'}
+						{musicI18n.trackTitle(player.currentTrack) || 'RaggieSoft Engine Room'}
 					</button>
 
 					{#if player.currentTrack.featuredArtist}
@@ -661,6 +687,17 @@
 							class="shrink-0 rounded-full border border-indigo-500/45 bg-indigo-950/70 px-2 py-0.5 text-[10px] font-bold text-indigo-200"
 						>
 							feat. {player.currentTrack.featuredArtist}
+						</span>
+					{/if}
+
+					{#if player.currentTrack.version && !String(player.currentTrack.album || '')
+							.trim()
+							.toLowerCase()
+							.startsWith(String(player.currentTrack.version).trim().toLowerCase())}
+						<span
+							class="shrink-0 rounded-full border border-cyan-500/40 bg-cyan-950/70 px-2 py-0.5 text-[10px] font-semibold text-cyan-200"
+						>
+							{musicI18n.trackVersion(player.currentTrack.version, player.currentTrack)}
 						</span>
 					{/if}
 				</div>

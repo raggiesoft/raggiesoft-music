@@ -304,7 +304,7 @@
 				{
 					'@type': 'CollectionPage',
 					'@id': 'https://music.raggiesoft.com/story-cinema#collection',
-					name: 'Story Cinema — The Listening Room',
+					name: 'Story Cinema — RaggieSoft Engine Room',
 					url: 'https://music.raggiesoft.com/story-cinema',
 					description:
 						'Watch official Story Cinema across Engine Room Records, featuring multi-chapter feature films, 1980s VHS and 1990s 35mm editions, and synchronized sing-along lyrics.',
@@ -400,7 +400,7 @@
 	and JSON-LD structured data into `<head>` during build-time prerendering.
 -->
 <svelte:head>
-	<title>Story Cinema | The Listening Room — Engine Room Records</title>
+	<title>Story Cinema | RaggieSoft Engine Room — Engine Room Records</title>
 	<meta
 		name="description"
 		content="Watch Story Cinema across Engine Room Records, with multi-chapter feature films, 1980s VHS &amp; 1990s 35mm editions, and synced sing-along lyrics."
@@ -409,44 +409,44 @@
 
 	<!-- Open Graph / Facebook -->
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
 	<meta property="og:url" content="https://music.raggiesoft.com/story-cinema" />
-	<meta property="og:title" content="Story Cinema — The Listening Room" />
+	<meta property="og:title" content="Story Cinema — RaggieSoft Engine Room" />
 	<meta
 		property="og:description"
 		content="Watch Story Cinema across Engine Room Records, with multi-chapter feature films, 1980s VHS &amp; 1990s 35mm editions, and synced sing-along lyrics."
 	/>
 	<meta
 		property="og:image"
-		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=488700fb"
+		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=72faf983"
 	/>
 	<meta
 		property="og:image:secure_url"
-		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=488700fb"
+		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=72faf983"
 	/>
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="Story Cinema™ on The Listening Room — Engine Room Records"
+		content="Story Cinema™ on RaggieSoft Engine Room — Engine Room Records"
 	/>
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:site" content="@RaggieSoft" />
-	<meta name="twitter:title" content="Story Cinema™ — The Listening Room" />
+	<meta name="twitter:title" content="Story Cinema™ — RaggieSoft Engine Room" />
 	<meta
 		name="twitter:description"
 		content="Watch Story Cinema across Engine Room Records, with multi-chapter feature films, 1980s VHS &amp; 1990s 35mm editions, and synced sing-along lyrics."
 	/>
 	<meta
 		name="twitter:image"
-		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=488700fb"
+		content="https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=72faf983"
 	/>
 	<meta
 		name="twitter:image:alt"
-		content="Story Cinema on The Listening Room — Engine Room Records"
+		content="Story Cinema on RaggieSoft Engine Room — Engine Room Records"
 	/>
 
 	<!-- Structured Data (JSON-LD) -->
@@ -551,13 +551,13 @@
 						type="button"
 						onclick={() =>
 							shareManager.openModal({
-								title: 'Story Cinema — The Listening Room',
+								title: 'Story Cinema — RaggieSoft Engine Room',
 								subtitle: 'Engine Room Records',
 								description:
 									'Watch official Story Cinema across Engine Room Records with synchronized sing-along lyrics.',
 								url: 'https://music.raggiesoft.com/story-cinema',
 								socialPreview:
-									'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=488700fb',
+									'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=72faf983',
 								sharePrompt: 'Share the Engine Room Records Story Cinema™ theater with friends.'
 							})}
 						class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-sm font-bold text-slate-200 transition-colors hover:border-blue-400 hover:bg-slate-800 hover:text-white"
@@ -673,7 +673,7 @@
 								Stage View &amp; Sing-Along Captions
 							</dt>
 							<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
-								<strong>Stage View</strong> is The Listening Room’s full-screen theater, pairing
+								<strong>Stage View</strong> is RaggieSoft Engine Room’s full-screen theater, pairing
 								gentle camera pans and zooms (which automatically pause if your device prefers
 								reduced motion) with live sing-along captions and companion novel links.
 							</dd>

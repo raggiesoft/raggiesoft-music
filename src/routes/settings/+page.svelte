@@ -9,7 +9,7 @@
 	 *   Mounts the unified RaggieSoft Settings control center
 	 *   (`<rs-settings-panel default-tab="music">`) directly inside The Listening
 	 *   Room so listeners—especially inside an installed Home Screen or Desktop
-	 *   PWA—can configure The Listening Room's streaming service, sound shaping,
+	 *   PWA—can configure RaggieSoft Engine Room's streaming service, sound shaping,
 	 *   quality, and palette alongside network-wide language, layout, Book Reader,
 	 *   and Backstage preferences without EVER being kicked out to an external
 	 *   browser!
@@ -69,35 +69,35 @@
 </script>
 
 <svelte:head>
-	<title>Preferences &amp; Theme Settings | The Listening Room (Engine Room Records)</title>
+	<title>Preferences &amp; Theme Settings | RaggieSoft Engine Room (Engine Room Records)</title>
 	<meta name="robots" content="noindex,follow" />
 	<meta
 		name="description"
-		content="Customize your preferred streaming service, visual theme palette, audio quality, and RaggieSoft network preferences in The Listening Room."
+		content="Customize your preferred streaming service, visual theme palette, audio quality, and RaggieSoft network preferences in RaggieSoft Engine Room."
 	/>
 	<link rel="canonical" href="https://music.raggiesoft.com/settings" />
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
 	<meta property="og:url" content="https://music.raggiesoft.com/settings" />
-	<meta property="og:title" content="Preferences &amp; Theme Settings | The Listening Room" />
+	<meta property="og:title" content="Preferences &amp; Theme Settings | RaggieSoft Engine Room" />
 	<meta
 		property="og:description"
-		content="Customize your preferred streaming service, visual theme palette, audio quality, and RaggieSoft network preferences in The Listening Room."
+		content="Customize your preferred streaming service, visual theme palette, audio quality, and RaggieSoft network preferences in RaggieSoft Engine Room."
 	/>
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="Preferences &amp; Theme Settings — The Listening Room" />
+	<meta property="og:image:alt" content="Preferences &amp; Theme Settings — RaggieSoft Engine Room" />
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="Preferences &amp; Theme Settings | The Listening Room" />
+	<meta name="twitter:title" content="Preferences &amp; Theme Settings | RaggieSoft Engine Room" />
 	<meta
 		name="twitter:description"
-		content="Customize your preferred streaming service, visual theme palette, audio quality, and RaggieSoft network preferences in The Listening Room."
+		content="Customize your preferred streaming service, visual theme palette, audio quality, and RaggieSoft network preferences in RaggieSoft Engine Room."
 	/>
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta name="twitter:image:alt" content="Preferences &amp; Theme Settings — The Listening Room" />
+	<meta name="twitter:image:alt" content="Preferences &amp; Theme Settings — RaggieSoft Engine Room" />
 </svelte:head>
 
 <div class="mx-auto max-w-5xl space-y-10">
@@ -106,14 +106,14 @@
 		<div class="flex flex-wrap items-center justify-between gap-4">
 			<div>
 				<span class="text-xs font-bold tracking-widest text-blue-400 uppercase">
-					RaggieSoft &amp; Listening Room Preferences
+					RaggieSoft Engine Room Preferences
 				</span>
 				<h1 class="mt-1 text-3xl font-black tracking-tight text-white sm:text-4xl">
 					Audio, Themes &amp; Network Settings
 				</h1>
 				<p class="mt-1 text-xs text-slate-400 sm:text-sm">
 					{musicI18n.t(
-						'Choose how songs stream inside The Listening Room, manage offline storage and portable backups, and set your preferred external music service. Every setting is saved privately in your browser with zero tracking.'
+						'Choose how songs stream inside RaggieSoft Engine Room, manage offline storage and portable backups, and set your preferred external music service. Every setting is saved privately in your browser with zero tracking.'
 					)}
 				</p>
 			</div>
@@ -123,7 +123,7 @@
 					href={resolve('/')}
 					class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white sm:text-sm"
 				>
-					&larr; Back to The Listening Room
+					&larr; Back to RaggieSoft Engine Room
 				</a>
 				<a
 					href="https://settings.raggiesoft.com/#music"
@@ -178,7 +178,7 @@
 				type="button"
 				onclick={() => {
 					listenerVault.downloadBackupFile(player);
-					notifyChange('Downloaded your Listening Room backup file.');
+					notifyChange('Downloaded your RaggieSoft Engine Room backup file.');
 				}}
 				class="rounded-xl border border-blue-500/50 bg-blue-950/40 px-4 py-2.5 text-xs font-bold text-blue-200 hover:bg-blue-900/50 hover:text-white sm:text-sm"
 			>

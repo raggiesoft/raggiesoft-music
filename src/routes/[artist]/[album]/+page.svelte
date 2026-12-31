@@ -41,9 +41,11 @@
 	import { listenerVault, getCompanionNovelInfo } from '#lib/listenerVault.svelte.js';
 	import {
 		buildSongFamilyComparisonQueue,
+		computeAlbumTrackVersionContext,
 		formatAlbumQueue,
 		formatReleaseDate,
 		formatStardustMarkdown,
+		getArchivalMilestoneSubtitle,
 		getRelatedSongs
 	} from '#lib/data/musicData.js';
 	import { buildAlbumJsonLdScript, buildAlbumSeoMeta } from '#lib/seo.js';
@@ -148,6 +150,7 @@
 		listenerVault.isHighQualityInstalled(album.artistSlug, album.slug)
 	);
 	let companionNovel = $derived(getCompanionNovelInfo(album));
+	let albumTrackVersionCtx = $derived(computeAlbumTrackVersionContext(album));
 
 	async function handleSaveAlbumOffline() {
 		const queue = formatAlbumQueue(album);
@@ -479,7 +482,7 @@
 
 	<!-- Open Graph / Facebook -->
 	<meta property="og:type" content="music.album" />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
 	<meta property="og:url" content={seo.canonicalUrl} />
 	<meta property="og:title" content={seo.ogTitle} />
 	<meta property="og:description" content={seo.description} />
@@ -495,7 +498,7 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="{album.title} by {album.artist} — Album Cover & Lore on The Listening Room"
+		content="{album.title} by {album.artist} — Album Cover & Lore on RaggieSoft Engine Room"
 	/>
 	<meta property="music:musician" content="https://music.raggiesoft.com/{album.artistSlug}" />
 	<meta property="music:release_date" content={seo.releaseDate} />
@@ -507,7 +510,7 @@
 	<meta name="twitter:image" content={album.socialPreview} />
 	<meta
 		name="twitter:image:alt"
-		content="{album.title} by {album.artist} — Album Cover & Lore on The Listening Room"
+		content="{album.title} by {album.artist} — Album Cover & Lore on RaggieSoft Engine Room"
 	/>
 
 	<!-- Structured Data (JSON-LD) for Schema.org MusicAlbum + BreadcrumbList -->
@@ -1382,10 +1385,10 @@
 							{@const hasRowCinema =
 								(Array.isArray(track.stageMedia) && track.stageMedia.length > 0) ||
 								Boolean(track.domeProjectionScene)}
-							{@const showDistinctVersionPill =
-								Boolean(track.version) &&
-								String(track.version).trim().toLowerCase() !==
-									String(album.title || '').trim().toLowerCase()}
+							{@const trackVerKey = track.id || track.fileName || `${track.disc || 1}-${track.track || 1}`}
+							{@const distinctRowVersion = albumTrackVersionCtx.albumVersionById[trackVerKey] || ''}
+							{@const showDistinctVersionPill = Boolean(distinctRowVersion)}
+							{@const archivalRowSubtitle = getArchivalMilestoneSubtitle(track.legacyTier)}
 							{@const isMenuOpen = openTrackMenuId === track.id}
 							<div
 								id="track-{track.fileName || track.id}"
@@ -1469,12 +1472,12 @@
 													{/if}
 												{/if}
 
-												<!-- Venue / Edition Pill (`Live at the Crucible`, shown when distinct from Album Title) -->
+												<!-- Venue / Take / Edition Pill (`First Draft Take 1`, `Corporate Demo`, etc.) -->
 												{#if showDistinctVersionPill}
 													<span
 														class="rounded-full border border-cyan-500/40 bg-cyan-950/65 px-2 py-0.5 text-[10px] font-semibold text-cyan-200"
 													>
-														{musicI18n.trackVersion(track.version, track)}
+														{musicI18n.trackVersion(distinctRowVersion, track)}
 													</span>
 												{/if}
 
@@ -1498,6 +1501,12 @@
 													</span>
 												{/if}
 											</div>
+
+											{#if archivalRowSubtitle}
+												<p class="mt-0.5 truncate text-xs text-slate-400">
+													{archivalRowSubtitle}
+												</p>
+											{/if}
 										</div>
 									</div>
 

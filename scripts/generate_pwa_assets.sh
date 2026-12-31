@@ -1,9 +1,9 @@
 #!/bin/bash
 # ============================================================================
-# ARCHITECTURAL BLOCK COMMENT: generate_pwa_assets.sh (The Listening Room / music.raggiesoft.com)
+# ARCHITECTURAL BLOCK COMMENT: generate_pwa_assets.sh (RaggieSoft Engine Room / music.raggiesoft.com)
 # ============================================================================
 # Plain-English Overview (Beginner Guide to PWA Icons & iOS Splash Screens):
-#     When someone installs The Listening Room (`music.raggiesoft.com`) onto
+#     When someone installs RaggieSoft Engine Room (`music.raggiesoft.com`) onto
 #     their iPhone, iPad, Android phone, or desktop computer ("Add to Home Screen"),
 #     the operating system expects crisp icons at exact pixel sizes (16x16 up to
 #     512x512) PLUS device-matched launch splash screens so the app opens just
@@ -38,7 +38,7 @@ set -e
 # Navigate to the `subdomains/music/` project root regardless of where the script was called from
 cd "$(dirname "$0")/.." || exit
 
-echo "Generating The Listening Room PWA icons and 92 Light/Dark Co-Branded iOS splash screens..."
+echo "Generating RaggieSoft Engine Room PWA icons and 92 Light/Dark Co-Branded iOS splash screens..."
 
 # Run an inline Python 3 script via a Bash "heredoc" (`<< 'EOF' ... EOF`)
 /opt/homebrew/bin/python3 - << 'EOF'
@@ -135,7 +135,7 @@ fav_png.save(buf, format="PNG", optimize=True)
 b64_fav = base64.b64encode(buf.getvalue()).decode("ascii")
 
 svg_favicon = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <title>The Listening Room — Engine Room Records</title>
+  <title>RaggieSoft Engine Room — Engine Room Records</title>
   <image width="128" height="128" href="data:image/png;base64,{b64_fav}" />
 </svg>
 """
@@ -255,7 +255,7 @@ def make_cobranded_splash(w, h, is_dark):
     font_imp_sub = load_font(SANS_REG_CANDIDATES, imp_sub_sz)
 
     # App Title + Subtitle centered horizontally below the squircle hero icon
-    title_text = "The Listening Room"
+    title_text = "RaggieSoft Engine Room"
     sub_text = "HI-RES NARRATIVE AUDIO & LYRICS"
 
     title_y = icon_y + icon_dim + int(round(short_side * 0.042))
@@ -298,4 +298,4 @@ for (w, h) in splash_resolutions:
 print(f"Generated {len(splash_resolutions)} Light and {len(splash_resolutions)} Dark Listening Room splash screens in {cdn_pwa_dir}")
 EOF
 
-echo "The Listening Room PWA assets generated successfully!"
+echo "RaggieSoft Engine Room PWA assets generated successfully!"

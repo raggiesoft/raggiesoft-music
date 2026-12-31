@@ -55,7 +55,7 @@ export function load({ params }) {
 		// In SvelteKit 2, calling `error(404, ...)` throws an HttpError immediately,
 		// handing control to `src/routes/+error.svelte`.
 		error(404, {
-			message: `Playlist "${params.slug}" was not found in The Listening Room.`
+			message: `Playlist "${params.slug}" was not found in RaggieSoft Engine Room.`
 		});
 	}
 

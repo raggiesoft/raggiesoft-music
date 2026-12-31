@@ -21,34 +21,18 @@
 	import { resolve } from '$app/paths';
 
 	// `active` identifies which of the 3 Browse views is currently on screen
-	// (`'albums' | 'artists' | 'story-cinema'`) so we highlight it and mark `aria-current="page"`.
-	let { active = 'albums' } = $props();
+	// (`'artists' | 'albums' | 'story-cinema'`) so we highlight it and mark `aria-current="page"`.
+	let { active = 'artists' } = $props();
 </script>
 
 <!--
 	Accessible Navigation Landmark (`<nav aria-label="Browse Catalog Sections">`):
-	Uses genuine `<a href>` links styled as segmented pills so keyboard `Tab`,
-	middle-click open-in-new-tab, and search engine crawlers all work natively!
+	Defaults to Artists first (`Artists | Albums | Story Cinema`).
 -->
 <nav
 	aria-label="Browse Catalog Sections"
 	class="mb-6 inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-2xl border border-slate-800/90 bg-slate-900/80 p-1.5 shadow-sm"
 >
-	<a
-		href={resolve('/discography')}
-		aria-current={active === 'albums' ? 'page' : undefined}
-		class="inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:text-sm {active ===
-		'albums'
-			? 'bg-blue-600 text-white shadow-sm'
-			: 'text-slate-300 hover:bg-slate-800 hover:text-white'}"
-	>
-		<svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-			<circle cx="12" cy="12" r="9" stroke-width="2" />
-			<circle cx="12" cy="12" r="2.5" stroke-width="2" />
-		</svg>
-		<span>Albums</span>
-	</a>
-
 	<a
 		href={resolve('/artists')}
 		aria-current={active === 'artists' ? 'page' : undefined}
@@ -66,6 +50,21 @@
 			/>
 		</svg>
 		<span>Artists</span>
+	</a>
+
+	<a
+		href={resolve('/discography')}
+		aria-current={active === 'albums' ? 'page' : undefined}
+		class="inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:text-sm {active ===
+		'albums'
+			? 'bg-blue-600 text-white shadow-sm'
+			: 'text-slate-300 hover:bg-slate-800 hover:text-white'}"
+	>
+		<svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+			<circle cx="12" cy="12" r="9" stroke-width="2" />
+			<circle cx="12" cy="12" r="2.5" stroke-width="2" />
+		</svg>
+		<span>Albums</span>
 	</a>
 
 	<a

@@ -4,7 +4,7 @@
  * src/lib/playlists.svelte.js — Official Story Playlists & Custom User Playlist Store
  * ============================================================================
  * Plain-English Overview (100-Level JavaScript & Svelte 5 Runes Guide):
- *   This `.svelte.js` module powers BOTH kinds of playlists in The Listening Room:
+ *   This `.svelte.js` module powers BOTH kinds of playlists in RaggieSoft Engine Room:
  *     1. Official Curated Story Playlists (`curatedPlaylists` array):
  *        Hand-crafted multi-album story arcs (like *Before the Distance: The Story
  *        of John & Erin* and *The Cosmic Tidal Lock Sound™*) that pair lightweight
@@ -123,7 +123,7 @@ export const curatedPlaylists = [
 		artwork:
 			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/cover.jpg?v=0e50b262',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg?v=dc7d3e6c',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/ad-astra-evolution/social-preview.jpg?v=82966bc2',
 		description:
 			"Experience the complete five-chapter aerospace evolution of the U.S.S. Ad Astra and U.S.S. Aethelgard as one continuous 42-minute Story Cinema™ feature—beginning in autumn 1986 around the drafting table in Aunt Martha's Progress Street NE basement recording studio, rolling out the riveted-aluminum sub-orbital Draft 1 (X-1 Stardust), calibrating orbital zero-gravity resonance in Draft 2 (X-2 Stardust), retrofitting the production cruiser U.S.S. Ad Astra for Ryan's manual wheelchair in Escape Velocity, and welcoming 65,000 Forger Nation fans aboard the stadium-scale flagship U.S.S. Aethelgard.",
 		storyParagraphs: [
@@ -235,9 +235,9 @@ export const curatedPlaylists = [
 		artwork:
 			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-sanctuary-zero-g/cover.jpg?v=914e9048',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-sanctuary-zero-g/social-preview.jpg?v=734d37e4',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-sanctuary-zero-g/social-preview.jpg?v=b32b2185',
 		description:
-			"Take a seat inside the fictional copper-domed Engine Room Records Planetarium on Industrial Park Road (experienced online here in The Listening Room) for Show 1 of the 2003 Twin Moons double feature. Across ten continuous chapters, Cassidy O'Connell's weightless orbit carries viewers from twilight arrival and 1:1 synchronous tidal lock through the freezing Penumbra eclipse, golden Goldilocks sunrise, dual-orbit Telemetry, and a thirty-two-voice theater-company choir before intercepting Ryan's distress call from Moon 2 and raising the warm house lights.",
+			"Take a seat inside the fictional copper-domed Engine Room Records Planetarium on Industrial Park Road (experienced online here in RaggieSoft Engine Room) for Show 1 of the 2003 Twin Moons double feature. Across ten continuous chapters, Cassidy O'Connell's weightless orbit carries viewers from twilight arrival and 1:1 synchronous tidal lock through the freezing Penumbra eclipse, golden Goldilocks sunrise, dual-orbit Telemetry, and a thirty-two-voice theater-company choir before intercepting Ryan's distress call from Moon 2 and raising the warm house lights.",
 		storyParagraphs: [
 			"In the story world of The Stardust Engine, October 10, 2003 marked the premiere of two companion albums inside the band's fictional copper-domed Engine Room Records Planetarium: Cassidy O'Connell's tranquil space-synth sanctuary Sanctuary (Zero-G) ('Moon 1', watched first) and Ryan O'Connell's hard-rock rescue epic Mile Marker 98 ('Moon 2', watched second).",
 			"Show 1 opens at twilight as guests roll through the zero-step plaza into the circular theater and the warm cove house lights dim beneath the central brass Star Projector. Across ten sequential chapters, Cassidy guides the dome from 1:1 synchronous tidal lock and a high-speed periapsis slingshot over Vespera's cloudtops into weightless piano calm, Mare Tranquillitatis stillness, and the deep-pressure warmth of an orbital stateroom.",
@@ -391,9 +391,9 @@ export const curatedPlaylists = [
 		artwork:
 			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-mile-marker-98/cover.jpg?v=a71f0591',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-mile-marker-98/social-preview.jpg?v=c5eb6136',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/planetarium-mile-marker-98/social-preview.jpg?v=58389b37',
 		description:
-			"Return under the fictional Engine Room Records Planetarium dome on Industrial Park Road (experienced online here in The Listening Room) for Show 2 of the 2003 Twin Moons double feature. Across ten continuous chapters, Ryan O'Connell dramatizes the December 1990 Interstate 81 crash, his Star City: Orbital Ward recovery beside Cassidy's sleeper-sofa, their shared Penumbra eclipse transit, the fiery 1992 Friction atmospheric purge, and a golden-hour Twin Moons touchdown behind Aunt Martha's Progress Street NE farmhouse before the Planetarium Narrator raises the house lights.",
+			"Return under the fictional Engine Room Records Planetarium dome on Industrial Park Road (experienced online here in RaggieSoft Engine Room) for Show 2 of the 2003 Twin Moons double feature. Across ten continuous chapters, Ryan O'Connell dramatizes the December 1990 Interstate 81 crash, his Star City: Orbital Ward recovery beside Cassidy's sleeper-sofa, their shared Penumbra eclipse transit, the fiery 1992 Friction atmospheric purge, and a golden-hour Twin Moons touchdown behind Aunt Martha's Progress Street NE farmhouse before the Planetarium Narrator raises the house lights.",
 		storyParagraphs: [
 			"Designed to be watched immediately after Show 1 (Sanctuary [Zero-G]), Mile Marker 98 is Ryan O'Connell's half of the October 10, 2003 Twin Moons double feature inside the band's fictional Blacksburg dome theater. Trading floating space-synth calm for driving arena-rock guitars, Ryan translates the night of December 10, 1990 on Interstate 81—and his inpatient spinal cord recovery afterward—into deep-space orbital mechanics without ever depicting graphic injury.",
 			"Crossing the gravitational Roche limit in Chapter 1, Ryan's vessel enters an icy debris ring, endures a sudden non-strobing collision alert ('Impact'), and broadcasts the exact 'Mayday: The Intercept' signal that Cassidy picked up at the end of Show 1. Rescued by Cassidy, Holly, Evan, and Tyler into 'Star City: Orbital Ward' (Chapter 5), Ryan and his family run the fifteen-minute timers and four-spotter teamwork of Protocol T-10 while Cassidy holds the Anchor's line ('The Anchor's Hold').",
@@ -554,7 +554,7 @@ export const curatedPlaylists = [
 		artwork:
 			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-true-concert/cover.jpg?v=23fced0e',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-true-concert/social-preview.jpg?v=2e46ae0f',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-true-concert/social-preview.jpg?v=9fcb24d8',
 		description:
 			"Experience what actually happened on October 14, 1989 at The Midwest Horizon Arena outside Chicago when The Stardust Engine walked onto a cramped twelve-foot plywood opening-act apron ahead of lifelong Blacksburg family friends Ray Dalton and Iron Ridge—from scattered early arrivals under half-dimmed work lights and a sabotaged Front-of-House synthesizer mix to Ryan anchoring Cassidy spine-to-spine on stage and Holly's post-reclamation backstage reconstructions of Dressing Room 3 and attorney David Gideon on speakerphone.",
 		storyParagraphs: [
@@ -698,7 +698,7 @@ export const curatedPlaylists = [
 		artwork:
 			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-apex-promo/cover.jpg?v=23fced0e',
 		socialPreview:
-			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-apex-promo/social-preview.jpg?v=12a2bd0e',
+			'https://assets.raggiesoft.com/engine-room-records/playlists/live-in-chicago-apex-promo/social-preview.jpg?v=458a0238',
 		description:
 			"Preserved intact in the Engine Room Records historical vault after the September 1992 master reclamation—with Holly O'Connell's archival and fictional Story Cinema™ disclaimer stamped across its opening and closing cards—Show 2 presents the hand-airbrushed pastel-pink and electric-cyan fantasy Apex Records tried to manufacture out of October 14, 1989.",
 		storyParagraphs: [
@@ -1583,7 +1583,7 @@ export function getArtistStudioPlaylist(artistSlug, catalog = allAlbums) {
 				]
 			: [
 					`Built for uninterrupted front-to-back album listening, this dynamic studio playlist plays ${firstAlbum.title} (${firstAlbum.year}) by ${artistName} straight through in original album order from Track 1 to the finale.`,
-					`Live concert albums and compilation anthologies are excluded, and as new studio albums or newly finished studio recordings by ${artistName} arrive in The Listening Room, this playlist grows automatically.`
+					`Live concert albums and compilation anthologies are excluded, and as new studio albums or newly finished studio recordings by ${artistName} arrive in RaggieSoft Engine Room, this playlist grows automatically.`
 				];
 
 	const ogTitle = truncatePlaylistMeta(`${artistName} — Complete Studio Albums`, 60);

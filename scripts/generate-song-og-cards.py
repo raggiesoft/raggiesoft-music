@@ -66,7 +66,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 # Bump `TEMPLATE_VERSION` whenever visual layout geometry or typography changes
 # so the incremental cache knows to re-render existing cards cleanly.
-TEMPLATE_VERSION = "style-a-v2.0"
+TEMPLATE_VERSION = "style-a-v2.1"
 
 # Standard OpenGraph / Twitter `summary_large_image` dimensions (1.905:1 widescreen).
 CARD_W = 1200
@@ -473,10 +473,10 @@ def render_style_a_scene_card(
     else:
         max_text_w = CARD_W - safe_x * 2
 
-    # 3. Bottom-Left Lower-Third (`| ARTIST • ALBUM` + Bold Song Title + Listening Room Signature)
+    # 3. Bottom-Left Lower-Third (`| ARTIST • ALBUM` + Bold Song Title + RaggieSoft Engine Room Signature)
     text_x = safe_x
     eyebrow = f"{artist_name.upper()}   •   {album_name.upper()}"
-    sub_line = "THE LISTENING ROOM   •   music.raggiesoft.com"
+    sub_line = "RAGGIESOFT ENGINE ROOM   •   music.raggiesoft.com"
 
     f_eye, eye_fit = fit_single_line(d, eyebrow, max_text_w, start_size=18, min_size=13, weight=740)
     f_title, title_fit = fit_single_line(d, song_title, max_text_w, start_size=48, min_size=26, weight=860)
@@ -594,7 +594,7 @@ def render_fallback_sleeve_card(
     f_brand = load_ui_font(14, weight=720)
     d.text(
         (lx, sy + sleeve_size - 16),
-        "THE LISTENING ROOM  •  music.raggiesoft.com",
+        "RAGGIESOFT ENGINE ROOM  •  music.raggiesoft.com",
         font=f_brand,
         fill=(168, 180, 204, 212),
     )
@@ -1183,7 +1183,7 @@ def main() -> int:
             emblem_im=err_emblem,
             song_title="Story Cinema™ Theater",
             artist_name="Engine Room Records",
-            album_name="The Listening Room",
+            album_name="RaggieSoft Engine Room",
             accent_rgb=stardust_accent,
             badge_text="OFFICIAL THEATER",
             focus_y=0.22,

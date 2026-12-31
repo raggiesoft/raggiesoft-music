@@ -61,9 +61,48 @@
 	let activeFilter = $state('all');
 	let activeTypeFilter = $state('all');
 	let activeStatusFilter = $state('all');
+	let albumSortOrder = $state(/** @type {'newest' | 'narrative'} */ ('newest'));
 	let expandedAlbumId = $state(/** @type {string | null} */ (null));
 	let showFilterMenu = $state(false);
 	let shareModalData = $state(/** @type {any} */ (null));
+
+	/**
+	 * Updates and persists the listener's preferred album release ordering
+	 * (`'newest'` reverse chronological by default vs. `'narrative'` chronological).
+	 * @param {'newest' | 'narrative'} nextOrder
+	 */
+	function setAlbumSortOrder(nextOrder) {
+		albumSortOrder = nextOrder;
+		if (typeof window !== 'undefined') {
+			try {
+				window.localStorage.setItem('er_album_sort_order', nextOrder);
+			} catch {
+				// Ignore private-browsing storage restrictions
+			}
+		}
+	}
+
+	/**
+	 * Sorts a list of albums in either reverse chronological order (`'newest'`, default)
+	 * or narrative release order (`'narrative'`).
+	 * @param {import('#lib/data/musicData.js').Album[]} list
+	 * @param {'newest' | 'narrative'} order
+	 */
+	function sortAlbumCollection(list, order) {
+		return [...list].sort((a, b) => {
+			const dateA = a.temporalCoverage || a.year || '';
+			const dateB = b.temporalCoverage || b.year || '';
+			if (dateA !== dateB) {
+				return order === 'newest' ? dateB.localeCompare(dateA) : dateA.localeCompare(dateB);
+			}
+			const aMoon1 = a.slug.includes('sanctuary-zero-g');
+			const bMoon1 = b.slug.includes('sanctuary-zero-g');
+			if (aMoon1 !== bMoon1) {
+				return order === 'newest' ? (aMoon1 ? 1 : -1) : aMoon1 ? -1 : 1;
+			}
+			return order === 'newest' ? b.slug.localeCompare(a.slug) : a.slug.localeCompare(b.slug);
+		});
+	}
 
 	// Read optional URL query params (`?q=...&filter=...&type=...&status=...`) once
 	// when the page mounts in the browser using the Web `URLSearchParams` API.
@@ -79,6 +118,14 @@
 			if (filter) activeFilter = filter;
 			if (type) activeTypeFilter = type;
 			if (status) activeStatusFilter = status;
+			try {
+				const savedSort = window.localStorage.getItem('er_album_sort_order');
+				if (savedSort === 'newest' || savedSort === 'narrative') {
+					albumSortOrder = savedSort;
+				}
+			} catch {
+				// Ignore private-browsing storage restrictions
+			}
 		}
 
 		// Refresh live CDN `catalog.json` with cache-busting & downgrade protection
@@ -118,8 +165,14 @@
 	// criterion (status, type, artist/rock-opera, and case-insensitive text search
 	// across album fields + track titles/lore/lyrics/ISRCs via `.some()`).
 	let filteredAlbums = $derived(
-		currentCatalog.filter((album) => {
-			if (activeStatusFilter !== 'all' && album.status !== activeStatusFilter) return false;
+		sortAlbumCollection(
+			currentCatalog.filter((album) => {
+				// Default to showing only the single multi-disc master album for multi-disc families
+				// (such as Live at the Crucible) unless the user is actively typing a search query.
+				if (!searchQuery.trim() && album.albumFamilyId && /^disc\s/i.test(album.editionLabel || '')) {
+					return false;
+				}
+				if (activeStatusFilter !== 'all' && album.status !== activeStatusFilter) return false;
 			if (activeTypeFilter !== 'all' && (album.albumType || 'studio') !== activeTypeFilter)
 				return false;
 			if (activeFilter !== 'all') {
@@ -149,7 +202,9 @@
 				return matchAlbum || matchTrack;
 			}
 			return true;
-		})
+		}),
+		albumSortOrder
+		)
 	);
 
 	// Bucket `filteredAlbums` into production categories (Studio Albums, Live Albums,
@@ -232,7 +287,7 @@
 	on the unfiltered `/discography` archive!
 -->
 <svelte:head>
-	<title>{pageHeading} | The Listening Room (Engine Room Records)</title>
+	<title>{pageHeading} | RaggieSoft Engine Room (Engine Room Records)</title>
 	<meta name="description" content={discographyDescription} />
 	{#if activeFilterCount > 0}
 		<meta name="robots" content="noindex,follow" />
@@ -240,21 +295,21 @@
 	<link rel="canonical" href="https://music.raggiesoft.com/discography" />
 
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
 	<meta property="og:url" content="https://music.raggiesoft.com/discography" />
-	<meta property="og:title" content="{pageHeading} | The Listening Room" />
+	<meta property="og:title" content="{pageHeading} | RaggieSoft Engine Room" />
 	<meta property="og:description" content={discographyDescription} />
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="{pageHeading} — The Listening Room" />
+	<meta property="og:image:alt" content="{pageHeading} — RaggieSoft Engine Room" />
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="{pageHeading} | The Listening Room" />
+	<meta name="twitter:title" content="{pageHeading} | RaggieSoft Engine Room" />
 	<meta name="twitter:description" content={discographyDescription} />
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta name="twitter:image:alt" content="{pageHeading} — The Listening Room" />
+	<meta name="twitter:image:alt" content="{pageHeading} — RaggieSoft Engine Room" />
 
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html discographyBreadcrumbJsonLd}
@@ -273,7 +328,7 @@
 			<div
 				class="flex items-center gap-2 text-xs font-bold tracking-widest text-blue-400 uppercase"
 			>
-				<span>The Listening Room Archive</span>
+				<span>RaggieSoft Engine Room Archive</span>
 				<span>&bull;</span>
 				<span>{filteredAlbums.length} of {currentCatalog.length} Releases</span>
 			</div>
@@ -286,8 +341,36 @@
 			</p>
 		</div>
 
-		<!-- Compact Search Input + Collapsible Filter Menu Button -->
+		<!-- Compact Search Input + Release Order Toggle + Collapsible Filter Menu Button -->
 		<div class="flex flex-wrap items-center gap-2.5">
+			<div
+				role="group"
+				aria-label="Album release order"
+				class="inline-flex items-center rounded-xl border border-slate-700/80 bg-slate-900/90 p-1"
+			>
+				<button
+					type="button"
+					onclick={() => setAlbumSortOrder('newest')}
+					aria-pressed={albumSortOrder === 'newest'}
+					class="rounded-lg px-2.5 py-1.5 text-xs font-bold transition {albumSortOrder === 'newest'
+						? 'bg-blue-600 text-white shadow-sm'
+						: 'text-slate-300 hover:text-white'}"
+				>
+					Newest First
+				</button>
+				<button
+					type="button"
+					onclick={() => setAlbumSortOrder('narrative')}
+					aria-pressed={albumSortOrder === 'narrative'}
+					class="rounded-lg px-2.5 py-1.5 text-xs font-bold transition {albumSortOrder ===
+					'narrative'
+						? 'bg-blue-600 text-white shadow-sm'
+						: 'text-slate-300 hover:text-white'}"
+				>
+					Narrative Order
+				</button>
+			</div>
+
 			<div class="relative min-w-[220px] flex-1 sm:w-64">
 				<input
 					type="text"
@@ -626,7 +709,7 @@
 											{@render discogOtherVersions(album)}
 										</div>
 
-										<!-- Card Action Bar (Primary Play in The Listening Room + Secondary External DSP) -->
+										<!-- Card Action Bar (Primary Play in RaggieSoft Engine Room + Secondary External DSP) -->
 										<div
 											class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3.5"
 										>
@@ -783,7 +866,7 @@
 	<div class="pt-4">
 		<ShareSection
 			title={musicI18n.t(pageHeading)}
-			subtitle="The Listening Room — Engine Room Records"
+			subtitle="RaggieSoft Engine Room — Engine Room Records"
 			description={musicI18n.c(
 				`Explore the complete narrative discography, lyrics, and lore of Engine Room Records across all ${catalogStats.artistCount} bands.`
 			)}

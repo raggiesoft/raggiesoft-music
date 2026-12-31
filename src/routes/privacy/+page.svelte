@@ -6,7 +6,7 @@
 	 * URL SERVED: https://music.raggiesoft.com/privacy
 	 * ============================================================================
 	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS:
-	 * Renders the complete Privacy Policy for The Listening Room in canonical `en-US`
+	 * Renders the complete Privacy Policy for RaggieSoft Engine Room in canonical `en-US`
 	 * via `getPrivacyPageCopy('en-us', resolve('/settings'))`.
 	 * ============================================================================
 	 */
@@ -15,7 +15,7 @@
 	import { getPrivacyPageCopy } from '#lib/i18nEditorialPages.js';
 
 	const privacyDescription =
-		'Privacy Policy for The Listening Room (music.raggiesoft.com) by Michael P. Ragsdale: zero user accounts, no customer databases, and private settings.';
+		'Privacy Policy for RaggieSoft Engine Room (music.raggiesoft.com) by Michael P. Ragsdale: zero user accounts, no customer databases, and private settings.';
 
 	const privacyBreadcrumbJsonLd = buildBreadcrumbJsonLdScript([
 		{ name: 'Home', url: 'https://music.raggiesoft.com/' },
@@ -26,26 +26,26 @@
 </script>
 
 <svelte:head>
-	<title>Privacy Policy | The Listening Room</title>
+	<title>Privacy Policy | RaggieSoft Engine Room</title>
 	<meta name="description" content={privacyDescription} />
 	<link rel="canonical" href="https://music.raggiesoft.com/privacy" />
 
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
 	<meta property="og:url" content="https://music.raggiesoft.com/privacy" />
-	<meta property="og:title" content="Privacy Policy | The Listening Room" />
+	<meta property="og:title" content="Privacy Policy | RaggieSoft Engine Room" />
 	<meta property="og:description" content={privacyDescription} />
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="Privacy Policy — The Listening Room" />
+	<meta property="og:image:alt" content="Privacy Policy — RaggieSoft Engine Room" />
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="Privacy Policy | The Listening Room" />
+	<meta name="twitter:title" content="Privacy Policy | RaggieSoft Engine Room" />
 	<meta name="twitter:description" content={privacyDescription} />
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta name="twitter:image:alt" content="Privacy Policy — The Listening Room" />
+	<meta name="twitter:image:alt" content="Privacy Policy — RaggieSoft Engine Room" />
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html privacyBreadcrumbJsonLd}
 </svelte:head>

@@ -1595,9 +1595,21 @@
 						/>
 						<div class="min-w-0">
 							<p class="truncate text-sm font-extrabold text-white">
-								{musicI18n.trackTitle(player.currentTrack) || 'The Listening Room'}
+								{musicI18n.trackTitle(player.currentTrack) || 'RaggieSoft Engine Room'}
 							</p>
 							<p class="truncate text-xs text-slate-300">
+								{#if player.currentTrack.version && !String(player.currentTrack.album || '')
+										.trim()
+										.toLowerCase()
+										.startsWith(String(player.currentTrack.version).trim().toLowerCase())}
+									<span class="font-semibold text-cyan-300"
+										>{musicI18n.trackVersion(
+											player.currentTrack.version,
+											player.currentTrack
+										)}</span
+									>
+									<span> &bull; </span>
+								{/if}
 								{player.currentTrack.artist}
 								{#if player.currentTrack.featuredArtist}
 									<span> &bull; feat. {player.currentTrack.featuredArtist}</span>
@@ -2017,6 +2029,15 @@
 											{musicI18n.trackTitle(qTrack)}
 										</p>
 										<p class="truncate text-xs text-slate-400">
+											{#if qTrack.version && !String(qTrack.album || '')
+													.trim()
+													.toLowerCase()
+													.startsWith(String(qTrack.version).trim().toLowerCase())}
+												<span class="font-semibold text-cyan-300"
+													>{musicI18n.trackVersion(qTrack.version, qTrack)}</span
+												>
+												<span> &bull; </span>
+											{/if}
 											{qTrack.artist} &bull; {qTrack.album}
 										</p>
 									</div>
@@ -2190,6 +2211,16 @@
 									class="shrink-0 rounded-full border border-indigo-400/45 bg-indigo-950/80 px-2 py-0.5 text-[10px] font-bold text-indigo-200"
 								>
 									feat. {player.currentTrack.featuredArtist}
+								</span>
+							{/if}
+							{#if player.currentTrack.version && !String(player.currentTrack.album || '')
+									.trim()
+									.toLowerCase()
+									.startsWith(String(player.currentTrack.version).trim().toLowerCase())}
+								<span
+									class="shrink-0 rounded-full border border-cyan-400/45 bg-cyan-950/80 px-2 py-0.5 text-[10px] font-semibold text-cyan-200"
+								>
+									{musicI18n.trackVersion(player.currentTrack.version, player.currentTrack)}
 								</span>
 							{/if}
 						</div>

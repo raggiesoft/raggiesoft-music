@@ -207,12 +207,12 @@
 
 <!-- SEO, OpenGraph, Twitter Card, and BreadcrumbList JSON-LD metadata for `/playlists` -->
 <svelte:head>
-	<title>Story Playlists &amp; Custom Queue Builder | The Listening Room</title>
+	<title>Story Playlists &amp; Custom Queue Builder | RaggieSoft Engine Room</title>
 	<meta name="description" content={playlistsDescription} />
 	<link rel="canonical" href="https://music.raggiesoft.com/playlists" />
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="The Listening Room by Engine Room Records" />
-	<meta property="og:title" content="Story Playlists &amp; Queue Builder | The Listening Room" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room by Engine Room Records" />
+	<meta property="og:title" content="Story Playlists &amp; Queue Builder | RaggieSoft Engine Room" />
 	<meta property="og:description" content={playlistsDescription} />
 	<meta property="og:url" content="https://music.raggiesoft.com/playlists" />
 	<meta
@@ -228,10 +228,10 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="Story Playlists &amp; Queue Builder — The Listening Room"
+		content="Story Playlists &amp; Queue Builder — RaggieSoft Engine Room"
 	/>
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="Story Playlists &amp; Queue Builder | The Listening Room" />
+	<meta name="twitter:title" content="Story Playlists &amp; Queue Builder | RaggieSoft Engine Room" />
 	<meta name="twitter:description" content={playlistsDescription} />
 	<meta
 		name="twitter:image"
@@ -239,7 +239,7 @@
 	/>
 	<meta
 		name="twitter:image:alt"
-		content="Story Playlists &amp; Queue Builder — The Listening Room"
+		content="Story Playlists &amp; Queue Builder — RaggieSoft Engine Room"
 	/>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html playlistsBreadcrumbJsonLd}
@@ -370,20 +370,20 @@
 						: 'border-slate-800 hover:border-slate-700'}"
 				>
 					<div class="space-y-4">
-						<!-- Card Header: Cover Art + Band Name + Album/Song/Duration Totals -->
+						<!-- Card Header: Official Band Logo Crest + Band Name + Album/Song/Duration Totals -->
 						<div class="flex items-start gap-4">
 							<a
 								href={resolve('/playlists/[slug]', { slug: studioPl.slug })}
-								class="group relative block h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-lg sm:h-24 sm:w-24"
+								class="group relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 p-1.5 shadow-lg sm:h-24 sm:w-24"
 							>
 								<img
-									src={studioPl.artwork}
-									alt="{studioPl.title} cover artwork"
+									src={studioPl.artistLogo || studioPl.artwork}
+									alt="{studioPl.artistName || studioPl.title} official band logo"
 									width="96"
 									height="96"
 									loading="lazy"
 									decoding="async"
-									class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+									class="h-full w-full {studioPl.artistLogo ? 'object-contain' : 'object-cover'} transition-transform duration-300 group-hover:scale-105"
 								/>
 							</a>
 

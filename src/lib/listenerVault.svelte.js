@@ -524,7 +524,7 @@ class ListenerVaultManager {
 
 		return {
 			schemaVersion: 1,
-			app: 'The Listening Room',
+			app: 'RaggieSoft Engine Room',
 			exportedAt: new Date().toISOString(),
 			theme: {
 				palette: themeManager.theme || 'studio',
@@ -577,7 +577,7 @@ class ListenerVaultManager {
 		const link = document.createElement('a');
 		const dateStamp = new Date().toISOString().slice(0, 10);
 		link.href = url;
-		link.download = `raggiesoft-listening-backup-${dateStamp}.json`;
+		link.download = `raggiesoft-engine-room-backup-${dateStamp}.json`;
 		document.body.appendChild(link);
 		link.click();
 		link.remove();
@@ -598,7 +598,7 @@ class ListenerVaultManager {
 			if (!doc || typeof doc !== 'object' || Number(doc.schemaVersion) < 1) {
 				return {
 					ok: false,
-					message: 'That file does not look like a Listening Room backup.'
+					message: 'That file does not look like a RaggieSoft Engine Room backup.'
 				};
 			}
 

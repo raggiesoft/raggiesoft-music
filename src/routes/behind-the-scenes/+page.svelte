@@ -17,7 +17,7 @@
 	import ShareSection from '#lib/components/ShareSection.svelte';
 
 	const btsDescription =
-		'Go behind the scenes of The Listening Room and Engine Room Records to see how Michael P. Ragsdale crafts concept albums, rock operas, lyrics, and lore.';
+		'Go behind the scenes of RaggieSoft Engine Room and Engine Room Records to see how Michael P. Ragsdale crafts concept albums, rock operas, lyrics, and lore.';
 
 	const btsBreadcrumbJsonLd = buildBreadcrumbJsonLdScript([
 		{ name: 'Home', url: 'https://music.raggiesoft.com/' },
@@ -52,14 +52,14 @@
 </script>
 
 <svelte:head>
-	<title>Behind the Scenes: AI &amp; The Creative Process | The Listening Room</title>
+	<title>Behind the Scenes: AI &amp; The Creative Process | RaggieSoft Engine Room</title>
 	<meta name="description" content={btsDescription} />
 	<link rel="canonical" href="https://music.raggiesoft.com/behind-the-scenes" />
 
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
 	<meta property="og:url" content="https://music.raggiesoft.com/behind-the-scenes" />
-	<meta property="og:title" content="Behind the Scenes: Creative Process | The Listening Room" />
+	<meta property="og:title" content="Behind the Scenes: Creative Process | RaggieSoft Engine Room" />
 	<meta property="og:description" content={btsDescription} />
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
@@ -68,17 +68,17 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="Behind the Scenes: Creative Process — The Listening Room"
+		content="Behind the Scenes: Creative Process — RaggieSoft Engine Room"
 	/>
 
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:site" content="@RaggieSoft" />
-	<meta name="twitter:title" content="Behind the Scenes: Creative Process | The Listening Room" />
+	<meta name="twitter:title" content="Behind the Scenes: Creative Process | RaggieSoft Engine Room" />
 	<meta name="twitter:description" content={btsDescription} />
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta
 		name="twitter:image:alt"
-		content="Behind the Scenes: Creative Process — The Listening Room"
+		content="Behind the Scenes: Creative Process — RaggieSoft Engine Room"
 	/>
 
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -261,8 +261,8 @@
 					Stage View &amp; Fluid Website Embeds
 				</dt>
 				<dd class="mt-1.5 text-xs leading-relaxed text-slate-300">
-					<strong>Stage View</strong> is our full-screen cinema and sing-along theater inside The
-					Listening Room, while <strong>Fluid Frame</strong> and <strong>Auto-Sizing Frame</strong>
+					<strong>Stage View</strong> is our full-screen cinema and sing-along theater inside
+					RaggieSoft Engine Room, while <strong>Fluid Frame</strong> and <strong>Auto-Sizing Frame</strong>
 					embeds (under <strong>Share &amp; Embed</strong>) let anyone place a responsive
 					Story Cinema™ player onto their own website without fixed width or height boxes.
 				</dd>

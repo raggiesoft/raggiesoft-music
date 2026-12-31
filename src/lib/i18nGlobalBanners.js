@@ -81,7 +81,7 @@ const GLOBAL_BANNER_COPY_EN_US = {
 			: 'Listen to this playlist alongside the connected novel on the dedicated <strong>Ocean View Archives</strong> book reader and RaggieSoft story archives.',
 	radioOperaCompanionHtml:
 		'Hear the music the way it was designed to unfold — and read the stories that inspired it on <a href="https://books.raggiesoft.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-amber-300 underline decoration-amber-400/50 hover:text-white">Ocean View Archives (Book Reader)</a> and the <a href="https://raggiesoft.com/raggiesoft-media/library" target="_blank" rel="noopener noreferrer" class="font-semibold text-amber-300 underline decoration-amber-400/50 hover:text-white">RaggieSoft Media Library</a>.',
-	playerFreeStreamingTitle: 'The Listening Room • Free Full-Length Streaming:',
+	playerFreeStreamingTitle: 'RaggieSoft Engine Room • Free Full-Length Streaming:',
 	playerFreeStreamingBodyHtml:
 		'Songs stream free in <strong>High Quality</strong> (with automatic <strong>Data Saver</strong> protection on mobile connections) alongside synchronized lyrics, Story Cinema illustrations, and liner notes under <strong>CC BY-SA 4.0</strong> by <strong class="text-slate-200">Michael Ragsdale</strong> &amp; <strong class="text-slate-200">Engine Room Records</strong>.',
 	playerSupportNudgeBodyHtml:

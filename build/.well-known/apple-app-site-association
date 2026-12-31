@@ -1,0 +1,31 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "F34CUWHVS4.com.raggiesoft.EngineRoom"
+        ],
+        "components": [
+          {
+            "/": "/embed/*",
+            "exclude": true,
+            "comment": "Keep embedded Story Cinema iframes inside host web pages"
+          },
+          {
+            "/": "/_app/*",
+            "exclude": true,
+            "comment": "Exclude SvelteKit static JS and CSS bundle assets"
+          },
+          {
+            "/": "/*"
+          }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "F34CUWHVS4.com.raggiesoft.EngineRoom"
+    ]
+  }
+}

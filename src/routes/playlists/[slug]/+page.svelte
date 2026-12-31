@@ -175,11 +175,11 @@
 
 <!-- Inject playlist-specific `<title>`, `og:type="music.playlist"`, social preview art, and JSON-LD -->
 <svelte:head>
-	<title>{rawPlaylist.ogTitle || `${rawPlaylist.title} | The Listening Room`}</title>
+	<title>{rawPlaylist.ogTitle || `${rawPlaylist.title} | RaggieSoft Engine Room`}</title>
 	<meta name="description" content={seoDescription} />
 	<link rel="canonical" href="https://music.raggiesoft.com/playlists/{playlist.slug}" />
 	<meta property="og:type" content="music.playlist" />
-	<meta property="og:site_name" content="The Listening Room by Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room by Engine Room Records" />
 	<meta property="og:title" content={seoOgTitle} />
 	<meta property="og:description" content={seoDescription} />
 	<meta property="og:url" content="https://music.raggiesoft.com/playlists/{playlist.slug}" />
@@ -198,7 +198,7 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="{playlist.title} — Curated Story Playlist on The Listening Room"
+		content="{playlist.title} — Curated Story Playlist on RaggieSoft Engine Room"
 	/>
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={seoOgTitle} />
@@ -206,7 +206,7 @@
 	<meta name="twitter:image" content={playlist.socialPreview || playlist.artwork} />
 	<meta
 		name="twitter:image:alt"
-		content="{playlist.title} — Curated Story Playlist on The Listening Room"
+		content="{playlist.title} — Curated Story Playlist on RaggieSoft Engine Room"
 	/>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html playlistJsonLdScript}

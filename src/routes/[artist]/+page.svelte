@@ -29,6 +29,7 @@
 	 *    individual albums and an inline `<ShareSection />` at the bottom.
 	 * ============================================================================
 	 */
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { player } from '#lib/player.svelte.js';
 	import {
@@ -188,16 +189,70 @@
 	let searchQuery = $state('');
 	let activeTypeFilter = $state('all');
 	let activeStatusFilter = $state('all');
+	let albumSortOrder = $state(/** @type {'newest' | 'narrative'} */ ('newest'));
 	let expandedAlbumId = $state(/** @type {string | null} */ (null));
 	let showFilterMenu = $state(false);
+
+	onMount(() => {
+		try {
+			const savedSort = window.localStorage.getItem('er_album_sort_order');
+			if (savedSort === 'newest' || savedSort === 'narrative') {
+				albumSortOrder = savedSort;
+			}
+		} catch {
+			// Ignore private-browsing storage restrictions
+		}
+	});
+
+	/**
+	 * Updates and persists the listener's preferred album release ordering.
+	 * @param {'newest' | 'narrative'} nextOrder
+	 */
+	function setAlbumSortOrder(nextOrder) {
+		albumSortOrder = nextOrder;
+		if (typeof window !== 'undefined') {
+			try {
+				window.localStorage.setItem('er_album_sort_order', nextOrder);
+			} catch {
+				// Ignore private-browsing storage restrictions
+			}
+		}
+	}
+
+	/**
+	 * Sorts an artist's albums in either reverse chronological (`'newest'`, default)
+	 * or narrative release order (`'narrative'`).
+	 * @param {import('#lib/data/musicData.js').Album[]} list
+	 * @param {'newest' | 'narrative'} order
+	 */
+	function sortArtistAlbums(list, order) {
+		return [...list].sort((a, b) => {
+			const dateA = a.temporalCoverage || a.year || '';
+			const dateB = b.temporalCoverage || b.year || '';
+			if (dateA !== dateB) {
+				return order === 'newest' ? dateB.localeCompare(dateA) : dateA.localeCompare(dateB);
+			}
+			const aMoon1 = a.slug.includes('sanctuary-zero-g');
+			const bMoon1 = b.slug.includes('sanctuary-zero-g');
+			if (aMoon1 !== bMoon1) {
+				return order === 'newest' ? (aMoon1 ? 1 : -1) : aMoon1 ? -1 : 1;
+			}
+			return order === 'newest' ? b.slug.localeCompare(a.slug) : a.slug.localeCompare(b.slug);
+		});
+	}
 
 	// Share Modal state for individual album cards
 	let shareModalData = $state(/** @type {any} */ (null));
 
 	// Filter this artist's albums based on any active search or type filter
+	// (defaulting multi-disc families like Live at the Crucible to their single master album!)
 	let filteredArtistAlbums = $derived(
-		artistAlbums.filter((album) => {
-			if (activeStatusFilter !== 'all' && album.status !== activeStatusFilter) return false;
+		sortArtistAlbums(
+			artistAlbums.filter((album) => {
+				if (!searchQuery.trim() && album.albumFamilyId && /^disc\s/i.test(album.editionLabel || '')) {
+					return false;
+				}
+				if (activeStatusFilter !== 'all' && album.status !== activeStatusFilter) return false;
 			if (activeTypeFilter !== 'all' && (album.albumType || 'studio') !== activeTypeFilter)
 				return false;
 			if (searchQuery.trim()) {
@@ -218,7 +273,9 @@
 				return matchAlbum || matchTrack;
 			}
 			return true;
-		})
+		}),
+		albumSortOrder
+		)
 	);
 
 	// Group filtered albums by production category (Studio, Live, Compilation, Soundtrack)
@@ -352,7 +409,7 @@
 
 	<!-- Open Graph / Facebook -->
 	<meta property="og:type" content="profile" />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
 	<meta property="og:url" content={seo.canonicalUrl} />
 	<meta property="og:title" content={seo.ogTitle} />
 	<meta property="og:description" content={seo.description} />
@@ -368,7 +425,7 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="{artist.name} — Albums, Songs & Lore on The Listening Room"
+		content="{artist.name} — Albums, Songs & Lore on RaggieSoft Engine Room"
 	/>
 
 	<!-- Twitter Card -->
@@ -378,7 +435,7 @@
 	<meta name="twitter:image" content={artist.socialPreview} />
 	<meta
 		name="twitter:image:alt"
-		content="{artist.name} — Albums, Songs & Lore on The Listening Room"
+		content="{artist.name} — Albums, Songs & Lore on RaggieSoft Engine Room"
 	/>
 
 	<!-- Structured Data (JSON-LD) -->
@@ -517,7 +574,7 @@
 					</div>
 				</div>
 
-				<!-- Hero Action Buttons (The Listening Room Primary, External DSPs Secondary) -->
+				<!-- Hero Action Buttons (RaggieSoft Engine Room Primary, External DSPs Secondary) -->
 				<div class="mt-6 border-t border-slate-800/80 pt-5">
 					<div class="flex flex-wrap items-center justify-center gap-3 md:justify-start">
 						<!-- 1. Primary Onsite High-Quality Stream (Studio Albums Marathon + Full Catalog) -->
@@ -1410,6 +1467,39 @@
 		</div>
 	{:else}
 		<div class="space-y-12">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<span class="text-xs font-bold tracking-wider text-slate-400 uppercase">
+					Album Release Order
+				</span>
+				<div
+					role="group"
+					aria-label="Album release order"
+					class="inline-flex items-center rounded-xl border border-slate-700/80 bg-slate-900/90 p-1"
+				>
+					<button
+						type="button"
+						onclick={() => setAlbumSortOrder('newest')}
+						aria-pressed={albumSortOrder === 'newest'}
+						class="rounded-lg px-3 py-1.5 text-xs font-bold transition {albumSortOrder === 'newest'
+							? 'bg-blue-600 text-white shadow-sm'
+							: 'text-slate-300 hover:text-white'}"
+					>
+						Newest First
+					</button>
+					<button
+						type="button"
+						onclick={() => setAlbumSortOrder('narrative')}
+						aria-pressed={albumSortOrder === 'narrative'}
+						class="rounded-lg px-3 py-1.5 text-xs font-bold transition {albumSortOrder ===
+						'narrative'
+							? 'bg-blue-600 text-white shadow-sm'
+							: 'text-slate-300 hover:text-white'}"
+					>
+						Narrative Order
+					</button>
+				</div>
+			</div>
+
 			{#each groupedSections as section (section.id)}
 				<section class="space-y-5">
 					<div
@@ -1570,7 +1660,7 @@
 											{@render artistCardOtherVersions(album)}
 										</div>
 
-										<!-- Action Buttons (Primary Stream in The Listening Room + Secondary External DSP) -->
+										<!-- Action Buttons (Primary Stream in RaggieSoft Engine Room + Secondary External DSP) -->
 										<div
 											class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3.5"
 										>
@@ -1804,7 +1894,7 @@
 	<div id="share-artist-section" class="pt-4">
 		<ShareSection
 			title={artist.name}
-			subtitle="The Listening Room — Engine Room Records"
+			subtitle="RaggieSoft Engine Room — Engine Room Records"
 			description={musicI18n.artistDescription(artist)}
 			url="https://music.raggiesoft.com/{artist.slug}"
 			socialPreview={artist.socialPreview}

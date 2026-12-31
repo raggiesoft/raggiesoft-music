@@ -469,7 +469,7 @@
 
 	<!-- Open Graph -->
 	<meta property="og:type" content={seo.isIndexableRecording ? 'music.song' : 'website'} />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
 	<meta property="og:url" content={seo.canonicalUrl} />
 	<meta property="og:title" content={seo.ogTitle} />
 	<meta property="og:description" content={seo.description} />

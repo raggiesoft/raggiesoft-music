@@ -2,7 +2,7 @@
  * @license MIT
  * ============================================================================
  * FILE: src/lib/i18nEditorialPages.js
- * APP:  The Listening Room (https://music.raggiesoft.com)
+ * APP:  RaggieSoft Engine Room (https://music.raggiesoft.com)
  * ============================================================================
  * PLAIN-ENGLISH OVERVIEW (100-LEVEL SVELTE 5 GUIDE):
  *   Provides structured canonical `en-US` editorial and legal copy objects for
@@ -22,12 +22,12 @@
 export function getNotFoundCopy(_rawLocale) {
 	void _rawLocale;
 	return {
-		tabTitle: (/** @type {number} */ code) => `Page Not Found (${code}) | The Listening Room`,
+		tabTitle: (/** @type {number} */ code) => `Page Not Found (${code}) | RaggieSoft Engine Room`,
 		eyebrow: (/** @type {number} */ code) => `Catalog Notice • ${code}`,
 		heading404: 'Recording or Page Not Found',
 		headingOther: 'Something Went Wrong',
 		body404:
-			'We could not find that song, album, or page in The Listening Room catalog. Choose a destination below to explore Engine Room Records releases, lyrics, and story lore.',
+			'We could not find that song, album, or page in RaggieSoft Engine Room catalog. Choose a destination below to explore Engine Room Records releases, lyrics, and story lore.',
 		returnHome: 'Return Home',
 		browseDiscography: 'Browse Full Discography',
 		storyPlaylists: 'Story Playlists',
@@ -47,11 +47,11 @@ export function getNotFoundCopy(_rawLocale) {
 export function getBehindTheScenesCopy(_rawLocale) {
 	void _rawLocale;
 	return {
-		tabTitle: 'Behind the Scenes: AI & The Creative Process | The Listening Room',
+		tabTitle: 'Behind the Scenes: AI & The Creative Process | RaggieSoft Engine Room',
 		badge: 'Peek Behind the Curtain • AI Transparency',
 		h1: 'Behind the Scenes: AI & The Creative Process',
 		heroHtml:
-			'Transparency is our baseline. Every band, concept album, rock opera, and liner note inside <strong class="text-white">The Listening Room</strong> and across the <strong class="text-white">RaggieSoft Media</strong> universe is the result of a deeply collaborative studio workflow between human direction, agentic software engineering, and generative audio synthesis. Here is an inside look at how our records are written, engineered, and mastered.',
+			'Transparency is our baseline. Every band, concept album, rock opera, and liner note inside <strong class="text-white">RaggieSoft Engine Room</strong> and across the <strong class="text-white">RaggieSoft Media</strong> universe is the result of a deeply collaborative studio workflow between human direction, agentic software engineering, and generative audio synthesis. Here is an inside look at how our records are written, engineered, and mastered.',
 		pillarsHeading: 'The Three Pillars of the Studio',
 		pillarsSub:
 			'How human lived experience, language modeling, and neural audio synthesis work together on every release.',
@@ -73,7 +73,7 @@ export function getBehindTheScenesCopy(_rawLocale) {
 				title: 'The Co-Writer & Arranger',
 				sub: 'Google Antigravity (Powered by Gemini)',
 				kicker: 'Lyrical Structure & Arrangement Charts',
-				body: 'The creative co-writer and studio sounding board. Antigravity helps maintain The Listening Room experience while collaborating with Michael to structure lyrics and studio arrangement roadmaps.',
+				body: 'The creative co-writer and studio sounding board. Antigravity helps maintain RaggieSoft Engine Room experience while collaborating with Michael to structure lyrics and studio arrangement roadmaps.',
 				bullets: [
 					'Maintains this platform’s gapless audio player, synchronized lyrics, Rock Opera Radio, and album catalog.',
 					'Polishes lyrical meter, rhyme schemes, and line-by-line duet vocal handoffs.',
@@ -105,7 +105,7 @@ export function getBehindTheScenesCopy(_rawLocale) {
 			{
 				title: '2. Phonetic Pronunciation Control',
 				bodyHtml:
-					'Neural vocal models often misread acronyms or regional Virginia/Appalachian landmarks. In our studio prompt sheets, we write custom phonetic spellings (such as <em class="font-semibold text-slate-200">“See-Pea-Eye”</em> for Commonwealth Polytechnic Institute) while displaying the canonical prose lyrics in The Listening Room.'
+					'Neural vocal models often misread acronyms or regional Virginia/Appalachian landmarks. In our studio prompt sheets, we write custom phonetic spellings (such as <em class="font-semibold text-slate-200">“See-Pea-Eye”</em> for Commonwealth Polytechnic Institute) while displaying the canonical prose lyrics in RaggieSoft Engine Room.'
 			},
 			{
 				title: '3. Diacritical & Cultural Precision',
@@ -115,7 +115,7 @@ export function getBehindTheScenesCopy(_rawLocale) {
 			{
 				title: '4. Multi-Tier Audio Mastering',
 				bodyHtml:
-					'Every finished master WAV goes through local loudness normalization and multi-tier encoding: <strong class="text-white">320 kbps High-Quality</strong> and <strong class="text-white">128 kbps Data-Saver</strong> streams for free listening right here in The Listening Room; <strong class="text-white">V0 MP3/OGG</strong> for standard digital downloads; and uncompressed <strong class="text-white">24-bit WAV/FLAC</strong> for audiophile archives on Fourthwall and global streaming services.'
+					'Every finished master WAV goes through local loudness normalization and multi-tier encoding: <strong class="text-white">320 kbps High-Quality</strong> and <strong class="text-white">128 kbps Data-Saver</strong> streams for free listening right here in RaggieSoft Engine Room; <strong class="text-white">V0 MP3/OGG</strong> for standard digital downloads; and uncompressed <strong class="text-white">24-bit WAV/FLAC</strong> for audiophile archives on Fourthwall and global streaming services.'
 			},
 			{
 				title: '5. Visual Blueprinting & Reference Sheets',
@@ -131,7 +131,7 @@ export function getBehindTheScenesCopy(_rawLocale) {
 		fictionAria: 'Fictitious Universe and Entities Disclaimer',
 		fictionHeading: 'Work of Fiction Disclaimer (All Persons, Bands & Institutions Fictitious)',
 		fictionHtml:
-			'All bands, musicians, characters, biographies, universities (including <strong>Commonwealth Polytechnic Institute / CPI</strong>, <strong>The Forgers</strong>, <strong>The Ironheads</strong>, <strong>The Crucible</strong>, <strong>Virginia Dominion University / VDU</strong>, <strong>Piedmont Virginia University / PVU</strong>, and <strong>Monongahela State University / MSU</strong>), corporations (including <strong>OmniCorp</strong>, <strong>Apex Records</strong>, <strong>Prairie Coachworks</strong>, and <strong>Sainte-Claire</strong>), transit agencies (<strong>Blue Ridge Transit</strong>), legal contracts, trusts, and historical events depicted across Engine Room Records, The Listening Room, and the RaggieSoft universe are entirely works of fiction. Any resemblance to actual persons (living or dead), real-world businesses, academic institutions, or events is purely coincidental.',
+			'All bands, musicians, characters, biographies, universities (including <strong>Commonwealth Polytechnic Institute / CPI</strong>, <strong>The Forgers</strong>, <strong>The Ironheads</strong>, <strong>The Crucible</strong>, <strong>Virginia Dominion University / VDU</strong>, <strong>Piedmont Virginia University / PVU</strong>, and <strong>Monongahela State University / MSU</strong>), corporations (including <strong>OmniCorp</strong>, <strong>Apex Records</strong>, <strong>Prairie Coachworks</strong>, and <strong>Sainte-Claire</strong>), transit agencies (<strong>Blue Ridge Transit</strong>), legal contracts, trusts, and historical events depicted across Engine Room Records, RaggieSoft Engine Room, and the RaggieSoft universe are entirely works of fiction. Any resemblance to actual persons (living or dead), real-world businesses, academic institutions, or events is purely coincidental.',
 		licBadge: 'Open Culture • Commercial Clearances',
 		licHeading: 'Licensing & Commercial Use',
 		licBodyHtml:
@@ -139,9 +139,9 @@ export function getBehindTheScenesCopy(_rawLocale) {
 		licPrimaryBtn: 'Request Commercial License',
 		licSecondaryBtn: 'Terms & Licensing Details →',
 		shareTitle: 'Behind the Scenes: AI & The Creative Process',
-		shareSub: 'The Listening Room — Engine Room Records',
+		shareSub: 'RaggieSoft Engine Room — Engine Room Records',
 		shareDesc:
-			'Peek behind the curtain of The Listening Room to see how human storytelling, Google Antigravity, and Suno v6 collaborate on Engine Room Records.'
+			'Peek behind the curtain of RaggieSoft Engine Room to see how human storytelling, Google Antigravity, and Suno v6 collaborate on Engine Room Records.'
 	};
 }
 
@@ -157,7 +157,7 @@ export function getBehindTheScenesCopy(_rawLocale) {
 export function getPrivacyPageCopy(_rawLocale, settingsHref = '/settings') {
 	void _rawLocale;
 	return {
-		tabTitle: 'Privacy Policy | The Listening Room',
+		tabTitle: 'Privacy Policy | RaggieSoft Engine Room',
 		badge: 'Legal • Privacy-First Listening Experience',
 		h1: 'Privacy Policy',
 		datesHtml:
@@ -166,12 +166,12 @@ export function getPrivacyPageCopy(_rawLocale, settingsHref = '/settings') {
 			'Effective Across <strong class="text-slate-200">music.raggiesoft.com</strong> &amp; all <strong class="text-slate-200">*.raggiesoft.com</strong> Properties &bull; Operated by <strong class="text-slate-200">Michael P. Ragsdale</strong>',
 		s1Title: '1. Operator Identity & Account-Free Privacy Design',
 		s1P1Html:
-			'Welcome to <strong class="text-white">The Listening Room</strong> (<strong class="text-blue-300">music.raggiesoft.com</strong>), part of the <strong class="text-white">RaggieSoft.com</strong> network. These web properties are owned and operated by <strong class="text-white">Michael P. Ragsdale</strong>, a natural person and individual creator residing in the <strong class="text-white">Commonwealth of Virginia</strong>, publishing under his unincorporated personal creative brand names <strong class="text-white">RaggieSoft</strong>, <strong class="text-white">RaggieSoft Media</strong>, <strong class="text-white">Engine Room Records</strong> (music imprint), and <strong class="text-white">Ocean View Archives</strong> (literary/book publishing imprint)—each strictly without “LLC”, “Inc.”, or “Corp.” (any “LLC” or “Trust” names appearing in site lore are fictitious worldbuilding creations).',
-		s1P2: 'The Listening Room and the entire RaggieSoft network are designed to respect your privacy without requiring an account: there are no user logins, no registration forms, no password lists, no comment sections, and no customer tracking profiles hosted on our servers.',
+			'Welcome to <strong class="text-white">RaggieSoft Engine Room</strong> (<strong class="text-blue-300">music.raggiesoft.com</strong>), part of the <strong class="text-white">RaggieSoft.com</strong> network. These web properties are owned and operated by <strong class="text-white">Michael P. Ragsdale</strong>, a natural person and individual creator residing in the <strong class="text-white">Commonwealth of Virginia</strong>, publishing under his unincorporated personal creative brand names <strong class="text-white">RaggieSoft</strong>, <strong class="text-white">RaggieSoft Media</strong>, <strong class="text-white">Engine Room Records</strong> (music imprint), and <strong class="text-white">Ocean View Archives</strong> (literary/book publishing imprint)—each strictly without “LLC”, “Inc.”, or “Corp.” (any “LLC” or “Trust” names appearing in site lore are fictitious worldbuilding creations).',
+		s1P2: 'RaggieSoft Engine Room and the entire RaggieSoft network are designed to respect your privacy without requiring an account: there are no user logins, no registration forms, no password lists, no comment sections, and no customer tracking profiles hosted on our servers.',
 		s2Title: '2. Information Processed & Third-Party Services',
 		cardATitle: 'A. On-Device Preferences & Offline Cache (100% On Your Device)',
 		cardAIntro:
-			'To provide a seamless listening experience without requiring an account, The Listening Room saves your preferences directly inside your browser on your own device to remember:',
+			'To provide a seamless listening experience without requiring an account, RaggieSoft Engine Room saves your preferences directly inside your browser on your own device to remember:',
 		cardABullets: [
 			'Your last played track, queue, and timestamp so you can resume where you left off.',
 			'Your preferred default streaming service (Spotify, Apple Music, Amazon Music, or YouTube Music).',
@@ -199,7 +199,7 @@ export function getPrivacyPageCopy(_rawLocale, settingsHref = '/settings') {
 		cardFBtn: 'Read Fourthwall’s Privacy Policy',
 		s3Title: '3. External Streaming Services & Third-Party Links',
 		s3BodyHtml:
-			'The Listening Room provides direct links to stream our catalog on external Digital Service Providers (Spotify, Apple Music, Amazon Music, and YouTube Music). Once you click an external streaming link and leave <code class="font-mono text-slate-200">music.raggiesoft.com</code>, your activity on that platform is governed by the privacy policy of that respective streaming service.',
+			'RaggieSoft Engine Room provides direct links to stream our catalog on external Digital Service Providers (Spotify, Apple Music, Amazon Music, and YouTube Music). Once you click an external streaming link and leave <code class="font-mono text-slate-200">music.raggiesoft.com</code>, your activity on that platform is governed by the privacy policy of that respective streaming service.',
 		s4Title: '4. No Sale of Personal Data & Your Privacy Rights (VCDPA / CCPA / GDPR)',
 		s4BodyHtml: `<strong class="text-white">We Do Not Sell or Share Personal Information:</strong> Michael P. Ragsdale does not sell, rent, lease, or trade personal information to third parties or data brokers, and does not engage in targeted cross-context behavioral advertising. Because we maintain no user account database on our servers, all browser preferences stay on your own device, which you can inspect or reset at any time via the <a href="${settingsHref}" class="text-blue-400 underline hover:text-blue-300">Settings</a> page. If you have voluntarily corresponded with us via email or Microsoft Bookings and wish to request access to or deletion of that correspondence under applicable privacy laws (including the Virginia Consumer Data Protection Act, CCPA/CPRA, or GDPR), please contact us via the link below. The Services are intended for general audiences and are not directed to children under the age of 13.`,
 		s5Title: '5. Contact & Policy Updates',
@@ -225,16 +225,16 @@ export function getPrivacyPageCopy(_rawLocale, settingsHref = '/settings') {
 export function getTermsPageCopy(_rawLocale, btsHref = '/behind-the-scenes') {
 	void _rawLocale;
 	return {
-		tabTitle: 'Terms & Licensing | The Listening Room',
+		tabTitle: 'Terms & Licensing | RaggieSoft Engine Room',
 		badge: 'Legal • Hybrid Open & Commercial Licensing',
 		h1: 'Terms of Service & Licensing',
 		datesHtml:
 			'<strong>Effective Date:</strong> March 29, 2026 &bull; <strong>Last Updated:</strong> October 26, 2026',
 		scopeHtml:
-			'Governing <strong class="text-slate-200">The Listening Room (music.raggiesoft.com)</strong> and all <strong class="text-slate-200">*.raggiesoft.com</strong> properties &bull; Operated by <strong class="text-slate-200">Michael P. Ragsdale</strong>',
+			'Governing <strong class="text-slate-200">RaggieSoft Engine Room (music.raggiesoft.com)</strong> and all <strong class="text-slate-200">*.raggiesoft.com</strong> properties &bull; Operated by <strong class="text-slate-200">Michael P. Ragsdale</strong>',
 		s1Title: '1. Operator Identity, Unincorporated Imprints & Acceptance of Terms',
 		s1IntroHtml:
-			'By accessing or using <strong class="text-white">The Listening Room</strong> (<code class="font-mono text-blue-300">music.raggiesoft.com</code>), <code class="font-mono text-blue-300">raggiesoft.com</code>, any <code class="font-mono text-blue-300">*.raggiesoft.com</code> subdomain, or <code class="font-mono text-blue-300">michaelpragsdale.com</code> (collectively, the “<strong class="text-white">Services</strong>”), you agree to be bound by these Terms of Service and Licensing (“<strong class="text-white">Terms</strong>”). If you do not agree to these Terms, please discontinue use of the Services immediately.',
+			'By accessing or using <strong class="text-white">RaggieSoft Engine Room</strong> (<code class="font-mono text-blue-300">music.raggiesoft.com</code>), <code class="font-mono text-blue-300">raggiesoft.com</code>, any <code class="font-mono text-blue-300">*.raggiesoft.com</code> subdomain, or <code class="font-mono text-blue-300">michaelpragsdale.com</code> (collectively, the “<strong class="text-white">Services</strong>”), you agree to be bound by these Terms of Service and Licensing (“<strong class="text-white">Terms</strong>”). If you do not agree to these Terms, please discontinue use of the Services immediately.',
 		s1BoxTitle: 'Real-World Operator vs. Fictional Worldbuilding Entities',
 		s1BoxP1Html:
 			'The Services are owned, authored, and operated in the real world by <strong class="text-white">Michael P. Ragsdale</strong>, a natural person and individual creator residing in the <strong class="text-white">Commonwealth of Virginia</strong>, publishing under his unincorporated personal creative brand names <strong class="text-white">RaggieSoft</strong>, <strong class="text-white">RaggieSoft Media</strong>, <strong class="text-white">Engine Room Records</strong> (music imprint), and <strong class="text-white">Ocean View Archives</strong> (literary/book publishing imprint)—each strictly without “LLC”, “Inc.”, or “Corp.”',
@@ -247,7 +247,7 @@ export function getTermsPageCopy(_rawLocale, btsHref = '/behind-the-scenes') {
 		licAScope: 'Software & Web Applications',
 		licATitle: 'A. Source Code: MIT License',
 		licABodyHtml:
-			'All software and web applications powering The Listening Room are released under the <strong class="text-white">MIT License</strong>. You are free to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, provided you include the original copyright notice (<code class="font-mono text-slate-200">Copyright &copy; Michael P. Ragsdale / RaggieSoft Media</code>).',
+			'All software and web applications powering RaggieSoft Engine Room are released under the <strong class="text-white">MIT License</strong>. You are free to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, provided you include the original copyright notice (<code class="font-mono text-slate-200">Copyright &copy; Michael P. Ragsdale / RaggieSoft Media</code>).',
 		licBBadge: 'Content License: CC BY-SA 4.0 • DSP • Commercial',
 		licBScope: 'Music, Lyrics, Artwork & Lore',
 		licBTitle: 'B. Creative Content: CC BY-SA 4.0 (or DSP License / Commercial Clearance)',
@@ -275,7 +275,7 @@ export function getTermsPageCopy(_rawLocale, btsHref = '/behind-the-scenes') {
 		licDBtn: 'Commercial Licensing Portal',
 		s3Title: '3. Zero Consumer Billing, E-Commerce (Fourthwall) & Commercial Sync Agreements',
 		s3BulletsHtml: [
-			'<strong class="text-white">100% Free Public Web Properties (No Consumer Subscriptions or Direct Billing):</strong> The Listening Room (<code class="font-mono text-slate-200">music.raggiesoft.com</code>) and all <code class="font-mono text-slate-200">*.raggiesoft.com</code> web applications are provided <strong class="text-white">100% free of charge ($0.00)</strong> to the public. We do not offer paid user accounts, recurring subscriptions, token packs, or direct consumer checkout on our servers, and we never collect or store payment card numbers.',
+			'<strong class="text-white">100% Free Public Web Properties (No Consumer Subscriptions or Direct Billing):</strong> RaggieSoft Engine Room (<code class="font-mono text-slate-200">music.raggiesoft.com</code>) and all <code class="font-mono text-slate-200">*.raggiesoft.com</code> web applications are provided <strong class="text-white">100% free of charge ($0.00)</strong> to the public. We do not offer paid user accounts, recurring subscriptions, token packs, or direct consumer checkout on our servers, and we never collect or store payment card numbers.',
 			'<strong class="text-white">Merchandise &amp; Digital Storefront (Fourthwall Inc.):</strong> All physical merchandise and optional direct digital album downloads purchased through <code class="font-mono text-slate-200">store.raggiesoft.com</code> are sold and fulfilled directly by <strong class="text-white">Fourthwall Inc.</strong>, acting as the independent legal <strong class="text-white">Merchant of Record</strong>. Any purchase on <code class="font-mono text-slate-200">store.raggiesoft.com</code> is a transaction between you and Fourthwall Inc. and is governed by Fourthwall’s Terms of Service, Returns &amp; Refund Policy, and Privacy Policy.',
 			'<strong class="text-white">Written Commercial Synchronization Agreements:</strong> Custom B2B commercial synchronization or master-use licenses are negotiated and executed exclusively through individual written license agreements and invoices issued by Michael P. Ragsdale via <a href="https://corporate.raggiesoft.com/licensing.html" target="_blank" rel="noopener noreferrer" class="text-blue-400 underline hover:text-blue-300">corporate.raggiesoft.com/licensing.html</a> and governed by the payment and refund terms stated in that written agreement.'
 		],

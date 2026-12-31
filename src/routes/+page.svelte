@@ -3,7 +3,7 @@
 	 * @license MIT
 	 * ============================================================================
 	 * FILE: src/routes/+page.svelte
-	 * URL SERVED: https://music.raggiesoft.com/ (The Listening Room Home Hub)
+	 * URL SERVED: https://music.raggiesoft.com/ (RaggieSoft Engine Room Home Hub)
 	 * ============================================================================
 	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS (100-LEVEL GUIDE):
 	 *   What is this file?
@@ -17,7 +17,7 @@
 	 *     what to watch or stream within three seconds—without scrolling past tall
 	 *     banner boxes, seven competing tabs, or six buttons per card:
 	 *       1. Clean Welcome Header, Continue-Listening Pill & Instant Search:
-	 *          A warm time-of-day greeting, `<h1>The Listening Room</h1>`, an inline
+	 *          A warm time-of-day greeting, `<h1>RaggieSoft Engine Room</h1>`, an inline
 	 *          1-click Resume pill whenever a saved listening session exists, and a
 	 *          unified instant search bar across songs, Story Cinema, albums, and lyrics.
 	 *       2. Featured Story Cinema Hero (3 Curated Spotlights, 2 Clear Actions):
@@ -33,7 +33,7 @@
 	 *          followed by the three official Story Playlists.
 	 *       5. Explore by Band & Companion Experiences:
 	 *          All 8 Engine Room Records bands in a clean 4-column grid, plus a calm
-	 *          3-tile footer row for The Listening Room Radio, Book Reader, and Backstage.
+	 *          3-tile footer row for Engine Room Radio, Book Reader, and Backstage.
 	 *
 	 *   Inputs & Outputs:
 	 *     - Inputs: `allAlbums`, `allArtists`, `catalogStats`, `getMusicVideos(...)`,
@@ -55,7 +55,11 @@
 		formatAlbumQueue,
 		getMusicVideos
 	} from '#lib/data/musicData.js';
-	import { getAllCuratedPlaylists, getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
+	import {
+		getArtistStudioPlaylists,
+		getAllCuratedPlaylists,
+		getCuratedPlaylistBySlug
+	} from '#lib/playlists.svelte.js';
 
 	// Svelte 5 `$state(...)` reactive variables: starts with build-time `allAlbums`
 	// so static HTML prerendering succeeds immediately, then refreshes from the live
@@ -75,6 +79,16 @@
 	// curated Story Playlists whenever `currentCatalog` updates.
 	let allStoryCinema = $derived(getMusicVideos(currentCatalog));
 	let storyPlaylists = $derived(getAllCuratedPlaylists(currentCatalog));
+	let homeStudioArtistPlaylists = $derived.by(() => {
+		return getArtistStudioPlaylists(currentCatalog).filter((pl) =>
+			currentCatalog.some(
+				(alb) =>
+					alb.artistSlug === pl.artistSlug &&
+					(alb.albumType || 'studio') === 'studio' &&
+					alb.status === 'released'
+			)
+		);
+	});
 
 	// Dynamic time-of-day greeting computed from the visitor's local 24-hour clock
 	let timeGreeting = $derived.by(() => {
@@ -277,14 +291,16 @@
 		return picks;
 	});
 
-	// Curated 6-album shelf representing flagship releases across Engine Room Records bands
+	// Curated 6-album shelf representing completed flagship releases across Engine Room Records bands
+	// (plus the single unified 6-disc Live at the Crucible master concert—excluding early-stage sets
+	// like The Silver Gauntlet of Aethel and single-disc Crucible breakouts).
 	const FEATURED_ALBUM_SLUGS = [
-		'1987-electric-color',
+		'2015-reignition',
 		'1997-hard-reset',
 		'2016-live-at-the-crucible',
 		'2002-crimson-node',
 		'2001-static-and-silence-book-1',
-		'2017-silver-gauntlet-of-aethel-book-i'
+		'1992-runebreaker-ost'
 	];
 
 	let featuredAlbumsShelf = $derived.by(() => {
@@ -294,11 +310,16 @@
 			const found = currentCatalog.find((a) => a.slug === slug && a.status !== 'coming-soon');
 			if (found) resolved.push(found);
 		}
-		// Fill up to 6 albums automatically if any slug wasn't found
+		// Fill up to 6 completed primary albums automatically if any slug wasn't found
 		if (resolved.length < 6) {
 			for (const alb of currentCatalog) {
 				if (resolved.length >= 6) break;
-				if (alb.status !== 'coming-soon' && !resolved.some((r) => r.id === alb.id)) {
+				const isSubDisc = Boolean(alb.albumFamilyId && /^disc\s/i.test(alb.editionLabel || ''));
+				if (
+					alb.status === 'released' &&
+					!isSubDisc &&
+					!resolved.some((r) => r.id === alb.id)
+				) {
 					resolved.push(alb);
 				}
 			}
@@ -462,21 +483,21 @@
 	`og:description`), and Twitter Card metadata for `https://music.raggiesoft.com/`.
 -->
 <svelte:head>
-	<title>The Listening Room | Music, Story Cinema &amp; Sing-Along Lyrics</title>
+	<title>RaggieSoft Engine Room | Music, Story Cinema &amp; Lyrics</title>
 	<meta
 		name="description"
-		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch Story Cinema visual films, and sing along with synchronized lyrics in The Listening Room."
+		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch Story Cinema visual films, and sing along with synchronized lyrics in RaggieSoft Engine Room."
 	/>
 	<link rel="canonical" href="https://music.raggiesoft.com/" />
 
 	<!-- Open Graph / Facebook -->
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
 	<meta property="og:url" content="https://music.raggiesoft.com/" />
-	<meta property="og:title" content="The Listening Room — Music &amp; Story Cinema" />
+	<meta property="og:title" content="RaggieSoft Engine Room — Music &amp; Story Cinema" />
 	<meta
 		property="og:description"
-		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch Story Cinema visual films, and sing along with synchronized lyrics in The Listening Room."
+		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch Story Cinema visual films, and sing along with synchronized lyrics in RaggieSoft Engine Room."
 	/>
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
@@ -485,21 +506,21 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="The Listening Room — Music &amp; Story Cinema Hub by Engine Room Records"
+		content="RaggieSoft Engine Room — Music &amp; Story Cinema Hub by Engine Room Records"
 	/>
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:site" content="@RaggieSoft" />
-	<meta name="twitter:title" content="The Listening Room — Music &amp; Story Cinema" />
+	<meta name="twitter:title" content="RaggieSoft Engine Room — Music &amp; Story Cinema" />
 	<meta
 		name="twitter:description"
-		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch Story Cinema visual films, and sing along with synchronized lyrics in The Listening Room."
+		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch Story Cinema visual films, and sing along with synchronized lyrics in RaggieSoft Engine Room."
 	/>
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
 	<meta
 		name="twitter:image:alt"
-		content="The Listening Room — Music &amp; Story Cinema Hub by Engine Room Records"
+		content="RaggieSoft Engine Room — Music &amp; Story Cinema Hub by Engine Room Records"
 	/>
 </svelte:head>
 
@@ -514,7 +535,7 @@
 					{timeGreeting}
 				</p>
 				<h1 class="mt-0.5 text-3xl font-black tracking-tight text-white sm:text-4xl">
-					The Listening Room
+					RaggieSoft Engine Room
 				</h1>
 				<p class="mt-1 text-xs text-slate-400 sm:text-sm">
 					Stream full albums, experience Story Cinema™ presentations, and sing along across {currentCatalog.length}
@@ -889,6 +910,87 @@
 	{/if}
 
 	<!-- =================================================================== -->
+	<!-- 3B. STUDIO ALBUMS BY ARTIST (OFFICIAL BAND LOGO CRESTS)             -->
+	<!-- =================================================================== -->
+	{#if homeStudioArtistPlaylists.length > 0}
+		<section aria-labelledby="home-studio-marathons-heading" class="space-y-4">
+			<div class="flex flex-wrap items-end justify-between gap-2">
+				<div>
+					<h2
+						id="home-studio-marathons-heading"
+						class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+					>
+						Studio Albums by Artist
+					</h2>
+					<p class="mt-0.5 text-xs text-slate-400 sm:text-sm">
+						Complete chronological studio discographies—live albums and compilations excluded
+					</p>
+				</div>
+				<a
+					href={resolve('/playlists')}
+					class="text-xs font-bold text-blue-400 transition-colors hover:text-blue-300 sm:text-sm"
+				>
+					See All Studio Marathons &rarr;
+				</a>
+			</div>
+
+			<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
+				{#each homeStudioArtistPlaylists as studioPl (studioPl.slug)}
+					<article
+						class="group flex flex-col rounded-2xl border border-slate-800/80 bg-slate-900/60 p-3 transition-all hover:border-emerald-500/45 hover:bg-slate-900"
+					>
+						<div class="relative aspect-square w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+							<a
+								href={resolve('/playlists/[slug]', { slug: studioPl.slug })}
+								class="flex h-full w-full items-center justify-center p-2.5"
+							>
+								<img
+									src={studioPl.artistLogo || studioPl.artwork}
+									alt="{studioPl.artistName || studioPl.title} official band logo"
+									width="256"
+									height="256"
+									loading="lazy"
+									decoding="async"
+									class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+								/>
+							</a>
+							<button
+								type="button"
+								onclick={() => {
+									player.isShuffle = false;
+									player.loadQueue(studioPl.tracks, 0, true);
+								}}
+								class="absolute right-2 bottom-2 flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+								aria-label="Play {studioPl.title}"
+							>
+								<svg class="h-4 w-4 translate-x-0.5 fill-current" viewBox="0 0 24 24">
+									<path d="M8 5v14l11-7z" />
+								</svg>
+							</button>
+						</div>
+
+						<div class="mt-2.5 min-w-0">
+							<h3 class="truncate text-xs font-extrabold text-white sm:text-sm">
+								<a
+									href={resolve('/playlists/[slug]', { slug: studioPl.slug })}
+									class="hover:text-emerald-300"
+								>
+									{studioPl.artistName || studioPl.curator}
+								</a>
+							</h3>
+							<p class="mt-0.5 truncate text-[11px] text-slate-400">
+								{studioPl.includedAlbums?.length || 1}
+								{(studioPl.includedAlbums?.length || 1) === 1 ? 'Studio Album' : 'Studio Albums'}
+								&bull; {studioPl.tracks.length} Songs
+							</p>
+						</div>
+					</article>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
+	<!-- =================================================================== -->
 	<!-- 4. FEATURED ALBUMS & STORY PLAYLISTS                                -->
 	<!-- =================================================================== -->
 	<section aria-labelledby="home-albums-heading" class="space-y-6">
@@ -1138,7 +1240,7 @@
 				<span
 					class="mt-0.5 block truncate text-sm font-extrabold text-white group-hover:text-red-200"
 				>
-					The Listening Room Radio
+					Engine Room Radio
 				</span>
 				<span class="block truncate text-xs text-slate-400">
 					Shuffle the catalog while keeping Rock Operas intact

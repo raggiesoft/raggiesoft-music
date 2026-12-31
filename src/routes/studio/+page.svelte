@@ -781,7 +781,7 @@
 
 <!-- Mark `/studio` with `noindex,follow` so internal studio tools stay out of search results -->
 <svelte:head>
-	<title>Engine Room Studio IDE &amp; VTT Lyric Sync | The Listening Room</title>
+	<title>Engine Room Studio IDE &amp; VTT Lyric Sync | RaggieSoft Engine Room</title>
 	<meta name="robots" content="noindex,follow" />
 	<meta
 		name="description"
@@ -789,9 +789,9 @@
 	/>
 	<link rel="canonical" href="https://music.raggiesoft.com/studio" />
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="The Listening Room — Engine Room Records" />
+	<meta property="og:site_name" content="RaggieSoft Engine Room — Engine Room Records" />
 	<meta property="og:url" content="https://music.raggiesoft.com/studio" />
-	<meta property="og:title" content="Engine Room Studio IDE | The Listening Room" />
+	<meta property="og:title" content="Engine Room Studio IDE | RaggieSoft Engine Room" />
 	<meta
 		property="og:description"
 		content="Internal album metadata and timed lyric studio synchronization tool for Engine Room Records."
@@ -801,15 +801,15 @@
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="Engine Room Studio — The Listening Room" />
+	<meta property="og:image:alt" content="Engine Room Studio — RaggieSoft Engine Room" />
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="Engine Room Studio IDE | The Listening Room" />
+	<meta name="twitter:title" content="Engine Room Studio IDE | RaggieSoft Engine Room" />
 	<meta
 		name="twitter:description"
 		content="Internal album metadata and timed lyric studio synchronization tool for Engine Room Records."
 	/>
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta name="twitter:image:alt" content="Engine Room Studio — The Listening Room" />
+	<meta name="twitter:image:alt" content="Engine Room Studio — RaggieSoft Engine Room" />
 </svelte:head>
 
 <!--

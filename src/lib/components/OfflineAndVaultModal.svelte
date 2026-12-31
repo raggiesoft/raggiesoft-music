@@ -400,7 +400,7 @@
 				{:else if activeTab === 'backup'}
 					<div class="space-y-4 rounded-xl border border-slate-800 bg-slate-950/60 p-5">
 						<h3 class="text-sm font-bold text-white">
-							Move Your Listening Room Between Web, Mac &amp; Windows (No Account Needed)
+							Move Your Engine Room Library Between Web, Mac &amp; Windows (No Account Needed)
 						</h3>
 						<p class="text-xs leading-relaxed text-slate-300">
 							Your playlists, favorite songs, color theme, sound preset, preferred streaming
@@ -415,7 +415,7 @@
 								onclick={() => {
 									listenerVault.downloadBackupFile(player);
 									statusIsError = false;
-									statusNotice = 'Downloaded your Listening Room backup file.';
+									statusNotice = 'Downloaded your RaggieSoft Engine Room backup file.';
 								}}
 								class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-blue-500"
 							>

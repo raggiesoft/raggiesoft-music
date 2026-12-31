@@ -50,7 +50,7 @@
 	 */
 	let {
 		title = 'Story Cinema™',
-		subtitle = 'The Listening Room',
+		subtitle = 'RaggieSoft Engine Room',
 		canonicalWatchUrl = 'https://music.raggiesoft.com/story-cinema',
 		posterUrl = 'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg',
 		chapters = [],
@@ -683,9 +683,9 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						class="inline-flex items-center gap-1 rounded-full border border-white/20 bg-slate-900/85 px-2.5 py-1 text-[11px] font-bold text-slate-100 shadow transition-colors hover:border-blue-400 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-						aria-label="Open {title} in The Listening Room (opens in new tab)"
+						aria-label="Open {title} in RaggieSoft Engine Room (opens in new tab)"
 					>
-						<span>Listening Room ↗</span>
+						<span>Engine Room ↗</span>
 					</a>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				</div>

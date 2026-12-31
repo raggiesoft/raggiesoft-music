@@ -18,7 +18,7 @@
 	<title>{data.playlist.title} — Story Cinema™ Feature Embed</title>
 	<meta
 		name="description"
-		content="Fluid multi-chapter Story Cinema™ Feature embed for {data.playlist.title} on The Listening Room."
+		content="Fluid multi-chapter Story Cinema™ Feature embed for {data.playlist.title} on RaggieSoft Engine Room."
 	/>
 	<meta name="robots" content="noindex, follow" />
 	<link rel="canonical" href={data.canonicalUrl} />

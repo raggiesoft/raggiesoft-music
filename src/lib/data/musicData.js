@@ -499,42 +499,189 @@ export const catalogStats = {
 };
 
 /**
+ * Consumer-friendly archival/evolutionary story subtitle explaining *why* multiple takes, worktapes,
+ * demos, or emancipated restorations of a song appear on vault, deluxe, and blueprint releases—without
+ * cluttering standard studio or concert albums with generic chart tiers.
+ *
+ * @param {string | undefined | null} legacyTier
+ * @returns {string}
+ */
+export function getArchivalMilestoneSubtitle(legacyTier) {
+	const tier = String(legacyTier || '').trim();
+	switch (tier) {
+		case 'First Draft':
+			return 'Early 1979 Draper Rd • First Songwriting Draft';
+		case 'Draper Rd Worktape':
+			return 'May 1979 Draper Rd • Acoustic Worktape';
+		case 'Pre-Synth Milestone':
+			return 'July 1979 Draper Rd • Final Pre-Synth Take';
+		case 'Aunt & Uncle Encore':
+			return 'July 1979 Draper Rd • Parlor Encore for Aunt & Uncle';
+		case 'Sibling Showcase':
+			return 'Aug 1985 Progress St • Move-In Showcase for Twins';
+		case 'First Band Jam':
+			return 'Aug 1985 Progress St • First 4-Piece Band Jam';
+		case 'Sonic Signature':
+			return 'Dec 1985 Progress St • 1:15 AM Synth-Rock Breakthrough';
+		case 'Glam-Rock Test':
+			return 'Late 1986 Sunset Strip • Shelved Glam-Rock Test';
+		case 'Rejected Cut':
+			return '1986 Progress St • Shelved Pre-Production Rock Cut';
+		case 'Rejected Duet':
+			return '1986 Progress St • Shelved Sibling Duet';
+		case 'Rejected Rock Duet':
+			return '1986 Progress St • Shelved Rock Duet';
+		case 'Stage-1 Blueprint':
+			return 'Progress St • Stage-1 Piano & Acoustic Blueprint';
+		case 'Sibling Duet Take':
+			return 'Progress St • Companion Sibling Duet Run-Through';
+		case 'Aborted Single':
+			return 'Feb 1989 Studio A • Aborted Commercial Single';
+		case 'Tritone Protest':
+			return 'Feb 1989 Studio A • Blues-Tritone Studio Protest';
+		case 'Acoustic Draft':
+			return 'Progress St • Stage-1 Acoustic Songwriting Draft';
+		case 'Post-Crash Demo':
+			return '1990 Solo Recovery Demo';
+		case 'Full-Band Redemption':
+			return '1992 Full-Band Studio Master';
+		case 'Band Restoration':
+			return 'Uncensored Full-Band Master Restoration';
+		case 'Confiscated Reel':
+			return '1989 Confiscated Promo Reel';
+		case 'Archival Vault Demo':
+			return 'Oct 1986 Progress St Garage 4-Track';
+		case 'Emancipation Punk':
+			return '1992 Master-Reclamation Studio Cut';
+		case 'Friction Outtake':
+			return '1991 Warehouse Session Outtake';
+		default:
+			return '';
+	}
+}
+
+/**
+ * Computes album-aware per-track version labels (`albumVersionById` for inside the Album Detail view
+ * and `playerVersionById` for Mini-Player / Now Playing / Lock Screen / Playlists):
+ *   - Suppresses uniform album-wide venue/mix stamps inside that album's own page (e.g. 69x "Live at the Crucible").
+ *   - Preserves every distinct take, demo, mix, edit, and language ("First Draft Take 1", "Upright Piano Take 4", "Corporate Demo", "Japanese Version").
+ *   - Automatically labels unversioned original masters ("Full-Band Studio Master" / "Original Album Version")
+ *     when the same album also contains an alternate demo/mix/take of that exact song!
+ *
+ * @param {Album | null | undefined} album
+ * @returns {{ albumHasUniformVersion: boolean; albumVersionById: Record<string, string>; playerVersionById: Record<string, string> }}
+ */
+export function computeAlbumTrackVersionContext(album) {
+	/** @type {Record<string, string>} */
+	const albumVersionById = {};
+	/** @type {Record<string, string>} */
+	const playerVersionById = {};
+	if (!album || !Array.isArray(album.tracks)) {
+		return { albumHasUniformVersion: false, albumVersionById, playerVersionById };
+	}
+
+	const tracks = album.tracks;
+	/** @type {Record<string, number>} */
+	const titleCounts = {};
+	const nonEmptyLowerVersions = new Set();
+	let allHaveNonEmptyVersion = tracks.length > 0;
+
+	for (const t of tracks) {
+		const cleanTitle = String(t.title || '')
+			.trim()
+			.toLowerCase();
+		titleCounts[cleanTitle] = (titleCounts[cleanTitle] || 0) + 1;
+		const ver = String(t.version || '').trim();
+		if (!ver) {
+			allHaveNonEmptyVersion = false;
+		} else {
+			nonEmptyLowerVersions.add(ver.toLowerCase());
+		}
+	}
+
+	const hasAnyDuplicateTitle = Object.values(titleCounts).some((c) => c > 1);
+	const albumHasUniformVersion =
+		allHaveNonEmptyVersion && nonEmptyLowerVersions.size === 1 && !hasAnyDuplicateTitle;
+	const cleanAlbumTitleLower = String(album.title || '')
+		.trim()
+		.toLowerCase();
+
+	for (const t of tracks) {
+		const key = t.id || t.fileName || `${t.disc || 1}-${t.track || 1}`;
+		let resolvedVer = String(t.version || '').trim();
+		if (!resolvedVer) {
+			const cleanTitle = String(t.title || '')
+				.trim()
+				.toLowerCase();
+			if ((titleCounts[cleanTitle] || 0) > 1) {
+				const tier = String(t.legacyTier || '').trim().toLowerCase();
+				resolvedVer =
+					tier === 'full-band redemption' ? 'Full-Band Studio Master' : 'Original Album Version';
+			}
+		}
+
+		playerVersionById[key] = resolvedVer;
+
+		if (
+			!resolvedVer ||
+			albumHasUniformVersion ||
+			cleanAlbumTitleLower === resolvedVer.toLowerCase() ||
+			cleanAlbumTitleLower.startsWith(resolvedVer.toLowerCase())
+		) {
+			albumVersionById[key] = '';
+		} else {
+			albumVersionById[key] = resolvedVer;
+		}
+	}
+
+	return { albumHasUniformVersion, albumVersionById, playerVersionById };
+}
+
+/**
  * Transforms an album's track list into formatted player queue items.
  * Only includes playable tracks with valid audio streams.
  * Maps album-level metadata (including DSP and Fourthwall URLs) down to every individual track object.
  *
  * @param {Album} album
- * @returns {Array<Track & { album: string; albumSlug: string; artist: string; artistSlug: string; artistLogo: string | null; artistWatermarkLogo?: string | null; artistLoreUrl?: string; loreUrl?: string; artwork: string; socialPreview: string; year: string; temporalCoverage?: string; spotifyId?: string; appleId?: string; amazonId?: string; youtubeId?: string; storeStandardUrl?: string; storeAudiophileUrl?: string; dspExempt?: boolean; dspNotice?: string }>}
+ * @returns {Array<Track & { album: string; albumSlug: string; artist: string; artistSlug: string; artistLogo: string | null; artistWatermarkLogo?: string | null; artistLoreUrl?: string; loreUrl?: string; artwork: string; socialPreview: string; year: string; temporalCoverage?: string; spotifyId?: string; appleId?: string; amazonId?: string; youtubeId?: string; storeStandardUrl?: string; storeAudiophileUrl?: string; dspExempt?: boolean; dspNotice?: string; distinctAlbumVersion?: string; archivalSubtitle?: string }>}
  */
 export function formatAlbumQueue(album) {
+	const verCtx = computeAlbumTrackVersionContext(album);
 	return album.tracks
 		.filter((t) => t.isPlayable && t.audioUrl)
-		.map((t) => ({
-			...t,
-			hqAudioUrl: t.hqAudioUrl || '',
-			album: album.title,
-			albumSlug: album.slug,
-			artist: album.artist,
-			artistSlug: album.artistSlug,
-			artistLogo: album.artistLogo || null,
-			artistWatermarkLogo: album.artistWatermarkLogo || null,
-			artistLoreUrl: album.artistLoreUrl || '',
-			loreUrl: album.loreUrl || '',
-			artwork: album.artwork,
-			socialPreview: t.socialPreview || album.socialPreview,
-			year: album.year,
-			temporalCoverage: album.temporalCoverage,
-			spotifyId: album.spotifyId || '',
-			appleId: album.appleId || '',
-			amazonId: album.amazonId || '',
-			youtubeId: album.youtubeId || '',
-			storeStandardUrl: album.storeStandardUrl || '',
-			storeAudiophileUrl: album.storeAudiophileUrl || '',
-			dspExempt: Boolean(album.dspExempt),
-			dspNotice: album.dspNotice || '',
-			isRockOpera: Boolean(album.isRockOpera),
-			rockOperaSetId: album.rockOperaSetId || ''
-		}));
+		.map((t) => {
+			const key = t.id || t.fileName || `${t.disc || 1}-${t.track || 1}`;
+			const resolvedPlayerVer = verCtx.playerVersionById[key] || t.version || '';
+			return {
+				...t,
+				version: resolvedPlayerVer,
+				distinctAlbumVersion: verCtx.albumVersionById[key] || '',
+				archivalSubtitle: getArchivalMilestoneSubtitle(t.legacyTier),
+				hqAudioUrl: t.hqAudioUrl || '',
+				album: album.title,
+				albumSlug: album.slug,
+				artist: album.artist,
+				artistSlug: album.artistSlug,
+				artistLogo: album.artistLogo || null,
+				artistWatermarkLogo: album.artistWatermarkLogo || null,
+				artistLoreUrl: album.artistLoreUrl || '',
+				loreUrl: album.loreUrl || '',
+				artwork: album.artwork,
+				socialPreview: t.socialPreview || album.socialPreview,
+				year: album.year,
+				temporalCoverage: album.temporalCoverage,
+				spotifyId: album.spotifyId || '',
+				appleId: album.appleId || '',
+				amazonId: album.amazonId || '',
+				youtubeId: album.youtubeId || '',
+				storeStandardUrl: album.storeStandardUrl || '',
+				storeAudiophileUrl: album.storeAudiophileUrl || '',
+				dspExempt: Boolean(album.dspExempt),
+				dspNotice: album.dspNotice || '',
+				isRockOpera: Boolean(album.isRockOpera),
+				rockOperaSetId: album.rockOperaSetId || ''
+			};
+		});
 }
 
 /**
