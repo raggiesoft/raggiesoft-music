@@ -57,7 +57,6 @@
 		isSecondaryAlbumEdition
 	} from '#lib/data/musicData.js';
 	import {
-		getArtistStudioPlaylists,
 		getAllCuratedPlaylists,
 		getCuratedPlaylistBySlug
 	} from '#lib/playlists.svelte.js';
@@ -80,16 +79,6 @@
 	// curated Story Playlists whenever `currentCatalog` updates.
 	let allStoryCinema = $derived(getMusicVideos(currentCatalog));
 	let storyPlaylists = $derived(getAllCuratedPlaylists(currentCatalog));
-	let homeStudioArtistPlaylists = $derived.by(() => {
-		return getArtistStudioPlaylists(currentCatalog).filter((pl) =>
-			currentCatalog.some(
-				(alb) =>
-					alb.artistSlug === pl.artistSlug &&
-					(alb.albumType || 'studio') === 'studio' &&
-					alb.status === 'released'
-			)
-		);
-	});
 
 	// Dynamic time-of-day greeting computed from the visitor's local 24-hour clock
 	let timeGreeting = $derived.by(() => {
@@ -928,81 +917,71 @@
 	{/if}
 
 	<!-- =================================================================== -->
-	<!-- 3B. STUDIO ALBUMS BY ARTIST (OFFICIAL BAND LOGO CRESTS)             -->
+	<!-- 3B. EXPLORE BY ARTIST (OFFICIAL BAND LOGO CRESTS -> ARTIST PAGES)   -->
 	<!-- =================================================================== -->
-	{#if homeStudioArtistPlaylists.length > 0}
-		<section aria-labelledby="home-studio-marathons-heading" class="space-y-4">
+	{#if allArtists.length > 0}
+		<section aria-labelledby="home-explore-artists-heading" class="space-y-4">
 			<div class="flex flex-wrap items-end justify-between gap-2">
 				<div>
 					<h2
-						id="home-studio-marathons-heading"
+						id="home-explore-artists-heading"
 						class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
 					>
-						Studio Albums by Artist
+						Explore by Artist
 					</h2>
 					<p class="mt-0.5 text-xs text-slate-400 sm:text-sm">
-						Complete chronological studio discographies—live albums and compilations excluded
+						Official band discographies, studio marathons, and commercial-free artist radio
 					</p>
 				</div>
 				<a
-					href={resolve('/playlists')}
+					href={resolve('/artists')}
 					class="text-xs font-bold text-blue-400 transition-colors hover:text-blue-300 sm:text-sm"
 				>
-					See All Studio Marathons &rarr;
+					See All {allArtists.length} Artists &rarr;
 				</a>
 			</div>
 
-			<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
-				{#each homeStudioArtistPlaylists as studioPl (studioPl.slug)}
-					<article
-						class="group flex flex-col rounded-2xl border border-slate-800/80 bg-slate-900/60 p-3 transition-all hover:border-emerald-500/45 hover:bg-slate-900"
+			<div class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
+				{#each allArtists as band (band.slug)}
+					{@const cinemaCount = cinemaCountByArtist[band.slug] || 0}
+					<a
+						href={resolve('/[artist]', { artist: band.slug })}
+						class="group flex flex-col rounded-2xl border border-slate-800/80 bg-slate-900/60 p-3 transition-all hover:border-blue-500/50 hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 					>
-						<div class="relative aspect-square w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
-							<a
-								href={resolve('/playlists/[slug]', { slug: studioPl.slug })}
-								class="flex h-full w-full items-center justify-center p-2.5"
-							>
+						<div class="relative aspect-square w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-2.5">
+							{#if band.logo}
 								<img
-									src={studioPl.artistLogo || studioPl.artwork}
-									alt="{studioPl.artistName || studioPl.title} official band logo"
+									src={band.logo}
+									alt="{band.name} official band logo"
 									width="256"
 									height="256"
 									loading="lazy"
 									decoding="async"
 									class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
 								/>
-							</a>
-							<button
-								type="button"
-								onclick={() => {
-									player.isShuffle = false;
-									player.loadQueue(studioPl.tracks, 0, true);
-								}}
-								class="absolute right-2 bottom-2 flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-								aria-label="Play {studioPl.title}"
-							>
-								<svg class="h-4 w-4 translate-x-0.5 fill-current" viewBox="0 0 24 24">
-									<path d="M8 5v14l11-7z" />
-								</svg>
-							</button>
+							{:else}
+								<div
+									class="flex h-full w-full items-center justify-center rounded-lg bg-gradient-to-tr from-blue-700 to-indigo-700 text-2xl font-black text-white"
+								>
+									{band.name.charAt(0)}
+								</div>
+							{/if}
 						</div>
 
 						<div class="mt-2.5 min-w-0">
-							<h3 class="truncate text-xs font-extrabold text-white sm:text-sm">
-								<a
-									href={resolve('/playlists/[slug]', { slug: studioPl.slug })}
-									class="hover:text-emerald-300"
-								>
-									{studioPl.artistName || studioPl.curator}
-								</a>
+							<h3 class="truncate text-xs font-extrabold text-white group-hover:text-blue-300 sm:text-sm">
+								{band.name}
 							</h3>
 							<p class="mt-0.5 truncate text-[11px] text-slate-400">
-								{studioPl.includedAlbums?.length || 1}
-								{(studioPl.includedAlbums?.length || 1) === 1 ? 'Studio Album' : 'Studio Albums'}
-								&bull; {studioPl.tracks.length} Songs
+								{band.albumCount}
+								{band.albumCount === 1 ? 'Release' : 'Releases'}{#if cinemaCount > 0}
+									<span class="text-rose-300"> &bull; {cinemaCount} Story Cinema</span>
+								{:else}
+									<span> &bull; {band.trackCount} Songs</span>
+								{/if}
 							</p>
 						</div>
-					</article>
+					</a>
 				{/each}
 			</div>
 		</section>
@@ -1164,82 +1143,8 @@
 	</section>
 
 	<!-- =================================================================== -->
-	<!-- 5. EXPLORE BY BAND (8 ARTISTS) + RADIO & COMPANION STRIP            -->
+	<!-- 5. CALM 3-TILE RADIO & COMPANION STORY FOOTER ROW                   -->
 	<!-- =================================================================== -->
-	<section aria-labelledby="home-bands-heading" class="space-y-4">
-		<div class="flex flex-wrap items-baseline justify-between gap-2">
-			<h2
-				id="home-bands-heading"
-				class="text-xl font-extrabold tracking-tight text-white sm:text-2xl"
-			>
-				Bands of Engine Room Records
-			</h2>
-			<a
-				href={resolve('/artists')}
-				class="text-xs font-bold text-blue-400 transition-colors hover:text-blue-300"
-			>
-				Browse All {allArtists.length} Artists &rarr;
-			</a>
-		</div>
-
-		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-			{#each allArtists as band (band.slug)}
-				{@const cinemaCount = cinemaCountByArtist[band.slug] || 0}
-				<a
-					href={resolve('/[artist]', { artist: band.slug })}
-					class="group flex items-center justify-between rounded-2xl border border-slate-800/90 bg-slate-900/60 p-3.5 transition-all hover:border-blue-500/50 hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-				>
-					<div class="flex min-w-0 items-center gap-3">
-						{#if band.logo}
-							<img
-								src={band.logo}
-								alt="{band.name} emblem"
-								width="44"
-								height="44"
-								loading="lazy"
-								decoding="async"
-								class="h-11 w-11 shrink-0 rounded-xl border border-slate-800 bg-slate-950 object-contain p-0.5 shadow-md"
-							/>
-						{:else}
-							<div
-								class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-700 font-bold text-white shadow-md"
-							>
-								{band.name.charAt(0)}
-							</div>
-						{/if}
-						<div class="min-w-0">
-							<h3 class="truncate text-sm font-bold text-white group-hover:text-blue-400">
-								{band.name}
-							</h3>
-							<p class="truncate text-xs text-slate-400">
-								{band.albumCount} {band.albumCount === 1 ? 'Album' : 'Albums'}{#if cinemaCount > 0}
-									<span class="text-rose-300"> &bull; {cinemaCount} Story Cinema</span>
-								{:else}
-									<span> &bull; {band.trackCount} Songs</span>
-								{/if}
-							</p>
-						</div>
-					</div>
-					<svg
-						class="h-4 w-4 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-400"
-						fill="none"
-						viewBox="0 0 24 24"
-						stroke="currentColor"
-						aria-hidden="true"
-					>
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-							d="M9 5l7 7-7 7"
-						/>
-					</svg>
-				</a>
-			{/each}
-		</div>
-	</section>
-
-	<!-- Calm 3-Tile Radio & Companion Story Footer Row -->
 	<section
 		aria-label="Radio and Companion Story Experiences"
 		class="grid grid-cols-1 gap-3.5 border-t border-slate-800/80 pt-8 md:grid-cols-3"
