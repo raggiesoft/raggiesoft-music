@@ -1376,7 +1376,7 @@
 						role="tab"
 						aria-selected={player.nowPlayingMode === 'cover'}
 						onclick={() => (player.nowPlayingMode = 'cover')}
-						class="min-h-8 rounded-full px-3.5 py-1 text-xs font-extrabold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {player.nowPlayingMode ===
+						class="min-h-8 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:px-3.5 {player.nowPlayingMode ===
 						'cover'
 							? 'bg-blue-600 text-white shadow-sm'
 							: 'text-slate-300 hover:text-white'}"
@@ -1390,7 +1390,7 @@
 							role="tab"
 							aria-selected={player.nowPlayingMode === 'cinema'}
 							onclick={() => (player.nowPlayingMode = 'cinema')}
-							class="min-h-8 rounded-full px-3.5 py-1 text-xs font-extrabold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {player.nowPlayingMode ===
+							class="min-h-8 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:px-3.5 {player.nowPlayingMode ===
 							'cinema'
 								? 'bg-rose-600 text-white shadow-sm'
 								: 'text-slate-300 hover:text-white'}"
@@ -1404,7 +1404,7 @@
 						role="tab"
 						aria-selected={player.nowPlayingMode === 'lyrics'}
 						onclick={() => (player.nowPlayingMode = 'lyrics')}
-						class="min-h-8 rounded-full px-3.5 py-1 text-xs font-extrabold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {player.nowPlayingMode ===
+						class="min-h-8 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:px-3.5 {player.nowPlayingMode ===
 						'lyrics'
 							? 'bg-blue-600 text-white shadow-sm'
 							: 'text-slate-300 hover:text-white'}"
@@ -1422,7 +1422,7 @@
 				</div>
 			{/if}
 
-			<!-- Right: Ambient Stage + Fullscreen Theater Toggle (when Story Cinema available) + `•••` More Options -->
+			<!-- Right: Ambient Stage (wide screens; available in `•••` drawer on phones) + Fullscreen Theater Toggle + `•••` More Options -->
 			<div class="flex shrink-0 items-center gap-1.5">
 				{#if !isFullscreenMode}
 					<button
@@ -1434,7 +1434,7 @@
 						aria-pressed={player.isAmbientStage}
 						aria-label={player.isAmbientStage ? 'Turn Ambient Stage off' : 'Turn Ambient Stage on'}
 						title="Ambient Stage (Auto-dims header and controls while playing)"
-						class="inline-flex h-11 items-center justify-center rounded-full border px-3 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {player.isAmbientStage
+						class="hidden h-11 items-center justify-center rounded-full border px-3 text-xs font-bold whitespace-nowrap transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:inline-flex {player.isAmbientStage
 							? 'border-blue-400 bg-blue-600 text-white'
 							: 'border-white/15 bg-white/10 text-slate-200 hover:bg-white/20'}"
 					>
@@ -2763,13 +2763,13 @@
 					</button>
 				</div>
 
-				<!-- Row 4: Apple Music-Style Bottom Utility Row (`Quality • Versions (N) • Story • Up Next • Share`) -->
+				<!-- Row 4: Apple Music-Style Bottom Utility Row (`Quality • Versions • Story • Up Next • Share`) -->
 				{#if !isFullscreenMode}
-					<div class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+					<div class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5 sm:justify-between">
 						<button
 							type="button"
 							onclick={() => player.cycleStreamingQuality()}
-							class="rounded-full border border-white/15 bg-white/8 px-3 py-1.5 font-mono text-[11px] font-bold text-emerald-300 transition hover:bg-white/15"
+							class="rounded-full border border-white/15 bg-white/8 px-3 py-1.5 font-mono text-[11px] font-bold whitespace-nowrap text-emerald-300 transition hover:bg-white/15"
 						>
 							{player.isPlayingHighQuality ? '320 kbps' : '128 kbps'}
 						</button>
@@ -2780,12 +2780,15 @@
 								onclick={() =>
 									(player.nowPlayingMode =
 										player.nowPlayingMode === 'versions' ? 'cover' : 'versions')}
-								class="rounded-full border px-3 py-1.5 text-xs font-extrabold transition {player.nowPlayingMode ===
+								class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-extrabold whitespace-nowrap transition {player.nowPlayingMode ===
 								'versions'
 									? 'border-blue-400 bg-blue-600 text-white'
 									: 'border-blue-400/50 bg-blue-600/25 text-blue-100 hover:bg-blue-600/40'}"
 							>
-								Versions ({currentRelatedSongs.length + 1})
+								<span>Versions</span>
+								<span class="rounded-full bg-white/20 px-1.5 py-0.5 font-mono text-[10px] leading-none font-black text-white">
+									{currentRelatedSongs.length + 1}
+								</span>
 							</button>
 						{/if}
 
@@ -2794,7 +2797,7 @@
 							onclick={() =>
 								(player.nowPlayingMode =
 									player.nowPlayingMode === 'story' ? 'cover' : 'story')}
-							class="rounded-full border px-3 py-1.5 text-xs font-bold transition {player.nowPlayingMode ===
+							class="rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition {player.nowPlayingMode ===
 							'story'
 								? 'border-blue-400 bg-blue-600 text-white'
 								: 'border-white/15 bg-white/8 text-slate-200 hover:bg-white/15'}"
@@ -2807,7 +2810,7 @@
 							onclick={() =>
 								(player.nowPlayingMode =
 									player.nowPlayingMode === 'queue' ? 'cover' : 'queue')}
-							class="rounded-full border px-3 py-1.5 text-xs font-bold transition {player.nowPlayingMode ===
+							class="rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition {player.nowPlayingMode ===
 							'queue'
 								? 'border-blue-400 bg-blue-600 text-white'
 								: 'border-white/15 bg-white/8 text-slate-200 hover:bg-white/15'}"
@@ -2819,7 +2822,7 @@
 							<button
 								type="button"
 								onclick={() => void openStageShareDialog()}
-								class="rounded-full border border-white/15 bg-white/8 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:bg-white/15"
+								class="rounded-full border border-white/15 bg-white/8 px-3 py-1.5 text-xs font-bold whitespace-nowrap text-slate-200 transition hover:bg-white/15"
 							>
 								Share
 							</button>
