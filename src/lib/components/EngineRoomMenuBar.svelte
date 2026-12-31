@@ -559,16 +559,22 @@
 			if (ev.key === '3') {
 				ev.preventDefault();
 				closeMenus();
-				void goto(resolve('/radio'));
+				void goto(resolve('/story-cinema'));
 				return;
 			}
 			if (ev.key === '4') {
 				ev.preventDefault();
 				closeMenus();
-				void goto(resolve('/playlists'));
+				void goto(resolve('/radio'));
 				return;
 			}
 			if (ev.key === '5') {
+				ev.preventDefault();
+				closeMenus();
+				void goto(resolve('/playlists'));
+				return;
+			}
+			if (ev.key === '6') {
 				ev.preventDefault();
 				closeMenus();
 				onOpenGlobalSearch();
@@ -935,16 +941,19 @@
 							<a
 								href={resolve('/story-cinema')}
 								role="menuitemradio"
-								aria-checked={normalizedPath.startsWith('/story-cinema')}
+								aria-checked={activePrimaryTab === 'cinema' || normalizedPath.startsWith('/story-cinema')}
 								onclick={() => closeMenus()}
 								class="er-menu-item"
 							>
 								<span class="flex items-center gap-2">
 									<span class="er-menu-check"
-										>{normalizedPath.startsWith('/story-cinema') ? '✓' : ''}</span
+										>{activePrimaryTab === 'cinema' || normalizedPath.startsWith('/story-cinema')
+											? '✓'
+											: ''}</span
 									>
-									<span>Browse Story Cinema</span>
+									<span>Story Cinema</span>
 								</span>
+								<kbd class="er-menu-kbd">{sc('⌘3', 'Ctrl+3')}</kbd>
 							</a>
 							<a
 								href={resolve('/radio')}
@@ -957,7 +966,7 @@
 									<span class="er-menu-check">{activePrimaryTab === 'radio' ? '✓' : ''}</span>
 									<span>Radio</span>
 								</span>
-								<kbd class="er-menu-kbd">{sc('⌘3', 'Ctrl+3')}</kbd>
+								<kbd class="er-menu-kbd">{sc('⌘4', 'Ctrl+4')}</kbd>
 							</a>
 							<a
 								href={resolve('/playlists')}
@@ -970,7 +979,7 @@
 									<span class="er-menu-check">{activePrimaryTab === 'library' ? '✓' : ''}</span>
 									<span>Library</span>
 								</span>
-								<kbd class="er-menu-kbd">{sc('⌘4', 'Ctrl+4')}</kbd>
+								<kbd class="er-menu-kbd">{sc('⌘5', 'Ctrl+5')}</kbd>
 							</a>
 							<button
 								type="button"

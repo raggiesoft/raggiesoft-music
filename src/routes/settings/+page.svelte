@@ -21,7 +21,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { player } from '#lib/player.svelte.js';
+	import { player, STORY_CINEMA_LAUNCH_MODES } from '#lib/player.svelte.js';
 	import { offlineAudioManager, formatBytesFriendly } from '#lib/offlineAudio.svelte.js';
 	import { listenerVault } from '#lib/listenerVault.svelte.js';
 	import { generateQrCodeSvgData } from '#lib/qrSvg.js';
@@ -30,6 +30,23 @@
 
 	let statusMessage = $state(/** @type {string | null} */ (null));
 	let syncPasteInput = $state('');
+	let fullscreenSubtitlesOn = $state(true);
+
+	function handleToggleFullscreenSubtitles() {
+		fullscreenSubtitlesOn = !fullscreenSubtitlesOn;
+		if (typeof window !== 'undefined') {
+			try {
+				localStorage.setItem('rs_music_stage_subtitles', fullscreenSubtitlesOn ? '1' : '0');
+			} catch {
+				// Ignore storage restrictions
+			}
+		}
+		notifyChange(
+			fullscreenSubtitlesOn
+				? 'Closed Captions enabled in Full-Screen Story Cinema.'
+				: 'Closed Captions turned off in Full-Screen Story Cinema.'
+		);
+	}
 	let settingsSyncUrl = $derived(listenerVault.buildPortableSyncLink(player));
 	let settingsSyncQr = $derived(settingsSyncUrl ? generateQrCodeSvgData(settingsSyncUrl) : null);
 
@@ -62,6 +79,11 @@
 
 	onMount(() => {
 		if (typeof window === 'undefined') return;
+		try {
+			fullscreenSubtitlesOn = localStorage.getItem('rs_music_stage_subtitles') !== '0';
+		} catch {
+			// Default on
+		}
 		const params = new URLSearchParams(window.location.search);
 		const incomingSync = params.get('sync');
 		if (incomingSync) {
@@ -187,6 +209,88 @@
 	<!-- 1. Unified In-App RaggieSoft Settings Panel (Never Ejects Installed PWAs!) -->
 	<section aria-label="Unified RaggieSoft Preferences">
 		<rs-settings-panel default-tab="music"></rs-settings-panel>
+	</section>
+
+	<!-- 1A. Story Cinema & Full-Screen Theater Behavior (Tablet, Desktop & iPhone/Mobile Configurable) -->
+	<section class="rounded-3xl border border-rose-500/35 bg-slate-900/70 p-6 shadow-xl sm:p-8">
+		<div class="space-y-4">
+			<div>
+				<span class="text-xs font-extrabold tracking-wider text-rose-400 uppercase">
+					Story Cinema &amp; Closed Captions
+				</span>
+				<h2 class="mt-1 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+					Full-Screen Story Cinema Launch Behavior
+				</h2>
+				<p class="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
+					Choose whether clicking <strong>Watch Story Cinema</strong> opens straight into
+					edge-to-edge Full-Screen Theater (including on iPhone and mobile screens) or opens in
+					Split View alongside live Sing-Along Lyrics.
+				</p>
+			</div>
+
+			<div
+				class="grid gap-3 sm:grid-cols-3"
+				role="radiogroup"
+				aria-label="Story Cinema Launch Mode"
+			>
+				{#each STORY_CINEMA_LAUNCH_MODES as mode (mode.id)}
+					{@const isSelected = player.storyCinemaLaunchMode === mode.id}
+					<button
+						type="button"
+						role="radio"
+						aria-checked={isSelected}
+						onclick={() => {
+							player.setStoryCinemaLaunchMode(/** @type {any} */ (mode.id));
+							notifyChange(`Story Cinema launch mode set to: ${mode.label}`);
+						}}
+						class="flex flex-col justify-between rounded-2xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {isSelected
+							? 'border-rose-400 bg-rose-950/45 text-white shadow-md'
+							: 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 hover:text-white'}"
+					>
+						<div class="space-y-1.5">
+							<div class="flex items-center justify-between gap-2">
+								<span class="text-xs font-extrabold sm:text-sm">{mode.shortLabel}</span>
+								{#if isSelected}
+									<span
+										class="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white"
+									>
+										Active
+									</span>
+								{/if}
+							</div>
+							<p class="text-[11px] leading-relaxed text-slate-300 sm:text-xs">
+								{mode.description}
+							</p>
+						</div>
+					</button>
+				{/each}
+			</div>
+
+			<div
+				class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4"
+			>
+				<div class="space-y-0.5">
+					<p class="text-xs font-bold text-white sm:text-sm">
+						Closed Captions (CC) in Full-Screen Story Cinema
+					</p>
+					<p class="text-[11px] text-slate-400 sm:text-xs">
+						Displays live synchronized lyrics and musical cues along the bottom of Full-Screen
+						Story Cinema.
+					</p>
+				</div>
+				<button
+					type="button"
+					role="switch"
+					aria-checked={fullscreenSubtitlesOn}
+					onclick={handleToggleFullscreenSubtitles}
+					class="rounded-xl border px-4 py-2 text-xs font-bold transition {fullscreenSubtitlesOn
+						? 'border-blue-400 bg-blue-600 text-white'
+						: 'border-slate-700 bg-slate-800 text-slate-300 hover:text-white'}"
+				>
+					{fullscreenSubtitlesOn ? 'Closed Captions: On' : 'Closed Captions: Off'}
+				</button>
+			</div>
+		</div>
 	</section>
 
 	<!-- 1B. Zero-Account Cross-Device Sync (`Apple <-> Windows <-> Web`) -->

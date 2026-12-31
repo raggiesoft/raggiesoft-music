@@ -147,6 +147,35 @@ export const CROSSFADE_OPTIONS = [
 ];
 
 /**
+ * User-configurable Story Cinema launch behavior shared across Web, Installed PWA,
+ * Windows Desktop, and Apple apps (`'auto'` = Full Screen on iPad/Tablet, Mac & Desktop;
+ * `'fullscreen'` = Always Full Screen including iPhone & mobile; `'docked'` = Split View).
+ */
+export const STORY_CINEMA_LAUNCH_MODES = [
+	{
+		id: 'auto',
+		label: 'Full Screen on iPad, Tablet & Desktop (Default)',
+		shortLabel: 'Tablet & Desktop',
+		description:
+			'Opens Story Cinema straight into edge-to-edge Full-Screen Theater on iPad, tablets, Mac, and Windows, and opens in Portrait on phones until rotated sideways.'
+	},
+	{
+		id: 'fullscreen',
+		label: 'Always Open in Full Screen (Including iPhone & Mobile)',
+		shortLabel: 'Always Full Screen',
+		description:
+			'Opens every Story Cinema song and multi-chapter feature straight into Full-Screen Theater with Closed Captions on all devices, including iPhone and mobile.'
+	},
+	{
+		id: 'docked',
+		label: 'Open in Split View with Sing-Along Lyrics',
+		shortLabel: 'Split View',
+		description:
+			'Opens Story Cinema alongside live Sing-Along Lyrics first so you can expand to Full Screen manually whenever you choose.'
+	}
+];
+
+/**
  * Minimum silent / instrumental gap (in seconds) before an upcoming sung line
  * that triggers Apple Music-style `. .. ...` vocal-pause countdown dots.
  * Brief `< 3.0s` natural breaths between consecutive lines hold the just-sung
@@ -437,6 +466,8 @@ export class AudioPlayer {
 		/** @type {'cover' | 'cinema' | 'lyrics' | 'versions' | 'queue' | 'story'} */ ('cover')
 	);
 	isAmbientStage = $state(false);
+	storyCinemaLaunchMode = $state(/** @type {'auto' | 'fullscreen' | 'docked'} */ ('auto'));
+	cinemaFullscreenRequestTick = $state(0);
 
 	// Global lockstep workspace modals & Unified Now Playing (`isStageOpen` backs Now Playing for full deep-link compatibility)
 	isStageOpen = $state(false);
@@ -725,6 +756,9 @@ export class AudioPlayer {
 				if (typeof parsed?.volume === 'number') {
 					this.volume = Math.max(0, Math.min(1, parsed.volume));
 				}
+				if (STORY_CINEMA_LAUNCH_MODES.some((m) => m.id === parsed?.storyCinemaLaunchMode)) {
+					this.storyCinemaLaunchMode = parsed.storyCinemaLaunchMode;
+				}
 			}
 		} catch {
 			// Ignore storage restrictions
@@ -756,7 +790,8 @@ export class AudioPlayer {
 					streamingQuality: this.streamingQuality,
 					soundPreset: this.soundPreset,
 					crossfadeSeconds: this.crossfadeSeconds,
-					volume: this.volume
+					volume: this.volume,
+					storyCinemaLaunchMode: this.storyCinemaLaunchMode
 				})
 			);
 			const rsApi = /** @type {any} */ (window).RaggieSoftSettings;
@@ -1152,6 +1187,36 @@ export class AudioPlayer {
 	}
 
 	/**
+	 * Updates how Story Cinema opens when launched (`'auto' | 'fullscreen' | 'docked'`).
+	 * @param {'auto' | 'fullscreen' | 'docked'} modeId
+	 */
+	setStoryCinemaLaunchMode(modeId) {
+		if (!STORY_CINEMA_LAUNCH_MODES.some((m) => m.id === modeId)) return;
+		this.storyCinemaLaunchMode = modeId;
+		this.persistAudioPrefs();
+	}
+
+	/**
+	 * Evaluates whether launching Story Cinema right now should go straight into
+	 * edge-to-edge Full-Screen Theater based on `storyCinemaLaunchMode` and device class.
+	 * @returns {boolean}
+	 */
+	shouldLaunchStoryCinemaFullscreen() {
+		if (this.storyCinemaLaunchMode === 'fullscreen') return true;
+		if (this.storyCinemaLaunchMode === 'docked') return false;
+		if (typeof window === 'undefined') return false;
+		const winAny = /** @type {any} */ (window);
+		if (
+			document.documentElement.classList.contains('is-raggiesoft-desktop') ||
+			winAny.raggieSoftDesktop ||
+			winAny.chrome?.webview
+		) {
+			return true;
+		}
+		return window.innerWidth >= 768;
+	}
+
+	/**
 	 * Fills `targetBins` (`Uint8Array`) with live `0..255` musical frequency-band
 	 * magnitudes (`~55 Hz` bass through `~14.5 kHz` air) from the active song's
 	 * Web Audio `AnalyserNode` (`returns false` only when Web Audio isn't active
@@ -1332,6 +1397,9 @@ export class AudioPlayer {
 		}
 		this.isExpanded = false;
 		this.toggleStage(true);
+		if (preferredMode === 'cinema' && hasCinema && this.shouldLaunchStoryCinemaFullscreen()) {
+			this.cinemaFullscreenRequestTick += 1;
+		}
 	}
 
 	/**
@@ -1987,7 +2055,11 @@ export class AudioPlayer {
 		if (typeof seekSec === 'number' && seekSec > 0) {
 			setTimeout(() => this.seek(seekSec), 80);
 		}
+		this.nowPlayingMode = 'cinema';
 		this.toggleStage(true);
+		if (this.shouldLaunchStoryCinemaFullscreen()) {
+			this.cinemaFullscreenRequestTick += 1;
+		}
 	}
 
 	/**

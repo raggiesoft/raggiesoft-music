@@ -93,18 +93,15 @@
 		'/404'
 	];
 
-	// Computes which of the 5 primary navigation pillars (`home | browse | radio | library | search`)
+	// Computes which of the 6 primary navigation pillars (`home | browse | cinema | radio | library | search`)
 	// is currently active so both the Desktop Left Sidebar and Mobile Bottom Tab Bar highlight in lockstep.
 	let activePrimaryTab = $derived.by(() => {
 		if (showGlobalSearch) return 'search';
 		if (normalizedPath === '/') return 'home';
+		if (normalizedPath.startsWith('/story-cinema')) return 'cinema';
 		if (normalizedPath.startsWith('/radio')) return 'radio';
 		if (normalizedPath.startsWith('/playlists')) return 'library';
-		if (
-			normalizedPath.startsWith('/discography') ||
-			normalizedPath.startsWith('/artists') ||
-			normalizedPath.startsWith('/story-cinema')
-		) {
+		if (normalizedPath.startsWith('/discography') || normalizedPath.startsWith('/artists')) {
 			return 'browse';
 		}
 		const isEditorial = EDITORIAL_ROOT_PREFIXES.some(
@@ -689,6 +686,28 @@
 				<div class="flex shrink-0 items-center gap-1">
 					<button
 						type="button"
+						onclick={() => (showGlobalSearch = true)}
+						aria-label="Search songs, albums, artists, and Story Cinema"
+						class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-800/80 text-slate-200 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+					>
+						<svg
+							class="h-4 w-4"
+							fill="none"
+							viewBox="0 0 24 24"
+							stroke="currentColor"
+							aria-hidden="true"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M21 21l-5.2-5.2m1.7-4.3a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"
+							/>
+						</svg>
+					</button>
+
+					<button
+						type="button"
 						onclick={() => player.cycleStreamingQuality()}
 						class="inline-flex min-h-9 items-center rounded-lg border border-slate-700/80 bg-slate-800/80 px-1.5 py-1 font-mono text-[10px] font-bold text-slate-200 transition hover:border-blue-400 hover:text-white"
 						title="Audio streaming quality ({player.activeStreamingQualityMeta.label})"
@@ -938,7 +957,7 @@
 								<span>Home</span>
 							</a>
 
-							<!-- 2. Browse (`Artists • Albums • Story Cinema` — Defaults to Artists) -->
+							<!-- 2. Browse (`Artists • Albums` — Defaults to Artists) -->
 							<div class="space-y-1">
 								<a
 									href={resolve('/artists')}
@@ -984,19 +1003,35 @@
 									>
 										Albums
 									</a>
-									<a
-										href={resolve('/story-cinema')}
-										aria-current={normalizedPath.startsWith('/story-cinema') ? 'page' : undefined}
-										class="block rounded-lg px-2.5 py-1.5 transition {normalizedPath.startsWith(
-											'/story-cinema'
-										)
-											? 'bg-rose-950/60 font-bold text-rose-300'
-											: 'text-slate-400 hover:bg-slate-800/50 hover:text-white'}"
-									>
-										Story Cinema
-									</a>
 								</div>
 							</div>
+
+							<!-- 3. Story Cinema (First-Class Primary Sidebar Pillar for Feature Shows & Visual Editions) -->
+							<a
+								href={resolve('/story-cinema')}
+								aria-current={activePrimaryTab === 'cinema' ? 'page' : undefined}
+								class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 {activePrimaryTab ===
+								'cinema'
+									? 'bg-rose-600 text-white shadow-sm'
+									: 'text-slate-300 hover:bg-slate-800/80 hover:text-white'}"
+							>
+								<svg
+									class="h-5 w-5 shrink-0"
+									fill="none"
+									viewBox="0 0 24 24"
+									stroke="currentColor"
+									aria-hidden="true"
+								>
+									<rect x="3" y="5" width="18" height="14" rx="2.5" stroke-width="2" />
+									<path
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										stroke-width="2"
+										d="M10 9.5l5 2.5-5 2.5v-5z"
+									/>
+								</svg>
+								<span>Story Cinema</span>
+							</a>
 
 							<!-- 3. Radio -->
 							<a
@@ -1445,6 +1480,32 @@
 				</a>
 
 				<a
+					href={resolve('/story-cinema')}
+					aria-current={activePrimaryTab === 'cinema' ? 'page' : undefined}
+					class="flex flex-col items-center justify-center gap-0.5 rounded-lg text-[10px] font-bold transition {activePrimaryTab ===
+					'cinema'
+						? 'text-rose-400'
+						: 'text-slate-400 hover:text-white'}"
+				>
+					<svg
+						class="h-5 w-5"
+						fill="none"
+						viewBox="0 0 24 24"
+						stroke="currentColor"
+						aria-hidden="true"
+					>
+						<rect x="3" y="5" width="18" height="14" rx="2.5" stroke-width="2" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M10 9.5l5 2.5-5 2.5v-5z"
+						/>
+					</svg>
+					<span>Cinema</span>
+				</a>
+
+				<a
 					href={resolve('/radio')}
 					aria-current={activePrimaryTab === 'radio' ? 'page' : undefined}
 					class="flex flex-col items-center justify-center gap-0.5 rounded-lg text-[10px] font-bold transition {activePrimaryTab ===
@@ -1493,31 +1554,6 @@
 					</svg>
 					<span>Library</span>
 				</a>
-
-				<button
-					type="button"
-					onclick={() => (showGlobalSearch = true)}
-					class="flex flex-col items-center justify-center gap-0.5 rounded-lg text-[10px] font-bold transition {activePrimaryTab ===
-					'search'
-						? 'text-blue-400'
-						: 'text-slate-400 hover:text-white'}"
-				>
-					<svg
-						class="h-5 w-5"
-						fill="none"
-						viewBox="0 0 24 24"
-						stroke="currentColor"
-						aria-hidden="true"
-					>
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-							d="M21 21l-5.2-5.2m1.7-4.3a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"
-						/>
-					</svg>
-					<span>Search</span>
-				</button>
 			</div>
 		</nav>
 	</div>

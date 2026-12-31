@@ -55,6 +55,7 @@
 	let isNativeFullscreen = $state(false);
 	let isPseudoFullscreen = $state(false);
 	let isFullscreenMode = $derived(isNativeFullscreen || isPseudoFullscreen);
+	let lastHandledFullscreenTick = 0;
 	let showFullscreenSubtitles = $state(true);
 	let isStageMenuOpen = $state(false);
 	let controlsVisible = $state(true);
@@ -290,6 +291,23 @@
 		}
 	}
 
+	/**
+	 * Notifies the native Windows 11 WebView2 host (`MainWindow.xaml.cs`) when Story Cinema
+	 * enters or leaves borderless Full-Screen Theater so the OS window frame expands edge-to-edge
+	 * reliably even when reactive `$effect` runs outside a direct DOM click handler.
+	 * @param {boolean} enabled
+	 */
+	function syncNativeDesktopBorderlessFullscreen(enabled) {
+		if (typeof window === 'undefined') return;
+		const winAny = /** @type {any} */ (window);
+		if (winAny.raggieSoftDesktop && typeof winAny.raggieSoftDesktop.post === 'function') {
+			winAny.raggieSoftDesktop.post({
+				type: 'SET_BORDERLESS_FULLSCREEN',
+				enabled
+			});
+		}
+	}
+
 	async function toggleStageFullscreen() {
 		if (typeof document === 'undefined') return;
 		wakeStageControls();
@@ -299,6 +317,7 @@
 
 		if (activeFsEl || isPseudoFullscreen) {
 			isPseudoFullscreen = false;
+			syncNativeDesktopBorderlessFullscreen(false);
 			if (activeFsEl) {
 				try {
 					if (document.exitFullscreen) {
@@ -325,6 +344,7 @@
 				} else {
 					elAny.webkitRequestFullscreen();
 				}
+				syncNativeDesktopBorderlessFullscreen(true);
 				return;
 			} catch {
 				// Fall through to iPhone / WebView immersive fullscreen
@@ -332,11 +352,40 @@
 		}
 
 		isPseudoFullscreen = true;
+		syncNativeDesktopBorderlessFullscreen(true);
 	}
+
+	// Automatically enter edge-to-edge Full-Screen Story Cinema whenever `player.cinemaFullscreenRequestTick`
+	// fires (honoring the user's `storyCinemaLaunchMode` preference across Desktop, Windows, iPad, and iPhone).
+	$effect(() => {
+		const reqTick = player.cinemaFullscreenRequestTick;
+		if (reqTick <= lastHandledFullscreenTick) return;
+		lastHandledFullscreenTick = reqTick;
+		if (!player.isStageOpen) return;
+		player.nowPlayingMode = 'cinema';
+		isPseudoFullscreen = true;
+		syncNativeDesktopBorderlessFullscreen(true);
+		wakeStageControls();
+		tick().then(() => {
+			const docAny = /** @type {any} */ (document);
+			const activeFsEl =
+				typeof document !== 'undefined'
+					? document.fullscreenElement || docAny.webkitFullscreenElement || null
+					: null;
+			if (activeFsEl) return;
+			const elAny = /** @type {any} */ (stageRootEl);
+			if (elAny && typeof elAny.requestFullscreen === 'function') {
+				elAny.requestFullscreen().catch(() => {
+					// Keeps `isPseudoFullscreen = true` immersive full-window theater active when browser policy declines OS fullscreen
+				});
+			}
+		});
+	});
 
 	function closeListeningStage() {
 		isStageMenuOpen = false;
 		isPseudoFullscreen = false;
+		syncNativeDesktopBorderlessFullscreen(false);
 		if (typeof document !== 'undefined') {
 			const docAny = /** @type {any} */ (document);
 			const activeFsEl = document.fullscreenElement || docAny.webkitFullscreenElement || null;
