@@ -430,6 +430,16 @@ function writeXmlSitemaps(catalog) {
 			includeCatalogMod: true
 		},
 		{
+			loc: `${SITE_ORIGIN}/app`,
+			files: [path.join(projectRoot, 'src/routes/app/+page.svelte')],
+			includeCatalogMod: false
+		},
+		{
+			loc: `${SITE_ORIGIN}/app/age-suitability`,
+			files: [path.join(projectRoot, 'src/routes/app/age-suitability/+page.svelte')],
+			includeCatalogMod: false
+		},
+		{
 			loc: `${SITE_ORIGIN}/behind-the-scenes`,
 			files: [path.join(projectRoot, 'src/routes/behind-the-scenes/+page.svelte')],
 			includeCatalogMod: false

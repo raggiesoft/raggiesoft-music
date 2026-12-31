@@ -572,6 +572,7 @@ function main() {
 		const isCatalogRoute =
 			pathSegments.length >= 1 &&
 			![
+				'app',
 				'artists',
 				'discography',
 				'story-cinema',

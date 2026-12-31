@@ -77,6 +77,7 @@
 	let isEmbedRoute = $derived(normalizedPath === '/embed' || normalizedPath.startsWith('/embed/'));
 
 	const EDITORIAL_ROOT_PREFIXES = [
+		'/app',
 		'/artists',
 		'/discography',
 		'/story-cinema',
@@ -142,7 +143,11 @@
 				};
 			}
 		}
+		if (normalizedPath === '/app/age-suitability') {
+			return { href: '/app', label: 'Get the App' };
+		}
 		if (
+			normalizedPath === '/app' ||
 			normalizedPath === '/settings' ||
 			normalizedPath === '/behind-the-scenes' ||
 			normalizedPath === '/terms' ||
@@ -618,9 +623,9 @@
 		<!-- =================================================================== -->
 		<header
 			data-theme="dark"
-			class="er-global-header sticky top-0 z-30 border-b border-slate-800/90 bg-slate-900/92 px-3 py-1.5 backdrop-blur-md md:hidden"
+			class="er-global-header sticky top-0 z-30 border-b border-slate-800/90 bg-slate-900/92 px-2.5 py-1.5 backdrop-blur-md md:hidden"
 		>
-			<div class="flex items-center justify-between gap-2">
+			<div class="flex items-center justify-between gap-1.5">
 				<div class="flex min-w-0 items-center gap-1.5">
 					{#if mobileBackTarget}
 						<a
@@ -649,7 +654,7 @@
 							href={resolve('/')}
 							onclick={() => (mobileMenuOpen = false)}
 							aria-label="RaggieSoft Engine Room by Engine Room Records — Home"
-							class="flex min-w-0 items-center gap-2 rounded-lg p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+							class="flex min-w-0 items-center gap-1.5 rounded-lg p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 						>
 							<div
 								class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-700/80 bg-slate-900 shadow-sm"
@@ -664,8 +669,11 @@
 								/>
 							</div>
 							<div class="min-w-0">
-								<span class="block truncate text-sm leading-tight font-extrabold text-white">
-									RaggieSoft Engine Room
+								<span
+									class="block whitespace-nowrap text-[12.5px] leading-tight font-extrabold tracking-tight text-white min-[410px]:text-[13.5px] sm:text-sm"
+								>
+									<span class="max-[349px]:hidden">RaggieSoft Engine Room</span>
+									<span class="min-[350px]:hidden">Engine Room</span>
 								</span>
 								<span
 									class="block truncate text-[10px] font-semibold tracking-wider text-blue-400 uppercase"
@@ -677,11 +685,11 @@
 					{/if}
 				</div>
 
-				<div class="flex shrink-0 items-center gap-1.5">
+				<div class="flex shrink-0 items-center gap-1">
 					<button
 						type="button"
 						onclick={() => player.cycleStreamingQuality()}
-						class="inline-flex min-h-9 items-center rounded-lg border border-slate-700/80 bg-slate-800/80 px-2 py-1 font-mono text-[10px] font-bold text-slate-200 transition hover:border-blue-400 hover:text-white"
+						class="inline-flex min-h-9 items-center rounded-lg border border-slate-700/80 bg-slate-800/80 px-1.5 py-1 font-mono text-[10px] font-bold text-slate-200 transition hover:border-blue-400 hover:text-white"
 						title="Audio streaming quality ({player.activeStreamingQualityMeta.label})"
 					>
 						{player.isPlayingHighQuality ? '320k' : '128k'}
@@ -690,7 +698,7 @@
 					<a
 						href={resolve('/settings')}
 						aria-label="Settings and color theme"
-						class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-800/80 text-slate-200 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+						class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-800/80 text-slate-200 transition hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 					>
 						<svg
 							class="h-4 w-4"
@@ -802,6 +810,14 @@
 					>
 						<span>Behind the Music</span>
 					</a>
+					<a
+						href={resolve('/app')}
+						onclick={() => (mobileMenuOpen = false)}
+						class="col-span-2 flex min-h-10 items-center justify-between gap-2 rounded-xl border border-blue-500/40 bg-blue-950/45 px-3 py-2 text-blue-200"
+					>
+						<span>Get the App (iPhone, iPad, Mac &amp; Desktop)</span>
+						<span aria-hidden="true">&rarr;</span>
+					</a>
 					{#if canInstall}
 						<button
 							type="button"
@@ -825,7 +841,7 @@
 			<!-- Apple Music / Spotify Flush-Left Sidebar (`left: 0`, `hidden md:flex`) -->
 			<aside
 				aria-label="Primary Engine Room Navigation"
-				class="hidden shrink-0 border-r border-slate-800/85 bg-slate-900/75 md:flex md:w-60 lg:w-64"
+				class="hidden shrink-0 border-r border-slate-800/85 bg-slate-900/75 md:flex md:w-64"
 			>
 				<div
 					class="sticky top-0 flex h-dvh max-h-dvh w-full flex-col justify-between overflow-y-auto px-3.5 pt-5 pb-24"
@@ -835,7 +851,7 @@
 						<a
 							href={resolve('/')}
 							aria-label="RaggieSoft Engine Room by Engine Room Records — Home"
-							class="group flex items-center gap-3 rounded-xl px-2 py-1.5 transition hover:bg-slate-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+							class="group flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition hover:bg-slate-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 						>
 							<div
 								class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 shadow-md transition-transform group-hover:scale-105"
@@ -850,7 +866,9 @@
 								/>
 							</div>
 							<div class="min-w-0">
-								<span class="block truncate text-sm leading-tight font-extrabold text-white">
+								<span
+									class="block whitespace-nowrap text-[13.5px] leading-tight font-extrabold tracking-tight text-white"
+								>
 									RaggieSoft Engine Room
 								</span>
 								<span
@@ -1307,6 +1325,15 @@
 							class="flex flex-wrap items-center gap-x-5 gap-y-2 font-semibold text-slate-300"
 							aria-label="Footer Legal and Behind the Scenes Links"
 						>
+							<a href={resolve('/app')} class="transition-colors hover:text-blue-400">
+								Get the App
+							</a>
+							<a
+								href={resolve('/app/age-suitability')}
+								class="transition-colors hover:text-blue-400"
+							>
+								Age Suitability (13+)
+							</a>
 							<a href={resolve('/behind-the-scenes')} class="transition-colors hover:text-blue-400">
 								Behind the Scenes
 							</a>

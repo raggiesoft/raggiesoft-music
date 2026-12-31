@@ -7,6 +7,21 @@
         ],
         "components": [
           {
+            "/": "/app*",
+            "exclude": true,
+            "comment": "Keep App Hub and Age Suitability Guide readable in Safari when opened from App Store links"
+          },
+          {
+            "/": "/privacy*",
+            "exclude": true,
+            "comment": "Keep Privacy Policy readable in Safari when opened from App Store links"
+          },
+          {
+            "/": "/terms*",
+            "exclude": true,
+            "comment": "Keep Terms and Licensing readable in Safari"
+          },
+          {
             "/": "/embed/*",
             "exclude": true,
             "comment": "Keep embedded Story Cinema iframes inside host web pages"
