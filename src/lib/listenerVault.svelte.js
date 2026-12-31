@@ -748,7 +748,7 @@ class ListenerVaultManager {
 
 	/**
 	 * Builds a compact, zero-account Cross-Device Sync URL
-	 * (`https://music.raggiesoft.com/settings?sync=<base64url>`) matching Apple (`iOS/iPadOS/macOS/tvOS/visionOS`)
+	 * (`https://music.raggiesoft.com/settings?sync=<base64url>`) matching Apple (`iOS/iPadOS/macOS/tvOS`)
 	 * 1:1 so listeners can scan a QR code or paste a link to merge Favorites, Custom Playlists,
 	 * and their Last-Played Resume spot across Apple, Windows, and Web browsers!
 	 *
