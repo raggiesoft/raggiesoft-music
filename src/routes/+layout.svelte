@@ -53,7 +53,8 @@
 	import { musicI18n } from '#lib/i18n.svelte.js';
 	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
 
-	// Persistent global audio player, Unified Now Playing sheet, & utility modals
+	// Persistent global audio player, desktop/PWA/Windows menu bar, Unified Now Playing sheet, & utility modals
+	import EngineRoomMenuBar from '#lib/components/EngineRoomMenuBar.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import SearchFilterModal from '#lib/components/SearchFilterModal.svelte';
 	import AddToPlaylistModal from '#lib/components/AddToPlaylistModal.svelte';
@@ -833,6 +834,18 @@
 				</nav>
 			</div>
 		</header>
+
+		<!-- =================================================================== -->
+		<!-- SLIM DESKTOP, INSTALLED PWA & WINDOWS `ListeningRoom.exe` MENU BAR  -->
+		<!-- (`File -> Edit -> View -> Controls -> Song -> Help`, `>= 768px`)    -->
+		<!-- =================================================================== -->
+		<EngineRoomMenuBar
+			{activePrimaryTab}
+			{normalizedPath}
+			{isDesktopHost}
+			onOpenGlobalSearch={() => (showGlobalSearch = true)}
+			onPostDesktopCommand={postDesktopHostCommand}
+		/>
 
 		<!-- =================================================================== -->
 		<!-- FULL-WIDTH FLEX WORKSPACE: FLUSH-LEFT SIDEBAR (`>= 768px`) + MAIN   -->

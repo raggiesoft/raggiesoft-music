@@ -549,9 +549,29 @@
 			isNativeFullscreen = Boolean(activeFsEl);
 			wakeStageControls();
 		};
+		const handleMenuToggleFullscreen = () => {
+			if (!player.currentTrack?.audioUrl) return;
+			if (!player.isStageOpen) {
+				player.openNowPlaying('cinema');
+			} else {
+				player.nowPlayingMode = 'cinema';
+			}
+			setTimeout(() => {
+				void toggleStageFullscreen();
+			}, 60);
+		};
+
+		const handleMenuToggleSubtitles = () => {
+			toggleFullscreenSubtitles();
+		};
+
+		window.addEventListener('er:toggle-stage-fullscreen', handleMenuToggleFullscreen);
+		window.addEventListener('er:toggle-stage-subtitles', handleMenuToggleSubtitles);
 		document.addEventListener('fullscreenchange', syncFs);
 		document.addEventListener('webkitfullscreenchange', syncFs);
 		return () => {
+			window.removeEventListener('er:toggle-stage-fullscreen', handleMenuToggleFullscreen);
+			window.removeEventListener('er:toggle-stage-subtitles', handleMenuToggleSubtitles);
 			document.removeEventListener('fullscreenchange', syncFs);
 			document.removeEventListener('webkitfullscreenchange', syncFs);
 		};

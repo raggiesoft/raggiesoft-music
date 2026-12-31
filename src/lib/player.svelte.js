@@ -463,6 +463,7 @@ export class AudioPlayer {
 
 	sleepTimerMinutes = $state(/** @type {number | null} */ (null));
 	sleepTimerEnd = $state(/** @type {number | null} */ (null));
+	sleepTimerStopAtEndOfSong = $state(false);
 	_sleepTimeout = /** @type {any} */ (null);
 	_sleepFadeInterval = /** @type {any} */ (null);
 
@@ -2198,6 +2199,14 @@ export class AudioPlayer {
 		// external DSPs.
 		this.showDspNudgeBanner = false;
 
+		if (this.sleepTimerStopAtEndOfSong) {
+			this.sleepTimerStopAtEndOfSong = false;
+			this.pause();
+			this.seek(0);
+			this.broadcastCompanionState();
+			return;
+		}
+
 		if (this.repeatMode === 'one') {
 			this.seek(0);
 			this.play();
@@ -2273,6 +2282,7 @@ export class AudioPlayer {
 	 * @param {number | null} minutes
 	 */
 	setSleepTimer(minutes) {
+		this.sleepTimerStopAtEndOfSong = false;
 		if (this._sleepTimeout) {
 			clearTimeout(this._sleepTimeout);
 			this._sleepTimeout = null;
@@ -2314,6 +2324,15 @@ export class AudioPlayer {
 				}
 			}, stepMs);
 		}, preFadeWaitMs);
+	}
+
+	/**
+	 * Schedules playback to pause cleanly as soon as the currently playing song finishes
+	 * (`Controls -> Sleep Timer -> End of Current Song` in the Menu Bar).
+	 */
+	setSleepTimerEndOfCurrentSong() {
+		this.setSleepTimer(null);
+		this.sleepTimerStopAtEndOfSong = true;
 	}
 
 	/**
