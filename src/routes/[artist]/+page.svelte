@@ -37,7 +37,8 @@
 		allAlbums,
 		buildMusicVideoQueueItem,
 		formatAlbumQueue,
-		getOtherAlbumVersions
+		getOtherAlbumVersions,
+		isSecondaryAlbumEdition
 	} from '#lib/data/musicData.js';
 	import { getArtistStudioPlaylist, getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
 	import { shareManager } from '#lib/share.svelte.js';
@@ -245,11 +246,12 @@
 	let shareModalData = $state(/** @type {any} */ (null));
 
 	// Filter this artist's albums based on any active search or type filter
-	// (defaulting multi-disc families like Live at the Crucible to their single master album!)
+	// (defaulting multi-disc families like Live at the Crucible AND expanded Deluxe reissues
+	// like Electric Color (Deluxe Edition) / Neon Hearts (Deluxe Edition) into their original albums!)
 	let filteredArtistAlbums = $derived(
 		sortArtistAlbums(
 			artistAlbums.filter((album) => {
-				if (!searchQuery.trim() && album.albumFamilyId && /^disc\s/i.test(album.editionLabel || '')) {
+				if (!searchQuery.trim() && isSecondaryAlbumEdition(album, allAlbums)) {
 					return false;
 				}
 				if (activeStatusFilter !== 'all' && album.status !== activeStatusFilter) return false;

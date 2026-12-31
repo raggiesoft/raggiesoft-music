@@ -757,40 +757,18 @@
 						</span>
 					</div>
 
-					<!-- Instant Hero Version Switcher (Apple Music-style 1-click bounce between Standard & Deluxe / Box Set) -->
+					<!-- Compact Jump Link to Apple Music-Style "Other Versions" Shelf Below Tracklist -->
 					{#if otherVersions.length > 0}
-						<div
-							class="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-950/20 px-3.5 py-2.5 text-xs"
-							aria-label="Other versions of this release"
-						>
-							<span class="font-bold tracking-wider text-amber-300 uppercase">
-								{album.albumType === 'box-set' ? 'In This Box Set:' : 'Other Versions:'}
-							</span>
-							{#each directOtherEditions.length > 0 ? directOtherEditions : otherVersions.slice(0, 2) as ver (ver.album.id)}
-								<a
-									href={resolve('/[artist]/[album]', {
-										artist: ver.album.artistSlug,
-										album: ver.album.slug
-									})}
-									class="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/45 bg-slate-900/90 px-2.5 py-1 font-semibold text-amber-100 transition-colors hover:border-amber-300 hover:bg-amber-900/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-								>
-									<span>{ver.album.title}</span>
-									<span
-										class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300"
-									>
-										{ver.editionBadge} &bull; {ver.trackCount} Songs
-									</span>
-									<span aria-hidden="true">&rarr;</span>
-								</a>
-							{/each}
-							{#if otherVersions.length > (directOtherEditions.length > 0 ? directOtherEditions.length : 2)}
-								<a
-									href="#other-versions"
-									class="font-semibold text-blue-300 underline decoration-blue-400/60 underline-offset-2 hover:text-white"
-								>
-									See all {otherVersions.length} versions &darr;
-								</a>
-							{/if}
+						<div class="mt-3">
+							<a
+								href="#other-versions"
+								class="inline-flex items-center gap-1.5 rounded-full border border-slate-700/90 bg-slate-900/80 px-3 py-1 text-xs font-bold text-blue-300 transition-colors hover:border-blue-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+							>
+								<span>
+									{otherVersions.length} Other {otherVersions.length === 1 ? 'Version' : 'Versions'} Available
+								</span>
+								<span aria-hidden="true">&darr;</span>
+							</a>
 						</div>
 					{/if}
 

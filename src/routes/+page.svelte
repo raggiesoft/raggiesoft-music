@@ -53,7 +53,8 @@
 		catalogStats,
 		fetchFreshCatalog,
 		formatAlbumQueue,
-		getMusicVideos
+		getMusicVideos,
+		isSecondaryAlbumEdition
 	} from '#lib/data/musicData.js';
 	import {
 		getArtistStudioPlaylists,
@@ -312,8 +313,7 @@
 	 */
 	function isCompletedPrimaryAlbum(alb) {
 		if (!alb || alb.status === 'coming-soon' || alb.status === 'in-progress') return false;
-		const isSubDisc = Boolean(alb.albumFamilyId && /^disc\s/i.test(alb.editionLabel || ''));
-		if (isSubDisc) return false;
+		if (isSecondaryAlbumEdition(alb, currentCatalog)) return false;
 		const tracks = Array.isArray(alb.tracks) ? alb.tracks : [];
 		if (tracks.length === 0) return false;
 		if (

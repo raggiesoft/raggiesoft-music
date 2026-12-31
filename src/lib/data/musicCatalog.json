@@ -678,12 +678,14 @@
     "temporalCoverage": "1987-08-25",
     "usReleaseDate": "",
     "datePublished": "2026-03-29",
-    "lastmod": "2026-12-29",
+    "lastmod": "2026-12-31",
     "genre": "80s Synth-Rock",
     "isRockOpera": false,
     "rockOperaSetId": "",
     "albumType": "studio",
     "albumTypeLabel": "Studio Album",
+    "albumFamilyId": "electric-color",
+    "editionLabel": "Original 1987 Release (13 Songs)",
     "status": "released",
     "statusLabel": "Released",
     "playableTrackCount": 13,
@@ -988,7 +990,7 @@
           }
         ],
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-2",
@@ -1014,7 +1016,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/plastic-sky-og.jpg?v=ddc551a7",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-3",
@@ -1040,7 +1042,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/my-anchor-holds-og.jpg?v=f5843e43",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-4",
@@ -1066,7 +1068,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/dancing-in-the-neon-og.jpg?v=ac3a685d",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-5",
@@ -1092,7 +1094,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/running-on-the-edge-og.jpg?v=b1d6b0a7",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-6",
@@ -1118,7 +1120,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/just-a-girl-og.jpg?v=d2c0a059",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-7",
@@ -1418,7 +1420,7 @@
           }
         ],
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-8",
@@ -1444,7 +1446,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/break-the-walls-og.jpg?v=60f7628d",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-9",
@@ -1470,7 +1472,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/worlds-apart-og.jpg?v=526481eb",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-10",
@@ -1496,7 +1498,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/another-night-og.jpg?v=fd884047",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-11",
@@ -1522,7 +1524,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/out-of-time-og.jpg?v=487e6358",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-12",
@@ -1548,7 +1550,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1987-electric-color/og/rearview-mirror-og.jpg?v=320beaaf",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1987-electric-color-1-13",
@@ -1942,7 +1944,7 @@
           }
         ],
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       }
     ]
   },
@@ -2261,12 +2263,14 @@
     "temporalCoverage": "1989-04-18",
     "usReleaseDate": "",
     "datePublished": "2026-03-31",
-    "lastmod": "2026-12-29",
+    "lastmod": "2026-12-31",
     "genre": "80s Synth-Pop",
     "isRockOpera": false,
     "rockOperaSetId": "",
     "albumType": "studio",
     "albumTypeLabel": "Studio Album",
+    "albumFamilyId": "neon-hearts",
+    "editionLabel": "Original 1989 Release (12 Songs)",
     "status": "released",
     "statusLabel": "Released",
     "playableTrackCount": 12,
@@ -2366,7 +2370,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/neon-hearts-og.jpg?v=0cc1ac20",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-2",
@@ -2392,7 +2396,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/hollow-sound-og.jpg?v=f7c5a386",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-3",
@@ -2418,7 +2422,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/side-by-side-og.jpg?v=ec152c70",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-4",
@@ -2539,7 +2543,7 @@
           }
         ],
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-5",
@@ -2565,7 +2569,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/same-old-song-og.jpg?v=aa9b141c",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-6",
@@ -2591,7 +2595,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/chain-reaction-og.jpg?v=434fcaab",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-7",
@@ -2617,7 +2621,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/not-your-doll-og.jpg?v=8a0a3be7",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-8",
@@ -2643,7 +2647,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/quiet-on-the-set-og.jpg?v=dacbbed4",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-9",
@@ -2669,7 +2673,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/shadow-dancing-og.jpg?v=0802307b",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-10",
@@ -2695,7 +2699,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/after-the-show-og.jpg?v=f064500b",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-11",
@@ -2721,7 +2725,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/the-promise-corporate-demo-og.jpg?v=9910cfc1",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-1989-neon-hearts-1-12",
@@ -2747,7 +2751,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/1989-neon-hearts/og/the-promise-sabotage-demo-og.jpg?v=8f4ed18c",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       }
     ]
   },
@@ -19793,12 +19797,14 @@
     "temporalCoverage": "2012-09-19",
     "usReleaseDate": "",
     "datePublished": "2026-12-25",
-    "lastmod": "2026-12-29",
+    "lastmod": "2026-12-31",
     "genre": "80s Synth-Rock",
     "isRockOpera": false,
     "rockOperaSetId": "",
     "albumType": "studio",
     "albumTypeLabel": "Studio Album",
+    "albumFamilyId": "electric-color",
+    "editionLabel": "2012 Deluxe Edition (2 Discs • 35 Songs)",
     "status": "released",
     "statusLabel": "Released",
     "playableTrackCount": 35,
@@ -19874,7 +19880,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/electric-color-og.jpg?v=8ba8bcdf",
         "isPlayable": true,
-        "lastmod": "2026-12-29",
+        "lastmod": "2026-12-31",
         "stageMedia": [
           {
             "start": 0,
@@ -20141,7 +20147,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/plastic-sky-og.jpg?v=4e69ad22",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-1-3",
@@ -20167,7 +20173,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/my-anchor-holds-og.jpg?v=39cfd12d",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-1-4",
@@ -20193,7 +20199,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/dancing-in-the-neon-og.jpg?v=1080847f",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-1-5",
@@ -20219,7 +20225,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/running-on-the-edge-og.jpg?v=db7fbe31",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-1-6",
@@ -20245,7 +20251,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/just-a-girl-og.jpg?v=2d12f88c",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-1-7",
@@ -20271,7 +20277,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/light-up-the-night-og.jpg?v=f351f9b3",
         "isPlayable": true,
-        "lastmod": "2026-12-29",
+        "lastmod": "2026-12-31",
         "stageMedia": [
           {
             "start": 0,
@@ -20571,7 +20577,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/break-the-walls-og.jpg?v=b98a3121",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-1-9",
@@ -20597,7 +20603,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/worlds-apart-og.jpg?v=c9b6932d",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-1-10",
@@ -20623,7 +20629,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/another-night-og.jpg?v=4f1fcc80",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-1-11",
@@ -20649,7 +20655,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/out-of-time-og.jpg?v=d2b72228",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-1-12",
@@ -20675,7 +20681,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/rearview-mirror-og.jpg?v=57764ccd",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-1-13",
@@ -20701,7 +20707,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/the-stardust-engine-og.jpg?v=96738932",
         "isPlayable": true,
-        "lastmod": "2026-12-29",
+        "lastmod": "2026-12-31",
         "stageMedia": [
           {
             "start": 0,
@@ -21095,7 +21101,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/another-night-restored-guitar-mix-og.jpg?v=acef01b8",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-2",
@@ -21121,7 +21127,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/out-of-time-uncut-garage-take-og.jpg?v=51f7ed0f",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-3",
@@ -21147,7 +21153,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/electric-color-extended-club-mix-og.jpg?v=ecdfcf02",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-4",
@@ -21173,7 +21179,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/electric-color-original-band-club-mix-og.jpg?v=2bfcd3f6",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-5",
@@ -21199,7 +21205,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/dancing-in-the-neon-extended-dance-mix-og.jpg?v=97621329",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-6",
@@ -21225,7 +21231,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/light-up-the-night-promo-radio-edit-og.jpg?v=2f85237c",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-7",
@@ -21251,7 +21257,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/light-up-the-night-neon-dub-mix-og.jpg?v=d4e0b6c0",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-8",
@@ -21277,7 +21283,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/my-anchor-holds-radio-edit-og.jpg?v=6e9ad602",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-9",
@@ -21303,7 +21309,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/the-stardust-engine-first-draft-take-1-og.jpg?v=50984d40",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-10",
@@ -21329,7 +21335,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/the-stardust-engine-upright-piano-take-4-og.jpg?v=154f99ce",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-11",
@@ -21355,7 +21361,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/the-stardust-engine-acoustic-duo-take-9-og.jpg?v=0e3cdcdd",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-12",
@@ -21381,7 +21387,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/the-stardust-engine-acoustic-duo-take-10-og.jpg?v=71323c8b",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-13",
@@ -21407,7 +21413,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/the-stardust-engine-sibling-showcase-take-12-og.jpg?v=8ce59669",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-14",
@@ -21433,7 +21439,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/the-stardust-engine-first-cousins-jam-take-13-og.jpg?v=bd4f0394",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-15",
@@ -21459,7 +21465,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/the-stardust-engine-progress-street-basement-take-16-og.jpg?v=b921cca3",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-16",
@@ -21485,7 +21491,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/the-stardust-engine-alternate-og.jpg?v=5845cc64",
         "isPlayable": true,
-        "lastmod": "2026-12-29",
+        "lastmod": "2026-12-31",
         "stageMedia": [
           {
             "start": 0,
@@ -21614,7 +21620,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/radio-silence-og.jpg?v=396b15c2",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-18",
@@ -21640,7 +21646,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/sanctuary-in-the-storm-og.jpg?v=05811bdf",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-19",
@@ -21666,7 +21672,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/not-her-og.jpg?v=dcbc3d79",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-20",
@@ -21692,7 +21698,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/midnight-drivers-demo-og.jpg?v=699dbf3b",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-21",
@@ -21718,7 +21724,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/electric-color-upright-piano-blueprint-take-1-og.jpg?v=ad9c33f5",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-electric-color-deluxe-edition-2-22",
@@ -21744,7 +21750,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-electric-color-deluxe-edition/og/electric-color-upright-piano-blueprint-take-2-og.jpg?v=824ace3e",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       }
     ]
   },
@@ -26653,12 +26659,14 @@
     "temporalCoverage": "2012-09-19",
     "usReleaseDate": "",
     "datePublished": "2026-12-25",
-    "lastmod": "2026-12-29",
+    "lastmod": "2026-12-31",
     "genre": "80s Synth-Pop",
     "isRockOpera": false,
     "rockOperaSetId": "",
     "albumType": "studio",
     "albumTypeLabel": "Studio Album",
+    "albumFamilyId": "neon-hearts",
+    "editionLabel": "2012 Deluxe Edition (2 Discs • 23 Songs)",
     "status": "released",
     "statusLabel": "Released",
     "playableTrackCount": 23,
@@ -26734,7 +26742,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/neon-hearts-og.jpg?v=2c5a6a2c",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-1-2",
@@ -26760,7 +26768,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/hollow-sound-og.jpg?v=299b63ce",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-1-3",
@@ -26786,7 +26794,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/side-by-side-og.jpg?v=57ae0f6b",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-1-4",
@@ -26812,7 +26820,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/if-you-walked-away-og.jpg?v=dcbbc78b",
         "isPlayable": true,
-        "lastmod": "2026-12-29",
+        "lastmod": "2026-12-31",
         "stageMedia": [
           {
             "start": 0,
@@ -26933,7 +26941,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/same-old-song-og.jpg?v=ca9586d9",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-1-6",
@@ -26959,7 +26967,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/chain-reaction-og.jpg?v=ec61d270",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-1-7",
@@ -26985,7 +26993,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/not-your-doll-og.jpg?v=77be165c",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-1-8",
@@ -27011,7 +27019,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/quiet-on-the-set-og.jpg?v=4c3baca2",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-1-9",
@@ -27037,7 +27045,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/shadow-dancing-og.jpg?v=ec7de392",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-1-10",
@@ -27063,7 +27071,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/after-the-show-og.jpg?v=f0336e53",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-1",
@@ -27089,7 +27097,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/same-old-song-raw-guitar-mix-og.jpg?v=a35001f1",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-2",
@@ -27115,7 +27123,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/shadow-dancing-restored-guitar-mix-og.jpg?v=6c05536d",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-3",
@@ -27141,7 +27149,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/after-the-show-full-band-rehearsal-og.jpg?v=1ab92d46",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-4",
@@ -27167,7 +27175,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/neon-hearts-extended-club-mix-og.jpg?v=22c85933",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-5",
@@ -27193,7 +27201,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/hollow-sound-promo-radio-edit-og.jpg?v=e79d4276",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-6",
@@ -27219,7 +27227,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/chain-reaction-extended-arena-mix-og.jpg?v=e13e672d",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-7",
@@ -27245,7 +27253,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/the-promise-corporate-demo-og.jpg?v=75e8c2e7",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-8",
@@ -27271,7 +27279,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/the-promise-sabotage-demo-og.jpg?v=8a73d2a8",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-9",
@@ -27297,7 +27305,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/neon-hearts-acoustic-og.jpg?v=2dba6d7f",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-10",
@@ -27323,7 +27331,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/empty-arenas-early-demo-og.jpg?v=0727798f",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-11",
@@ -27349,7 +27357,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/empty-arenas-og.jpg?v=2e3dad5b",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-12",
@@ -27375,7 +27383,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/atmosphere-warehouse-demo-og.jpg?v=e2475ca1",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       },
       {
         "id": "the-stardust-engine-2012-neon-hearts-deluxe-edition-2-13",
@@ -27401,7 +27409,7 @@
         "vttVerified": true,
         "socialPreview": "https://assets.raggiesoft.com/engine-room-records/artists/the-stardust-engine/2012-neon-hearts-deluxe-edition/og/the-contract-og.jpg?v=954a7925",
         "isPlayable": true,
-        "lastmod": "2026-12-29"
+        "lastmod": "2026-12-31"
       }
     ]
   },

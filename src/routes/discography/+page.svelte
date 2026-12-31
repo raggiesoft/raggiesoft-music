@@ -43,7 +43,8 @@
 		fetchFreshCatalog,
 		formatAlbumQueue,
 		formatReleaseDate,
-		getOtherAlbumVersions
+		getOtherAlbumVersions,
+		isSecondaryAlbumEdition
 	} from '#lib/data/musicData.js';
 	import { buildBreadcrumbJsonLdScript, ensureRealWorldDate } from '#lib/seo.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
@@ -167,9 +168,9 @@
 	let filteredAlbums = $derived(
 		sortAlbumCollection(
 			currentCatalog.filter((album) => {
-				// Default to showing only the single multi-disc master album for multi-disc families
-				// (such as Live at the Crucible) unless the user is actively typing a search query.
-				if (!searchQuery.trim() && album.albumFamilyId && /^disc\s/i.test(album.editionLabel || '')) {
+				// Default to showing canonical primary releases (tucking Live at the Crucible single-disc breakouts
+				// and Deluxe Edition reissues cleanly inside their parent/original album unless searching).
+				if (!searchQuery.trim() && isSecondaryAlbumEdition(album, currentCatalog)) {
 					return false;
 				}
 				if (activeStatusFilter !== 'all' && album.status !== activeStatusFilter) return false;

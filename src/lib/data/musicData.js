@@ -360,11 +360,14 @@ export const allArtists = (() => {
 	const artistMap = new Map();
 
 	for (const album of allAlbums) {
+		const isSecondary = isSecondaryAlbumEdition(album, allAlbums);
 		const existing = artistMap.get(album.artistSlug);
 		if (existing) {
-			existing.albumCount += 1;
-			existing.trackCount += album.tracks.length;
-			existing.playableTrackCount += album.playableTrackCount || 0;
+			if (!isSecondary) {
+				existing.albumCount += 1;
+				existing.trackCount += album.tracks.length;
+				existing.playableTrackCount += album.playableTrackCount || 0;
+			}
 			if (!existing.logo && album.artistLogo) {
 				existing.logo = album.artistLogo;
 			}
@@ -394,9 +397,9 @@ export const allArtists = (() => {
 				name: album.artist,
 				logo: album.artistLogo || null,
 				loreUrl: album.artistLoreUrl || '',
-				albumCount: 1,
-				trackCount: album.tracks.length,
-				playableTrackCount: album.playableTrackCount || 0,
+				albumCount: isSecondary ? 0 : 1,
+				trackCount: isSecondary ? 0 : album.tracks.length,
+				playableTrackCount: isSecondary ? 0 : album.playableTrackCount || 0,
 				description:
 					lore?.description ||
 					`Official discography, studio recordings, and narrative lore for ${album.artist} on Engine Room Records.`,
@@ -1562,8 +1565,13 @@ export function getFeaturedTracksForArtist(artistSlug, catalog = allAlbums, maxC
  * @returns {{ prevAlbum: Album | null, nextAlbum: Album | null, previous: Album | null, next: Album | null }}
  */
 export function getAdjacentArtistReleases(album, catalog = allAlbums) {
+	const viewingSecondary = isSecondaryAlbumEdition(album, catalog);
 	const artistAlbums = catalog
-		.filter((a) => a.artistSlug === album.artistSlug)
+		.filter(
+			(a) =>
+				a.artistSlug === album.artistSlug &&
+				(viewingSecondary || a.slug === album.slug || !isSecondaryAlbumEdition(a, catalog))
+		)
 		.sort((a, b) => {
 			const da = a.temporalCoverage || a.year || '9999';
 			const db = b.temporalCoverage || b.year || '9999';
@@ -2047,15 +2055,17 @@ export function buildMusicVideoQueueItem(videoEntry, editionId = '') {
  * Deliberately excludes `"Live"` and `"Book 1 / Book I / Vol. 1"` so standalone live
  * concert albums and multi-volume rock operas never falsely merge into one edition family!
  */
-const ALBUM_VARIANT_PAREN_RE =
-	/\s*(?:\(|\[)\s*(?:(?:\d+(?:st|nd|rd|th)\s+)?anniversary(?:\s+(?:deluxe|expanded|remastered|special))?(?:\s+(?:edition|version|reissue|remaster))?|super\s+deluxe(?:\s+(?:edition|version))?|deluxe(?:\s+(?:edition|version))?|expanded(?:\s+(?:edition|version))?|special\s+edition|collector'?s\s+edition|limited\s+edition|ultimate\s+edition|complete\s+edition|archival\s+edition|remaster(?:ed)?(?:\s+\d{4})?|\d{4}\s+remaster(?:ed)?|reissue|restored(?:\s+edition)?|acoustic(?:\s+(?:edition|version|sessions))?|piano\s*(?:&|and)\s*guitar(?:\s+(?:edition|version|sessions))?|unplugged(?:\s+(?:edition|version))?|instrumental(?:\s+(?:edition|version))?|commentary(?:\s+edition)?|director'?s\s+cut|tour\s+edition|bonus\s+track(?:s)?(?:\s+(?:edition|version))?|clean(?:\s+version)?|explicit(?:\s+version)?|mono(?:\s+edition)?|stereo(?:\s+edition)?|international\s+edition|japanese\s+edition|uk\s+edition|us\s+edition)\s*(?:\)|\])\s*$/i;
+function getAlbumVariantParenRegex() {
+	return /\s*(?:\(|\[)\s*(?:(?:\d+(?:st|nd|rd|th)\s+)?anniversary(?:\s+(?:deluxe|expanded|remastered|special))?(?:\s+(?:edition|version|reissue|remaster))?|super\s+deluxe(?:\s+(?:edition|version))?|deluxe(?:\s+(?:edition|version))?|expanded(?:\s+(?:edition|version))?|special\s+edition|collector'?s\s+edition|limited\s+edition|ultimate\s+edition|complete\s+edition|archival\s+edition|remaster(?:ed)?(?:\s+\d{4})?|\d{4}\s+remaster(?:ed)?|reissue|restored(?:\s+edition)?|acoustic(?:\s+(?:edition|version|sessions))?|piano\s*(?:&|and)\s*guitar(?:\s+(?:edition|version|sessions))?|unplugged(?:\s+(?:edition|version))?|instrumental(?:\s+(?:edition|version))?|commentary(?:\s+edition)?|director'?s\s+cut|tour\s+edition|bonus\s+track(?:s)?(?:\s+(?:edition|version))?|clean(?:\s+version)?|explicit(?:\s+version)?|mono(?:\s+edition)?|stereo(?:\s+edition)?|international\s+edition|japanese\s+edition|uk\s+edition|us\s+edition)\s*(?:\)|\])\s*$/i;
+}
 
 /**
  * Matches the same edition qualifiers when separated by a trailing hyphen, dash, or colon
  * (e.g., `"Electric Color - Deluxe Edition"` or `"Neon Hearts: 20th Anniversary Edition"`).
  */
-const ALBUM_VARIANT_SEPARATOR_RE =
-	/\s*(?:[-–—:]\s*)(?:(?:\d+(?:st|nd|rd|th)\s+)?anniversary(?:\s+(?:deluxe|expanded|remastered|special))?(?:\s+(?:edition|version|reissue|remaster))?|super\s+deluxe(?:\s+(?:edition|version))?|deluxe(?:\s+(?:edition|version))?|expanded(?:\s+(?:edition|version))?|special\s+edition|collector'?s\s+edition|limited\s+edition|ultimate\s+edition|complete\s+edition|archival\s+edition|remaster(?:ed)?(?:\s+\d{4})?|\d{4}\s+remaster(?:ed)?|acoustic(?:\s+(?:edition|version|sessions))?|piano\s*(?:&|and)\s*guitar(?:\s+(?:edition|version|sessions))?|unplugged(?:\s+(?:edition|version))?|instrumental(?:\s+(?:edition|version))?|director'?s\s+cut|tour\s+edition|bonus\s+track(?:s)?(?:\s+(?:edition|version))?)\s*$/i;
+function getAlbumVariantSeparatorRegex() {
+	return /\s*(?:[-–—:]\s*)(?:(?:\d+(?:st|nd|rd|th)\s+)?anniversary(?:\s+(?:deluxe|expanded|remastered|special))?(?:\s+(?:edition|version|reissue|remaster))?|super\s+deluxe(?:\s+(?:edition|version))?|deluxe(?:\s+(?:edition|version))?|expanded(?:\s+(?:edition|version))?|special\s+edition|collector'?s\s+edition|limited\s+edition|ultimate\s+edition|complete\s+edition|archival\s+edition|remaster(?:ed)?(?:\s+\d{4})?|\d{4}\s+remaster(?:ed)?|acoustic(?:\s+(?:edition|version|sessions))?|piano\s*(?:&|and)\s*guitar(?:\s+(?:edition|version|sessions))?|unplugged(?:\s+(?:edition|version))?|instrumental(?:\s+(?:edition|version))?|director'?s\s+cut|tour\s+edition|bonus\s+track(?:s)?(?:\s+(?:edition|version))?)\s*$/i;
+}
 
 /**
  * Computes a deterministic, artist-scoped Album Family Key so different editions or
@@ -2078,13 +2088,13 @@ export function getAlbumFamilyKey(album) {
 		return `${album.artistSlug}::${explicitFamily}`;
 	}
 
+	const parenRe = getAlbumVariantParenRegex();
+	const sepRe = getAlbumVariantSeparatorRegex();
+
 	// Strip up to 3 stacked trailing edition qualifiers (e.g., "Title (Remastered) (Deluxe Edition)")
 	let cleaned = String(album.title).trim();
 	for (let pass = 0; pass < 3; pass++) {
-		const next = cleaned
-			.replace(ALBUM_VARIANT_PAREN_RE, '')
-			.replace(ALBUM_VARIANT_SEPARATOR_RE, '')
-			.trim();
+		const next = cleaned.replace(parenRe, '').replace(sepRe, '').trim();
 		if (next === cleaned || !next) break;
 		cleaned = next;
 	}
@@ -2097,6 +2107,66 @@ export function getAlbumFamilyKey(album) {
 		.replace(/^-+|-+$/g, '');
 
 	return slugBase ? `${album.artistSlug}::${slugBase}` : '';
+}
+
+/**
+ * Returns `true` when `album` carries an expanded-edition qualifier (`Deluxe Edition`,
+ * `Super Deluxe`, `Anniversary Edition`, `Expanded Edition`, or `Remastered`) in its
+ * title, slug, or `editionLabel`.
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @returns {boolean}
+ */
+export function isExpandedEditionAlbum(album) {
+	if (!album) return false;
+	if (album.albumFamilyId && /^disc\s/i.test(String(album.editionLabel || '').trim())) {
+		return false;
+	}
+	const combined = `${album.title || ''} ${album.editionLabel || ''}`;
+	if (
+		/\b(?:super\s+deluxe|deluxe|anniversary|expanded|remaster(?:ed)?|restored\s+edition|reissue|(?:acoustic|unplugged|instrumental|commentary)\s+(?:edition|version|sessions)|director'?s\s+cut|(?:special|collector'?s|limited|ultimate|complete|archival|tour)\s+edition|bonus\s+tracks?\s*(?:edition|version)?)\b/i.test(
+			combined
+		)
+	) {
+		return true;
+	}
+	return /-(?:super-deluxe|deluxe|anniversary|expanded|remastered|acoustic|unplugged|instrumental|directors-cut|special|collectors|limited|ultimate|tour)(?:-edition|-version)?$/i.test(
+		String(album.slug || '')
+	);
+}
+
+/**
+ * Returns `true` when `album` is a secondary edition that should nest inside its parent
+ * or original release's Edition Switcher / "Other Versions" shelf rather than cluttering
+ * default Artist, Discography, and Featured album grids:
+ *   1. Single-disc concert breakouts (`Disc 1`–`Disc 6` of `Live at the Crucible`).
+ *   2. Expanded / Deluxe / Anniversary reissues (`Electric Color (Deluxe Edition)`,
+ *      `Neon Hearts (Deluxe Edition)`) whenever the artist's canonical non-expanded
+ *      original album exists in `catalog`.
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @param {Album[]} [catalog=allAlbums]
+ * @returns {boolean}
+ */
+export function isSecondaryAlbumEdition(album, catalog = allAlbums) {
+	if (!album) return false;
+	if (album.albumFamilyId && /^disc\s/i.test(String(album.editionLabel || '').trim())) {
+		return true;
+	}
+	if (!isExpandedEditionAlbum(album)) {
+		return false;
+	}
+	const famKey = getAlbumFamilyKey(album);
+	if (!famKey) return false;
+	return (catalog || []).some(
+		(other) =>
+			other &&
+			other.slug !== album.slug &&
+			other.artistSlug === album.artistSlug &&
+			!(other.albumFamilyId && /^disc\s/i.test(String(other.editionLabel || '').trim())) &&
+			!isExpandedEditionAlbum(other) &&
+			getAlbumFamilyKey(other) === famKey
+	);
 }
 
 /**

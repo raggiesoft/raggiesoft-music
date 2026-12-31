@@ -165,6 +165,53 @@
 		}
 	}
 
+	// Touch flick-down-to-mini-player state for mobile/tablet touchscreens (matching native iOS/iPadOS)
+	let touchSwipeStartY = 0;
+	let touchSwipeStartX = 0;
+	let touchSwipeStartMs = 0;
+	let stagePullOffsetY = $state(0);
+
+	/** @param {TouchEvent} e */
+	function handleStagePullTouchStart(e) {
+		if (isStageMenuOpen || e.touches.length !== 1) return;
+		touchSwipeStartY = e.touches[0].clientY;
+		touchSwipeStartX = e.touches[0].clientX;
+		touchSwipeStartMs = performance.now();
+		stagePullOffsetY = 0;
+	}
+
+	/** @param {TouchEvent} e */
+	function handleStagePullTouchMove(e) {
+		if (!touchSwipeStartMs || isStageMenuOpen || e.touches.length !== 1) return;
+		const dy = e.touches[0].clientY - touchSwipeStartY;
+		const dx = e.touches[0].clientX - touchSwipeStartX;
+		if (dy > 10 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+			stagePullOffsetY = dy;
+		} else if (stagePullOffsetY > 0 && dy <= 0) {
+			stagePullOffsetY = 0;
+		}
+	}
+
+	/** @param {TouchEvent} e */
+	function handleStagePullTouchEnd(e) {
+		if (!touchSwipeStartMs) return;
+		const changed = e.changedTouches?.[0];
+		const dy = changed ? changed.clientY - touchSwipeStartY : stagePullOffsetY;
+		const dx = changed ? changed.clientX - touchSwipeStartX : 0;
+		const elapsedSec = Math.max(0.05, (performance.now() - touchSwipeStartMs) / 1000);
+		const velocityY = dy / elapsedSec;
+		touchSwipeStartMs = 0;
+		stagePullOffsetY = 0;
+
+		if (dy > 24 && Math.abs(dy) > Math.abs(dx) * 1.1 && (dy > 105 || velocityY > 520)) {
+			if (isFullscreenMode) {
+				void toggleStageFullscreen();
+			} else {
+				closeListeningStage();
+			}
+		}
+	}
+
 	function scheduleAmbientDim() {
 		clearAmbientTimer();
 		if (
@@ -1323,9 +1370,17 @@
 		     1. TOP HEADER BAR: Collapse Chevron + `Cover | Story Cinema | Lyrics`
 		        Segmented Mode Pill + Fullscreen / Options Menu
 		     ===================================================================== -->
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<header
 			onfocusin={handleChromeFocusIn}
 			onfocusout={handleChromeFocusOut}
+			ontouchstart={handleStagePullTouchStart}
+			ontouchmove={handleStagePullTouchMove}
+			ontouchend={handleStagePullTouchEnd}
+			ontouchcancel={() => {
+				touchSwipeStartMs = 0;
+				stagePullOffsetY = 0;
+			}}
 			class="er-stage-safe-top-bar z-30 flex shrink-0 items-center justify-between gap-2 border-b border-white/10 px-3 pb-2.5 backdrop-blur-xl transition-[transform,opacity] duration-300 motion-reduce:transition-none sm:px-6 {isFullscreenMode
 				? 'absolute inset-x-0 top-0 bg-black/80 ' +
 					(effectiveControlsVisible
@@ -1663,8 +1718,17 @@
 			<!-- =================================================================
 			     MODE A: CLASSIC `1:1` ALBUM COVER VIEW
 			     ================================================================= -->
+			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
-				class="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-5 py-4"
+				ontouchstart={handleStagePullTouchStart}
+				ontouchmove={handleStagePullTouchMove}
+				ontouchend={handleStagePullTouchEnd}
+				ontouchcancel={() => {
+					touchSwipeStartMs = 0;
+					stagePullOffsetY = 0;
+				}}
+				style={stagePullOffsetY > 0 ? `transform: translateY(${Math.min(260, stagePullOffsetY)}px);` : ''}
+				class="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-5 py-4 transition-transform duration-150 motion-reduce:transition-none"
 			>
 				<div
 					class="relative aspect-square w-60 max-w-[68vw] overflow-hidden rounded-3xl border border-white/15 bg-slate-900 shadow-2xl sm:w-76 md:w-84"
