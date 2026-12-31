@@ -56,8 +56,21 @@
 	import ShareSection from '#lib/components/ShareSection.svelte';
 
 	// Generate the initial block-shuffled broadcast schedule (`{ tracks, operaBlocks, stats }`).
-	// Stored in `$state(...)` so clicking "Reshuffle Broadcast Blocks" (`reshuffleBroadcast()`)
-	// triggers a reactive UI update across the entire schedule!
+	// Automatically respects `player.offlineOnlyMode` (Downloaded-Only Commute Mode) when enabled!
+	function buildActiveRadioPool() {
+		if (!player.offlineOnlyMode) return allAlbums;
+		const savedAlbums = allAlbums.filter((alb) =>
+			(alb.tracks || []).some((t) =>
+				player.isTrackAvailableOffline({
+					...t,
+					artistSlug: alb.artistSlug,
+					albumSlug: alb.slug
+				})
+			)
+		);
+		return savedAlbums.length > 0 ? savedAlbums : allAlbums;
+	}
+
 	let broadcast = $state(buildRadioBroadcast(allAlbums));
 	let shareModalData = $state(/** @type {any} */ (null));
 	let searchFilter = $state('');
@@ -120,7 +133,11 @@
 		if (broadcast.tracks.length === 0) return;
 		player.isShuffle = false;
 		player.repeatMode = 'all';
-		player.loadQueue(broadcast.tracks, startIndex, true);
+		player.loadQueue(broadcast.tracks, startIndex, true, {
+			queueKind: 'radio',
+			sourceSlug: '',
+			collectionTitle: 'Engine Room Radio'
+		});
 	}
 
 	/**
@@ -140,8 +157,16 @@
 	 * immediately restarts playback on the new schedule if the station was active.
 	 */
 	function reshuffleBroadcast() {
-		broadcast = buildRadioBroadcast(allAlbums);
+		broadcast = buildRadioBroadcast(buildActiveRadioPool());
 		if (player.isPlaying || isRadioActive) {
+			startRadioBroadcast(0);
+		}
+	}
+
+	function toggleRadioCommuteMode() {
+		player.toggleOfflineOnlyMode();
+		broadcast = buildRadioBroadcast(buildActiveRadioPool());
+		if (player.isPlaying && isRadioActive) {
 			startRadioBroadcast(0);
 		}
 	}
@@ -325,6 +350,19 @@
 					>
 						<span>🔗</span>
 						<span>Share Station</span>
+					</button>
+
+					<button
+						type="button"
+						role="switch"
+						aria-checked={player.offlineOnlyMode}
+						onclick={toggleRadioCommuteMode}
+						class="inline-flex items-center gap-2 rounded-2xl border px-4 py-3.5 text-sm font-bold transition-colors {player.offlineOnlyMode
+							? 'border-emerald-400 bg-emerald-600 text-white shadow-md'
+							: 'border-slate-700/80 bg-slate-900/80 text-slate-300 hover:border-slate-600 hover:text-white'}"
+					>
+						<i class="ph-bold ph-download-simple" aria-hidden="true"></i>
+						<span>{player.offlineOnlyMode ? 'Commute Mode: Offline Only' : 'Downloaded-Only Mode'}</span>
 					</button>
 				</div>
 			</div>

@@ -41,6 +41,7 @@
 
 	import {
 		player,
+		CROSSFADE_OPTIONS,
 		STREAMING_QUALITY_MODES,
 		SOUND_PRESETS
 	} from '#lib/player.svelte.js';
@@ -178,9 +179,18 @@
 			}
 		};
 
+		const handleHostWindowMessage = (/** @type {any} */ ev) => {
+			const data = ev?.detail || {};
+			if (data.type === 'MINI_WINDOW_CHANGED') {
+				player.isCompactMiniWindow = Boolean(data.isMiniWindow);
+			}
+		};
+
 		window.addEventListener('pointerdown', handlePointerDownOutside);
+		window.addEventListener('raggiesoft-host-message', handleHostWindowMessage);
 		return () => {
 			window.removeEventListener('pointerdown', handlePointerDownOutside);
+			window.removeEventListener('raggiesoft-host-message', handleHostWindowMessage);
 		};
 	});
 
@@ -372,18 +382,41 @@
 
 	function startStation(/** @type {string | null} */ artistSlug) {
 		closeMenus();
-		const filteredCatalog = artistSlug
+		const baseCatalog = artistSlug
 			? allAlbums.filter((alb) => alb.artistSlug === artistSlug)
 			: allAlbums;
-		const schedule = buildRadioBroadcast(filteredCatalog.length > 0 ? filteredCatalog : allAlbums);
+		const offlineFiltered = player.offlineOnlyMode
+			? baseCatalog.filter((alb) =>
+					(alb.tracks || []).some((t) =>
+						player.isTrackAvailableOffline({
+							...t,
+							artistSlug: alb.artistSlug,
+							albumSlug: alb.slug
+						})
+					)
+				)
+			: baseCatalog;
+		const schedule = buildRadioBroadcast(
+			offlineFiltered.length > 0 ? offlineFiltered : baseCatalog.length > 0 ? baseCatalog : allAlbums
+		);
 		if (!schedule?.tracks?.length) return;
 		player.isShuffle = false;
 		player.repeatMode = 'all';
-		player.loadQueue(schedule.tracks, 0, true);
+		player.loadQueue(schedule.tracks, 0, true, {
+			queueKind: 'radio',
+			sourceSlug: artistSlug || '',
+			collectionTitle: 'Engine Room Radio'
+		});
 		const stationTitle = artistSlug
 			? `${allArtists.find((a) => a.slug === artistSlug)?.name || 'Artist'} Radio`
 			: 'Engine Room Radio';
 		showBriefToast(`Tuning in to ${stationTitle}`);
+	}
+
+	function toggleDesktopMiniWindow() {
+		closeMenus();
+		if (!isDesktopHost) return;
+		onPostDesktopCommand({ type: 'TOGGLE_MINI_WINDOW' });
 	}
 
 	function triggerPlayOrResume() {
@@ -652,6 +685,9 @@
 			} else if (keyLower === 'd' && currentCatalogAlbum) {
 				ev.preventDefault();
 				void toggleCurrentAlbumOffline();
+			} else if (keyLower === 'm' && isDesktopHost) {
+				ev.preventDefault();
+				toggleDesktopMiniWindow();
 			} else if (keyLower === 'e') {
 				ev.preventDefault();
 				triggerExportBackup();
@@ -1123,6 +1159,26 @@
 								<kbd class="er-menu-kbd">{sc('⌘I', 'Ctrl+I')}</kbd>
 							</button>
 
+							{#if isDesktopHost}
+								<div class="er-menu-divider" role="separator"></div>
+								<div class="er-menu-section-heading">Window Layout</div>
+								<button
+									type="button"
+									role="menuitemcheckbox"
+									aria-checked={player.isCompactMiniWindow}
+									onclick={toggleDesktopMiniWindow}
+									class="er-menu-item"
+								>
+									<span class="flex items-center gap-2">
+										<span class="er-menu-check"
+											>{player.isCompactMiniWindow ? '✓' : ''}</span
+										>
+										<span>Compact Mini-Player Window</span>
+									</span>
+									<kbd class="er-menu-kbd">Ctrl+Shift+M</kbd>
+								</button>
+							{/if}
+
 							<div class="er-menu-divider" role="separator"></div>
 							<div class="er-menu-section-heading">Color Mode</div>
 
@@ -1345,6 +1401,50 @@
 									<span class="truncate">Start {player.currentTrack.artist} Radio</span>
 								</button>
 							{/if}
+
+							<div class="er-menu-divider" role="separator"></div>
+							<button
+								type="button"
+								role="menuitemcheckbox"
+								aria-checked={player.offlineOnlyMode}
+								onclick={() => {
+									player.toggleOfflineOnlyMode();
+									closeMenus();
+									showBriefToast(
+										player.offlineOnlyMode
+											? 'Downloaded-Only Commute Mode On'
+											: 'Downloaded-Only Commute Mode Off'
+									);
+								}}
+								class="er-menu-item"
+							>
+								<span class="flex items-center gap-2">
+									<span class="er-menu-check">{player.offlineOnlyMode ? '✓' : ''}</span>
+									<span>Downloaded-Only Commute Mode</span>
+								</span>
+							</button>
+
+							<div class="er-menu-divider" role="separator"></div>
+							<div class="er-menu-section-heading">Playlist &amp; Radio Crossfade</div>
+							{#each CROSSFADE_OPTIONS as cf (cf.seconds)}
+								<button
+									type="button"
+									role="menuitemradio"
+									aria-checked={player.crossfadeSeconds === cf.seconds}
+									onclick={() => {
+										player.setCrossfadeSeconds(cf.seconds);
+										closeMenus();
+									}}
+									class="er-menu-item"
+								>
+									<span class="flex items-center gap-2">
+										<span class="er-menu-check"
+											>{player.crossfadeSeconds === cf.seconds ? '✓' : ''}</span
+										>
+										<span>{cf.label}</span>
+									</span>
+								</button>
+							{/each}
 
 							<div class="er-menu-divider" role="separator"></div>
 							<div class="er-menu-section-heading">Streaming Quality</div>

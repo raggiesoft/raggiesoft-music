@@ -58,7 +58,8 @@
 	} from '#lib/data/musicData.js';
 	import {
 		getAllCuratedPlaylists,
-		getCuratedPlaylistBySlug
+		getCuratedPlaylistBySlug,
+		getSmartMoodMixes
 	} from '#lib/playlists.svelte.js';
 
 	// Svelte 5 `$state(...)` reactive variables: starts with build-time `allAlbums`
@@ -79,6 +80,34 @@
 	// curated Story Playlists whenever `currentCatalog` updates.
 	let allStoryCinema = $derived(getMusicVideos(currentCatalog));
 	let storyPlaylists = $derived(getAllCuratedPlaylists(currentCatalog));
+	let smartMoodMixes = $derived(
+		getSmartMoodMixes(currentCatalog)
+			.map((mix) => ({
+				...mix,
+				visibleTracks: player.filterTracksForOfflineMode(mix.tracks)
+			}))
+			.filter((mix) => mix.visibleTracks.length > 0)
+	);
+
+	/**
+	 * Shuffles and launches one of the three dynamic Smart Mood Mixes
+	 * (`Acoustic & Quiet Nights`, `Stadium Anthems`, `Instrumental & Focus`).
+	 * @param {any} mix
+	 */
+	function launchSmartMoodMix(mix) {
+		const pool = [...(mix.visibleTracks || mix.tracks || [])];
+		if (pool.length === 0) return;
+		for (let i = pool.length - 1; i > 0; i--) {
+			const j = Math.floor(Math.random() * (i + 1));
+			[pool[i], pool[j]] = [pool[j], pool[i]];
+		}
+		player.isShuffle = false;
+		player.loadQueue(pool, 0, true, {
+			queueKind: 'smartMix',
+			sourceSlug: mix.id,
+			collectionTitle: mix.title
+		});
+	}
 
 	// Dynamic time-of-day greeting computed from the visitor's local 24-hour clock
 	let timeGreeting = $derived.by(() => {
@@ -701,6 +730,105 @@
 	<!-- =================================================================== -->
 	<!-- 2. FEATURED STORY CINEMA SPOTLIGHT (CLEAN 2-BUTTON HERO)            -->
 	<!-- =================================================================== -->
+	{#if player.offlineOnlyMode}
+		<div
+			class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-950/35 px-4 py-2.5 text-xs text-emerald-100 shadow-md"
+			role="status"
+		>
+			<span class="flex items-center gap-2 font-semibold">
+				<i class="ph-bold ph-download-simple text-sm text-emerald-300" aria-hidden="true"></i>
+				<span>Downloaded-Only Commute Mode is on — Smart Mixes and Radio only play saved offline songs.</span>
+			</span>
+			<button
+				type="button"
+				onclick={() => player.setOfflineOnlyMode(false)}
+				class="rounded-lg border border-emerald-400/50 bg-emerald-900/60 px-3 py-1 font-bold text-white transition hover:bg-emerald-800"
+			>
+				Show Full Online Catalog
+			</button>
+		</div>
+	{/if}
+
+	{#if player.sortedQueueBookmarks.length > 0}
+		<!-- Multi-Slot Marathon, Story Show & Novel Soundtrack Resume Bookmarks -->
+		<section aria-labelledby="home-bookmarks-heading" class="space-y-3">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<div>
+					<h2
+						id="home-bookmarks-heading"
+						class="text-lg font-extrabold tracking-tight text-white sm:text-xl"
+					>
+						Continue Your Marathons &amp; Shows
+					</h2>
+					<p class="text-xs text-slate-400">
+						Each Studio Marathon, Story Cinema feature, and Novel Soundtrack keeps its own saved spot
+					</p>
+				</div>
+				<a
+					href={resolve('/playlists')}
+					class="text-xs font-bold text-blue-400 transition-colors hover:text-blue-300"
+				>
+					All Marathons &amp; Soundtracks &rarr;
+				</a>
+			</div>
+
+			<div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+				{#each player.sortedQueueBookmarks.slice(0, 6) as bm (bm.key)}
+					<div
+						class="flex items-center justify-between gap-3 rounded-2xl border border-blue-500/30 bg-slate-900/80 p-3 shadow-md transition-colors hover:border-blue-400/55"
+					>
+						<div class="flex min-w-0 items-center gap-3">
+							{#if bm.artwork}
+								<img
+									src={bm.artwork}
+									alt=""
+									aria-hidden="true"
+									width="48"
+									height="48"
+									loading="lazy"
+									decoding="async"
+									class="h-12 w-12 shrink-0 rounded-xl border border-slate-700/80 object-cover"
+								/>
+							{/if}
+							<div class="min-w-0">
+								<span class="block truncate text-[10px] font-extrabold tracking-wider text-blue-400 uppercase">
+									{bm.collectionTitle}
+								</span>
+								<p class="truncate text-xs font-bold text-white sm:text-sm">
+									{bm.trackTitle}
+								</p>
+								<p class="truncate text-[11px] text-slate-400">
+									Song {Number(bm.trackIndex || 0) + 1} of {bm.totalTracks} &bull; {player.formatTime(
+										Number(bm.positionSeconds || 0)
+									)}
+								</p>
+							</div>
+						</div>
+
+						<div class="flex shrink-0 items-center gap-1.5">
+							<button
+								type="button"
+								onclick={() => player.resumeQueueBookmark(bm, currentCatalog)}
+								class="rounded-xl bg-blue-600 px-3 py-2 text-xs font-extrabold text-white transition-colors hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+							>
+								▶ Resume
+							</button>
+							<button
+								type="button"
+								onclick={() => player.removeQueueBookmark(bm.key)}
+								class="rounded-lg p-1.5 text-xs text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+								aria-label="Dismiss saved spot for {bm.collectionTitle}"
+								title="Dismiss saved spot"
+							>
+								✕
+							</button>
+						</div>
+					</div>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
 	{#if activeHero}
 		<section
 			aria-labelledby="home-hero-heading"
@@ -1140,8 +1268,66 @@
 				</div>
 			</div>
 		{/if}
-	</section>
+		<!-- Dynamic On-Device Smart Mood Mixes (Zero Tracking, Domain Phosphor Icons) -->
+		{#if smartMoodMixes.length > 0}
+			<div class="space-y-3 pt-3">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<div>
+						<h3 class="text-base font-extrabold tracking-tight text-white sm:text-lg">
+							Smart Mood Mixes
+						</h3>
+						<p class="text-xs text-slate-400">
+							One-tap shuffled mixes curated privately on your device
+						</p>
+					</div>
+					<a
+						href={resolve('/playlists')}
+						class="text-xs font-bold text-blue-400 transition-colors hover:text-blue-300"
+					>
+						Soundtracks by Novel &amp; History &rarr;
+					</a>
+				</div>
 
+				<div class="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+					{#each smartMoodMixes as mix (mix.id)}
+						<button
+							type="button"
+							onclick={() => launchSmartMoodMix(mix)}
+							class="group flex items-center justify-between gap-3.5 rounded-2xl border border-slate-800/90 bg-slate-900/65 p-4 text-left transition-colors hover:border-blue-500/50 hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+						>
+							<div class="flex min-w-0 items-center gap-3.5">
+								<span
+									class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-blue-500/35 bg-blue-950/60 text-blue-300 shadow-inner"
+									aria-hidden="true"
+								>
+									<i class="ph-duotone {mix.iconClass} text-2xl"></i>
+								</span>
+								<div class="min-w-0">
+									<span class="block text-[10px] font-extrabold tracking-wider text-blue-400 uppercase">
+										{mix.visibleTracks.length} Songs &bull; Instant Mix
+									</span>
+									<span class="block truncate text-sm font-extrabold text-white group-hover:text-blue-200">
+										{mix.title}
+									</span>
+									<span class="block truncate text-xs text-slate-400">
+										{mix.subtitle}
+									</span>
+								</div>
+							</div>
+							<span
+								class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white shadow-md transition-transform group-hover:scale-105"
+								aria-hidden="true"
+							>
+								<svg class="h-4 w-4 translate-x-0.5 fill-current" viewBox="0 0 24 24">
+									<path d="M8 5v14l11-7z" />
+								</svg>
+							</span>
+						</button>
+					{/each}
+				</div>
+			</div>
+		{/if}
+	</section>
 	<!-- =================================================================== -->
 	<!-- 5. CALM 3-TILE RADIO & COMPANION STORY FOOTER ROW                   -->
 	<!-- =================================================================== -->

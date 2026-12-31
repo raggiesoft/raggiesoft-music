@@ -50,6 +50,7 @@ import {
 	artistLoreMetadata,
 	formatAlbumQueue,
 	getArtistBySlug,
+	isSecondaryAlbumEdition,
 	parseDurationToSeconds
 } from '#lib/data/musicData.js';
 
@@ -3063,4 +3064,252 @@ export function getConnectedPlaylistsForTrack(artistSlug, albumSlug, track, albu
 		}
 	}
 	return matches;
+}
+
+/**
+ * ============================================================================
+ * DYNAMIC SOUNDTRACKS BY NOVEL (2-WAY COMPANION INTEGRATION WITH BOOK READER)
+ * ============================================================================
+ * Plain-English 100-Level Explanation:
+ *   Instead of duplicating static track arrays that go out of date when a new
+ *   album or song arrives, `getNovelSoundtracks(catalog)` scans the live catalog
+ *   in chronological story order (`temporalCoverage || year`), deduplicates shared
+ *   recordings by their 12-character ISRC code, and builds 8 dynamic novel-paired
+ *   soundtracks matching our native Apple apps 1:1!
+ *   Each track is tagged with `novelBookSlug` and `novelBookTitle` so the audio
+ *   player automatically keeps an independent multi-slot bookmark per novel.
+ *
+ * @param {import('#lib/data/musicData.js').Album[]} [catalog=allAlbums]
+ */
+export function getNovelSoundtracks(catalog = allAlbums) {
+	const specs = [
+		{
+			bookSlug: 'stardust-engine',
+			title: 'The Stardust Engine',
+			tagline: 'Follow Ryan, Cassidy, Holly, Evan & Tyler from Progress Street to The Crucible.',
+			/** @param {any} alb @param {any} _tr @param {boolean} isSecondary */
+			matcher: (alb, _tr, isSecondary) =>
+				alb.artistSlug === 'the-stardust-engine' &&
+				!isSecondary &&
+				!String(alb.slug || '').includes('ad-astra')
+		},
+		{
+			bookSlug: 'ad-astra',
+			title: 'Escape Velocity: Ad Astra',
+			tagline: 'Orbital synth-rock and orchestral suites aboard U.S.S. Ad Astra.',
+			/** @param {any} alb @param {any} tr @param {boolean} isSecondary */
+			matcher: (alb, tr, isSecondary) =>
+				!isSecondary &&
+				(String(alb.slug || '').includes('ad-astra') ||
+					String(alb.slug || '').includes('sanctuary-zero-g') ||
+					String(alb.slug || '').includes('starfield-calibration') ||
+					alb.artistSlug === 'the-arctic-symphony-project' ||
+					String(tr.title || '')
+						.toLowerCase()
+						.includes('ad astra'))
+		},
+		{
+			bookSlug: 'erin',
+			title: 'Before the Distance: John & Erin',
+			tagline: "The CPI campus songs woven through John and Erin's five-part story.",
+			/** @param {any} alb @param {any} tr @param {boolean} isSecondary */
+			matcher: (alb, tr, isSecondary) => {
+				if (alb.artistSlug !== 'the-stardust-engine' || isSecondary) return false;
+				const tl = String(tr.title || '').toLowerCase();
+				return (
+					tl.includes('before the distance') ||
+					tl.includes('seconds into forever') ||
+					tl.includes('thunder in the rain') ||
+					tl.includes('sanctuary in the storm') ||
+					tl === 'not her'
+				);
+			}
+		},
+		{
+			bookSlug: 'luna-leo',
+			title: 'Luna & Leo',
+			tagline: "The Paper Wall's Guiding Stars and Static & Silence Books 1 & 2.",
+			/** @param {any} alb */
+			matcher: (alb) =>
+				alb.artistSlug === 'the-paper-wall' && !String(alb.slug || '').includes('eleventh-child')
+		},
+		{
+			bookSlug: 'aubrie',
+			title: 'The Aubrie & Zoë Narrative',
+			tagline: 'Firelight and The Eleventh Child two-book companion soundtrack.',
+			/** @param {any} alb */
+			matcher: (alb) =>
+				alb.artistSlug === 'firelight' ||
+				(alb.artistSlug === 'the-paper-wall' && String(alb.slug || '').includes('eleventh-child'))
+		},
+		{
+			bookSlug: 'rachel',
+			title: 'The Rachel Narrative',
+			tagline: 'Fractured Prisms albums connected to the Ocean View Archives storyline.',
+			/** @param {any} alb */
+			matcher: (alb) => alb.artistSlug === 'fractured-prisms'
+		},
+		{
+			bookSlug: 'crimson-node',
+			title: 'Crimson Node',
+			tagline: "Courtney, Emily, Rachel, and Matt's full-length concept release.",
+			/** @param {any} alb */
+			matcher: (alb) => alb.artistSlug === 'crimson-node'
+		},
+		{
+			bookSlug: 'drew',
+			title: 'The Drew Narrative & Runebreaker',
+			tagline: 'Mana Canvas 16-bit chiptune rock and Sanctuary Stadium live anthems.',
+			/** @param {any} alb */
+			matcher: (alb) => alb.artistSlug === 'mana-canvas'
+		}
+	];
+
+	const chronologicalAlbums = [...(catalog || [])].sort(compareStudioAlbumsChronologically);
+	const secondaryById = new Set(
+		chronologicalAlbums.filter((a) => isSecondaryAlbumEdition(a, catalog)).map((a) => a.id)
+	);
+
+	const results = [];
+	for (const spec of specs) {
+		/** @type {Set<string>} */
+		const seenIsrcs = new Set();
+		/** @type {Array<any>} */
+		const collected = [];
+		let leadArt = '';
+
+		for (const alb of chronologicalAlbums) {
+			const isSecondary = secondaryById.has(alb.id);
+			const formattedTracks = formatAlbumQueue(alb);
+			for (const tr of formattedTracks) {
+				if (!spec.matcher(alb, tr, isSecondary)) continue;
+				const dedupKey = tr.isrc ? String(tr.isrc).trim().toUpperCase() : `${alb.id}/${tr.id}`;
+				if (seenIsrcs.has(dedupKey)) continue;
+				seenIsrcs.add(dedupKey);
+				if (!leadArt) {
+					leadArt = alb.artwork || tr.artwork || '';
+				}
+				collected.push({
+					...tr,
+					novelBookSlug: spec.bookSlug,
+					novelBookTitle: spec.title
+				});
+			}
+		}
+
+		if (collected.length === 0) continue;
+		const durationInfo = computePlaylistDuration(collected);
+		results.push({
+			bookSlug: spec.bookSlug,
+			bookTitle: spec.title,
+			tagline: spec.tagline,
+			artwork: leadArt,
+			bookUrl: `https://books.raggiesoft.com/${spec.bookSlug}`,
+			tracks: collected,
+			totalDurationSeconds: durationInfo.totalSeconds,
+			formattedDuration: durationInfo.formatted
+		});
+	}
+
+	return results;
+}
+
+/**
+ * ============================================================================
+ * DYNAMIC ON-DEVICE SMART MOOD MIXES (ZERO TRACKING, DOMAIN PHOSPHOR ICONS)
+ * ============================================================================
+ * Plain-English 100-Level Explanation:
+ *   Builds three dynamic mood mixes directly in the browser (`Acoustic & Quiet
+ *   Nights`, `Stadium Anthems`, and `Instrumental & Focus`) across primary
+ *   releases using concrete Phosphor musical icons (`ph-guitar`, `ph-speaker-high`,
+ *   `ph-waveform`).
+ *
+ * @param {import('#lib/data/musicData.js').Album[]} [catalog=allAlbums]
+ */
+export function getSmartMoodMixes(catalog = allAlbums) {
+	/** @type {Array<any>} */
+	const basePool = [];
+	/** @type {Set<string>} */
+	const seenKeys = new Set();
+
+	for (const alb of catalog || []) {
+		if (isSecondaryAlbumEdition(alb, catalog)) continue;
+		for (const tr of formatAlbumQueue(alb)) {
+			const dedupKey = tr.isrc ? String(tr.isrc).trim().toUpperCase() : `${alb.id}/${tr.id}`;
+			if (seenKeys.has(dedupKey)) continue;
+			seenKeys.add(dedupKey);
+			basePool.push(tr);
+		}
+	}
+
+	const acousticTracks = basePool.filter((t) => {
+		const alb = String(t.albumSlug || '').toLowerCase();
+		const ti = String(t.title || '').toLowerCase();
+		return (
+			alb.includes('our-own-frequency') ||
+			alb.includes('blueprints') ||
+			alb.includes('guiding-stars') ||
+			alb.includes('voyages') ||
+			ti.includes('acoustic') ||
+			ti.includes('unplugged') ||
+			ti.includes('safe person') ||
+			ti.includes('anchor') ||
+			ti.includes('quiet') ||
+			ti.includes('lullaby')
+		);
+	});
+
+	const stadiumTracks = basePool.filter((t) => {
+		const alb = String(t.albumSlug || '').toLowerCase();
+		return (
+			alb.includes('crucible') ||
+			alb.includes('electric-color') ||
+			alb.includes('neon-hearts') ||
+			alb.includes('hard-reset') ||
+			alb.includes('reignition') ||
+			alb.includes('runebreaker-live') ||
+			alb.includes('minneapolis') ||
+			alb.includes('virginia-beach')
+		);
+	});
+
+	const instrumentalTracks = basePool.filter((t) => {
+		const ar = String(t.artistSlug || '').toLowerCase();
+		const alb = String(t.albumSlug || '').toLowerCase();
+		const ti = String(t.title || '').toLowerCase();
+		return (
+			ar === 'the-hoshizora-ensemble' ||
+			ar === 'the-arctic-symphony-project' ||
+			alb.includes('starfield-calibration') ||
+			alb.includes('runebreaker-ost') ||
+			ti.includes('overture') ||
+			ti.includes('interlude') ||
+			ti.includes('instrumental') ||
+			ti.includes('cadence')
+		);
+	});
+
+	return [
+		{
+			id: 'acoustic-quiet',
+			title: 'Acoustic & Quiet Nights',
+			subtitle: 'Intimate living-room guitars, upright piano, and late-night reflections',
+			iconClass: 'ph-guitar',
+			tracks: acousticTracks
+		},
+		{
+			id: 'stadium-anthems',
+			title: 'Stadium Anthems',
+			subtitle: 'Full-throttle arena synth-rock, soaring solos, and sold-out concert energy',
+			iconClass: 'ph-speaker-high',
+			tracks: stadiumTracks
+		},
+		{
+			id: 'instrumental-focus',
+			title: 'Instrumental & Focus',
+			subtitle: 'Orchestral voyages, 16-bit scores, and lyrics-free reading soundscapes',
+			iconClass: 'ph-waveform',
+			tracks: instrumentalTracks
+		}
+	].filter((mix) => mix.tracks.length > 0);
 }

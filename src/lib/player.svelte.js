@@ -52,10 +52,19 @@
 import { dspManager } from './dspPreference.svelte.js';
 import { musicI18n } from './i18n.svelte.js';
 import { listenerVault } from './listenerVault.svelte.js';
-import { playlistManager } from './playlists.svelte.js';
+import { offlineAudioManager } from './offlineAudio.svelte.js';
+import {
+	playlistManager,
+	getCuratedPlaylistBySlug,
+	getArtistStudioPlaylist,
+	getNovelSoundtracks,
+	STUDIO_PLAYLIST_PREFIX
+} from './playlists.svelte.js';
 import { allAlbums, formatAlbumQueue } from './data/musicData.js';
 
 const AUDIO_PREFS_STORAGE_KEY = 'engine_room_audio_prefs_v1';
+const QUEUE_BOOKMARKS_STORAGE_KEY = 'engine_room_queue_bookmarks_v1';
+const LISTENING_HISTORY_STORAGE_KEY = 'engine_room_listening_history_v1';
 
 /**
  * Consumer-friendly 3-mode audio streaming quality choices shared 1:1:1 across
@@ -528,6 +537,32 @@ export class AudioPlayer {
 	// Local session persistence flag
 	hasSavedSession = $state(false);
 
+	// 1-Tap Downloaded-Only Commute Mode (`true` restricts Radio & Smart Mixes to offline-saved music)
+	offlineOnlyMode = $state(false);
+
+	// Windows 11 Compact Mini-Player Window mode state (`410x640` toggle via `Ctrl+Shift+M`)
+	isCompactMiniWindow = $state(false);
+
+	// Independent multi-slot resume bookmarks across Studio Marathons, Story Shows, & Novel Soundtracks
+	activeQueueKind = $state(
+		/** @type {'album' | 'studioMarathon' | 'storyPlaylist' | 'novelSoundtrack' | 'smartMix' | 'radio' | 'customPlaylist'} */ (
+			'album'
+		)
+	);
+	activeQueueSourceSlug = $state('');
+	activeCollectionTitle = $state('');
+	queueBookmarks = $state(/** @type {Record<string, any>} */ ({}));
+
+	// Private on-device listening history (`<= 30` recent song keys + local play counts, zero tracking)
+	recentTrackIds = $state(/** @type {string[]} */ ([]));
+	playCountsById = $state(/** @type {Record<string, number>} */ ({}));
+
+	sortedQueueBookmarks = $derived(
+		Object.values(this.queueBookmarks).sort(
+			(/** @type {any} */ a, /** @type {any} */ b) => Number(b?.updatedAt || 0) - Number(a?.updatedAt || 0)
+		)
+	);
+
 	// Gentle notice when switching albums on the identical song (matched by ISRC)
 	isrcNotice = $state(
 		/** @type {{ message: string, title: string, album: string, isrc: string } | null} */ (null)
@@ -603,7 +638,9 @@ export class AudioPlayer {
 		chapterTitle: '',
 		chapterUrl: '',
 		storySummary: '',
-		pov: ''
+		pov: '',
+		novelBookSlug: '',
+		novelBookTitle: ''
 	});
 
 	// Active playback queue & current track index
@@ -759,10 +796,39 @@ export class AudioPlayer {
 				if (STORY_CINEMA_LAUNCH_MODES.some((m) => m.id === parsed?.storyCinemaLaunchMode)) {
 					this.storyCinemaLaunchMode = parsed.storyCinemaLaunchMode;
 				}
+				if (typeof parsed?.offlineOnlyMode === 'boolean') {
+					this.offlineOnlyMode = parsed.offlineOnlyMode;
+				}
 			}
 		} catch {
 			// Ignore storage restrictions
 		}
+		try {
+			const rawBms = localStorage.getItem(QUEUE_BOOKMARKS_STORAGE_KEY);
+			if (rawBms) {
+				const parsedBms = JSON.parse(rawBms);
+				if (parsedBms && typeof parsedBms === 'object' && !Array.isArray(parsedBms)) {
+					this.queueBookmarks = parsedBms;
+				}
+			}
+		} catch {
+			// Ignore storage restrictions
+		}
+		try {
+			const rawHist = localStorage.getItem(LISTENING_HISTORY_STORAGE_KEY);
+			if (rawHist) {
+				const parsedHist = JSON.parse(rawHist);
+				if (Array.isArray(parsedHist?.recentTrackIds)) {
+					this.recentTrackIds = parsedHist.recentTrackIds.slice(0, 30);
+				}
+				if (parsedHist?.playCountsById && typeof parsedHist.playCountsById === 'object') {
+					this.playCountsById = parsedHist.playCountsById;
+				}
+			}
+		} catch {
+			// Ignore storage restrictions
+		}
+		offlineAudioManager.init();
 		this.bindNetworkQualityMonitor();
 		this.checkSavedSession();
 
@@ -791,7 +857,8 @@ export class AudioPlayer {
 					soundPreset: this.soundPreset,
 					crossfadeSeconds: this.crossfadeSeconds,
 					volume: this.volume,
-					storyCinemaLaunchMode: this.storyCinemaLaunchMode
+					storyCinemaLaunchMode: this.storyCinemaLaunchMode,
+					offlineOnlyMode: this.offlineOnlyMode
 				})
 			);
 			const rsApi = /** @type {any} */ (window).RaggieSoftSettings;
@@ -1527,7 +1594,18 @@ export class AudioPlayer {
 		if (!curr || !next) return false;
 		if (curr.isRockOpera || next.isRockOpera) return true;
 		if (curr.isStoryCinemaMovie || next.isStoryCinemaMovie) return true;
+		if (
+			(this.activeQueueKind === 'studioMarathon' ||
+				this.activeQueueKind === 'storyPlaylist' ||
+				this.activeQueueKind === 'novelSoundtrack') &&
+			!this.isShuffle
+		) {
+			return true;
+		}
 		if (curr.playlistSlug && curr.playlistSlug === next.playlistSlug && !this.isShuffle) {
+			return true;
+		}
+		if (curr.novelBookSlug && curr.novelBookSlug === next.novelBookSlug && !this.isShuffle) {
 			return true;
 		}
 		if (curr.rockOperaSetId && curr.rockOperaSetId === next.rockOperaSetId) return true;
@@ -1939,7 +2017,9 @@ export class AudioPlayer {
 			chapterTitle: track.chapterTitle || '',
 			chapterUrl: track.chapterUrl || '',
 			storySummary: track.storySummary || '',
-			pov: track.pov || ''
+			pov: track.pov || '',
+			novelBookSlug: track.novelBookSlug || '',
+			novelBookTitle: track.novelBookTitle || ''
 		};
 
 		this.activeStreamUrl = this.resolveStreamUrlForTrack(this.currentTrack);
@@ -1968,6 +2048,7 @@ export class AudioPlayer {
 		}
 
 		if (autoPlay) {
+			this.recordListeningHistory(this.currentTrack);
 			if (
 				(this.soundPreset !== 'studio' ||
 					(this.isStageOpen && typeof window !== 'undefined' && window.innerWidth >= 640)) &&
@@ -2025,13 +2106,49 @@ export class AudioPlayer {
 
 	/**
 	 * Loads a sequence of tracks into `queue` and starts at `startIndex`.
+	 * Automatically infers whether the queue is a Studio Marathon, Story Playlist,
+	 * Novel Soundtrack, Radio Broadcast, Smart Mix, or Album so multi-slot bookmarks
+	 * save independently without overwriting each other!
+	 *
 	 * @param {Array<any>} trackList
 	 * @param {number} [startIndex=0]
 	 * @param {boolean} [autoPlay=true]
+	 * @param {{ queueKind?: 'album' | 'studioMarathon' | 'storyPlaylist' | 'novelSoundtrack' | 'smartMix' | 'radio' | 'customPlaylist', sourceSlug?: string, collectionTitle?: string } | null} [queueMeta=null]
 	 */
-	loadQueue(trackList, startIndex = 0, autoPlay = true) {
+	loadQueue(trackList, startIndex = 0, autoPlay = true, queueMeta = null) {
 		this.queue = [...trackList];
 		this.currentIndex = startIndex;
+
+		const anchor = trackList[startIndex] || trackList[0] || null;
+		if (queueMeta && queueMeta.queueKind) {
+			this.activeQueueKind = queueMeta.queueKind;
+			this.activeQueueSourceSlug = String(queueMeta.sourceSlug || '');
+			this.activeCollectionTitle = String(queueMeta.collectionTitle || '');
+		} else if (
+			anchor?.playlistSlug &&
+			String(anchor.playlistSlug).startsWith(STUDIO_PLAYLIST_PREFIX)
+		) {
+			this.activeQueueKind = 'studioMarathon';
+			this.activeQueueSourceSlug = String(anchor.playlistSlug).slice(STUDIO_PLAYLIST_PREFIX.length);
+			this.activeCollectionTitle = anchor.playlistTitle || `${anchor.artist} Studio Albums`;
+		} else if (anchor?.playlistSlug) {
+			this.activeQueueKind = 'storyPlaylist';
+			this.activeQueueSourceSlug = String(anchor.playlistSlug);
+			this.activeCollectionTitle = anchor.playlistTitle || anchor.album || '';
+		} else if (anchor?.novelBookSlug) {
+			this.activeQueueKind = 'novelSoundtrack';
+			this.activeQueueSourceSlug = String(anchor.novelBookSlug);
+			this.activeCollectionTitle = anchor.novelBookTitle || anchor.album || '';
+		} else if (anchor?.radioBlockTitle && trackList.length > 20) {
+			this.activeQueueKind = 'radio';
+			this.activeQueueSourceSlug = '';
+			this.activeCollectionTitle = 'Engine Room Radio';
+		} else {
+			this.activeQueueKind = 'album';
+			this.activeQueueSourceSlug = String(anchor?.albumSlug || '');
+			this.activeCollectionTitle = String(anchor?.album || '');
+		}
+
 		if (trackList[startIndex]) {
 			this.loadTrack(trackList[startIndex], autoPlay);
 		}
@@ -2425,13 +2542,335 @@ export class AudioPlayer {
 				time: this.currentTime,
 				queue: this.queue.slice(0, 120),
 				currentIndex: this.currentIndex,
+				queueKind: this.activeQueueKind,
+				queueSourceSlug: this.activeQueueSourceSlug,
+				collectionTitle: this.activeCollectionTitle,
 				volume: this.volume,
 				updatedAt: Date.now()
 			};
 			localStorage.setItem('raggiesoft-music-last-session', JSON.stringify(session));
 			this.hasSavedSession = true;
+			this.upsertQueueBookmarkIfApplicable();
 		} catch {
 			// localStorage full or restricted
+		}
+	}
+
+	// =========================================================================
+	// MULTI-SLOT BOOKMARKS, PRIVATE LISTENING HISTORY, & COMMUTE OFFLINE FILTER
+	// =========================================================================
+
+	/**
+	 * Enables or disables 1-tap Downloaded-Only Commute Mode (`offlineOnlyMode`).
+	 * @param {boolean} enabled
+	 */
+	setOfflineOnlyMode(enabled) {
+		this.offlineOnlyMode = Boolean(enabled);
+		this.persistAudioPrefs();
+	}
+
+	toggleOfflineOnlyMode() {
+		this.setOfflineOnlyMode(!this.offlineOnlyMode);
+	}
+
+	/**
+	 * Returns `true` when `track` belongs to an offline-saved album/playlist or an installed
+	 * desktop High-Quality Album Pack so it plays with zero mobile data usage.
+	 * @param {any} track
+	 * @returns {boolean}
+	 */
+	isTrackAvailableOffline(track) {
+		if (!track) return false;
+		if (
+			track.artistSlug &&
+			track.albumSlug &&
+			(offlineAudioManager.isAlbumSaved(track.artistSlug, track.albumSlug) ||
+				listenerVault.isHighQualityInstalled(track.artistSlug, track.albumSlug))
+		) {
+			return true;
+		}
+		if (track.playlistSlug && offlineAudioManager.isPlaylistSaved(track.playlistSlug)) {
+			return true;
+		}
+		const cleanStd = String(track.audioUrl || '').split('?')[0];
+		const cleanHq = String(track.hqAudioUrl || '').split('?')[0];
+		for (const item of offlineAudioManager.items) {
+			if (!Array.isArray(item?.cachedUrls)) continue;
+			if (
+				(cleanStd && item.cachedUrls.includes(cleanStd)) ||
+				(cleanHq && item.cachedUrls.includes(cleanHq))
+			) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Filters a candidate track array down to offline-available recordings whenever
+	 * `this.offlineOnlyMode` is active.
+	 * @param {Array<any>} tracks
+	 * @returns {Array<any>}
+	 */
+	filterTracksForOfflineMode(tracks) {
+		if (!Array.isArray(tracks)) return [];
+		if (!this.offlineOnlyMode) return tracks;
+		return tracks.filter((t) => this.isTrackAvailableOffline(t));
+	}
+
+	/**
+	 * Looks up a saved multi-slot bookmark for `(queueKind, sourceSlug)`.
+	 * @param {'studioMarathon' | 'storyPlaylist' | 'novelSoundtrack'} queueKind
+	 * @param {string} sourceSlug
+	 */
+	getQueueBookmark(queueKind, sourceSlug) {
+		const key = `${queueKind}:${String(sourceSlug || '').toLowerCase()}`;
+		return this.queueBookmarks[key] || null;
+	}
+
+	/**
+	 * Automatically records an independent multi-slot bookmark whenever the active
+	 * queue is a Studio Marathon, Story Playlist / Story Cinema Show, or Novel Soundtrack.
+	 */
+	upsertQueueBookmarkIfApplicable() {
+		if (typeof window === 'undefined' || !this.currentTrack?.id || this.queue.length === 0) return;
+		if (
+			this.activeQueueKind !== 'studioMarathon' &&
+			this.activeQueueKind !== 'storyPlaylist' &&
+			this.activeQueueKind !== 'novelSoundtrack'
+		) {
+			return;
+		}
+		const cleanSlug = String(this.activeQueueSourceSlug || '')
+			.trim()
+			.toLowerCase();
+		if (!cleanSlug) return;
+		const key = `${this.activeQueueKind}:${cleanSlug}`;
+		const entry = {
+			key,
+			queueKind: this.activeQueueKind,
+			sourceSlug: cleanSlug,
+			collectionTitle:
+				this.activeCollectionTitle ||
+				this.currentTrack.playlistTitle ||
+				this.currentTrack.novelBookTitle ||
+				this.currentTrack.album ||
+				'Saved Queue',
+			trackId: this.currentTrack.id,
+			fileName: this.currentTrack.fileName || '',
+			trackTitle: this.currentTrack.title,
+			artistName: this.currentTrack.artist,
+			albumTitle: this.currentTrack.album,
+			artwork: this.currentTrack.artwork || '',
+			trackIndex: Math.max(0, this.currentIndex),
+			totalTracks: this.queue.length,
+			positionSeconds: Math.max(0, Math.floor(this.currentTime || 0)),
+			isStoryCinemaMovie: Boolean(this.currentTrack.isStoryCinemaMovie),
+			updatedAt: Date.now()
+		};
+		this.queueBookmarks = {
+			...this.queueBookmarks,
+			[key]: entry
+		};
+		try {
+			localStorage.setItem(QUEUE_BOOKMARKS_STORAGE_KEY, JSON.stringify(this.queueBookmarks));
+		} catch {
+			// Ignore storage restrictions
+		}
+	}
+
+	/**
+	 * Resumes a saved Studio Marathon, Story Playlist / Story Cinema Show, or Novel Soundtrack
+	 * right at its saved song and timestamp!
+	 *
+	 * @param {any} bookmarkOrKey
+	 * @param {Array<any>} [catalog=allAlbums]
+	 * @returns {boolean}
+	 */
+	resumeQueueBookmark(bookmarkOrKey, catalog = allAlbums) {
+		const bm =
+			typeof bookmarkOrKey === 'string' ? this.queueBookmarks[bookmarkOrKey] : bookmarkOrKey;
+		if (!bm || !bm.queueKind || !bm.sourceSlug) return false;
+
+		/** @type {Array<any>} */
+		let resolvedTracks = [];
+		let isMovie = Boolean(bm.isStoryCinemaMovie);
+		let collectionTitle = bm.collectionTitle || '';
+
+		if (bm.queueKind === 'studioMarathon') {
+			const built = getArtistStudioPlaylist(bm.sourceSlug, catalog);
+			if (built?.tracks?.length) {
+				resolvedTracks = built.tracks;
+				collectionTitle = built.title;
+			}
+		} else if (bm.queueKind === 'storyPlaylist') {
+			const built = getCuratedPlaylistBySlug(bm.sourceSlug, catalog);
+			if (built?.tracks?.length) {
+				resolvedTracks = built.tracks;
+				isMovie = Boolean(built.isStoryCinemaMovie);
+				collectionTitle = built.title;
+			}
+		} else if (bm.queueKind === 'novelSoundtrack') {
+			const allNovels = getNovelSoundtracks(catalog);
+			const matched = allNovels.find(
+				(n) => n.bookSlug.toLowerCase() === String(bm.sourceSlug).toLowerCase()
+			);
+			if (matched?.tracks?.length) {
+				resolvedTracks = matched.tracks;
+				collectionTitle = matched.bookTitle;
+			}
+		}
+
+		if (resolvedTracks.length === 0) {
+			return this.resumeLastSession(true);
+		}
+
+		let targetIdx = resolvedTracks.findIndex(
+			(t) => (bm.fileName && t.fileName === bm.fileName) || (bm.trackId && t.id === bm.trackId)
+		);
+		if (targetIdx < 0) {
+			targetIdx = Math.max(0, Math.min(resolvedTracks.length - 1, Number(bm.trackIndex || 0)));
+		}
+
+		this.isShuffle = false;
+		if (isMovie) {
+			this.launchStoryCinemaQueue(resolvedTracks, targetIdx, Number(bm.positionSeconds || 0), true);
+			this.activeQueueKind = bm.queueKind;
+			this.activeQueueSourceSlug = bm.sourceSlug;
+			this.activeCollectionTitle = collectionTitle;
+		} else {
+			this.loadQueue(resolvedTracks, targetIdx, true, {
+				queueKind: bm.queueKind,
+				sourceSlug: bm.sourceSlug,
+				collectionTitle
+			});
+			if (Number(bm.positionSeconds || 0) > 0) {
+				setTimeout(() => this.seek(Number(bm.positionSeconds)), 85);
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Removes a single saved marathon/show bookmark key.
+	 * @param {string} key
+	 */
+	removeQueueBookmark(key) {
+		if (!key || !this.queueBookmarks[key]) return;
+		const next = { ...this.queueBookmarks };
+		delete next[key];
+		this.queueBookmarks = next;
+		try {
+			localStorage.setItem(QUEUE_BOOKMARKS_STORAGE_KEY, JSON.stringify(this.queueBookmarks));
+		} catch {
+			// Ignore
+		}
+	}
+
+	/**
+	 * Clears all saved marathon, story show, and novel soundtrack bookmarks.
+	 */
+	clearQueueBookmarks() {
+		this.queueBookmarks = {};
+		if (typeof window !== 'undefined') {
+			try {
+				localStorage.removeItem(QUEUE_BOOKMARKS_STORAGE_KEY);
+			} catch {
+				// Ignore
+			}
+		}
+	}
+
+	/**
+	 * Records a song play privately in `localStorage` (`<= 30` recent track keys + local play counts).
+	 * Zero external analytics or network requests are ever sent.
+	 * @param {any} track
+	 */
+	recordListeningHistory(track) {
+		if (typeof window === 'undefined' || !track?.artistSlug || !track?.albumSlug || !track?.id) {
+			return;
+		}
+		const canonicalKey = `${track.artistSlug}/${track.albumSlug}/${track.fileName || track.id}`;
+		const filteredRecent = this.recentTrackIds.filter((k) => k !== canonicalKey);
+		this.recentTrackIds = [canonicalKey, ...filteredRecent].slice(0, 30);
+		this.playCountsById = {
+			...this.playCountsById,
+			[canonicalKey]: (this.playCountsById[canonicalKey] || 0) + 1
+		};
+		try {
+			localStorage.setItem(
+				LISTENING_HISTORY_STORAGE_KEY,
+				JSON.stringify({
+					recentTrackIds: this.recentTrackIds,
+					playCountsById: this.playCountsById,
+					updatedAt: Date.now()
+				})
+			);
+		} catch {
+			// Ignore
+		}
+	}
+
+	/**
+	 * Resolves canonical `${artistSlug}/${albumSlug}/${fileNameOrId}` history keys into live catalog tracks.
+	 * @param {string[]} keys
+	 * @param {Array<any>} [catalog=allAlbums]
+	 * @returns {Array<any>}
+	 */
+	resolveHistoryTracks(keys, catalog = allAlbums) {
+		if (!Array.isArray(keys) || keys.length === 0) return [];
+		/** @type {Map<string, any>} */
+		const lookup = new Map();
+		for (const alb of catalog || []) {
+			for (const tr of formatAlbumQueue(alb)) {
+				if (tr.fileName) {
+					lookup.set(`${alb.artistSlug}/${alb.slug}/${tr.fileName}`, tr);
+				}
+				lookup.set(`${alb.artistSlug}/${alb.slug}/${tr.id}`, tr);
+			}
+		}
+		const resolved = [];
+		for (const k of keys) {
+			const match = lookup.get(k);
+			if (match) resolved.push(match);
+		}
+		return this.filterTracksForOfflineMode(resolved);
+	}
+
+	/**
+	 * Returns up to 20 recently played songs (respecting Downloaded-Only Commute Mode when active).
+	 * @param {Array<any>} [catalog=allAlbums]
+	 */
+	getRecentlyPlayedTracks(catalog = allAlbums) {
+		return this.resolveHistoryTracks(this.recentTrackIds, catalog).slice(0, 20);
+	}
+
+	/**
+	 * Returns up to 20 most-played songs sorted by local play count descending.
+	 * @param {Array<any>} [catalog=allAlbums]
+	 */
+	getMostPlayedTracks(catalog = allAlbums) {
+		const entries = Object.entries(this.playCountsById);
+		if (entries.length === 0) return [];
+		const rankedKeys = entries
+			.sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0].localeCompare(b[0])))
+			.slice(0, 24)
+			.map(([k]) => k);
+		return this.resolveHistoryTracks(rankedKeys, catalog).slice(0, 20);
+	}
+
+	/**
+	 * Clears private on-device listening history (`Recently Played` & `Most Played`).
+	 */
+	clearListeningHistory() {
+		this.recentTrackIds = [];
+		this.playCountsById = {};
+		if (typeof window !== 'undefined') {
+			try {
+				localStorage.removeItem(LISTENING_HISTORY_STORAGE_KEY);
+			} catch {
+				// Ignore
+			}
 		}
 	}
 
@@ -2508,6 +2947,11 @@ export class AudioPlayer {
 		if (Array.isArray(session.queue) && session.queue.length > 0) {
 			this.queue = session.queue.map((/** @type {any} */ item) => this._rehydrateSavedTrack(item));
 			this.currentIndex = session.currentIndex >= 0 ? session.currentIndex : 0;
+		}
+		if (session.queueKind) {
+			this.activeQueueKind = session.queueKind;
+			this.activeQueueSourceSlug = session.queueSourceSlug || '';
+			this.activeCollectionTitle = session.collectionTitle || '';
 		}
 		this.loadTrack(freshTrack, autoStart);
 		if (session.time > 0) {

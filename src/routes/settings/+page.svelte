@@ -372,6 +372,38 @@
 			)})
 		</p>
 
+		<div
+			class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-slate-950/55 p-4"
+		>
+			<div class="space-y-0.5">
+				<p class="text-xs font-extrabold text-white sm:text-sm">
+					Downloaded-Only Commute Mode
+				</p>
+				<p class="text-[11px] text-slate-400 sm:text-xs">
+					Restricts Smart Mood Mixes, Listening History, and Radio to songs saved offline on this
+					device so commutes and flights use zero mobile data.
+				</p>
+			</div>
+			<button
+				type="button"
+				role="switch"
+				aria-checked={player.offlineOnlyMode}
+				onclick={() => {
+					player.toggleOfflineOnlyMode();
+					notifyChange(
+						player.offlineOnlyMode
+							? 'Downloaded-Only Commute Mode turned on.'
+							: 'Showing full online and offline catalog.'
+					);
+				}}
+				class="rounded-xl border px-4 py-2 text-xs font-bold transition {player.offlineOnlyMode
+					? 'border-emerald-400 bg-emerald-600 text-white'
+					: 'border-slate-700 bg-slate-800 text-slate-300 hover:text-white'}"
+			>
+				{player.offlineOnlyMode ? 'Commute Mode: On' : 'Commute Mode: Off'}
+			</button>
+		</div>
+
 		<div class="mt-5 flex flex-wrap items-center gap-3">
 			<button
 				type="button"
@@ -411,6 +443,28 @@
 				class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white sm:text-sm"
 			>
 				Clear Saved "Jump Back In" Session
+			</button>
+
+			<button
+				type="button"
+				onclick={() => {
+					player.clearQueueBookmarks();
+					notifyChange('Cleared all saved Marathon, Story Show, and Novel Soundtrack bookmarks.');
+				}}
+				class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white sm:text-sm"
+			>
+				Clear Saved Marathon Bookmarks ({player.sortedQueueBookmarks.length})
+			</button>
+
+			<button
+				type="button"
+				onclick={() => {
+					player.clearListeningHistory();
+					notifyChange('Cleared private on-device Recently Played and Most Played history.');
+				}}
+				class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white sm:text-sm"
+			>
+				Clear Listening History ({player.recentTrackIds.length})
 			</button>
 
 			<button

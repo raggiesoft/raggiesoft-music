@@ -41,6 +41,8 @@
 	import {
 		getAllCuratedPlaylists,
 		getArtistStudioPlaylists,
+		getNovelSoundtracks,
+		getSmartMoodMixes,
 		playlistManager,
 		resolvePlaylistTracks,
 		computePlaylistDuration
@@ -54,6 +56,21 @@
 	let studioArtistPlaylists = $derived(getArtistStudioPlaylists(currentCatalog));
 	let rawOfficialPlaylists = $derived(getAllCuratedPlaylists(currentCatalog));
 	let officialPlaylists = $derived(rawOfficialPlaylists.map((pl) => musicI18n.playlist(pl)));
+	let novelSoundtracks = $derived(getNovelSoundtracks(currentCatalog));
+	let smartMoodMixes = $derived(
+		getSmartMoodMixes(currentCatalog)
+			.map((mix) => ({
+				...mix,
+				visibleTracks: player.filterTracksForOfflineMode(mix.tracks)
+			}))
+			.filter((mix) => mix.visibleTracks.length > 0)
+	);
+	let historyTab = $state(/** @type {'recent' | 'most'} */ ('recent'));
+	let recentlyPlayedTracks = $derived(player.getRecentlyPlayedTracks(currentCatalog));
+	let mostPlayedTracks = $derived(player.getMostPlayedTracks(currentCatalog));
+	let activeHistoryTracks = $derived(
+		historyTab === 'recent' ? recentlyPlayedTracks : mostPlayedTracks
+	);
 	let bannerCopy = $derived(getGlobalBannerCopy(musicI18n.locale));
 
 	// Custom playlist creation & editing `$state` variables bound to form inputs and buttons.
@@ -162,6 +179,55 @@
 			}
 			player.loadQueue(tracks, startIndex, true);
 		}
+	}
+
+	/**
+	 * Launches one of the 8 dynamic Soundtracks by Novel in chronological story order.
+	 * @param {any} soundtrack
+	 * @param {number} [startIndex=0]
+	 */
+	function playNovelSoundtrack(soundtrack, startIndex = 0) {
+		if (!soundtrack?.tracks?.length) return;
+		player.isShuffle = false;
+		player.loadQueue(soundtrack.tracks, startIndex, true, {
+			queueKind: 'novelSoundtrack',
+			sourceSlug: soundtrack.bookSlug,
+			collectionTitle: soundtrack.bookTitle
+		});
+	}
+
+	/**
+	 * Opens the companion novel directly inside native Windows `BookReader.exe` when running
+	 * inside `ListeningRoom.exe` (`WebView2`), or opens `books.raggiesoft.com/<bookSlug>` on web!
+	 * @param {MouseEvent} event
+	 * @param {string} bookSlug
+	 */
+	function handleOpenNovelInBookReader(event, bookSlug) {
+		if (typeof window === 'undefined' || !bookSlug) return;
+		const wv = /** @type {any} */ (window).chrome?.webview;
+		if (wv && typeof wv.postMessage === 'function') {
+			event.preventDefault();
+			wv.postMessage({ type: 'OPEN_IN_BOOK_READER', bookSlug, partPath: '' });
+		}
+	}
+
+	/**
+	 * Shuffles and launches one of the three on-device Smart Mood Mixes.
+	 * @param {any} mix
+	 */
+	function playSmartMoodMix(mix) {
+		const pool = [...(mix.visibleTracks || mix.tracks || [])];
+		if (pool.length === 0) return;
+		for (let i = pool.length - 1; i > 0; i--) {
+			const j = Math.floor(Math.random() * (i + 1));
+			[pool[i], pool[j]] = [pool[j], pool[i]];
+		}
+		player.isShuffle = false;
+		player.loadQueue(pool, 0, true, {
+			queueKind: 'smartMix',
+			sourceSlug: mix.id,
+			collectionTitle: mix.title
+		});
 	}
 
 	/**
@@ -289,6 +355,20 @@
 		>
 			<span>Backup &amp; Add-Ons</span>
 		</button>
+
+		<button
+			type="button"
+			role="switch"
+			aria-checked={player.offlineOnlyMode}
+			onclick={() => player.toggleOfflineOnlyMode()}
+			class="inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:text-sm {player.offlineOnlyMode
+				? 'border-emerald-400 bg-emerald-600 text-white shadow-sm'
+				: 'border-slate-700/80 bg-slate-950/60 text-slate-300 hover:bg-slate-800 hover:text-white'}"
+			title="Restrict Smart Mixes, Listening History, and Radio to songs saved offline on this device"
+		>
+			<i class="ph-bold ph-download-simple" aria-hidden="true"></i>
+			<span>{player.offlineOnlyMode ? 'Commute Mode: Offline Only' : 'Downloaded-Only Mode'}</span>
+		</button>
 	</nav>
 
 	<!-- ===================================================================== -->
@@ -364,6 +444,7 @@
 			{#each studioArtistPlaylists as studioPl (studioPl.slug)}
 				{@const isThisArtistStudioQueueActive =
 					player.currentTrack?.playlistSlug === studioPl.slug && player.isPlaying}
+				{@const studioBookmark = player.getQueueBookmark('studioMarathon', studioPl.artistSlug)}
 				<article
 					class="flex flex-col justify-between overflow-hidden rounded-3xl border bg-slate-900/90 p-5 shadow-xl transition-colors sm:p-6 {isThisArtistStudioQueueActive
 						? 'border-emerald-500/70 shadow-emerald-950/30'
@@ -444,8 +525,21 @@
 						</div>
 					</div>
 
-					<!-- Bottom Action Row: 1-Tap Sequential Play + Full Playlist + Artist Profile -->
+					<!-- Bottom Action Row: 1-Tap Resume Bookmark (When Present) + Sequential Play + Full Playlist + Artist Profile -->
 					<div class="mt-4 flex flex-wrap items-center gap-2.5 border-t border-slate-800/80 pt-4">
+						{#if studioBookmark}
+							<button
+								type="button"
+								onclick={() => player.resumeQueueBookmark(studioBookmark, currentCatalog)}
+								class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-blue-400/50 bg-blue-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-md transition-colors hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 sm:text-sm"
+							>
+								<span>
+									▶ Resume Song {Number(studioBookmark.trackIndex || 0) + 1} ({studioBookmark.trackTitle}
+									&bull; {player.formatTime(Number(studioBookmark.positionSeconds || 0))})
+								</span>
+							</button>
+						{/if}
+
 						<button
 							type="button"
 							onclick={() => playTrackList(studioPl.tracks, 0, true)}
@@ -511,6 +605,7 @@
 				(/** @type {number} */ sum, /** @type {any} */ t) => sum + t.stageMedia.length,
 				0
 			)}
+			{@const storyBookmark = player.getQueueBookmark('storyPlaylist', playlist.slug)}
 			<article
 				class="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/90 shadow-2xl transition-colors hover:border-slate-700"
 			>
@@ -542,6 +637,20 @@
 						</a>
 
 						<div class="w-full max-w-xs space-y-2.5">
+							{#if storyBookmark}
+								<button
+									type="button"
+									onclick={() => player.resumeQueueBookmark(storyBookmark, currentCatalog)}
+									class="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/55 bg-emerald-600 px-4 py-3 text-xs font-extrabold text-white shadow-lg transition-all hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+								>
+									<span>
+										▶ Resume Chapter {Number(storyBookmark.trackIndex || 0) + 1} ({player.formatTime(
+											Number(storyBookmark.positionSeconds || 0)
+										)})
+									</span>
+								</button>
+							{/if}
+
 							{#if cinemaTracks.length > 0}
 								<button
 									type="button"
@@ -799,6 +908,268 @@
 				</div>
 			</article>
 		{/each}
+	</section>
+
+	<!-- ===================================================================== -->
+	<!-- SECTION 1B: SOUNDTRACKS BY NOVEL (2-WAY BOOK READER INTEGRATION)      -->
+	<!-- ===================================================================== -->
+	{#if novelSoundtracks.length > 0}
+		<section class="space-y-6" aria-labelledby="novel-soundtracks-heading">
+			<div
+				class="flex flex-col justify-between gap-2 border-b border-slate-800 pb-4 sm:flex-row sm:items-end"
+			>
+				<div>
+					<span class="text-xs font-bold tracking-widest text-teal-400 uppercase">
+						Paired With RaggieSoft Book Reader &bull; Ocean View Archives
+					</span>
+					<h2
+						id="novel-soundtracks-heading"
+						class="mt-1 text-2xl font-extrabold text-white sm:text-3xl"
+					>
+						Soundtracks by Novel
+					</h2>
+				</div>
+				<p class="text-xs text-slate-400">
+					Stream every song woven through each novel &bull; 1-tap handoff to Book Reader
+				</p>
+			</div>
+
+			<div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+				{#each novelSoundtracks as novel (novel.bookSlug)}
+					{@const novelBookmark = player.getQueueBookmark('novelSoundtrack', novel.bookSlug)}
+					<article
+						class="flex flex-col justify-between rounded-3xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl transition-colors hover:border-teal-500/45 sm:p-6"
+					>
+						<div class="flex items-start gap-4">
+							{#if novel.artwork}
+								<img
+									src={novel.artwork}
+									alt="{novel.bookTitle} soundtrack artwork"
+									width="88"
+									height="88"
+									loading="lazy"
+									decoding="async"
+									class="h-20 w-20 shrink-0 rounded-2xl border border-slate-700/80 object-cover shadow-lg sm:h-22 sm:w-22"
+								/>
+							{/if}
+							<div class="min-w-0 flex-1 space-y-1.5">
+								<div class="flex flex-wrap items-center gap-2">
+									<span
+										class="rounded-full border border-teal-500/40 bg-teal-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-teal-300"
+									>
+										Novel Soundtrack
+									</span>
+									<span class="font-mono text-xs text-slate-400">
+										{novel.tracks.length} Songs &bull; {novel.formattedDuration}
+									</span>
+								</div>
+								<h3 class="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+									{novel.bookTitle}
+								</h3>
+								<p class="text-xs leading-relaxed text-slate-300">
+									{novel.tagline}
+								</p>
+							</div>
+						</div>
+
+						<div class="mt-4 flex flex-wrap items-center gap-2.5 border-t border-slate-800/80 pt-4">
+							{#if novelBookmark}
+								<button
+									type="button"
+									onclick={() => player.resumeQueueBookmark(novelBookmark, currentCatalog)}
+									class="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-emerald-500"
+								>
+									<span>
+										▶ Resume Song {Number(novelBookmark.trackIndex || 0) + 1} ({novelBookmark.trackTitle}
+										&bull; {player.formatTime(Number(novelBookmark.positionSeconds || 0))})
+									</span>
+								</button>
+							{/if}
+
+							<button
+								type="button"
+								onclick={() => playNovelSoundtrack(novel, 0)}
+								class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-extrabold text-white shadow-md transition-colors hover:bg-blue-500"
+							>
+								<svg class="h-4 w-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M8 5v14l11-7z" />
+								</svg>
+								<span>Play Soundtrack ({novel.tracks.length})</span>
+							</button>
+
+							<a
+								href={novel.bookUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								onclick={(e) => handleOpenNovelInBookReader(e, novel.bookSlug)}
+								class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-teal-500/45 bg-teal-950/50 px-3.5 py-2 text-xs font-bold text-teal-200 transition-colors hover:border-teal-400 hover:bg-teal-900/60 hover:text-white"
+							>
+								<i class="ph-bold ph-book-open-text" aria-hidden="true"></i>
+								<span>Read in Book Reader</span>
+							</a>
+						</div>
+					</article>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
+	<!-- ===================================================================== -->
+	<!-- SECTION 1C: SMART MOOD MIXES & PRIVATE ON-DEVICE LISTENING HISTORY    -->
+	<!-- ===================================================================== -->
+	<section class="space-y-6" aria-labelledby="mood-mixes-and-history-heading">
+		<div
+			class="flex flex-col justify-between gap-2 border-b border-slate-800 pb-4 sm:flex-row sm:items-end"
+		>
+			<div>
+				<span class="text-xs font-bold tracking-widest text-blue-400 uppercase">
+					100% On-Device &bull; Zero Tracking
+				</span>
+				<h2
+					id="mood-mixes-and-history-heading"
+					class="mt-1 text-2xl font-extrabold text-white sm:text-3xl"
+				>
+					Smart Mood Mixes &amp; Listening History
+				</h2>
+			</div>
+			<p class="text-xs text-slate-400">
+				Instant mixes and private Recent / Most-Played lists stored only on this device
+			</p>
+		</div>
+
+		{#if smartMoodMixes.length > 0}
+			<div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+				{#each smartMoodMixes as mix (mix.id)}
+					<div
+						class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/85 p-5 shadow-lg transition-colors hover:border-blue-500/50"
+					>
+						<div class="space-y-2.5">
+							<div class="flex items-center justify-between gap-2">
+								<span
+									class="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-500/35 bg-blue-950/60 text-blue-300"
+									aria-hidden="true"
+								>
+									<i class="ph-duotone {mix.iconClass} text-2xl"></i>
+								</span>
+								<span class="font-mono text-xs font-semibold text-slate-400">
+									{mix.visibleTracks.length} Songs
+								</span>
+							</div>
+							<h3 class="text-lg font-extrabold text-white">{mix.title}</h3>
+							<p class="text-xs leading-relaxed text-slate-300">{mix.subtitle}</p>
+						</div>
+
+						<button
+							type="button"
+							onclick={() => playSmartMoodMix(mix)}
+							class="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-extrabold text-white shadow-md transition-colors hover:bg-blue-500"
+						>
+							<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M8 5v14l11-7z" />
+							</svg>
+							<span>Shuffle {mix.title}</span>
+						</button>
+					</div>
+				{/each}
+			</div>
+		{/if}
+
+		<!-- Private On-Device Recently Played & Most Played Switcher -->
+		<div class="rounded-3xl border border-slate-800 bg-slate-900/85 p-5 shadow-xl sm:p-6">
+			<div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+				<div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Listening History">
+					<button
+						type="button"
+						role="tab"
+						aria-selected={historyTab === 'recent'}
+						onclick={() => (historyTab = 'recent')}
+						class="rounded-xl px-3.5 py-2 text-xs font-extrabold transition {historyTab === 'recent'
+							? 'bg-blue-600 text-white'
+							: 'bg-slate-800/80 text-slate-300 hover:text-white'}"
+					>
+						Recently Played ({recentlyPlayedTracks.length})
+					</button>
+					<button
+						type="button"
+						role="tab"
+						aria-selected={historyTab === 'most'}
+						onclick={() => (historyTab = 'most')}
+						class="rounded-xl px-3.5 py-2 text-xs font-extrabold transition {historyTab === 'most'
+							? 'bg-blue-600 text-white'
+							: 'bg-slate-800/80 text-slate-300 hover:text-white'}"
+					>
+						Most Played ({mostPlayedTracks.length})
+					</button>
+				</div>
+
+				{#if activeHistoryTracks.length > 0}
+					<div class="flex flex-wrap items-center gap-2">
+						<button
+							type="button"
+							onclick={() =>
+								player.loadQueue(activeHistoryTracks, 0, true, {
+									queueKind: 'customPlaylist',
+									sourceSlug: historyTab,
+									collectionTitle:
+										historyTab === 'recent' ? 'Recently Played' : 'Most Played'
+								})}
+							class="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-blue-500"
+						>
+							▶ Play All ({activeHistoryTracks.length})
+						</button>
+						<button
+							type="button"
+							onclick={() => player.clearListeningHistory()}
+							class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:text-white"
+						>
+							Clear History
+						</button>
+					</div>
+				{/if}
+			</div>
+
+			{#if activeHistoryTracks.length === 0}
+				<p class="py-6 text-center text-xs text-slate-400 sm:text-sm">
+					Songs you listen to will appear here privately on your device—no account and zero tracking.
+				</p>
+			{:else}
+				<div class="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+					{#each activeHistoryTracks.slice(0, 10) as tr, idx (`${tr.artistSlug}/${tr.albumSlug}/${tr.id}-${idx}`)}
+						<button
+							type="button"
+							onclick={() =>
+								player.loadQueue(activeHistoryTracks, idx, true, {
+									queueKind: 'customPlaylist',
+									sourceSlug: historyTab,
+									collectionTitle:
+										historyTab === 'recent' ? 'Recently Played' : 'Most Played'
+								})}
+							class="flex items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/65 p-2.5 text-left transition hover:border-blue-500/45 hover:bg-slate-900"
+						>
+							<div class="flex min-w-0 items-center gap-3">
+								<img
+									src={tr.artwork}
+									alt=""
+									aria-hidden="true"
+									width="40"
+									height="40"
+									loading="lazy"
+									decoding="async"
+									class="h-10 w-10 shrink-0 rounded-lg object-cover"
+								/>
+								<div class="min-w-0">
+									<p class="truncate text-xs font-bold text-white sm:text-sm">{tr.title}</p>
+									<p class="truncate text-[11px] text-slate-400">
+										{tr.artist} &bull; {tr.album}
+									</p>
+								</div>
+							</div>
+							<span class="shrink-0 font-mono text-xs text-slate-400">{tr.duration}</span>
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</div>
 	</section>
 
 	<!-- ===================================================================== -->

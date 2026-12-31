@@ -27,7 +27,11 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { player } from '#lib/player.svelte.js';
-	import { getCuratedPlaylistBySlug, playlistManager } from '#lib/playlists.svelte.js';
+	import {
+		getCuratedPlaylistBySlug,
+		playlistManager,
+		STUDIO_PLAYLIST_PREFIX
+	} from '#lib/playlists.svelte.js';
 	import { offlineAudioManager } from '#lib/offlineAudio.svelte.js';
 	import { allAlbums, fetchFreshCatalog, formatStardustMarkdown } from '#lib/data/musicData.js';
 	import { buildPlaylistJsonLdScript, truncateMeta } from '#lib/seo.js';
@@ -157,6 +161,14 @@
 	let isPlaylistSaved = $derived(offlineAudioManager.isPlaylistSaved(playlist.slug));
 	let isSavingPlaylistNow = $derived(
 		offlineAudioManager.activeKey === offlineAudioManager.playlistKey(playlist.slug)
+	);
+	let savedPlaylistBookmark = $derived(
+		playlist?.isDynamicStudioDiscography
+			? player.getQueueBookmark(
+					'studioMarathon',
+					playlist.artistSlug || String(playlist.slug || '').replace(STUDIO_PLAYLIST_PREFIX, '')
+				)
+			: player.getQueueBookmark('storyPlaylist', playlist.slug)
 	);
 
 	async function handleSavePlaylistOffline() {
@@ -290,6 +302,20 @@
 				/>
 
 				<div class="w-full max-w-xs space-y-2.5">
+					{#if savedPlaylistBookmark}
+						<button
+							type="button"
+							onclick={() => player.resumeQueueBookmark(savedPlaylistBookmark, currentCatalog)}
+							class="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/55 bg-emerald-600 px-4 py-3 text-xs font-extrabold text-white shadow-lg transition-all hover:bg-emerald-500"
+						>
+							<span>
+								▶ Resume {playlist.isStoryCinemaMovie ? 'Chapter' : 'Song'}
+								{Number(savedPlaylistBookmark.trackIndex || 0) + 1} ({savedPlaylistBookmark.trackTitle}
+								&bull; {player.formatTime(Number(savedPlaylistBookmark.positionSeconds || 0))})
+							</span>
+						</button>
+					{/if}
+
 					{#if playlistStoryCinemaChapterCount > 0}
 						<button
 							type="button"
