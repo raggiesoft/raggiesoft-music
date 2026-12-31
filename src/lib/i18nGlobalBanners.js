@@ -2,11 +2,11 @@
  * @license MIT
  * ============================================================================
  * FILE: src/lib/i18nGlobalBanners.js
- * APP:  The Listening Room (https://music.raggiesoft.com)
+ * APP:  RaggieSoft Engine Room (https://music.raggiesoft.com)
  * ============================================================================
  * PLAIN-ENGLISH OVERVIEW (100-LEVEL SVELTE 5 GUIDE):
  *   Centralizes the canonical `en-US` copy and rich inline HTML templates for
- *   The Listening Room's Dual Timelines disclosure banner, Global Footer,
+ *   RaggieSoft Engine Room's Dual Timelines disclosure banner, Global Footer,
  *   Fictitious Universe notice, and shared route callouts across Home,
  *   Discography, Artist, Album, Song, Playlists, Radio, and Player.
  * ============================================================================

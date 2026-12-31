@@ -11,8 +11,8 @@
  *     `'svelte/store'`), where components subscribed using a `$storeName`
  *     prefix.
  *
- *   How this file connects to The Listening Room:
- *     The Listening Room's primary audio engine now lives in
+ *   How this file connects to RaggieSoft Engine Room:
+ *     RaggieSoft Engine Room's primary audio engine now lives in
  *     `src/lib/player.svelte.js` (built with Svelte 5 Runes) and is re-exported
  *     here as `player`. We also keep these lightweight `writable` and `derived`
  *     stores available for backward compatibility and as a clear side-by-side

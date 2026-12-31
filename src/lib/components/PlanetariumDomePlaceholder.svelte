@@ -12,7 +12,7 @@
 	 *     Planetarium dome theater. While the remaining widescreen Story Cinema™
 	 *     scene plates are actively in production, any chapter awaiting its final
 	 *     Story Cinema™ photography projects this animated pure-CSS orbital dome
-	 *     preview inside The Listening Room's 16:9 Stage View, Fullscreen Cinema
+	 *     preview inside RaggieSoft Engine Room's 16:9 Stage View, Fullscreen Cinema
 	 *     Theater, and embeddable player—matching the live Dome Theater on
 	 *     `https://planetarium.raggiesoft.com`!
 	 *

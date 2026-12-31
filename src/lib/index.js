@@ -11,7 +11,7 @@
  *     `components/Player.svelte`) and re-exports them from one convenient
  *     import path (`#lib` or `$lib`).
  *
- *   How this file connects to The Listening Room:
+ *   How this file connects to RaggieSoft Engine Room:
  *     - Re-exports `player` (singleton reactive audio engine) and `AudioPlayer`
  *       class from `./player.svelte.js`.
  *     - Re-exports `featuredAlbums` (catalog array) and `formatAlbumQueue`

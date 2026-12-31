@@ -61,8 +61,8 @@
 	<meta property="og:url" content="https://music.raggiesoft.com/behind-the-scenes" />
 	<meta property="og:title" content="Behind the Scenes: Creative Process | RaggieSoft Engine Room" />
 	<meta property="og:description" content={btsDescription} />
-	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
+	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -75,7 +75,7 @@
 	<meta name="twitter:site" content="@RaggieSoft" />
 	<meta name="twitter:title" content="Behind the Scenes: Creative Process | RaggieSoft Engine Room" />
 	<meta name="twitter:description" content={btsDescription} />
-	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta
 		name="twitter:image:alt"
 		content="Behind the Scenes: Creative Process — RaggieSoft Engine Room"
@@ -355,7 +355,7 @@
 		subtitle={copy.shareSub}
 		description={copy.shareDesc}
 		url="https://music.raggiesoft.com/behind-the-scenes"
-		socialPreview="https://music.raggiesoft.com/og-image.jpg"
+		socialPreview="https://music.raggiesoft.com/og-image.jpg?v=20261231b"
 	/>
 </div>
 <!-- eslint-enable svelte/no-at-html-tags -->

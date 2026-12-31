@@ -33,8 +33,8 @@
 		property="og:description"
 		content="The requested song, album, or artist page could not be found in RaggieSoft Engine Room catalog."
 	/>
-	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
+	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -45,7 +45,7 @@
 		name="twitter:description"
 		content="The requested song, album, or artist page could not be found in RaggieSoft Engine Room catalog."
 	/>
-	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta name="twitter:image:alt" content="RaggieSoft Engine Room — Engine Room Records" />
 </svelte:head>
 

@@ -12,7 +12,7 @@
  *     front desk checking every incoming URL and either redirecting the visitor
  *     or passing them along (`resolve(event)`) to the requested room.
  *
- *   Architectural Purpose in The Listening Room (`music.raggiesoft.com`):
+ *   Architectural Purpose in RaggieSoft Engine Room (`music.raggiesoft.com`):
  *     Earlier versions of the site used URLs starting with `/artists/...`
  *     (for example, `/artists/the-stardust-engine`). Today, canonical artist
  *     and album URLs live directly at the root (`/the-stardust-engine`).

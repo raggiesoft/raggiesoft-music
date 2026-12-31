@@ -2,17 +2,17 @@
  * @license MIT
  * ============================================================================
  * FILE: src/lib/i18n.svelte.js
- * APP:  The Listening Room (https://music.raggiesoft.com)
+ * APP:  RaggieSoft Engine Room (https://music.raggiesoft.com)
  * ============================================================================
  * PLAIN-ENGLISH OVERVIEW (100-LEVEL SVELTE 5 GUIDE):
  *   What does this module do?
  *     Provides the unified `en-US` text, UTC-safe release-date formatting,
  *     lyric/liner-note Markdown rendering, and Story Cinema scene field helpers
- *     (`musicI18n`) consumed across The Listening Room.
+ *     (`musicI18n`) consumed across RaggieSoft Engine Room.
  *
  *   Why is it standardized strictly on `en-US`?
  *     Under the RaggieSoft Network `en-US` Language Standard (`GEMINI.md` &
- *     `llms/llms-stardust-engine-cms.txt` §12C), The Listening Room operates
+ *     `llms/llms-stardust-engine-cms.txt` §12C), RaggieSoft Engine Room operates
  *     exclusively in English (US), while displaying a helpful vocal-language
  *     badge whenever an individual song's vocals are sung in Japanese
  *     (`track.sungLanguage === 'ja'`). On startup, `musicI18n.init()` enforces

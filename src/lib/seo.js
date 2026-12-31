@@ -36,7 +36,7 @@
  *    - Composition:  `https://music.raggiesoft.com/[artist]/[studio-album]/[track]#composition`
  *    - Recording:    `https://music.raggiesoft.com/[artist]/[primary-album]/[track]#recording`
  * 2. Discovery Platform Positioning (Free 128 kbps Sample -> Lossless DSP Handoff):
- *    - Explicitly describes The Listening Room as a free reference-sample discovery
+ *    - Explicitly describes RaggieSoft Engine Room as a free reference-sample discovery
  *      platform (`AudioObject` with `bitrate: "128kbps"`, `isAccessibleForFree: true`)
  *      paired with Schema.org `ListenAction` (`potentialAction`) pointing to Spotify,
  *      Apple Music, Amazon Music, and YouTube Music for full high-resolution streaming.
@@ -270,7 +270,7 @@ export function buildDspSameAs(item, entityType = 'album', parentAlbum = undefin
 
 /**
  * Builds a Schema.org `ListenAction` (`potentialAction`) pointing search engines
- * from The Listening Room's free 128 kbps discovery previews directly to full
+ * from RaggieSoft Engine Room's free 128 kbps discovery previews directly to full
  * high-resolution / lossless streaming on Spotify, Apple Music, Amazon Music,
  * and YouTube Music.
  *
@@ -629,7 +629,7 @@ export function buildTrackSeoMeta(track, album) {
 	const trackSlug = track.slug || track.fileName || track.id;
 	const canonicalUrl = `${SITE_ORIGIN}/${album.artistSlug}/${album.slug}/${trackSlug}`;
 	const stageUrl = `${canonicalUrl}?stage=1`;
-	const socialPreview = track.socialPreview || album.socialPreview || `${SITE_ORIGIN}/og-image.jpg`;
+	const socialPreview = track.socialPreview || album.socialPreview || `${SITE_ORIGIN}/og-image.jpg?v=20261231b`;
 	const displayTitle = getTrackDisplayTitle(track);
 	const collisionKey = `${album.artistSlug}:::${displayTitle.toLowerCase()}`;
 	const collision = trackTitleCollisionMap.get(collisionKey);
@@ -705,7 +705,7 @@ export function buildTrackSlideshowSeoMeta(track, album, show) {
 		show.socialPreview ||
 		track.socialPreview ||
 		album.socialPreview ||
-		`${SITE_ORIGIN}/og-image.jpg`;
+		`${SITE_ORIGIN}/og-image.jpg?v=20261231b`;
 	const displayTitle = getTrackDisplayTitle(track);
 	const cleanShowShort = String(show.shortLabel || show.label || 'Story Cinema')
 		.replace(/\s*\(\d+\s*(?:pages?|scenes?)\)\s*$/i, '')
@@ -812,7 +812,7 @@ export function buildArtistJsonLdScript(artist, artistAlbums) {
 		'@id': `${pageUrl}#artist`,
 		name: artist.name,
 		url: pageUrl,
-		image: artist.socialPreview || artist.logo || `${SITE_ORIGIN}/og-image.jpg`,
+		image: artist.socialPreview || artist.logo || `${SITE_ORIGIN}/og-image.jpg?v=20261231b`,
 		...(artist.logo ? { logo: artist.logo } : {}),
 		description: `Original music catalog by Michael P. Ragsdale (Engine Room Records) performed in-universe by the fictional band ${artist.name}. ${artist.description}`,
 		disambiguatingDescription: `${artist.name} is a fictional band in the RaggieSoft narrative universe. All real-world compositions, sound recordings, and lyrics are created by Michael P. Ragsdale and published under Engine Room Records.`,

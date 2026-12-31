@@ -10,7 +10,7 @@
 	 *     In SvelteKit's file-based routing system, placing `+page.svelte` inside
 	 *     `src/routes/artists/` creates and pre-renders the canonical `/artists`
 	 *     directory page across both `https://music.raggiesoft.com/artists` and
-	 *     the desktop `Listening Room` application. (Legacy deep links such as
+	 *     the desktop `RaggieSoft Engine Room` application. (Legacy deep links such as
 	 *     `/artists/the-stardust-engine` continue to `301`-redirect cleanly to
 	 *     root-level artist profiles like `/the-stardust-engine`.)
 	 *
@@ -219,8 +219,8 @@
 	<meta property="og:url" content="https://music.raggiesoft.com/artists" />
 	<meta property="og:title" content="Artists &amp; Bands | RaggieSoft Engine Room" />
 	<meta property="og:description" content={pageDescription} />
-	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
+	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -234,7 +234,7 @@
 	<meta name="twitter:site" content="@RaggieSoft" />
 	<meta name="twitter:title" content="Artists &amp; Bands | RaggieSoft Engine Room" />
 	<meta name="twitter:description" content={pageDescription} />
-	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta
 		name="twitter:image:alt"
 		content="Artists and Bands Roster — RaggieSoft Engine Room by Engine Room Records"

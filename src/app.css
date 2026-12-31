@@ -115,7 +115,7 @@ body {
  * 0B. NATIVE PWA IMMERSION MODE & iOS DYNAMIC ISLAND SAFE-AREA INSETS
  * ============================================================================
  * 1. Hides the cross-site RaggieSoft Network Bar and mobile network switcher grid
- *    when The Listening Room is running as an installed OS Progressive Web App.
+ *    when RaggieSoft Engine Room is running as an installed OS Progressive Web App.
  * 2. Offsets the sticky global header (`.er-global-header`), persistent bottom
  *    audio player (`.er-bottom-player-bar`), and modal/drawer overlays by
  *    `env(safe-area-inset-top)`, `env(safe-area-inset-bottom)`,
@@ -124,7 +124,7 @@ body {
  *    iOS Dynamic Island, notch, status bar, or Home Indicator when running with
  *    `viewport-fit=cover` and `apple-mobile-web-app-status-bar-style="black-translucent"`.
  */
-/* CSS `display-mode` media query automatically matches when the user opens The Listening Room
+/* CSS `display-mode` media query automatically matches when the user opens RaggieSoft Engine Room
  * as an installed desktop or mobile Progressive Web App rather than inside a browser tab */
 @media (display-mode: standalone),
 	(display-mode: window-controls-overlay),

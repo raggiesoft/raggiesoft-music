@@ -506,8 +506,8 @@
 		property="og:description"
 		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch Story Cinema visual films, and sing along with synchronized lyrics in RaggieSoft Engine Room."
 	/>
-	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
+	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -524,7 +524,7 @@
 		name="twitter:description"
 		content="Stream {catalogStats.albumCount} Engine Room Records albums, watch Story Cinema visual films, and sing along with synchronized lyrics in RaggieSoft Engine Room."
 	/>
-	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta
 		name="twitter:image:alt"
 		content="RaggieSoft Engine Room — Music &amp; Story Cinema Hub by Engine Room Records"

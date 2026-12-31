@@ -6,7 +6,7 @@
  * ============================================================================
  * PLAIN-ENGLISH OVERVIEW:
  * In SvelteKit's file-based router, the folder `src/routes/settings/` maps
- * directly to the `/settings` URL on The Listening Room.
+ * directly to the `/settings` URL on RaggieSoft Engine Room.
  *
  * HOW `+page.js` PAIRS WITH `+page.svelte`:
  * - `+page.js` (this file) tells SvelteKit to pre-build `/settings` into a

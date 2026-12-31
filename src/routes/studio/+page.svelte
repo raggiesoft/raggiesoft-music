@@ -796,8 +796,8 @@
 		property="og:description"
 		content="Internal album metadata and timed lyric studio synchronization tool for Engine Room Records."
 	/>
-	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
+	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -808,7 +808,7 @@
 		name="twitter:description"
 		content="Internal album metadata and timed lyric studio synchronization tool for Engine Room Records."
 	/>
-	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta name="twitter:image:alt" content="Engine Room Studio — RaggieSoft Engine Room" />
 </svelte:head>
 

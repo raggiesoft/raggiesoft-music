@@ -632,7 +632,7 @@
 				</div>
 			{/if}
 
-			<!-- Top Chrome Bar: Single Semantic <h1>, Edition Switcher & "Watch on Listening Room ↗" -->
+			<!-- Top Chrome Bar: Single Semantic <h1>, Edition Switcher & "Watch on RaggieSoft Engine Room ↗" -->
 			<header
 				class="absolute inset-x-0 top-0 z-30 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-slate-950/90 via-slate-950/55 to-transparent px-3.5 py-2.5 transition-opacity duration-300 {controlsVisible ||
 				!hasStarted ||

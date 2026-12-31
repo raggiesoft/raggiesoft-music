@@ -8,9 +8,9 @@
  *     While ESLint checks code for logic bugs, Prettier is an automatic
  *     "code beautifier." Whenever you save a file or run `npm run format`,
  *     Prettier standardizes indentation, quotes, line widths, and Tailwind CSS
- *     class order so every file in The Listening Room looks clean and uniform.
+ *     class order so every file in RaggieSoft Engine Room looks clean and uniform.
  *
- *   How this file connects to The Listening Room:
+ *   How this file connects to RaggieSoft Engine Room:
  *     - Inputs: Reads `./src/app.css` so the Tailwind CSS plugin knows our
  *       Tailwind v4 theme tokens when sorting `class="..."` attributes.
  *     - Outputs: Exports the formatting settings object used by Prettier CLI

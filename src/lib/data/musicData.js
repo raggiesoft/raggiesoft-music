@@ -10,7 +10,7 @@
  *     2. THIS file (`musicData.js`) is hand-authored JavaScript that imports
  *        `rawCatalog` from `./musicCatalog.json` and turns it into rich,
  *        ready-to-use helper functions and derived collections for every page
- *        and component in The Listening Room:
+ *        and component in RaggieSoft Engine Room:
  *          - `allAlbums`, `allArtists`, `getArtistBySlug()`, `catalogStats`
  *          - `formatAlbumQueue()` & `formatSingleTrackForPlayer()`: Flattens
  *            album artwork, artist name, and DSP links onto each playable track
@@ -315,7 +315,7 @@ export function hasAnyDsp(item) {
 
 /**
  * Feature flag controlling whether direct Fourthwall (`store.raggiesoft.com`) purchase
- * links are displayed across The Listening Room UI. Set to `false` while the storefront
+ * links are displayed across RaggieSoft Engine Room UI. Set to `false` while the storefront
  * is parked in "Coming Soon" mode; all underlying `storeStandardUrl` and `storeAudiophileUrl`
  * fields remain intact in `albums.json` and `musicCatalog.json` for instant reactivation
  * or headless Storefront API use later.
@@ -409,7 +409,7 @@ export const allArtists = (() => {
 					album.artistSocialPreview ||
 					lore?.socialPreview ||
 					album.socialPreview ||
-					'https://music.raggiesoft.com/og-image.jpg',
+					'https://music.raggiesoft.com/og-image.jpg?v=20261231b',
 				spotifyId: hasArtistLevelDsp
 					? lore?.spotifyId || ''
 					: fallbackAlbumDsp
@@ -475,7 +475,7 @@ export function getArtistBySlug(slug, catalog = allAlbums) {
 			first.artistSocialPreview ||
 			lore?.socialPreview ||
 			flagship.socialPreview ||
-			'https://music.raggiesoft.com/og-image.jpg',
+			'https://music.raggiesoft.com/og-image.jpg?v=20261231b',
 		spotifyId: hasArtistLevelDsp ? lore?.spotifyId || '' : firstDspAlbum?.spotifyId || '',
 		appleId: hasArtistLevelDsp ? lore?.appleId || '' : firstDspAlbum?.appleId || '',
 		amazonId: hasArtistLevelDsp ? lore?.amazonId || '' : firstDspAlbum?.amazonId || '',
@@ -1757,7 +1757,7 @@ export function getArtistShowcaseSlideshow(artistSlug, catalog = allAlbums) {
  * @property {string} aspect - Display aspect ratio (`'16:9'` or `'4:3'`).
  * @property {number} sceneCount - Number of illustrated scenes/frames in this video edition.
  * @property {string} thumbnailUrl - 16:9 scene still URL (preferring `ogHero: true`) for crisp video cards.
- * @property {string} stagePath - Relative Listening Room path opening straight into full-screen video playback.
+ * @property {string} stagePath - Relative Engine Room path opening straight into full-screen video playback.
  * @property {Array<any>} media - Normalized `stageMedia` scene array for this edition.
  */
 

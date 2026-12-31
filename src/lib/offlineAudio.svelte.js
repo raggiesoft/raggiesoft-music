@@ -94,7 +94,7 @@ class OfflineAudioManager {
 	isSupported = $state(false);
 	initialized = $state(false);
 
-	// Total bytes across explicitly saved Listening Room albums & playlists
+	// Total bytes across explicitly saved Engine Room albums & playlists
 	savedMusicBytes = $derived(
 		this.items.reduce((sum, item) => sum + (Number(item.totalBytes) || 0), 0)
 	);

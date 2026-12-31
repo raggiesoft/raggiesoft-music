@@ -374,7 +374,7 @@ class ListenerVaultManager {
 
 	/**
 	 * Imports a validated `album-addon.json` package (the open creator format for
-	 * **RaggieSoft Audio Studio**) into The Listening Room so independent artists
+	 * **RaggieSoft Audio Studio**) into RaggieSoft Engine Room so independent artists
 	 * and labels can audition custom albums, liner notes, and timed lyrics!
 	 *
 	 * @param {string} rawJsonText

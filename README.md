@@ -1,4 +1,4 @@
-# The Listening Room & WebVTT Lyric Sync Studio (`music.raggiesoft.com`)
+# RaggieSoft Engine Room & WebVTT Lyric Sync Studio (`music.raggiesoft.com`)
 
 [![License: MIT](https://img.shields.io/badge/Code_License-MIT-0369a1.svg)](./LICENSE)
 [![Framework: SvelteKit 2 + Svelte 5 Runes](https://img.shields.io/badge/Svelte_5-Runes_%2B_SvelteKit_2-ff3e00.svg)](https://svelte.dev)

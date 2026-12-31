@@ -11,7 +11,7 @@
  *     using a variable that was never declared, leaving unused variables
  *     behind, or writing invalid Svelte component syntax.
  *
- *   How this file connects to The Listening Room:
+ *   How this file connects to RaggieSoft Engine Room:
  *     - Inputs: Reads `.gitignore` so ESLint skips generated/ignored folders,
  *       and loads official rulebooks for JavaScript (`@eslint/js`), Svelte 5
  *       (`eslint-plugin-svelte`), and Prettier (`eslint-config-prettier`).

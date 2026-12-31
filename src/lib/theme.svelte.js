@@ -11,7 +11,7 @@
  *     component reads `themeManager.theme` or `themeManager.isDark`, Svelte
  *     automatically re-renders that component the instant the value changes.
  *
- *   How this file connects to The Listening Room (`music.raggiesoft.com`):
+ *   How this file connects to RaggieSoft Engine Room (`music.raggiesoft.com`):
  *     - Inputs: Reads the visitor's OS color preference via
  *       `window.matchMedia('(prefers-color-scheme: dark)')` and saved settings
  *       from `localStorage.getItem('engine_room_settings')`.

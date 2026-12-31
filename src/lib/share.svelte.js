@@ -4,7 +4,7 @@
  * src/lib/share.svelte.js — Global Social Share & Direct Stage-View Link Engine
  * ============================================================================
  * Plain-English Overview (100-Level JavaScript, URLs & Svelte 5 Runes Guide):
- *   Why does The Listening Room have a dedicated `share.svelte.js` module?
+ *   Why does RaggieSoft Engine Room have a dedicated `share.svelte.js` module?
  *     Listeners and creators want to share music from ANYWHERE inside the app
  *     or website—whether they are reading an Album page, watching a 20-scene
  *     Story Cinema slideshow inside the Full-Screen Listening Stage, using the
@@ -341,7 +341,7 @@ class ShareController {
 			'Stream free song previews, sing along with synchronized lyrics, and watch illustrated Story Cinema scenes across Engine Room Records.',
 		url: `${PUBLIC_MUSIC_ORIGIN}/`,
 		stageUrl: '',
-		socialPreview: `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
+		socialPreview: `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg?v=20261231b`,
 		stageSocialPreview: '',
 		sharePrompt: 'Share this link with friends and fellow listeners.',
 		hasStoryCinema: false,
@@ -378,7 +378,7 @@ class ShareController {
 			description: config.description || '',
 			url: cleanUrl,
 			stageUrl: config.stageUrl ? toPublicMusicUrl(config.stageUrl) : '',
-			socialPreview: config.socialPreview || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
+			socialPreview: config.socialPreview || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg?v=20261231b`,
 			stageSocialPreview: config.stageSocialPreview || '',
 			sharePrompt: config.sharePrompt || 'Share this release with friends and fellow listeners.',
 			hasStoryCinema: Boolean(config.hasStoryCinema),
@@ -440,7 +440,7 @@ class ShareController {
 			album?.socialPreview ||
 			track.artwork ||
 			album?.artwork ||
-			`${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`;
+			`${PUBLIC_MUSIC_ORIGIN}/og-image.jpg?v=20261231b`;
 		const stagePreviewImg = activeShow?.socialPreview || previewImg;
 		const cleanShowName = activeShow
 			? String(activeShow.shortLabel || activeShow.label || '')
@@ -515,7 +515,7 @@ class ShareController {
 			? buildPlaylistStageShareUrl(playlist.slug, options.chapterNumber)
 			: '';
 		const previewImg =
-			playlist.socialPreview || playlist.artwork || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`;
+			playlist.socialPreview || playlist.artwork || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg?v=20261231b`;
 
 		this.openModal({
 			title: playlist.title || 'Story Playlist',
@@ -549,7 +549,7 @@ class ShareController {
 				`Play free song previews and read lyrics from ${album.title} by ${album.artist} on RaggieSoft Engine Room.`,
 			url: `${PUBLIC_MUSIC_ORIGIN}/${album.artistSlug}/${album.slug}`,
 			stageUrl: '',
-			socialPreview: album.socialPreview || album.artwork || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
+			socialPreview: album.socialPreview || album.artwork || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg?v=20261231b`,
 			sharePrompt: 'Share this album with friends and fellow listeners.'
 		});
 	}
@@ -600,7 +600,7 @@ class ShareController {
 				subtitle: 'Engine Room Records Artist Profile',
 				description: data.artist.description || '',
 				url: `${PUBLIC_MUSIC_ORIGIN}/${data.artist.slug}`,
-				socialPreview: data.artist.socialPreview || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
+				socialPreview: data.artist.socialPreview || `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg?v=20261231b`,
 				sharePrompt: `Share ${data.artist.name}'s discography, lyrics, and story archive.`
 			});
 			return;
@@ -640,10 +640,10 @@ class ShareController {
 					: 'Stream free song previews, sing along with synchronized lyrics, and watch illustrated Story Cinema scenes across Engine Room Records.',
 			url: toPublicMusicUrl(pathname),
 			socialPreview: isRadio
-				? `${PUBLIC_MUSIC_ORIGIN}/og-radio.jpg`
+				? `${PUBLIC_MUSIC_ORIGIN}/og-radio.jpg?v=20261231b`
 				: isStoryCinema
 					? 'https://assets.raggiesoft.com/engine-room-records/images/og/story-cinema-og.jpg?v=72faf983'
-					: `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg`,
+					: `${PUBLIC_MUSIC_ORIGIN}/og-image.jpg?v=20261231b`,
 			sharePrompt: isStoryCinema
 				? 'Share the Engine Room Records Story Cinema theater with friends.'
 				: 'Share RaggieSoft Engine Room with friends and fellow music fans.'

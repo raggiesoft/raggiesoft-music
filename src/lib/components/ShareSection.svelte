@@ -37,7 +37,7 @@
 		description = '',
 		url = 'https://music.raggiesoft.com/',
 		stageUrl = '',
-		socialPreview = 'https://music.raggiesoft.com/og-image.jpg',
+		socialPreview = 'https://music.raggiesoft.com/og-image.jpg?v=20261231b',
 		stageSocialPreview = '',
 		sharePrompt = 'Share this release with friends and fellow listeners.',
 		hasStoryCinema = false,

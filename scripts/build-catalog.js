@@ -7,7 +7,7 @@
  *   What does this script do, and when does it run?
  *     In a traditional website, adding a new album or fixing a song lyric means
  *     logging into a database admin panel or hand-editing dozens of pages.
- *     Instead, The Listening Room (`music.raggiesoft.com`) uses a "Zero-Database
+ *     Instead, RaggieSoft Engine Room (`music.raggiesoft.com`) uses a "Zero-Database
  *     Flat-File" build pipeline!
  *
  *     Whenever `npm run build` runs (or whenever the `/studio` editor saves a
@@ -894,7 +894,7 @@ function buildCatalog() {
 	 * Extracts `(feat. <Artist Name>)` / `[feat. <Artist Name>]` (also `ft.` / `featuring`)
 	 * out of a raw `tracks.json` title while keeping `tracks.json` intact on disk so
 	 * `harper.sh` continues embedding `(feat. <Artist Name>)` into generated audio files
-	 * and DistroKid upload sheets. Returns the stripped clean `title` for The Listening Room
+	 * and DistroKid upload sheets. Returns the stripped clean `title` for RaggieSoft Engine Room
 	 * alongside `featuredArtist` and `featuredArtistSlug` for the Visiting Artist pill!
 	 *
 	 * @param {string} rawTitleInput
@@ -1479,7 +1479,7 @@ function buildCatalog() {
 						: [];
 
 				// Track-specific 16:9 OpenGraph social card (`socialPreview`):
-				// Every song in The Listening Room resolves to its own deterministic 1200x630
+				// Every song in RaggieSoft Engine Room resolves to its own deterministic 1200x630
 				// Style A Story Cinema / Album-Sleeve OpenGraph card rendered locally by
 				// `scripts/generate-song-og-cards.py` (`.../og/<trackSlug>-og.jpg`, 0 AI tokens),
 				// unless an explicit `t.socialPreview` URL override is set in `tracks.json`.
@@ -1761,7 +1761,7 @@ function buildCatalog() {
 
 	// =========================================================================
 	// Batch-compile track loreNote & lyrics Markdown via StardustParsedown
-	// (stardust-parsedown.php) so The Listening Room renders formatted HTML
+	// (stardust-parsedown.php) so RaggieSoft Engine Room renders formatted HTML
 	// while retaining raw loreNote/lyrics for search and /studio editing.
 	// Why batch in one array instead of calling `php` 1,000 separate times?
 	// Spawning 1,000 child OS processes would take several seconds; sending one

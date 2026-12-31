@@ -336,7 +336,7 @@
 	// =========================================================================
 	// Fetches `track.vttUrl` on client mount / route change so visitors arriving
 	// directly on `/[artist]/[album]/[track]` (including from Book Reader's
-	// "Song in Listening Room" link!) immediately get interactive, clickable
+	// "Song in RaggieSoft Engine Room" link!) immediately get interactive, clickable
 	// Sing-Along lyrics right on the page without hunting through menus!
 	let pageCues = $state(/** @type {Array<{ start: number, end: number, text: string }>} */ ([]));
 	let lyricsViewMode = $state(/** @type {'synced' | 'sheet'} */ ('synced'));
@@ -803,7 +803,7 @@
 					</p>
 				</div>
 
-				<!-- Primary High-Quality Listening Room Actions + Secondary External DSP Link -->
+				<!-- Primary High-Quality Engine Room Actions + Secondary External DSP Link -->
 				<div class="mt-6 space-y-3 border-t border-slate-800/80 pt-5">
 					<div class="flex flex-wrap items-center gap-3">
 						{#if track.isPlayable && track.audioUrl}

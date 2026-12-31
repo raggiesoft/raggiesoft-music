@@ -15,7 +15,7 @@
  *         v4 styles, and prerendered routes into static `.html`, `.js`, and `.css`
  *         files inside `build/` ready for Nginx on `music.raggiesoft.com`.
  *
- *   How this file connects to The Listening Room:
+ *   How this file connects to RaggieSoft Engine Room:
  *     1. `staticPwaAdapter()`: Custom SvelteKit adapter that writes prerendered
  *        HTML pages to `build/`, normalizes asset paths to `/_app/...`, hoists
  *        `<title>` and OpenGraph `<meta>` tags to the top of `<head>`, and creates

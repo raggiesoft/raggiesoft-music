@@ -6,7 +6,7 @@
  *             (e.g., `/the-stardust-engine/1987-electric-color/the-stardust-engine/apex-1987-video`)
  * ============================================================================
  * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS (100-LEVEL ROUTING & SEO GUIDE):
- *   Why do some songs in The Listening Room have a fourth `[show]` URL segment?
+ *   Why do some songs in RaggieSoft Engine Room have a fourth `[show]` URL segment?
  *     Certain songs in the Engine Room Records catalog feature MORE than one
  *     complete Story Cinema slideshow! For example, 1987's "The Stardust Engine"
  *     (`QZTB52600731`) lets listeners choose between:

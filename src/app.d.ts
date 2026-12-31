@@ -5,15 +5,15 @@
  * ============================================================================
  * Plain-English Overview (100-Level JavaScript Guide):
  *   What is a `.d.ts` ("Declaration") file?
- *     Even though The Listening Room is written in standard JavaScript (`.js`
+ *     Even though RaggieSoft Engine Room is written in standard JavaScript (`.js`
  *     and `.svelte`) rather than TypeScript, SvelteKit and code editors read
  *     this `.d.ts` file behind the scenes to provide smart autocomplete and
  *     type checking (via JSDoc comments like `@type` and `@param`).
  *
- *   How this file connects to The Listening Room:
+ *   How this file connects to RaggieSoft Engine Room:
  *     - SvelteKit looks for `global.App` whenever pages load data, handle
  *       errors, or inspect request state (`event.locals`).
- *     - Because The Listening Room uses a Zero-Database Flat-File static
+ *     - Because RaggieSoft Engine Room uses a Zero-Database Flat-File static
  *       architecture (where catalog data comes from `musicData.js`), we keep
  *       SvelteKit's default `App` namespace placeholders ready for future use.
  * ============================================================================

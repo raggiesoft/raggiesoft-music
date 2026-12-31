@@ -190,8 +190,8 @@
 	<meta property="og:title" content="Engine Room Radio | Engine Room Records" />
 	<meta property="og:description" content={radioDescription} />
 	<meta property="og:url" content="https://music.raggiesoft.com/radio" />
-	<meta property="og:image" content="https://music.raggiesoft.com/og-radio.jpg" />
-	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-radio.jpg" />
+	<meta property="og:image" content="https://music.raggiesoft.com/og-radio.jpg?v=20261231b" />
+	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-radio.jpg?v=20261231b" />
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -202,7 +202,7 @@
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="Engine Room Radio | Engine Room Records" />
 	<meta name="twitter:description" content={radioDescription} />
-	<meta name="twitter:image" content="https://music.raggiesoft.com/og-radio.jpg" />
+	<meta name="twitter:image" content="https://music.raggiesoft.com/og-radio.jpg?v=20261231b" />
 	<meta
 		name="twitter:image:alt"
 		content="Engine Room Radio — Engine Room Records Broadcast Booth"
@@ -319,7 +319,7 @@
 								description:
 									'Tune into Engine Room Radio on Engine Room Records! Full catalog broadcast with unbroken Rock Operas and Rock Opera Series.',
 								url: 'https://music.raggiesoft.com/radio',
-								socialPreview: 'https://music.raggiesoft.com/og-radio.jpg'
+								socialPreview: 'https://music.raggiesoft.com/og-radio.jpg?v=20261231b'
 							})}
 						class="inline-flex items-center gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/80 px-4 py-3.5 text-sm font-semibold text-slate-300 transition-colors hover:border-slate-600 hover:text-white"
 					>
@@ -820,7 +820,7 @@
 	</section>
 
 	<!-- =================================================================== -->
-	<!-- 5. SHARE THE LISTENING ROOM RADIO                                   -->
+	<!-- 5. SHARE RAGGIESOFT ENGINE ROOM RADIO                                   -->
 	<!-- =================================================================== -->
 	<ShareSection
 		title={musicI18n.t('Engine Room Radio')}
@@ -829,7 +829,7 @@
 			'Curated across all studio albums, rock operas, live arena concerts & soundtracks'
 		)}
 		url="https://music.raggiesoft.com/radio"
-		socialPreview="https://music.raggiesoft.com/og-radio.jpg"
+		socialPreview="https://music.raggiesoft.com/og-radio.jpg?v=20261231b"
 	/>
 </div>
 

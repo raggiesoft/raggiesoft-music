@@ -14,7 +14,7 @@
  *     `datePublished` field, this script prints the exact route and exits with
  *     code `1` (`process.exit(1)`) to stop a broken deploy in its tracks!
  *
- * Audits the prerendered static build output (`build/`) of The Listening Room
+ * Audits the prerendered static build output (`build/`) of RaggieSoft Engine Room
  * (`https://music.raggiesoft.com`) to guarantee zero regressions across:
  *   1. Unique `<title>` and `<meta name="description">` across all indexable pages
  *   2. Single self-referencing `<link rel="canonical">` (no trailing slashes)

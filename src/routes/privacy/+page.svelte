@@ -35,8 +35,8 @@
 	<meta property="og:url" content="https://music.raggiesoft.com/privacy" />
 	<meta property="og:title" content="Privacy Policy | RaggieSoft Engine Room" />
 	<meta property="og:description" content={privacyDescription} />
-	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg" />
-	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
+	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta property="og:image:type" content="image/jpeg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -44,7 +44,7 @@
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="Privacy Policy | RaggieSoft Engine Room" />
 	<meta name="twitter:description" content={privacyDescription} />
-	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg" />
+	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta name="twitter:image:alt" content="Privacy Policy — RaggieSoft Engine Room" />
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html privacyBreadcrumbJsonLd}

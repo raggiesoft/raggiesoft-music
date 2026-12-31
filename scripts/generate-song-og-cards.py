@@ -5,7 +5,7 @@ scripts/generate-song-og-cards.py — Zero-Token Deterministic Song OG Composito
 ================================================================================
 Plain-English Overview (100-Level Python & Digital Graphics Guide):
   What does this script do, and why does it exist?
-    When you share a song link from The Listening Room (`https://music.raggiesoft.com`)
+    When you share a song link from RaggieSoft Engine Room (`https://music.raggiesoft.com`)
     in iMessage, Discord, Bluesky, Slack, LinkedIn, Facebook, or X, social apps look
     for a `1200x630` OpenGraph preview card (`<meta property="og:image">`).
 
@@ -22,7 +22,7 @@ Plain-English Overview (100-Level Python & Digital Graphics Guide):
            - Displays the Artist Emblem (`band-icon.png` or corner flood-keyed
              `band-logo.png`/`.jpg`), `ARTIST • ALBUM` eyebrow, bold `Song Title`,
              a top-right `STORY CINEMA • N SCENES` (or `MUSIC VIDEO`) pill badge,
-             and a subtle `THE LISTENING ROOM` corner signature.
+             and a subtle `RAGGIESOFT ENGINE ROOM` corner signature.
 
       2. Atmospheric Album-Sleeve Fallback — For songs that do not yet have their
          own slideshow scene:
@@ -389,10 +389,10 @@ def render_style_a_scene_card(
     """
     Renders Style A (Layout A): Full-bleed widescreen Story Cinema™ poster card
     designed to serve BOTH as the `1200x630` social OpenGraph card AND as the
-    primary widescreen thumbnail displayed inside The Listening Room:
+    primary widescreen thumbnail displayed inside RaggieSoft Engine Room:
       - Top-Left Pill: `▶ STORY CINEMA™` (signature rose-crimson outline)
       - Top-Right Pill: Edition / Era Name (`X-1 STARDUST PROTOTYPE`, `1987 4:3 BROADCAST VHS`, etc., with ZERO scene counts)
-      - Bottom-Left Lower-Third: `| ARTIST • ALBUM` eyebrow, bold `Song Title`, and `THE LISTENING ROOM • music.raggiesoft.com`
+      - Bottom-Left Lower-Third: `| ARTIST • ALBUM` eyebrow, bold `Song Title`, and `RAGGIESOFT ENGINE ROOM • music.raggiesoft.com`
       - Bottom-Right Corner: Clean, unboxed transparent `band-logo.png` medallion with soft alpha drop shadow
       - Horizontal `52px` safe margin keeps 100% of pills, text, and logo uncropped inside both `1200x630` and `16:9` containers.
     """
@@ -1190,6 +1190,31 @@ def main() -> int:
             left_badge_text="STORY CINEMA™",
         )
         th_card.save(theater_og_path, format="JPEG", quality=92, optimize=True, progressive=True)
+
+    radio_scene = (
+        workspace_root
+        / "ai-staging"
+        / "raw-images"
+        / "story-cinema-baselines"
+        / "sets"
+        / "set-fortress-03-studio-a-live-tracking-room-upright-piano.jpg"
+    )
+    radio_og_path = music_static_dir / "og-radio.jpg"
+    if radio_scene.is_file():
+        err_logo_path = err_root / "images" / "logos" / "engine-room-records-logo.png"
+        err_emblem = load_keyed_artist_emblem(err_logo_path) if err_logo_path.is_file() else stardust_emblem
+        radio_card = render_style_a_scene_card(
+            scene_path=radio_scene,
+            emblem_im=err_emblem,
+            song_title="RaggieSoft Engine Room Radio",
+            artist_name="Engine Room Records",
+            album_name="Full Roster & Artist Broadcasts",
+            accent_rgb=stardust_accent,
+            badge_text="24/7 COMMERCIAL-FREE",
+            focus_y=0.16,
+            left_badge_text="ON AIR • RADIO",
+        )
+        radio_card.save(radio_og_path, format="JPEG", quality=92, optimize=True, progressive=True)
 
     cache_path.write_text(json.dumps(new_cache, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
