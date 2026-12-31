@@ -19,14 +19,19 @@
 	 *   Backup, and Saved Session / Reminder reset buttons.
 	 * ============================================================================
 	 */
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { player } from '#lib/player.svelte.js';
 	import { offlineAudioManager, formatBytesFriendly } from '#lib/offlineAudio.svelte.js';
 	import { listenerVault } from '#lib/listenerVault.svelte.js';
+	import { generateQrCodeSvgData } from '#lib/qrSvg.js';
 	import { dspManager } from '#lib/dspPreference.svelte.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
 
 	let statusMessage = $state(/** @type {string | null} */ (null));
+	let syncPasteInput = $state('');
+	let settingsSyncUrl = $derived(listenerVault.buildPortableSyncLink(player));
+	let settingsSyncQr = $derived(settingsSyncUrl ? generateQrCodeSvgData(settingsSyncUrl) : null);
 
 	/**
 	 * @param {string} msg
@@ -35,8 +40,41 @@
 		statusMessage = msg;
 		setTimeout(() => {
 			statusMessage = null;
-		}, 3000);
+		}, 4200);
 	}
+
+	async function handleCopySyncUrl() {
+		try {
+			await navigator.clipboard.writeText(settingsSyncUrl);
+			notifyChange('Copied Cross-Device Sync Link to clipboard.');
+		} catch {
+			notifyChange('Select and copy your Sync Link below.');
+		}
+	}
+
+	function handleApplyPastedSync() {
+		const res = listenerVault.importPortableSyncLinkOrCode(syncPasteInput, player);
+		notifyChange(res.message);
+		if (res.ok) {
+			syncPasteInput = '';
+		}
+	}
+
+	onMount(() => {
+		if (typeof window === 'undefined') return;
+		const params = new URLSearchParams(window.location.search);
+		const incomingSync = params.get('sync');
+		if (incomingSync) {
+			const res = listenerVault.importPortableSyncLinkOrCode(window.location.href, player);
+			notifyChange(res.message);
+			try {
+				const cleanUrl = `${window.location.pathname}${window.location.hash || ''}`;
+				window.history.replaceState(window.history.state, '', cleanUrl);
+			} catch {
+				// Ignore restricted history errors
+			}
+		}
+	});
 
 	function restoreStreamingNudges() {
 		dspManager.resetPlayerNudges();
@@ -149,6 +187,71 @@
 	<!-- 1. Unified In-App RaggieSoft Settings Panel (Never Ejects Installed PWAs!) -->
 	<section aria-label="Unified RaggieSoft Preferences">
 		<rs-settings-panel default-tab="music"></rs-settings-panel>
+	</section>
+
+	<!-- 1B. Zero-Account Cross-Device Sync (`Apple <-> Windows <-> Web`) -->
+	<section class="rounded-3xl border border-blue-500/35 bg-slate-900/70 p-6 shadow-xl sm:p-8">
+		<div class="flex flex-col gap-6 sm:flex-row sm:items-center">
+			{#if settingsSyncQr}
+				<div class="mx-auto shrink-0 rounded-2xl bg-white p-3 shadow-lg sm:mx-0">
+					<svg
+						viewBox="0 0 {settingsSyncQr.size} {settingsSyncQr.size}"
+						width="144"
+						height="144"
+						role="img"
+						aria-label="Scannable Cross-Device Sync QR Code"
+						shape-rendering="crispEdges"
+					>
+						<rect width={settingsSyncQr.size} height={settingsSyncQr.size} fill="#ffffff" />
+						<path d={settingsSyncQr.pathD} fill="#000000" />
+					</svg>
+				</div>
+			{/if}
+
+			<div class="min-w-0 flex-1 space-y-2.5">
+				<span class="text-xs font-extrabold tracking-wider text-blue-400 uppercase">
+					Zero-Account Cross-Device Sync
+				</span>
+				<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+					Sync Across iPhone, iPad, Mac, Apple TV, Windows &amp; Web
+				</h2>
+				<p class="text-xs leading-relaxed text-slate-300 sm:text-sm">
+					Scan this QR code with your iPhone or iPad camera—or copy your Sync Link—to bring your
+					Favorite songs, Playlists, and Resume spot to another device instantly with no account or
+					sign-in.
+				</p>
+				<div class="flex flex-wrap items-center gap-3 pt-1">
+					<button
+						type="button"
+						onclick={() => void handleCopySyncUrl()}
+						class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-blue-500 sm:text-sm"
+					>
+						Copy Cross-Device Sync Link
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="mt-5 flex flex-wrap items-center gap-2.5 border-t border-slate-800/80 pt-4">
+			<label for="settings-sync-paste-input" class="sr-only">
+				Paste Cross-Device Sync Link or Code
+			</label>
+			<input
+				id="settings-sync-paste-input"
+				type="text"
+				bind:value={syncPasteInput}
+				placeholder="Paste a Cross-Device Sync Link or Code from another device…"
+				class="min-w-60 flex-1 rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:border-blue-400 focus:outline-none sm:text-sm"
+			/>
+			<button
+				type="button"
+				disabled={!syncPasteInput.trim()}
+				onclick={handleApplyPastedSync}
+				class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-500 disabled:opacity-45 sm:text-sm"
+			>
+				Sync Favorites &amp; Playlists Now
+			</button>
+		</div>
 	</section>
 
 	<!-- 2. Offline Music Vault, Portable Collection Backup & Session Controls -->

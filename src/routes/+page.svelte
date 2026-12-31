@@ -291,35 +291,53 @@
 		return picks;
 	});
 
-	// Curated 6-album shelf representing completed flagship releases across Engine Room Records bands
-	// (plus the single unified 6-disc Live at the Crucible master concert—excluding early-stage sets
-	// like The Silver Gauntlet of Aethel and single-disc Crucible breakouts).
+	// Curated 6-album shelf representing 100%-completed flagship releases across Engine Room Records bands!
+	// Strict Rule: If even 1 track on an album is still "In Studio" (`!isPlayable`), that album is NEVER
+	// permitted in Featured Albums.
 	const FEATURED_ALBUM_SLUGS = [
 		'2015-reignition',
 		'1997-hard-reset',
-		'2016-live-at-the-crucible',
+		'2003-eleventh-child-book-1',
 		'2002-crimson-node',
 		'2001-static-and-silence-book-1',
 		'1992-runebreaker-ost'
 	];
 
+	/**
+	 * Returns `true` strictly when an album is a primary release (not a single-disc sub-edition)
+	 * AND 100% of its tracks are completed and playable (`0` "In Studio" tracks remaining).
+	 *
+	 * @param {any} alb
+	 * @returns {boolean}
+	 */
+	function isCompletedPrimaryAlbum(alb) {
+		if (!alb || alb.status === 'coming-soon' || alb.status === 'in-progress') return false;
+		const isSubDisc = Boolean(alb.albumFamilyId && /^disc\s/i.test(alb.editionLabel || ''));
+		if (isSubDisc) return false;
+		const tracks = Array.isArray(alb.tracks) ? alb.tracks : [];
+		if (tracks.length === 0) return false;
+		if (
+			typeof alb.totalTracksCount === 'number' &&
+			typeof alb.playableTrackCount === 'number' &&
+			alb.playableTrackCount < alb.totalTracksCount
+		) {
+			return false;
+		}
+		return tracks.every((/** @type {any} */ t) => Boolean(t?.fileName && t?.isPlayable !== false));
+	}
+
 	let featuredAlbumsShelf = $derived.by(() => {
 		/** @type {import('#lib/data/musicData.js').Album[]} */
 		const resolved = [];
 		for (const slug of FEATURED_ALBUM_SLUGS) {
-			const found = currentCatalog.find((a) => a.slug === slug && a.status !== 'coming-soon');
+			const found = currentCatalog.find((a) => a.slug === slug && isCompletedPrimaryAlbum(a));
 			if (found) resolved.push(found);
 		}
 		// Fill up to 6 completed primary albums automatically if any slug wasn't found
 		if (resolved.length < 6) {
 			for (const alb of currentCatalog) {
 				if (resolved.length >= 6) break;
-				const isSubDisc = Boolean(alb.albumFamilyId && /^disc\s/i.test(alb.editionLabel || ''));
-				if (
-					alb.status === 'released' &&
-					!isSubDisc &&
-					!resolved.some((r) => r.id === alb.id)
-				) {
+				if (isCompletedPrimaryAlbum(alb) && !resolved.some((r) => r.id === alb.id)) {
 					resolved.push(alb);
 				}
 			}

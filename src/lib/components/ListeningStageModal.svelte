@@ -78,6 +78,12 @@
 
 	let prefersReducedMotion = $state(false);
 	let lastScrolledTimelineId = '';
+	let isAmbientDimmed = $state(false);
+	/** @type {ReturnType<typeof setTimeout> | null} */
+	let ambientIdleTimer = null;
+	let isSavingQueueFormOpen = $state(false);
+	let saveQueuePlaylistName = $state('');
+	let queueActionNotice = $state('');
 
 	/** @type {ReturnType<typeof setTimeout> | null} */
 	let autoHideTimer = null;
@@ -145,8 +151,67 @@
 
 	function wakeStageControls() {
 		controlsVisible = true;
+		if (isAmbientDimmed) {
+			isAmbientDimmed = false;
+		}
 		scheduleAutoHide();
+		scheduleAmbientDim();
 	}
+
+	function clearAmbientTimer() {
+		if (ambientIdleTimer !== null) {
+			clearTimeout(ambientIdleTimer);
+			ambientIdleTimer = null;
+		}
+	}
+
+	function scheduleAmbientDim() {
+		clearAmbientTimer();
+		if (
+			isFullscreenMode ||
+			!player.isAmbientStage ||
+			!player.isStageOpen ||
+			!player.isPlaying ||
+			isStageMenuOpen ||
+			isChromeFocused ||
+			isPointerHoveringChrome ||
+			isScrubbingStage
+		) {
+			isAmbientDimmed = false;
+			return;
+		}
+		ambientIdleTimer = setTimeout(() => {
+			if (
+				!isFullscreenMode &&
+				player.isAmbientStage &&
+				player.isStageOpen &&
+				player.isPlaying &&
+				!isStageMenuOpen &&
+				!isChromeFocused &&
+				!isPointerHoveringChrome &&
+				!isScrubbingStage
+			) {
+				isAmbientDimmed = true;
+			}
+		}, 4500);
+	}
+
+	$effect(() => {
+		const open = player.isStageOpen;
+		const ambient = player.isAmbientStage;
+		const playing = player.isPlaying;
+		const fs = isFullscreenMode;
+		const menu = isStageMenuOpen;
+		const focused = isChromeFocused;
+		const scrubbing = isScrubbingStage;
+		if (!open || !ambient || !playing || fs || menu || focused || scrubbing) {
+			isAmbientDimmed = false;
+			clearAmbientTimer();
+			return;
+		}
+		scheduleAmbientDim();
+		return () => clearAmbientTimer();
+	});
 
 	function toggleFullscreenSubtitles() {
 		showFullscreenSubtitles = !showFullscreenSubtitles;
@@ -880,11 +945,40 @@
 	/** @param {import('#lib/data/musicData.js').RelatedSongEntry} relEntry */
 	function playRelatedVersion(relEntry) {
 		if (!relEntry?.track?.isPlayable) return;
-		const { queue, startIndex } = buildSongFamilyComparisonQueue(relEntry.track, relEntry.album);
-		if (queue.length > 0) {
-			player.loadQueue(queue, startIndex, true);
-		} else {
-			player.loadQueue([relEntry.playerTrack], 0, true);
+		player.switchActiveTrackVersion(relEntry.playerTrack);
+	}
+
+	/** @param {import('#lib/data/musicData.js').RelatedSongEntry} relEntry */
+	function queueRelatedVersionNext(relEntry) {
+		if (!relEntry?.track?.isPlayable) return;
+		player.playNextInQueue(relEntry.playerTrack);
+		queueActionNotice = `Queued "${relEntry.album.title}" (${relEntry.releaseYear}) next`;
+		setTimeout(() => {
+			queueActionNotice = '';
+		}, 2600);
+	}
+
+	/**
+	 * @param {MouseEvent} event
+	 */
+	function handleBackstageCompanionClick(event) {
+		if (typeof window === 'undefined') return;
+		const wv = /** @type {any} */ (window).chrome?.webview;
+		if (wv && typeof wv.postMessage === 'function') {
+			event.preventDefault();
+			wv.postMessage({ type: 'OPEN_IN_BACKSTAGE', slug: 'music' });
+		}
+	}
+
+	function submitSaveQueueAsPlaylist() {
+		const defaultName = `${player.currentTrack?.artist || 'Engine Room'} Mix`;
+		const createdId = player.saveCurrentQueueAsPlaylist(saveQueuePlaylistName || defaultName);
+		if (createdId) {
+			isSavingQueueFormOpen = false;
+			queueActionNotice = `Saved ${player.queue.length} songs to Your Playlists`;
+			setTimeout(() => {
+				queueActionNotice = '';
+			}, 2800);
 		}
 	}
 
@@ -1145,6 +1239,9 @@
 
 	/** @param {PointerEvent} e */
 	function handleStagePointerMove(e) {
+		if (isAmbientDimmed) {
+			wakeStageControls();
+		}
 		if (!isFullscreenMode || e.pointerType !== 'mouse') return;
 		const dx = e.clientX - lastMouseX;
 		const dy = e.clientY - lastMouseY;
@@ -1229,12 +1326,12 @@
 		<header
 			onfocusin={handleChromeFocusIn}
 			onfocusout={handleChromeFocusOut}
-			class="er-stage-safe-top-bar z-30 flex shrink-0 items-center justify-between gap-2 border-b border-white/10 px-3 pb-2.5 backdrop-blur-xl transition-[transform,opacity] duration-300 sm:px-6 {isFullscreenMode
+			class="er-stage-safe-top-bar z-30 flex shrink-0 items-center justify-between gap-2 border-b border-white/10 px-3 pb-2.5 backdrop-blur-xl transition-[transform,opacity] duration-300 motion-reduce:transition-none sm:px-6 {isFullscreenMode
 				? 'absolute inset-x-0 top-0 bg-black/80 ' +
 					(effectiveControlsVisible
 						? 'translate-y-0 opacity-100'
 						: 'pointer-events-none -translate-y-full opacity-0')
-				: 'relative bg-[#080f22]/95'}"
+				: 'relative bg-[#080f22]/95 ' + (isAmbientDimmed ? 'opacity-20 hover:opacity-100' : 'opacity-100')}"
 		>
 			<!-- Left: Collapse Chevron (`⌄`) -->
 			<button
@@ -1325,8 +1422,26 @@
 				</div>
 			{/if}
 
-			<!-- Right: Fullscreen Theater Toggle (when Story Cinema available) + `•••` More Options -->
+			<!-- Right: Ambient Stage + Fullscreen Theater Toggle (when Story Cinema available) + `•••` More Options -->
 			<div class="flex shrink-0 items-center gap-1.5">
+				{#if !isFullscreenMode}
+					<button
+						type="button"
+						onclick={() => {
+							player.toggleAmbientStage();
+							wakeStageControls();
+						}}
+						aria-pressed={player.isAmbientStage}
+						aria-label={player.isAmbientStage ? 'Turn Ambient Stage off' : 'Turn Ambient Stage on'}
+						title="Ambient Stage (Auto-dims header and controls while playing)"
+						class="inline-flex h-11 items-center justify-center rounded-full border px-3 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 {player.isAmbientStage
+							? 'border-blue-400 bg-blue-600 text-white'
+							: 'border-white/15 bg-white/10 text-slate-200 hover:bg-white/20'}"
+					>
+						Ambient
+					</button>
+				{/if}
+
 				{#if isFullscreenMode && player.lyricTimeline.length > 0}
 					<button
 						type="button"
@@ -1981,24 +2096,203 @@
 					{/if}
 				</div>
 			</div>
-		{:else if player.nowPlayingMode === 'queue'}
+		{:else if player.nowPlayingMode === 'versions'}
 			<!-- =================================================================
-			     MODE D: `UP NEXT` INTERACTIVE QUEUE VIEW
+			     MODE F: `SONG VERSIONS & ERAS` IN-PLACE SWITCHER VIEW
 			     ================================================================= -->
-			<div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col overflow-hidden px-4 pt-3">
-				<div class="mb-2 flex shrink-0 items-center justify-between">
-					<h3 class="text-sm font-extrabold tracking-wide text-white uppercase">
-						Up Next ({player.queue.length}
-						{player.queue.length === 1 ? 'Song' : 'Songs'})
-					</h3>
+			<div class="mx-auto min-h-0 w-full max-w-3xl flex-1 space-y-3 overflow-y-auto px-4 py-4">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div>
+						<h3 class="text-base font-extrabold text-white">
+							Song Versions &amp; Eras ({currentRelatedSongs.length + 1})
+						</h3>
+						<p class="text-xs text-slate-300">
+							Switch recordings in place while keeping the rest of your Up Next queue intact, or tap
+							Play Next to compare two eras back-to-back.
+						</p>
+					</div>
 					<button
 						type="button"
 						onclick={() => player.openNowPlaying('auto')}
 						class="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold text-slate-200 hover:bg-white/20 hover:text-white"
 					>
-						Back to Visuals
+						Back to Player
 					</button>
 				</div>
+
+				{#if queueActionNotice}
+					<div
+						role="status"
+						aria-live="polite"
+						class="rounded-xl border border-emerald-400/40 bg-emerald-950/45 px-3.5 py-2 text-xs font-bold text-emerald-200"
+					>
+						{queueActionNotice}
+					</div>
+				{/if}
+
+				<!-- Active Recording Card -->
+				<div class="flex items-center justify-between gap-3 rounded-2xl border border-blue-400/60 bg-blue-600/20 p-3">
+					<div class="flex min-w-0 items-center gap-3">
+						<img
+							src={player.currentTrack.artwork || '/icons/icon-192.png?v=3'}
+							alt=""
+							aria-hidden="true"
+							width="48"
+							height="48"
+							class="h-12 w-12 shrink-0 rounded-xl border border-white/15 object-cover"
+						/>
+						<div class="min-w-0">
+							<div class="flex flex-wrap items-center gap-1.5">
+								<span class="truncate text-sm font-extrabold text-white">
+									{player.currentTrack.year ? `${player.currentTrack.year} • ` : ''}{player.currentTrack.album}
+								</span>
+								<span class="rounded-full bg-blue-500 px-2 py-0.5 text-[10px] font-extrabold text-white">
+									Playing Now
+								</span>
+							</div>
+							<p class="truncate text-xs text-slate-200">
+								{player.currentTrack.version || 'Studio Album Recording'} &bull; {player.currentTrack.artist}
+							</p>
+						</div>
+					</div>
+					<span class="shrink-0 font-mono text-xs text-slate-200">
+						{player.currentTrack.duration || ''}
+					</span>
+				</div>
+
+				<!-- Alternate Era Recordings -->
+				<div class="space-y-2">
+					{#each currentRelatedSongs as rel (rel.key)}
+						<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 transition hover:bg-white/10">
+							<div class="flex min-w-0 flex-1 items-center gap-3">
+								<img
+									src={rel.album.artwork || '/icons/icon-192.png?v=3'}
+									alt=""
+									aria-hidden="true"
+									width="48"
+									height="48"
+									class="h-12 w-12 shrink-0 rounded-xl border border-white/15 object-cover"
+								/>
+								<div class="min-w-0">
+									<div class="flex flex-wrap items-center gap-1.5">
+										<p class="truncate text-sm font-bold text-white">
+											{rel.releaseYear} &bull; {rel.album.title}
+										</p>
+										{#if Array.isArray(rel.track.stageMedia) && rel.track.stageMedia.length > 0}
+											<span class="rounded-full border border-rose-400/45 bg-rose-950/60 px-2 py-0.5 text-[10px] font-bold text-rose-200">
+												Story Cinema
+											</span>
+										{/if}
+									</div>
+									<p class="truncate text-xs text-slate-300">
+										{musicI18n.trackVersion(rel.versionLabel, rel.track)} &bull; {rel.album.artist}
+										{#if rel.track.duration}
+											&bull; {rel.track.duration}
+										{/if}
+									</p>
+								</div>
+							</div>
+
+							<div class="flex shrink-0 items-center gap-1.5">
+								<button
+									type="button"
+									disabled={!rel.track.isPlayable}
+									onclick={() => playRelatedVersion(rel)}
+									class="rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-blue-500 disabled:opacity-45"
+								>
+									Switch Version
+								</button>
+								<button
+									type="button"
+									disabled={!rel.track.isPlayable}
+									onclick={() => queueRelatedVersionNext(rel)}
+									class="rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:bg-white/20 hover:text-white disabled:opacity-45"
+								>
+									Play Next
+								</button>
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
+		{:else if player.nowPlayingMode === 'queue'}
+			<!-- =================================================================
+			     MODE D: `UP NEXT` INTERACTIVE QUEUE VIEW
+			     ================================================================= -->
+			<div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col overflow-hidden px-4 pt-3">
+				<div class="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
+					<h3 class="text-sm font-extrabold tracking-wide text-white uppercase">
+						Up Next ({player.queue.length}
+						{player.queue.length === 1 ? 'Song' : 'Songs'})
+					</h3>
+					<div class="flex flex-wrap items-center gap-1.5">
+						{#if player.queue.length > 0}
+							<button
+								type="button"
+								onclick={() => {
+									saveQueuePlaylistName = `${player.currentTrack?.artist || 'Engine Room'} Mix`;
+									isSavingQueueFormOpen = !isSavingQueueFormOpen;
+								}}
+								class="rounded-full bg-blue-600 px-3 py-1 text-xs font-bold text-white hover:bg-blue-500"
+							>
+								Save as Playlist
+							</button>
+						{/if}
+						{#if player.currentIndex >= 0 && player.currentIndex + 1 < player.queue.length}
+							<button
+								type="button"
+								onclick={() => player.clearUpcomingQueue()}
+								class="rounded-full border border-rose-400/40 bg-rose-950/40 px-3 py-1 text-xs font-bold text-rose-200 hover:bg-rose-900/50"
+							>
+								Clear Upcoming ({player.queue.length - (player.currentIndex + 1)})
+							</button>
+						{/if}
+						<button
+							type="button"
+							onclick={() => player.openNowPlaying('auto')}
+							class="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold text-slate-200 hover:bg-white/20 hover:text-white"
+						>
+							Back to Visuals
+						</button>
+					</div>
+				</div>
+
+				{#if isSavingQueueFormOpen}
+					<div class="mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-blue-400/40 bg-blue-950/35 p-2.5">
+						<label for="save-queue-playlist-input" class="sr-only">Playlist Name</label>
+						<input
+							id="save-queue-playlist-input"
+							type="text"
+							bind:value={saveQueuePlaylistName}
+							placeholder="Playlist Name"
+							class="min-w-44 flex-1 rounded-lg border border-white/20 bg-slate-950/80 px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:border-blue-400 focus:outline-none"
+						/>
+						<button
+							type="button"
+							onclick={submitSaveQueueAsPlaylist}
+							class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-500"
+						>
+							Save ({player.queue.length} Songs)
+						</button>
+						<button
+							type="button"
+							onclick={() => (isSavingQueueFormOpen = false)}
+							class="rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white"
+						>
+							Cancel
+						</button>
+					</div>
+				{/if}
+
+				{#if queueActionNotice}
+					<div
+						role="status"
+						aria-live="polite"
+						class="mb-2 rounded-xl border border-emerald-400/40 bg-emerald-950/45 px-3.5 py-2 text-xs font-bold text-emerald-200"
+					>
+						{queueActionNotice}
+					</div>
+				{/if}
 
 				<div class="min-h-0 flex-1 space-y-1.5 overflow-y-auto py-1">
 					{#if player.queue.length === 0}
@@ -2045,16 +2339,32 @@
 
 								<div class="flex shrink-0 items-center gap-1">
 									<span class="mr-1 font-mono text-xs text-slate-400">{qTrack.duration || ''}</span>
-									{#if !isPlayingRow}
-										<button
-											type="button"
-											onclick={() => player.removeFromQueue(qIdx)}
-											aria-label="Remove {qTrack.title} from queue"
-											class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/15 hover:text-white"
-										>
-											&times;
-										</button>
-									{/if}
+									<button
+										type="button"
+										disabled={qIdx === 0}
+										onclick={() => player.moveQueueItem(qIdx, qIdx - 1)}
+										aria-label="Move {qTrack.title} up in queue"
+										class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-slate-300 hover:bg-white/15 hover:text-white disabled:opacity-30"
+									>
+										&uarr;
+									</button>
+									<button
+										type="button"
+										disabled={qIdx + 1 >= player.queue.length}
+										onclick={() => player.moveQueueItem(qIdx, qIdx + 1)}
+										aria-label="Move {qTrack.title} down in queue"
+										class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-slate-300 hover:bg-white/15 hover:text-white disabled:opacity-30"
+									>
+										&darr;
+									</button>
+									<button
+										type="button"
+										onclick={() => player.removeFromQueue(qIdx)}
+										aria-label="Remove {qTrack.title} from queue"
+										class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/15 hover:text-white"
+									>
+										&times;
+									</button>
 								</div>
 							</div>
 						{/each}
@@ -2139,46 +2449,83 @@
 
 						<div class="space-y-1.5">
 							{#each currentRelatedSongs as rel (rel.key)}
-								<button
-									type="button"
-									disabled={!rel.track.isPlayable}
-									onclick={() => playRelatedVersion(rel)}
-									class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/35 px-3 py-2 text-left transition hover:bg-white/10 disabled:opacity-45"
+								<div
+									class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/35 px-3 py-2"
 								>
-									<div class="min-w-0">
+									<div class="min-w-0 flex-1">
 										<p class="truncate text-xs font-bold text-white">
 											{rel.album.title} ({rel.releaseYear})
 										</p>
 										<p class="truncate text-[11px] text-slate-300">
 											{musicI18n.trackVersion(rel.versionLabel, rel.track)}
+											{#if rel.track.duration}
+												&bull; {rel.track.duration}
+											{/if}
 										</p>
 									</div>
-									<span class="shrink-0 font-mono text-xs text-slate-300">
-										{rel.track.duration || ''}
-									</span>
-								</button>
+									<div class="flex shrink-0 items-center gap-1.5">
+										<button
+											type="button"
+											disabled={!rel.track.isPlayable}
+											onclick={() => playRelatedVersion(rel)}
+											class="rounded-lg bg-purple-600 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-purple-500 disabled:opacity-45"
+										>
+											Switch Version
+										</button>
+										<button
+											type="button"
+											disabled={!rel.track.isPlayable}
+											onclick={() => queueRelatedVersionNext(rel)}
+											class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-white/20 disabled:opacity-45"
+										>
+											Play Next
+										</button>
+									</div>
+								</div>
 							{/each}
 						</div>
 					</div>
 				{/if}
 
-				{#if companionNovel}
-					<div class="rounded-2xl border border-blue-400/35 bg-blue-950/30 p-4">
-						<p class="text-[11px] font-extrabold tracking-wider text-blue-300 uppercase">
-							Companion Novel &bull; Ocean View Archives
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+					{#if companionNovel}
+						<div class="rounded-2xl border border-blue-400/35 bg-blue-950/30 p-4">
+							<p class="text-[11px] font-extrabold tracking-wider text-blue-300 uppercase">
+								Companion Novel &bull; Ocean View Archives
+							</p>
+							<h4 class="mt-1 text-base font-bold text-white">{companionNovel.bookTitle}</h4>
+							<p class="mt-1 text-xs text-slate-200">{companionNovel.tagline}</p>
+							<a
+								href={companionNovel.webUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								onclick={(e) => handleSceneBookClick(e, companionNovel.bookSlug)}
+								class="mt-3 inline-flex min-h-10 items-center rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500"
+							>
+								Read in RaggieSoft Book Reader &rarr;
+							</a>
+						</div>
+					{/if}
+
+					<div class="rounded-2xl border border-teal-400/35 bg-teal-950/25 p-4">
+						<p class="text-[11px] font-extrabold tracking-wider text-teal-300 uppercase">
+							Liner Archive &bull; RaggieSoft Backstage
 						</p>
-						<h4 class="mt-1 text-base font-bold text-white">{companionNovel.bookTitle}</h4>
-						<p class="mt-1 text-xs text-slate-200">{companionNovel.tagline}</p>
+						<h4 class="mt-1 text-base font-bold text-white">Production Dossiers &amp; Booklets</h4>
+						<p class="mt-1 text-xs text-slate-200">
+							Explore album liner booklets, studio history, and behind-the-scenes story dossiers across the roster.
+						</p>
 						<a
-							href={companionNovel.webUrl}
+							href="https://backstage.raggiesoft.com/music"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="mt-3 inline-flex min-h-10 items-center rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500"
+							onclick={handleBackstageCompanionClick}
+							class="mt-3 inline-flex min-h-10 items-center rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-500"
 						>
-							Read in RaggieSoft Book Reader &rarr;
+							Explore in RaggieSoft Backstage &rarr;
 						</a>
 					</div>
-				{/if}
+				</div>
 			</div>
 		{/if}
 
@@ -2188,12 +2535,12 @@
 		<footer
 			onfocusin={handleChromeFocusIn}
 			onfocusout={handleChromeFocusOut}
-			class="er-stage-safe-bottom-bar z-30 shrink-0 border-t border-white/10 px-4 pt-3 backdrop-blur-xl transition-[transform,opacity] duration-300 sm:px-6 {isFullscreenMode
+			class="er-stage-safe-bottom-bar z-30 shrink-0 border-t border-white/10 px-4 pt-3 backdrop-blur-xl transition-[transform,opacity] duration-300 motion-reduce:transition-none sm:px-6 {isFullscreenMode
 				? 'absolute inset-x-0 bottom-0 bg-black/85 ' +
 					(effectiveControlsVisible
 						? 'translate-y-0 opacity-100'
 						: 'pointer-events-none translate-y-full opacity-0')
-				: 'relative bg-[#080f22]/98'}"
+				: 'relative bg-[#080f22]/98 ' + (isAmbientDimmed ? 'opacity-20 hover:opacity-100' : 'opacity-100')}"
 		>
 			<div class="mx-auto flex w-full max-w-3xl flex-col gap-2">
 				<!-- Row 1: Song Title + Visiting Artist Pill + Artist / Album Link + Favorite -->
@@ -2416,9 +2763,9 @@
 					</button>
 				</div>
 
-				<!-- Row 4: Apple Music-Style Bottom Utility Row (`Quality • Story • Up Next • Share`) -->
+				<!-- Row 4: Apple Music-Style Bottom Utility Row (`Quality • Versions (N) • Story • Up Next • Share`) -->
 				{#if !isFullscreenMode}
-					<div class="flex items-center justify-between gap-1.5 pt-0.5">
+					<div class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
 						<button
 							type="button"
 							onclick={() => player.cycleStreamingQuality()}
@@ -2426,6 +2773,21 @@
 						>
 							{player.isPlayingHighQuality ? '320 kbps' : '128 kbps'}
 						</button>
+
+						{#if currentRelatedSongs.length > 0}
+							<button
+								type="button"
+								onclick={() =>
+									(player.nowPlayingMode =
+										player.nowPlayingMode === 'versions' ? 'cover' : 'versions')}
+								class="rounded-full border px-3 py-1.5 text-xs font-extrabold transition {player.nowPlayingMode ===
+								'versions'
+									? 'border-blue-400 bg-blue-600 text-white'
+									: 'border-blue-400/50 bg-blue-600/25 text-blue-100 hover:bg-blue-600/40'}"
+							>
+								Versions ({currentRelatedSongs.length + 1})
+							</button>
+						{/if}
 
 						<button
 							type="button"
@@ -2437,8 +2799,7 @@
 								? 'border-blue-400 bg-blue-600 text-white'
 								: 'border-white/15 bg-white/8 text-slate-200 hover:bg-white/15'}"
 						>
-							Story{#if currentRelatedSongs.length > 0}
-								({currentRelatedSongs.length + 1}){/if}
+							Story
 						</button>
 
 						<button
@@ -2535,9 +2896,20 @@
 							onclick={() => player.cycleSleepTimer()}
 							class="flex min-h-11 w-full items-center justify-between rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-left text-xs font-bold text-white"
 						>
-							<span>Sleep Timer</span>
+							<span>Sleep Timer (Gentle Fade)</span>
 							<span class="rounded-md bg-black/50 px-2 py-0.5 text-[11px] text-slate-200">
 								{player.sleepTimerMinutes ? `${player.sleepTimerMinutes} min` : 'Off'}
+							</span>
+						</button>
+
+						<button
+							type="button"
+							onclick={() => player.toggleAmbientStage()}
+							class="flex min-h-11 w-full items-center justify-between rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-left text-xs font-bold text-white"
+						>
+							<span>Ambient Stage (Auto-Dim Controls)</span>
+							<span class="rounded-md bg-black/50 px-2 py-0.5 text-[11px] text-blue-300">
+								{player.isAmbientStage ? 'On' : 'Off'}
 							</span>
 						</button>
 

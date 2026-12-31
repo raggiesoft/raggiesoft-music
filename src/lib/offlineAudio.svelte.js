@@ -22,7 +22,7 @@
  * ============================================================================
  */
 
-import { allAlbums } from '#lib/data/musicData.js';
+import { allAlbums, formatAlbumQueue } from '#lib/data/musicData.js';
 
 // Must match `OFFLINE_AUDIO_CACHE` inside `static/sw.js`!
 export const OFFLINE_AUDIO_CACHE_NAME = 'err-offline-audio-v1';
@@ -511,6 +511,143 @@ class OfflineAudioManager {
 				}
 			} catch {
 				// Ignore individual cache cleanup errors
+			}
+		}
+
+		await this.refreshStorageEstimate();
+	}
+
+	/**
+	 * Inspects the individual cached `.mp3` songs inside `OFFLINE_AUDIO_CACHE_NAME` for a saved
+	 * collection (`item`), resolving exact per-song byte sizes, `320 kbps` / `128 kbps` badges,
+	 * and playable track objects so listeners can expand `Artist -> Album -> Song` and delete
+	 * individual songs just like iOS Storage Settings!
+	 *
+	 * @param {SavedOfflineCollection} item
+	 * @returns {Promise<Array<{ url: string, vttUrl: string, title: string, artist: string, album: string, trackNumber: number, duration: string, qualityBadge: string, bytes: number, playerTrack: any }>>}
+	 */
+	async inspectCachedTracksForCollection(item) {
+		if (!item || !Array.isArray(item.cachedUrls) || typeof window === 'undefined' || !('caches' in window)) {
+			return [];
+		}
+		const mp3Urls = item.cachedUrls.filter((u) => /\.mp3$/i.test(u));
+		if (mp3Urls.length === 0) return [];
+
+		let cache = null;
+		try {
+			cache = await caches.open(OFFLINE_AUDIO_CACHE_NAME);
+		} catch {
+			cache = null;
+		}
+
+		/** @type {Array<{ url: string, vttUrl: string, title: string, artist: string, album: string, trackNumber: number, duration: string, qualityBadge: string, bytes: number, playerTrack: any }>} */
+		const resolved = [];
+
+		for (const mp3Url of mp3Urls) {
+			let bytes = 0;
+			if (cache) {
+				try {
+					const resp = await cache.match(mp3Url);
+					if (resp) {
+						const lenHdr = Number.parseInt(resp.headers.get('Content-Length') || '0', 10);
+						if (lenHdr > 0) {
+							bytes = lenHdr;
+						} else {
+							const buf = await resp.clone().arrayBuffer();
+							bytes = buf.byteLength;
+						}
+					}
+				} catch {
+					bytes = 0;
+				}
+			}
+
+			// Match `/engine-room-records/artists/<artistSlug>/<albumSlug>/(hq-mp3|web-mp3)/<fileName>.mp3`
+			const m = mp3Url.match(/\/artists\/([^/]+)\/([^/]+)\/(hq-mp3|web-mp3)\/([^/?#]+)\.mp3$/i);
+			const artistSlug = m ? m[1] : '';
+			const albumSlug = m ? m[2] : '';
+			const isHq = m ? m[3].toLowerCase() === 'hq-mp3' : mp3Url.includes('/hq-mp3/');
+			const fileName = m ? m[4] : mp3Url.split('/').pop()?.replace(/\.mp3$/i, '') || 'song';
+
+			const matchedAlbum = allAlbums.find(
+				(a) => a.artistSlug === artistSlug && a.slug === albumSlug
+			);
+			const queuePool = matchedAlbum ? formatAlbumQueue(matchedAlbum) : [];
+			const matchedTrack = queuePool.find((t) => t.fileName === fileName) || null;
+			const vttGuess = mp3Url
+				.replace(/\/(hq-mp3|web-mp3)\//i, '/lyrics/')
+				.replace(/\.mp3$/i, '.vtt');
+
+			resolved.push({
+				url: mp3Url,
+				vttUrl: vttGuess,
+				title: matchedTrack?.title || fileName.replace(/^\d+-\d+-/, '').replace(/-/g, ' '),
+				artist: matchedAlbum?.artist || item.subtitle || 'Engine Room Records',
+				album: matchedAlbum?.title || item.title,
+				trackNumber: Number(matchedTrack?.track || 0),
+				duration: matchedTrack?.duration || '',
+				qualityBadge: isHq ? '320 kbps' : '128 kbps',
+				bytes,
+				playerTrack: matchedTrack
+			});
+		}
+
+		return resolved.sort((a, b) => (a.trackNumber || 999) - (b.trackNumber || 999));
+	}
+
+	/**
+	 * Removes a single cached `.mp3` song from a saved collection (`collectionKey`), updating its
+	 * byte count and track count (or removing the collection row altogether if that was the last song).
+	 *
+	 * @param {string} collectionKey
+	 * @param {string} songUrl
+	 * @param {number} [songBytes=0]
+	 */
+	async removeSingleCachedSong(collectionKey, songUrl, songBytes = 0) {
+		const target = this.items.find((it) => it.key === collectionKey);
+		if (!target) return;
+
+		const cleanSongUrl = normalizeCacheUrl(songUrl);
+		const companionVtt = cleanSongUrl
+			.replace(/\/(hq-mp3|web-mp3)\//i, '/lyrics/')
+			.replace(/\.mp3$/i, '.vtt');
+
+		const remainingUrls = (target.cachedUrls || []).filter(
+			(u) => u !== cleanSongUrl && u !== companionVtt
+		);
+		const remainingMp3Count = remainingUrls.filter((u) => /\.mp3$/i.test(u)).length;
+
+		if (remainingMp3Count === 0) {
+			await this.removeSavedCollection(collectionKey);
+			return;
+		}
+
+		this.items = this.items.map((it) =>
+			it.key === collectionKey
+				? {
+						...it,
+						trackCount: remainingMp3Count,
+						totalBytes: Math.max(0, (Number(it.totalBytes) || 0) - Math.max(0, songBytes)),
+						cachedUrls: remainingUrls
+					}
+				: it
+		);
+		this.persistManifest();
+
+		if (typeof window !== 'undefined' && 'caches' in window) {
+			const stillUsedElsewhere = this.items.some(
+				(it) =>
+					(it.cachedUrls || []).includes(cleanSongUrl) ||
+					(it.cachedUrls || []).includes(companionVtt)
+			);
+			if (!stillUsedElsewhere) {
+				try {
+					const cache = await caches.open(OFFLINE_AUDIO_CACHE_NAME);
+					await cache.delete(cleanSongUrl);
+					await cache.delete(companionVtt);
+				} catch {
+					// Non-fatal
+				}
 			}
 		}
 

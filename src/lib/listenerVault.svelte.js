@@ -59,9 +59,9 @@ const COMPANION_NOVEL_BY_ARTIST = {
 		tagline: 'Explore the Ocean View Archives storyline connected to Fractured Prisms.'
 	},
 	'the-paper-wall': {
-		bookSlug: 'katie',
-		bookTitle: 'The Katie & Nathaniel Narrative',
-		tagline: 'Read the companion novel chapters woven around The Paper Wall rock operas.'
+		bookSlug: 'luna-leo',
+		bookTitle: 'Luna & Leo',
+		tagline: 'Read the companion novel chapters woven around Guiding Stars and Static & Silence.'
 	},
 	firelight: {
 		bookSlug: 'aubrie',
@@ -69,9 +69,9 @@ const COMPANION_NOVEL_BY_ARTIST = {
 		tagline: 'Step inside the story world behind Firelight.'
 	},
 	'crimson-node': {
-		bookSlug: 'quantum-directive-3-casey',
-		bookTitle: 'The Quantum Directive: The Caretakers',
-		tagline: 'Discover the sci-fi narrative companion to Crimson Node.'
+		bookSlug: 'crimson-node',
+		bookTitle: 'Crimson Node',
+		tagline: 'Follow Courtney, Emily, Rachel, Matt & the Crimson Node storyline.'
 	},
 	'mana-canvas': {
 		bookSlug: 'drew',
@@ -99,13 +99,23 @@ export function getCompanionNovelInfo(trackOrAlbum) {
 	const albumSlug = (trackOrAlbum.albumSlug || trackOrAlbum.slug || '').toLowerCase();
 	const titleLower = (trackOrAlbum.title || '').toLowerCase();
 
-	if (albumSlug.includes('ad-astra')) {
+	if (albumSlug.includes('ad-astra') || albumSlug.includes('escape-velocity')) {
 		return {
 			bookSlug: 'ad-astra',
 			bookTitle: 'Escape Velocity: Ad Astra',
-			tagline: 'Experience the full shipboard narrative aboard USCSS Ad Astra.',
+			tagline: 'Experience the full shipboard narrative aboard U.S.S. Ad Astra.',
 			webUrl: 'https://books.raggiesoft.com/ad-astra',
 			deepLinkUrl: 'raggiesoft-books://ad-astra'
+		};
+	}
+
+	if (artistSlug === 'the-paper-wall' && albumSlug.includes('eleventh-child')) {
+		return {
+			bookSlug: 'aubrie',
+			bookTitle: 'The Eleventh Child (Aubrie & Zoë)',
+			tagline: 'Read the two-book companion story behind The Eleventh Child.',
+			webUrl: 'https://books.raggiesoft.com/aubrie',
+			deepLinkUrl: 'raggiesoft-books://aubrie'
 		};
 	}
 
@@ -732,6 +742,224 @@ class ListenerVaultManager {
 				ok: false,
 				message:
 					'Could not read that backup file. Please select a valid raggiesoft-listening-backup.json file.'
+			};
+		}
+	}
+
+	/**
+	 * Builds a compact, zero-account Cross-Device Sync URL
+	 * (`https://music.raggiesoft.com/settings?sync=<base64url>`) matching Apple (`iOS/iPadOS/macOS/tvOS/visionOS`)
+	 * 1:1 so listeners can scan a QR code or paste a link to merge Favorites, Custom Playlists,
+	 * and their Last-Played Resume spot across Apple, Windows, and Web browsers!
+	 *
+	 * @param {any} playerInstance
+	 * @returns {string}
+	 */
+	buildPortableSyncLink(playerInstance) {
+		const savedSession = playerInstance?.getSavedSession?.() || null;
+		const activeTrack = playerInstance?.currentTrack?.id
+			? playerInstance.currentTrack
+			: savedSession?.track || null;
+		const activePos = playerInstance?.currentTrack?.id
+			? playerInstance.currentTime || 0
+			: savedSession?.time || 0;
+
+		const payload = {
+			v: 1,
+			ft: [...this.favoriteTrackIds].sort(),
+			fa: [...this.favoriteAlbumKeys].sort(),
+			so: 'newest',
+			pl: (playlistManager.playlists || []).slice(0, 24).map((pl) => ({
+				n: pl.name,
+				d: pl.description || '',
+				t: (pl.trackSpecs || []).map((s) => `${s.artistSlug}/${s.albumSlug}/${s.trackId}`)
+			})),
+			ls: activeTrack?.id
+				? {
+						a: activeTrack.artistSlug || '',
+						b: activeTrack.albumSlug || '',
+						t: activeTrack.id || '',
+						f: activeTrack.fileName || '',
+						ti: activeTrack.title || '',
+						ar: activeTrack.artist || '',
+						al: activeTrack.album || '',
+						p: Math.max(0, Math.round(activePos)),
+						qk: 'album',
+						qs: `${activeTrack.artistSlug || ''}/${activeTrack.albumSlug || ''}`
+					}
+				: undefined
+		};
+
+		try {
+			const bytes = new TextEncoder().encode(JSON.stringify(payload));
+			let bin = '';
+			for (let i = 0; i < bytes.length; i++) {
+				bin += String.fromCharCode(bytes[i]);
+			}
+			const b64Url = (typeof btoa === 'function' ? btoa(bin) : '')
+				.replace(/\+/g, '-')
+				.replace(/\//g, '_')
+				.replace(/=+$/g, '');
+			return `https://music.raggiesoft.com/settings?sync=${b64Url}`;
+		} catch {
+			return 'https://music.raggiesoft.com/settings';
+		}
+	}
+
+	/**
+	 * Imports and merges Favorites, Custom Playlists, and Last-Played Resume spot from
+	 * a Cross-Device Sync URL (`https://music.raggiesoft.com/settings?sync=...`), raw sync token,
+	 * or pasted JSON backup text.
+	 *
+	 * @param {string} rawInput
+	 * @param {any} playerInstance
+	 * @returns {{ ok: boolean, message: string }}
+	 */
+	importPortableSyncLinkOrCode(rawInput, playerInstance) {
+		const trimmed = String(rawInput || '').trim();
+		if (!trimmed) {
+			return { ok: false, message: 'Paste a Cross-Device Sync Link or Code first.' };
+		}
+		if (trimmed.startsWith('{')) {
+			return this.restoreFromBackupJson(trimmed, playerInstance);
+		}
+
+		try {
+			let token = trimmed;
+			if (trimmed.includes('sync=')) {
+				const after = trimmed.split('sync=')[1] || '';
+				token = after.split('&')[0].split('#')[0];
+			}
+			token = decodeURIComponent(token).replace(/-/g, '+').replace(/_/g, '/');
+			while (token.length % 4 !== 0) {
+				token += '=';
+			}
+			const bin = atob(token);
+			const bytes = new Uint8Array(bin.length);
+			for (let i = 0; i < bin.length; i++) {
+				bytes[i] = bin.charCodeAt(i);
+			}
+			const payload = JSON.parse(new TextDecoder().decode(bytes));
+			if (!payload || typeof payload !== 'object') {
+				return { ok: false, message: 'Could not read that Cross-Device Sync Link.' };
+			}
+
+			if (Array.isArray(payload.ft)) {
+				this.favoriteTrackIds = Array.from(
+					new Set([
+						...this.favoriteTrackIds,
+						...payload.ft.filter((/** @type {any} */ x) => typeof x === 'string')
+					])
+				);
+			}
+			if (Array.isArray(payload.fa)) {
+				this.favoriteAlbumKeys = Array.from(
+					new Set([
+						...this.favoriteAlbumKeys,
+						...payload.fa.filter((/** @type {any} */ x) => typeof x === 'string')
+					])
+				);
+			}
+			this.saveFavorites();
+
+			let mergedPlaylists = 0;
+			if (Array.isArray(payload.pl)) {
+				playlistManager.init();
+				const nextPlaylists = [...(playlistManager.playlists || [])];
+				for (const entry of payload.pl) {
+					const name = String(entry?.n || '').trim();
+					if (!name || !Array.isArray(entry.t)) continue;
+					const specs = entry.t
+						.map((/** @type {string} */ rawSpec) => {
+							const parts = String(rawSpec).split('/');
+							if (parts.length !== 3) return null;
+							return { artistSlug: parts[0], albumSlug: parts[1], trackId: parts[2] };
+						})
+						.filter(Boolean);
+					const existingIdx = nextPlaylists.findIndex(
+						(p) => p.name.toLowerCase() === name.toLowerCase()
+					);
+					if (existingIdx >= 0) {
+						const existing = nextPlaylists[existingIdx];
+						const seenKeys = new Set(
+							existing.trackSpecs.map((s) => `${s.artistSlug}/${s.albumSlug}/${s.trackId}`)
+						);
+						const mergedSpecs = [...existing.trackSpecs];
+						for (const sp of specs) {
+							if (!sp) continue;
+							const k = `${sp.artistSlug}/${sp.albumSlug}/${sp.trackId}`;
+							if (!seenKeys.has(k)) {
+								seenKeys.add(k);
+								mergedSpecs.push(sp);
+							}
+						}
+						nextPlaylists[existingIdx] = {
+							...existing,
+							updatedAt: new Date().toISOString(),
+							trackSpecs: mergedSpecs
+						};
+					} else {
+						nextPlaylists.unshift({
+							id: `pl-${Date.now()}-${mergedPlaylists}`,
+							name,
+							description: String(entry.d || 'Synced across devices'),
+							createdAt: new Date().toISOString(),
+							updatedAt: new Date().toISOString(),
+							trackSpecs: /** @type {any} */ (specs)
+						});
+					}
+					mergedPlaylists += 1;
+				}
+				playlistManager.playlists = nextPlaylists;
+				playlistManager.save();
+			}
+
+			if (payload.ls && payload.ls.a && payload.ls.b && typeof window !== 'undefined') {
+				const ls = payload.ls;
+				const audioFallback = ls.f
+					? `https://assets.raggiesoft.com/engine-room-records/artists/${ls.a}/${ls.b}/web-mp3/${ls.f}.mp3`
+					: '';
+				if (audioFallback) {
+					const restoredTrack = {
+						id: ls.t || `${ls.a}-${ls.b}-1-1`,
+						fileName: ls.f || '',
+						title: ls.ti || 'Saved Song',
+						artist: ls.ar || 'Engine Room Records',
+						artistSlug: ls.a,
+						album: ls.al || '',
+						albumSlug: ls.b,
+						artwork: `https://assets.raggiesoft.com/engine-room-records/artists/${ls.a}/${ls.b}/album-art.jpg`,
+						audioUrl: audioFallback
+					};
+					try {
+						localStorage.setItem(
+							'raggiesoft-music-last-session',
+							JSON.stringify({
+								track: restoredTrack,
+								time: Number(ls.p) || 0,
+								queue: [restoredTrack],
+								currentIndex: 0,
+								volume: playerInstance?.volume ?? 1,
+								updatedAt: Date.now()
+							})
+						);
+						if (playerInstance) {
+							playerInstance.hasSavedSession = true;
+						}
+					} catch {
+						// Ignore restricted storage
+					}
+				}
+			}
+
+			return {
+				ok: true,
+				message: `Synced across devices (${this.favoriteTrackIds.length} favorite songs, ${this.favoriteAlbumKeys.length} favorite albums, ${mergedPlaylists} playlists synced).`
+			};
+		} catch {
+			return {
+				ok: false,
+				message: 'Could not decode that Sync Link or Code. Please copy the full link and try again.'
 			};
 		}
 	}

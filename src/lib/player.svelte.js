@@ -52,6 +52,7 @@
 import { dspManager } from './dspPreference.svelte.js';
 import { musicI18n } from './i18n.svelte.js';
 import { listenerVault } from './listenerVault.svelte.js';
+import { playlistManager } from './playlists.svelte.js';
 import { allAlbums, formatAlbumQueue } from './data/musicData.js';
 
 const AUDIO_PREFS_STORAGE_KEY = 'engine_room_audio_prefs_v1';
@@ -427,14 +428,15 @@ export class AudioPlayer {
 	isLoading = $state(false);
 	error = $state(/** @type {string | null} */ (null));
 
-	// Unified Full-Screen Now Playing sheet state (`Cover | Story Cinema | Lyrics`, plus Queue/Story panels)
+	// Unified Full-Screen Now Playing sheet state (`Cover | Story Cinema | Lyrics`, plus Versions/Queue/Story panels)
 	isExpanded = $state(false);
 	drawerTab = $state(
 		/** @type {'lyrics-lore' | 'versions' | 'queue' | 'credits'} */ ('lyrics-lore')
 	);
 	nowPlayingMode = $state(
-		/** @type {'cover' | 'cinema' | 'lyrics' | 'queue' | 'story'} */ ('cover')
+		/** @type {'cover' | 'cinema' | 'lyrics' | 'versions' | 'queue' | 'story'} */ ('cover')
 	);
+	isAmbientStage = $state(false);
 
 	// Global lockstep workspace modals & Unified Now Playing (`isStageOpen` backs Now Playing for full deep-link compatibility)
 	isStageOpen = $state(false);
@@ -462,6 +464,7 @@ export class AudioPlayer {
 	sleepTimerMinutes = $state(/** @type {number | null} */ (null));
 	sleepTimerEnd = $state(/** @type {number | null} */ (null));
 	_sleepTimeout = /** @type {any} */ (null);
+	_sleepFadeInterval = /** @type {any} */ (null);
 
 	// Direct DOM `<audio>` element reference & synchronous gesture play counter
 	_audioElement = /** @type {HTMLAudioElement | null} */ (null);
@@ -1303,10 +1306,10 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Opens the Unified Full-Screen Now Playing sheet (`Cover | Story Cinema | Lyrics | Queue | Story`).
+	 * Opens the Unified Full-Screen Now Playing sheet (`Cover | Story Cinema | Lyrics | Versions | Queue | Story`).
 	 * Automatically picks `'cinema'` if the track has Story Cinema plates, `'lyrics'` if synced lyrics
 	 * are loaded, or `'cover'` when `preferredMode` is omitted.
-	 * @param {'auto' | 'cover' | 'cinema' | 'lyrics' | 'queue' | 'story'} [preferredMode='auto']
+	 * @param {'auto' | 'cover' | 'cinema' | 'lyrics' | 'versions' | 'queue' | 'story'} [preferredMode='auto']
 	 */
 	openNowPlaying(preferredMode = 'auto') {
 		const hasCinema =
@@ -2014,17 +2017,102 @@ export class AudioPlayer {
 	}
 
 	/**
+	 * Toggles 10-Foot Ambient Stage Mode (auto-dimming Now Playing header & footer controls
+	 * after 4.5s of idle playback while respecting OS Reduce Motion and keyboard focus).
+	 */
+	toggleAmbientStage() {
+		this.isAmbientStage = !this.isAmbientStage;
+	}
+
+	/**
+	 * Switches the currently playing song to `targetTrack` (an alternate era, studio master,
+	 * acoustic blueprint, deluxe remix, or live recording) **in place** inside `queue[currentIndex]`
+	 * without wiping out the rest of the listener's Album, Marathon, or Custom Queue!
+	 *
+	 * @param {any} targetTrack
+	 */
+	switchActiveTrackVersion(targetTrack) {
+		if (!targetTrack) return;
+		if (this.queue.length === 0 || this.currentIndex < 0 || this.currentIndex >= this.queue.length) {
+			this.loadQueue([targetTrack], 0, true);
+			return;
+		}
+		const updatedQueue = [...this.queue];
+		updatedQueue[this.currentIndex] = targetTrack;
+		this.queue = updatedQueue;
+		this._prebufferedUrl = '';
+
+		const targetHasCinema =
+			(Array.isArray(targetTrack.stageMedia) && targetTrack.stageMedia.length > 0) ||
+			Boolean(targetTrack.domeProjectionScene);
+		if (this.nowPlayingMode === 'versions') {
+			this.nowPlayingMode = targetHasCinema ? 'cinema' : 'lyrics';
+		} else if (this.nowPlayingMode === 'cinema' && !targetHasCinema) {
+			this.nowPlayingMode = 'lyrics';
+		}
+
+		this.loadTrack(targetTrack, true, true);
+	}
+
+	/**
 	 * Removes a track at `index` from the active queue while keeping `currentIndex` aligned.
 	 * @param {number} index
 	 */
 	removeFromQueue(index) {
-		if (index < 0 || index >= this.queue.length || index === this.currentIndex) return;
+		if (index < 0 || index >= this.queue.length) return;
+		if (index === this.currentIndex) {
+			const remaining = this.queue.filter((_, idx) => idx !== index);
+			this.queue = remaining;
+			if (remaining.length === 0) {
+				this.pause();
+				this.currentIndex = -1;
+			} else {
+				this.currentIndex = Math.min(index, remaining.length - 1);
+				this.loadTrack(remaining[this.currentIndex], this.isPlaying, true);
+			}
+			this.saveSession();
+			return;
+		}
 		const nextQueue = this.queue.filter((_, idx) => idx !== index);
 		if (index < this.currentIndex) {
 			this.currentIndex -= 1;
 		}
 		this.queue = nextQueue;
+		this._prebufferedUrl = '';
 		this.saveSession();
+	}
+
+	/**
+	 * Clears all upcoming songs after `currentIndex` while letting the currently playing song finish.
+	 */
+	clearUpcomingQueue() {
+		if (this.currentIndex < 0 || this.currentIndex + 1 >= this.queue.length) return;
+		this.queue = this.queue.slice(0, this.currentIndex + 1);
+		this._prebufferedUrl = '';
+		this.saveSession();
+	}
+
+	/**
+	 * Saves the entire active `Up Next` queue as a Custom Playlist in `playlistManager`.
+	 * @param {string} name
+	 * @returns {string | null}
+	 */
+	saveCurrentQueueAsPlaylist(name) {
+		if (!Array.isArray(this.queue) || this.queue.length === 0) return null;
+		const cleanName = String(name || '').trim() || `${this.currentTrack.artist || 'Engine Room'} Mix`;
+		const specs = this.queue
+			.filter((t) => Boolean(t?.artistSlug && t?.albumSlug && t?.id))
+			.map((t) => ({
+				artistSlug: t.artistSlug,
+				albumSlug: t.albumSlug,
+				trackId: t.id
+			}));
+		if (specs.length === 0) return null;
+		return playlistManager.createPlaylist(
+			cleanName,
+			`Saved from Up Next (${specs.length} songs)`,
+			specs
+		);
 	}
 
 	/**
@@ -2178,7 +2266,10 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Sets an in-app sleep timer in minutes (`null` to turn off).
+	 * Sets an in-app sleep timer in minutes (`null` to turn off) with a gentle
+	 * **10-second volume fade-out** right before pausing so music never cuts off abruptly,
+	 * restoring `_fadeGainMultiplier = 1` afterward for normal listening next morning!
+	 *
 	 * @param {number | null} minutes
 	 */
 	setSleepTimer(minutes) {
@@ -2186,21 +2277,43 @@ export class AudioPlayer {
 			clearTimeout(this._sleepTimeout);
 			this._sleepTimeout = null;
 		}
+		if (this._sleepFadeInterval) {
+			clearInterval(this._sleepFadeInterval);
+			this._sleepFadeInterval = null;
+		}
+		this._fadeGainMultiplier = 1;
+
 		if (!minutes || minutes <= 0) {
 			this.sleepTimerMinutes = null;
 			this.sleepTimerEnd = null;
 			return;
 		}
+
 		this.sleepTimerMinutes = minutes;
-		this.sleepTimerEnd = Date.now() + minutes * 60 * 1000;
-		this._sleepTimeout = setTimeout(
-			() => {
-				this.pause();
-				this.sleepTimerMinutes = null;
-				this.sleepTimerEnd = null;
-			},
-			minutes * 60 * 1000
-		);
+		const totalMs = minutes * 60 * 1000;
+		const fadeDurationMs = Math.min(10_000, Math.floor(totalMs * 0.5));
+		const preFadeWaitMs = Math.max(0, totalMs - fadeDurationMs);
+		this.sleepTimerEnd = Date.now() + totalMs;
+
+		this._sleepTimeout = setTimeout(() => {
+			this._sleepTimeout = null;
+			const steps = 20;
+			let currentStep = 0;
+			const stepMs = Math.max(100, Math.floor(fadeDurationMs / steps));
+			this._sleepFadeInterval = setInterval(() => {
+				currentStep += 1;
+				this._fadeGainMultiplier = Math.max(0.02, (steps - currentStep) / steps);
+				if (currentStep >= steps) {
+					clearInterval(this._sleepFadeInterval);
+					this._sleepFadeInterval = null;
+					this.pause();
+					// Restore full gain envelope so the next Play tap is back at normal volume!
+					this._fadeGainMultiplier = 1;
+					this.sleepTimerMinutes = null;
+					this.sleepTimerEnd = null;
+				}
+			}, stepMs);
+		}, preFadeWaitMs);
 	}
 
 	/**

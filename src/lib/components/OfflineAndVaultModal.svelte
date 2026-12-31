@@ -23,14 +23,117 @@
 	import { player } from '#lib/player.svelte.js';
 	import { offlineAudioManager, formatBytesFriendly } from '#lib/offlineAudio.svelte.js';
 	import { listenerVault } from '#lib/listenerVault.svelte.js';
+	import { generateQrCodeSvgData } from '#lib/qrSvg.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
 	import { allAlbums, formatAlbumQueue } from '#lib/data/musicData.js';
 
 	let activeTab = $state(/** @type {'offline' | 'favorites' | 'backup' | 'addons'} */ ('offline'));
 	let statusNotice = $state(/** @type {string | null} */ (null));
 	let statusIsError = $state(false);
+	let syncLinkInput = $state('');
+	let expandedOfflineTracksByKey = $state(/** @type {Record<string, Array<any> | null>} */ ({}));
+	let loadingOfflineKey = $state(/** @type {string | null} */ (null));
 
 	let isOpen = $derived(player.isOfflineModalOpen || player.isVaultModalOpen);
+	let liveSyncUrl = $derived(
+		isOpen && activeTab === 'backup' ? listenerVault.buildPortableSyncLink(player) : ''
+	);
+	let liveSyncQr = $derived(liveSyncUrl ? generateQrCodeSvgData(liveSyncUrl) : null);
+
+	// Group saved offline collections by Artist / Creator (`subtitle`) for an expandable
+	// `Artist -> Album/Playlist -> Song` storage breakdown matching iOS Storage Settings!
+	let groupedOfflineByArtist = $derived.by(() => {
+		/** @type {Map<string, { artist: string, totalBytes: number, totalSongs: number, items: Array<any> }>} */
+		const groups = new Map();
+		for (const item of offlineAudioManager.items) {
+			const groupName = item.subtitle || 'Engine Room Records';
+			const existing = groups.get(groupName) || {
+				artist: groupName,
+				totalBytes: 0,
+				totalSongs: 0,
+				items: []
+			};
+			existing.totalBytes += Number(item.totalBytes) || 0;
+			existing.totalSongs += Number(item.trackCount) || 0;
+			existing.items.push(item);
+			groups.set(groupName, existing);
+		}
+		return Array.from(groups.values()).sort((a, b) => b.totalBytes - a.totalBytes);
+	});
+
+	/**
+	 * Expands or collapses the individual cached songs inside a saved offline album/playlist.
+	 * @param {any} item
+	 */
+	async function toggleInspectOfflineCollection(item) {
+		if (!item?.key) return;
+		if (expandedOfflineTracksByKey[item.key]) {
+			const copy = { ...expandedOfflineTracksByKey };
+			delete copy[item.key];
+			expandedOfflineTracksByKey = copy;
+			return;
+		}
+		loadingOfflineKey = item.key;
+		const list = await offlineAudioManager.inspectCachedTracksForCollection(item);
+		loadingOfflineKey = null;
+		expandedOfflineTracksByKey = {
+			...expandedOfflineTracksByKey,
+			[item.key]: list
+		};
+	}
+
+	/**
+	 * Deletes a single cached song from an expanded offline album/playlist.
+	 * @param {any} item
+	 * @param {any} songRec
+	 */
+	async function handleDeleteSingleOfflineSong(item, songRec) {
+		await offlineAudioManager.removeSingleCachedSong(item.key, songRec.url, songRec.bytes);
+		if (offlineAudioManager.isSaved(item.key)) {
+			const refreshed = await offlineAudioManager.inspectCachedTracksForCollection(
+				/** @type {any} */ (offlineAudioManager.items.find((it) => it.key === item.key))
+			);
+			expandedOfflineTracksByKey = {
+				...expandedOfflineTracksByKey,
+				[item.key]: refreshed
+			};
+		} else {
+			const copy = { ...expandedOfflineTracksByKey };
+			delete copy[item.key];
+			expandedOfflineTracksByKey = copy;
+		}
+	}
+
+	/**
+	 * Removes every saved offline collection belonging to a grouped Artist.
+	 * @param {Array<any>} items
+	 */
+	async function handleRemoveArtistOfflineGroup(items) {
+		for (const it of items) {
+			await offlineAudioManager.removeSavedCollection(it.key);
+		}
+	}
+
+	async function copySyncLinkToClipboard() {
+		const url = liveSyncUrl || listenerVault.buildPortableSyncLink(player);
+		try {
+			await navigator.clipboard.writeText(url);
+			statusIsError = false;
+			statusNotice = 'Copied Cross-Device Sync Link to clipboard.';
+		} catch {
+			statusIsError = true;
+			statusNotice = 'Could not copy automatically—select and copy the Sync Link below.';
+		}
+	}
+
+	function applyPastedSyncLink() {
+		const res = listenerVault.importPortableSyncLinkOrCode(syncLinkInput, player);
+		statusIsError = !res.ok;
+		statusNotice = res.message;
+		if (res.ok) {
+			syncLinkInput = '';
+		}
+	}
 
 	// Sync initial tab whenever the user opens either "Saved Offline Music" or "Backup / Add-Ons"
 	$effect(() => {
@@ -265,43 +368,125 @@
 							)}
 						</p>
 					{:else}
-						<div class="space-y-2.5">
-							{#each offlineAudioManager.items as item (item.key)}
-								<div
-									class="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-3"
-								>
-									<div class="flex min-w-0 items-center gap-3">
-										<img
-											src={item.artwork || '/icons/icon-192.png?v=3'}
-											alt="{item.title} Cover"
-											width="48"
-											height="48"
-											class="h-12 w-12 shrink-0 rounded-lg object-cover"
-										/>
-										<div class="min-w-0">
-											<a
-												href={resolve(/** @type {any} */ (item.routePath || '/discography'))}
-												onclick={closeModal}
-												class="block truncate text-sm font-bold text-white hover:text-blue-300"
-											>
-												{item.title}
-											</a>
-											<p class="truncate text-xs text-slate-400">
-												{item.subtitle} • {musicI18n.t(`${item.trackCount} songs`)} •
-												{formatBytesFriendly(item.totalBytes)} •
-												{musicI18n.t(
-													item.qualityTier === 'high' ? '320 kbps HQ' : '128 kbps Data Saver'
-												)}
+						<div class="space-y-4">
+							{#each groupedOfflineByArtist as group (group.artist)}
+								<div class="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-950/45 p-3.5">
+									<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
+										<div>
+											<h3 class="text-sm font-extrabold text-white">{group.artist}</h3>
+											<p class="text-xs text-slate-400">
+												{group.items.length}
+												{group.items.length === 1 ? 'release' : 'releases'} &bull;
+												{group.totalSongs}
+												{group.totalSongs === 1 ? 'song' : 'songs'} &bull;
+												{formatBytesFriendly(group.totalBytes)}
 											</p>
 										</div>
+										<button
+											type="button"
+											onclick={() => void handleRemoveArtistOfflineGroup(group.items)}
+											aria-label="Remove all saved offline downloads for {group.artist}"
+											class="rounded-lg border border-rose-500/35 bg-rose-950/25 px-2.5 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-900/40"
+										>
+											Remove Artist
+										</button>
 									</div>
-									<button
-										type="button"
-										onclick={() => offlineAudioManager.removeSavedCollection(item.key)}
-										class="shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-rose-400 hover:text-rose-200"
-									>
-										Remove
-									</button>
+
+									<div class="space-y-2">
+										{#each group.items as item (item.key)}
+											{@const expandedSongs = expandedOfflineTracksByKey[item.key] || null}
+											<div class="rounded-xl border border-slate-800 bg-slate-900/75 p-3">
+												<div class="flex flex-wrap items-center justify-between gap-3">
+													<div class="flex min-w-0 flex-1 items-center gap-3">
+														<img
+															src={item.artwork || '/icons/icon-192.png?v=3'}
+															alt="{item.title} Cover"
+															width="44"
+															height="44"
+															class="h-11 w-11 shrink-0 rounded-lg object-cover"
+														/>
+														<div class="min-w-0">
+															<a
+																href={resolve(/** @type {any} */ (item.routePath || '/discography'))}
+																onclick={closeModal}
+																class="block truncate text-sm font-bold text-white hover:text-blue-300"
+															>
+																{item.title}
+															</a>
+															<p class="truncate text-xs text-slate-400">
+																{musicI18n.t(`${item.trackCount} songs`)} &bull;
+																{formatBytesFriendly(item.totalBytes)} &bull;
+																{musicI18n.t(
+																	item.qualityTier === 'high' ? '320 kbps' : '128 kbps'
+																)}
+															</p>
+														</div>
+													</div>
+													<div class="flex shrink-0 items-center gap-1.5">
+														<button
+															type="button"
+															aria-expanded={Boolean(expandedSongs)}
+															onclick={() => void toggleInspectOfflineCollection(item)}
+															class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-blue-400 hover:text-white"
+														>
+															{loadingOfflineKey === item.key
+																? 'Loading…'
+																: expandedSongs
+																	? 'Hide Songs'
+																	: 'Songs'}
+														</button>
+														<button
+															type="button"
+															onclick={() => offlineAudioManager.removeSavedCollection(item.key)}
+															aria-label="Remove offline download for {item.title}"
+															class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-rose-400 hover:text-rose-200"
+														>
+															Remove
+														</button>
+													</div>
+												</div>
+
+												{#if expandedSongs}
+													<div class="mt-2.5 space-y-1 border-t border-slate-800 pt-2">
+														{#each expandedSongs as songRec (songRec.url)}
+															<div class="flex items-center justify-between gap-2 rounded-lg bg-slate-950/60 px-2.5 py-1.5">
+																<div class="min-w-0 flex-1">
+																	<p class="truncate text-xs font-semibold text-slate-100">
+																		{songRec.trackNumber > 0 ? `${songRec.trackNumber}. ` : ''}{songRec.title}
+																	</p>
+																	<p class="truncate text-[11px] text-slate-400">
+																		{songRec.qualityBadge} &bull; {formatBytesFriendly(songRec.bytes)}
+																		{#if songRec.duration}
+																			&bull; {songRec.duration}
+																		{/if}
+																	</p>
+																</div>
+																<div class="flex shrink-0 items-center gap-1.5">
+																	{#if songRec.playerTrack}
+																		<button
+																			type="button"
+																			onclick={() => player.loadQueue([songRec.playerTrack], 0, true)}
+																			class="rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-blue-500"
+																		>
+																			Play
+																		</button>
+																	{/if}
+																	<button
+																		type="button"
+																		onclick={() => void handleDeleteSingleOfflineSong(item, songRec)}
+																		aria-label="Delete offline song {songRec.title}"
+																		class="rounded-md border border-slate-700 px-2 py-1 text-[11px] font-semibold text-rose-300 hover:border-rose-400 hover:bg-rose-950/40"
+																	>
+																		Delete
+																	</button>
+																</div>
+															</div>
+														{/each}
+													</div>
+												{/if}
+											</div>
+										{/each}
+									</div>
 								</div>
 							{/each}
 						</div>
@@ -398,41 +583,105 @@
 						{/if}
 					{/if}
 				{:else if activeTab === 'backup'}
-					<div class="space-y-4 rounded-xl border border-slate-800 bg-slate-950/60 p-5">
-						<h3 class="text-sm font-bold text-white">
-							Move Your Engine Room Library Between Web, Mac &amp; Windows (No Account Needed)
-						</h3>
-						<p class="text-xs leading-relaxed text-slate-300">
-							Your playlists, favorite songs, color theme, sound preset, preferred streaming
-							service, and current listening position stay private on your own device. Save a
-							personal backup file anytime to carry everything seamlessly between your browser, the
-							macOS app, and the Windows app!
-						</p>
+					<div class="space-y-4">
+						<!-- Zero-Account Cross-Device Sync QR & Sync Link (`Apple <-> Windows <-> Web`) -->
+						<div class="rounded-xl border border-blue-500/35 bg-slate-950/70 p-5">
+							<div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+								{#if liveSyncQr}
+									<div class="mx-auto shrink-0 rounded-2xl bg-white p-2.5 shadow-lg sm:mx-0">
+										<svg
+											viewBox="0 0 {liveSyncQr.size} {liveSyncQr.size}"
+											width="132"
+											height="132"
+											role="img"
+											aria-label="Scannable Cross-Device Sync QR Code"
+											shape-rendering="crispEdges"
+										>
+											<rect width={liveSyncQr.size} height={liveSyncQr.size} fill="#ffffff" />
+											<path d={liveSyncQr.pathD} fill="#000000" />
+										</svg>
+									</div>
+								{/if}
 
-						<div class="flex flex-wrap gap-3 pt-1">
-							<button
-								type="button"
-								onclick={() => {
-									listenerVault.downloadBackupFile(player);
-									statusIsError = false;
-									statusNotice = 'Downloaded your RaggieSoft Engine Room backup file.';
-								}}
-								class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-blue-500"
-							>
-								Download Backup File
-							</button>
+								<div class="min-w-0 flex-1 space-y-2.5">
+									<h3 class="text-sm font-bold text-white">
+										Instant Cross-Device Sync (iPhone, iPad, Mac, Apple TV, Windows &amp; Web)
+									</h3>
+									<p class="text-xs leading-relaxed text-slate-300">
+										Scan this QR code with your iPhone or iPad camera—or copy your Sync Link—to bring
+										your Favorite songs, Playlists, and Resume spot to another device with zero
+										accounts or cloud sign-ups.
+									</p>
+									<div class="flex flex-wrap gap-2">
+										<button
+											type="button"
+											onclick={() => void copySyncLinkToClipboard()}
+											class="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500"
+										>
+											Copy Cross-Device Sync Link
+										</button>
+									</div>
+								</div>
+							</div>
 
-							<label
-								class="cursor-pointer rounded-xl border border-slate-600 bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:bg-slate-700"
-							>
-								<span>Restore From Backup File…</span>
+							<div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3.5">
+								<label for="vault-sync-link-input" class="sr-only">
+									Paste Cross-Device Sync Link or Code
+								</label>
 								<input
-									type="file"
-									accept=".json,application/json"
-									onchange={handleBackupFileChosen}
-									class="sr-only"
+									id="vault-sync-link-input"
+									type="text"
+									bind:value={syncLinkInput}
+									placeholder="Paste a Sync Link or Code from another device…"
+									class="min-w-52 flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-blue-400 focus:outline-none"
 								/>
-							</label>
+								<button
+									type="button"
+									disabled={!syncLinkInput.trim()}
+									onclick={applyPastedSyncLink}
+									class="rounded-xl border border-blue-400/50 bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500 disabled:opacity-45"
+								>
+									Sync Now
+								</button>
+							</div>
+						</div>
+
+						<!-- Full Backup File Export / Import -->
+						<div class="space-y-4 rounded-xl border border-slate-800 bg-slate-950/60 p-5">
+							<h3 class="text-sm font-bold text-white">
+								Full Offline Backup File (Web, Mac &amp; Windows)
+							</h3>
+							<p class="text-xs leading-relaxed text-slate-300">
+								Save a personal backup file anytime to archive your playlists, favorite songs, color
+								theme, sound preset, preferred streaming service, and listening position on your own
+								drive.
+							</p>
+
+							<div class="flex flex-wrap gap-3 pt-1">
+								<button
+									type="button"
+									onclick={() => {
+										listenerVault.downloadBackupFile(player);
+										statusIsError = false;
+										statusNotice = 'Downloaded your RaggieSoft Engine Room backup file.';
+									}}
+									class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-blue-500"
+								>
+									Download Backup File
+								</button>
+
+								<label
+									class="cursor-pointer rounded-xl border border-slate-600 bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-100 transition hover:border-blue-400 hover:bg-slate-700"
+								>
+									<span>Restore From Backup File…</span>
+									<input
+										type="file"
+										accept=".json,application/json"
+										onchange={handleBackupFileChosen}
+										class="sr-only"
+									/>
+								</label>
+							</div>
 						</div>
 					</div>
 				{:else if activeTab === 'addons'}
