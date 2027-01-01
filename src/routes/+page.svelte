@@ -8,8 +8,8 @@
 	 * PLAIN-ENGLISH OVERVIEW FOR NEW WEB DEVELOPERS (100-LEVEL GUIDE):
 	 *   What is this file?
 	 *     Because this `+page.svelte` sits directly inside `src/routes/`, SvelteKit
-	 *     pre-renders and hydrates it as the root landing page (`/`) of **The
-	 *     Listening Room** across both the web application (`music.raggiesoft.com`)
+	 *     pre-renders and hydrates it as the root landing page (`/`) of **RaggieSoft
+	 *     Engine Room** across both the web application (`music.raggiesoft.com`)
 	 *     and the Windows/macOS desktop application (`ListeningRoom.exe`).
 	 *
 	 *   Why is this landing page organized into five calm, breathable shelves?
