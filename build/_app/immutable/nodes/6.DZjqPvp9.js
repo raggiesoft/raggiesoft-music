@@ -1,1 +1,0 @@
-export{t as component,n as universal}from"../chunks/DK9xP11Z.js";
