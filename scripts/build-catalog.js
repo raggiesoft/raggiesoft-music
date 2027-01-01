@@ -1198,9 +1198,10 @@ function buildCatalog() {
 				socialPreview = artwork;
 			}
 
-			// Web MP3 (128 kbps Data Saver) & High-Quality MP3 (320 kbps CBR) audio directory paths
+			// Web MP3 (128 kbps Data Saver), High-Quality MP3 (320 kbps CBR), & Apple Lossless (`alac-m4a/*.m4a`) paths
 			const webMp3Dir = path.join(albumDir, 'web-mp3');
 			const hqMp3Dir = path.join(albumDir, 'hq-mp3');
+			const alacM4aDir = path.join(albumDir, 'alac-m4a');
 
 			// Detect CC BY-SA 4.0 Free 128kbps MP3 ZIP Archive inside web-mp3/ if available on disk
 			let freeArchiveUrl = '';
@@ -1313,8 +1314,10 @@ function buildCatalog() {
 
 				const localMp3Path = fileName ? path.join(webMp3Dir, `${fileName}.mp3`) : null;
 				const localHqMp3Path = fileName ? path.join(hqMp3Dir, `${fileName}.mp3`) : null;
+				const localAlacM4aPath = fileName ? path.join(alacM4aDir, `${fileName}.m4a`) : null;
 				const hasLocalMp3 = Boolean(localMp3Path && fs.existsSync(localMp3Path));
 				const hasLocalHqMp3 = Boolean(localHqMp3Path && fs.existsSync(localHqMp3Path));
+				const hasLocalAlacM4a = Boolean(localAlacM4aPath && fs.existsSync(localAlacM4aPath));
 
 				const sourceMp3Path =
 					!hasLocalMp3 && !hasLocalHqMp3 && sourceAlbumDir && sourceFileName
@@ -1324,15 +1327,31 @@ function buildCatalog() {
 					!hasLocalMp3 && !hasLocalHqMp3 && sourceAlbumDir && sourceFileName
 						? path.join(sourceAlbumDir, 'hq-mp3', `${sourceFileName}.mp3`)
 						: null;
+				const sourceAlacM4aPath =
+					!hasLocalAlacM4a && sourceAlbumDir && sourceFileName
+						? path.join(sourceAlbumDir, 'alac-m4a', `${sourceFileName}.m4a`)
+						: null;
 				const hasSourceMp3 = Boolean(sourceMp3Path && fs.existsSync(sourceMp3Path));
 				const hasSourceHqMp3 = Boolean(sourceHqMp3Path && fs.existsSync(sourceHqMp3Path));
+				const hasSourceAlacM4a = Boolean(sourceAlacM4aPath && fs.existsSync(sourceAlacM4aPath));
 
 				const useSourceAudio = !hasLocalMp3 && !hasLocalHqMp3 && (hasSourceMp3 || hasSourceHqMp3);
 				const audioOwnerAlbumSlug = useSourceAudio ? sourceAlbumSlug : albumSlug;
 				const audioOwnerFileName = useSourceAudio ? sourceFileName : fileName;
+				const alacOwnerAlbumSlug = hasLocalAlacM4a
+					? albumSlug
+					: hasSourceAlacM4a
+						? sourceAlbumSlug
+						: '';
+				const alacOwnerFileName = hasLocalAlacM4a
+					? fileName
+					: hasSourceAlacM4a
+						? sourceFileName
+						: '';
 				const mp3Path = useSourceAudio ? sourceMp3Path : localMp3Path;
 				const hasPhysicalMp3 = useSourceAudio ? hasSourceMp3 : hasLocalMp3;
 				const hasPhysicalHqMp3 = useSourceAudio ? hasSourceHqMp3 : hasLocalHqMp3;
+				const hasPhysicalAlacM4a = Boolean(hasLocalAlacM4a || hasSourceAlacM4a);
 				const hasRecordingOrIsrc = Boolean(hasPhysicalMp3 || hasPhysicalHqMp3 || isrc);
 
 				if (!loreNote || (!lyrics && hasRecordingOrIsrc)) {
@@ -1369,6 +1388,9 @@ function buildCatalog() {
 						: '';
 				const hqAudioUrl = hasPhysicalHqMp3
 					? `${CDN_BASE}/${artistSlug}/${audioOwnerAlbumSlug}/hq-mp3/${audioOwnerFileName}.mp3`
+					: '';
+				const alacAudioUrl = hasPhysicalAlacM4a
+					? `${CDN_BASE}/${artistSlug}/${alacOwnerAlbumSlug}/alac-m4a/${alacOwnerFileName}.m4a`
 					: '';
 
 				// Detect WebVTT synchronized lyrics if available on disk & check HUMAN_VERIFIED status
@@ -1517,6 +1539,7 @@ function buildCatalog() {
 					lyricsHtml: '',
 					audioUrl,
 					...(hqAudioUrl ? { hqAudioUrl } : {}),
+					...(alacAudioUrl ? { alacAudioUrl } : {}),
 					vttUrl,
 					vttVerified,
 					...(trackSocialPreview ? { socialPreview: trackSocialPreview } : {}),
@@ -1555,6 +1578,8 @@ function buildCatalog() {
 			const playableTrackCount = playableTracks.length;
 			const hqTrackCount = formattedTracks.filter((t) => Boolean(t.hqAudioUrl)).length;
 			const hasHqAudio = hqTrackCount > 0;
+			const alacTrackCount = formattedTracks.filter((t) => Boolean(t.alacAudioUrl)).length;
+			const hasAlacAudio = alacTrackCount > 0;
 			const totalTracksCount = formattedTracks.length;
 
 			let status = 'released';
@@ -1659,6 +1684,8 @@ function buildCatalog() {
 				playableTrackCount,
 				hqTrackCount,
 				hasHqAudio,
+				alacTrackCount,
+				hasAlacAudio,
 				totalTracksCount,
 				artwork,
 				socialPreview,
@@ -2039,6 +2066,9 @@ function stampSocialPreviewContentHashes(catalog, assetsArtistsDir) {
 			}
 			if (track.hqAudioUrl) {
 				track.hqAudioUrl = withAssetContentHash(track.hqAudioUrl, assetsRootDir, digestMemo);
+			}
+			if (track.alacAudioUrl) {
+				track.alacAudioUrl = withAssetContentHash(track.alacAudioUrl, assetsRootDir, digestMemo);
 			}
 			if (track.vttUrl) {
 				track.vttUrl = withAssetContentHash(track.vttUrl, assetsRootDir, digestMemo);
