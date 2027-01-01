@@ -1906,7 +1906,7 @@
 							RaggieSoft Engine Room
 						</h2>
 						<p class="text-xs font-semibold text-blue-400">
-							Engine Room Records • Story Cinema &amp; Discography Companion
+							Version 0.2.0 &bull; Engine Room Records &bull; Story Cinema &amp; Discography Companion
 						</p>
 					</div>
 				</div>
