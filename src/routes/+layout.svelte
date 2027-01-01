@@ -78,7 +78,6 @@
 	let isEmbedRoute = $derived(normalizedPath === '/embed' || normalizedPath.startsWith('/embed/'));
 
 	const EDITORIAL_ROOT_PREFIXES = [
-		'/app',
 		'/artists',
 		'/discography',
 		'/story-cinema',
@@ -141,11 +140,7 @@
 				};
 			}
 		}
-		if (normalizedPath === '/app/age-suitability') {
-			return { href: '/app', label: 'Get the App' };
-		}
 		if (
-			normalizedPath === '/app' ||
 			normalizedPath === '/settings' ||
 			normalizedPath === '/behind-the-scenes' ||
 			normalizedPath === '/terms' ||
@@ -833,7 +828,7 @@
 						<span>Behind the Music</span>
 					</a>
 					<a
-						href={resolve('/app')}
+						href="https://downloads.raggiesoft.com/engine-room"
 						onclick={() => (mobileMenuOpen = false)}
 						class="col-span-2 flex min-h-10 items-center justify-between gap-2 rounded-xl border border-blue-500/40 bg-blue-950/45 px-3 py-2 text-blue-200"
 					>
@@ -1375,11 +1370,11 @@
 							class="flex flex-wrap items-center gap-x-5 gap-y-2 font-semibold text-slate-300"
 							aria-label="Footer Legal and Behind the Scenes Links"
 						>
-							<a href={resolve('/app')} class="transition-colors hover:text-blue-400">
+							<a href="https://downloads.raggiesoft.com/engine-room" class="transition-colors hover:text-blue-400">
 								Get the App
 							</a>
 							<a
-								href={resolve('/app/age-suitability')}
+								href="https://downloads.raggiesoft.com/engine-room/age-suitability"
 								class="transition-colors hover:text-blue-400"
 							>
 								Age Suitability (13+)

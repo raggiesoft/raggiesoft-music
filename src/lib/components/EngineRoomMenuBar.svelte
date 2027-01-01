@@ -1745,7 +1745,7 @@
 							</a>
 
 							<a
-								href={resolve('/app/age-suitability')}
+								href="https://downloads.raggiesoft.com/engine-room/age-suitability"
 								role="menuitem"
 								onclick={() => closeMenus()}
 								class="er-menu-item"
@@ -1755,7 +1755,7 @@
 
 							{#if !isDesktopHost}
 								<a
-									href={resolve('/app')}
+									href="https://downloads.raggiesoft.com/engine-room"
 									role="menuitem"
 									onclick={() => closeMenus()}
 									class="er-menu-item"
