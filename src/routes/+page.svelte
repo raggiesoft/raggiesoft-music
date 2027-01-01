@@ -1105,7 +1105,10 @@
 								{band.albumCount === 1 ? 'Release' : 'Releases'}{#if cinemaCount > 0}
 									<span class="text-rose-300"> &bull; {cinemaCount} Story Cinema</span>
 								{:else}
-									<span> &bull; {band.trackCount} Songs</span>
+									<span>
+										&bull; {band.playableTrackCount}
+										{band.playableTrackCount === 1 ? 'Song' : 'Songs'}
+									</span>
 								{/if}
 							</p>
 						</div>

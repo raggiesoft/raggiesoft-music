@@ -102,12 +102,17 @@ export function _resolveTrackPageData(params) {
 	}
 
 	// Step 3: Pull out the target track, its artist profile, and the neighboring
-	// previous/next tracks on the album (using ternary `condition ? ifTrue : ifFalse`
-	// bounds checks so Track 1 has `prevTrack = null` and the final track has `nextTrack = null`).
+	// previous/next tracks on the album. Under Option A, when viewing a playable
+	// recording on a partially completed album, step across finished playable tracks
+	// so "Previous Song / Next Song" never lands on an unrecorded studio placeholder.
 	const track = album.tracks[trackIndex];
 	const artist = getArtistBySlug(album.artistSlug);
-	const prevTrack = trackIndex > 0 ? album.tracks[trackIndex - 1] : null;
-	const nextTrack = trackIndex < album.tracks.length - 1 ? album.tracks[trackIndex + 1] : null;
+	const navSequence = track.isPlayable
+		? album.tracks.filter((t) => Boolean(t && t.isPlayable))
+		: album.tracks;
+	const navIndex = navSequence.findIndex((t) => t.slug === track.slug);
+	const prevTrack = navIndex > 0 ? navSequence[navIndex - 1] : null;
+	const nextTrack = navIndex >= 0 && navIndex < navSequence.length - 1 ? navSequence[navIndex + 1] : null;
 
 	// Step 4: Discover other recordings of this same song across demos, remixes, and live albums.
 	const relatedSongs = getRelatedSongs(track, album);

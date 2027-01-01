@@ -2171,28 +2171,206 @@ export function isSecondaryAlbumEdition(album, catalog = allAlbums) {
 }
 
 /**
- * Counts how many distinct disc numbers (`track.disc || 1`) appear on an album.
+ * Counts how many distinct disc numbers (`track.disc || 1`) appear on an album's playable tracks
+ * (falling back to all tracks only when zero playable tracks exist yet).
  *
  * @param {Partial<Album> | null | undefined} album
  * @returns {number}
  */
 function countAlbumDiscs(album) {
 	if (!album || !Array.isArray(album.tracks) || album.tracks.length === 0) return 1;
-	const discSet = new Set(album.tracks.map((t) => Number(t.disc || 1)));
+	const playable = album.tracks.filter((t) => Boolean(t && t.isPlayable));
+	const source = playable.length > 0 ? playable : album.tracks;
+	const discSet = new Set(source.map((t) => Number(t.disc || 1)));
 	return Math.max(1, discSet.size);
+}
+
+// ============================================================================
+// OPTION A PARTIAL-ALBUM PRESENTATION HELPERS (1:1 LOCKSTEP WITH SWIFT & WINDOWS)
+// ============================================================================
+// Plain-English Teaching Note:
+//   In Engine Room Records, several multi-song albums and 6-disc stadium concerts
+//   release finished recordings in waves (for example, 1 live single from a 14-song
+//   concert, or 24 concert highlights from a planned 69-song box set).
+//   To prevent listeners or store reviewers from seeing confusing gaps or unplayable
+//   placeholder rows, every platform (Web PWA, iOS/iPadOS/macOS/tvOS/CarPlay/watchOS,
+//   and Windows 11) shares these exact Option A helpers:
+//     1. `isCompleteRelease(album)` -> `true` strictly when 100% of planned tracks
+//        are recorded and streamable today.
+//     2. `isPartialRelease(album)` -> `true` when at least 1 song is streamable today
+//        while additional planned tracks are still finishing studio production.
+//     3. `getReleaseFormatBadgeLabel(album)` -> `"Live Single"`, `"Single"`,
+//        `"Live Highlights EP"`, `"Highlights EP"`, `"Concert Highlights"`, or
+//        `"Album Preview"` (automatically disappearing once the final track lands!).
+
+/**
+ * Resolves the authoritative count of playable recordings on `album`.
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @returns {number}
+ */
+export function getPlayableTrackCount(album) {
+	if (!album) return 0;
+	if (typeof album.playableTrackCount === 'number') return album.playableTrackCount;
+	if (Array.isArray(album.tracks)) {
+		return album.tracks.filter((t) => Boolean(t && t.isPlayable !== false && t.fileName)).length;
+	}
+	return 0;
+}
+
+/**
+ * Resolves the total planned track count on `album` (playable + upcoming studio tracks).
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @returns {number}
+ */
+export function getPlannedTrackCount(album) {
+	if (!album) return 0;
+	const playable = getPlayableTrackCount(album);
+	if (typeof album.totalTracksCount === 'number' && album.totalTracksCount > 0) {
+		return Math.max(album.totalTracksCount, playable);
+	}
+	if (Array.isArray(album.tracks) && album.tracks.length > 0) {
+		return Math.max(album.tracks.length, playable);
+	}
+	return playable;
+}
+
+/**
+ * Returns `true` strictly when 100% of planned tracks on `album` are recorded and playable
+ * (`playableTrackCount >= totalTracksCount`) and `status` is neither `'in-progress'` nor `'coming-soon'`.
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @returns {boolean}
+ */
+export function isCompleteRelease(album) {
+	if (!album) return false;
+	const lowerStatus = String(album.status || '')
+		.trim()
+		.toLowerCase();
+	if (lowerStatus === 'in-progress' || lowerStatus === 'coming-soon') {
+		return false;
+	}
+	const playable = getPlayableTrackCount(album);
+	if (playable <= 0) return false;
+	const planned = getPlannedTrackCount(album);
+	return planned > 0 ? playable >= planned : true;
+}
+
+/**
+ * Returns `true` whenever at least 1 song on `album` is playable today while additional
+ * planned songs are still finishing studio production (`0 < playable < planned`).
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @returns {boolean}
+ */
+export function isPartialRelease(album) {
+	return getPlayableTrackCount(album) > 0 && !isCompleteRelease(album);
+}
+
+/**
+ * Truthful format badge for partially completed releases (`"Live Single"`, `"Single"`,
+ * `"Live Highlights EP"`, `"Highlights EP"`, `"Concert Highlights"`, or `"Album Preview"`),
+ * automatically clearing to `""` as soon as the final planned song lands on the CDN.
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @returns {string}
+ */
+export function getReleaseFormatBadgeLabel(album) {
+	if (!isPartialRelease(album)) return '';
+	const playable = getPlayableTrackCount(album);
+	const isLive = String(album?.albumType || '').toLowerCase() === 'live';
+	if (playable === 1) {
+		return isLive ? 'Live Single' : 'Single';
+	}
+	if (playable <= 6) {
+		return isLive ? 'Live Highlights EP' : 'Highlights EP';
+	}
+	return isLive ? 'Concert Highlights' : 'Album Preview';
+}
+
+/**
+ * Truthful song-count summary (`"13 Songs"` when complete, `"Highlights EP • 5 Songs"` /
+ * `"Live Single • 1 Song"` / `"Concert Highlights • 24 Songs"` when partially completed,
+ * or `"Upcoming Preview"` when `0` songs are recorded yet).
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @returns {string}
+ */
+export function getSongCountSummaryText(album) {
+	const playable = getPlayableTrackCount(album);
+	if (playable <= 0) {
+		return 'Upcoming Album Preview';
+	}
+	const word = playable === 1 ? 'Song' : 'Songs';
+	if (!isPartialRelease(album)) {
+		return `${playable} ${word}`;
+	}
+	return `${getReleaseFormatBadgeLabel(album)} • ${playable} ${word}`;
+}
+
+/**
+ * Headline for the Option A partial-release notice card on Album Detail screens.
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @returns {string}
+ */
+export function getPartialReleaseBannerTitle(album) {
+	if (!isPartialRelease(album)) return '';
+	const playable = getPlayableTrackCount(album);
+	const planned = getPlannedTrackCount(album);
+	const badge = getReleaseFormatBadgeLabel(album);
+	if (planned > playable) {
+		return `${badge} • ${playable} of ${planned} Planned Songs Available Now`;
+	}
+	const word = playable === 1 ? 'Song' : 'Songs';
+	return `${badge} • ${playable} ${word} Available Now`;
+}
+
+/**
+ * Plain-English consumer explanation shown on partially completed albums so listeners
+ * immediately understand why only finished recordings appear in the playable tracklist.
+ *
+ * @param {Partial<Album> | null | undefined} album
+ * @returns {string}
+ */
+export function getPartialReleaseConsumerNotice(album) {
+	if (!isPartialRelease(album)) return '';
+	const playable = getPlayableTrackCount(album);
+	const planned = getPlannedTrackCount(album);
+	const badge = getReleaseFormatBadgeLabel(album);
+	if (planned > playable) {
+		const remaining = planned - playable;
+		if (playable === 1) {
+			return `You are listening to an early-release single from a partially completed album. This finished recording is ready to stream today while the remaining ${remaining} ${remaining === 1 ? 'song completes' : 'songs complete'} studio production.`;
+		}
+		return `You are listening to a partially completed album. All ${playable} finished songs listed below are ready to stream today as a ${badge.toLowerCase()} while the remaining ${remaining} ${remaining === 1 ? 'recording completes' : 'recordings complete'} studio production.`;
+	}
+	return 'You are listening to an early-release preview of a partially completed album. Every song listed below is finished and ready to stream today while remaining tracks complete studio production.';
 }
 
 /**
  * Derives a clear, consumer-friendly edition badge for an `"Other Versions"` card
  * (e.g., `"2-Disc Deluxe Edition"`, `"Original 1987 Release"`, `"7-Disc Box Set"`).
+ * When a non-sub-disc candidate is still partially completed (`isPartialRelease`),
+ * replaces premature full-count labels like `"Complete 6-Disc Concert (69 Songs)"`
+ * with its truthful active Option A format badge (`"Concert Highlights"`).
  *
  * @param {Album} candidate
  * @param {'edition' | 'box-set' | 'collected-album'} relationship
  * @returns {string}
  */
 function describeAlbumEditionBadge(candidate, relationship) {
-	if (candidate.editionLabel && candidate.editionLabel.trim()) {
-		return candidate.editionLabel.trim();
+	const explicit = String(candidate.editionLabel || '').trim();
+	const isSubDisc = Boolean(candidate.albumFamilyId && /^disc\s/i.test(explicit));
+	if (isPartialRelease(candidate) && !isSubDisc) {
+		return getReleaseFormatBadgeLabel(candidate);
+	}
+	if (explicit) {
+		// Strip trailing "(69 Songs)" parentheticals on partial releases so song counts stay truthful
+		return isPartialRelease(candidate)
+			? explicit.replace(/\s*\([^)]*songs?[^)]*\)\s*$/i, '').trim()
+			: explicit;
 	}
 	const discCount = countAlbumDiscs(candidate);
 	const discPrefix = discCount > 1 ? `${discCount}-Disc ` : '';
@@ -2252,7 +2430,11 @@ export function getOtherAlbumVersions(album, catalog = allAlbums) {
 	if (!album || !album.artistSlug) return [];
 
 	const sourceFamilyKey = getAlbumFamilyKey(album);
-	const sourceTrackCount = Number(album.totalTracksCount || album.tracks?.length || 0);
+	const sourcePlayableCount = getPlayableTrackCount(album);
+	const sourceTrackCount =
+		sourcePlayableCount > 0
+			? sourcePlayableCount
+			: Number(album.totalTracksCount || album.tracks?.length || 0);
 	const sourceIsrcs = new Set(
 		(album.tracks || [])
 			.map((t) =>
@@ -2269,8 +2451,13 @@ export function getOtherAlbumVersions(album, catalog = allAlbums) {
 	for (const candidate of catalog) {
 		if (candidate.artistSlug !== album.artistSlug || candidate.slug === album.slug) continue;
 
+		const candPlayableCount = getPlayableTrackCount(candidate);
+		// Skip zero-audio upcoming placeholders inside "Other Versions" when viewing a playable release
+		if (sourcePlayableCount > 0 && candPlayableCount <= 0) continue;
+
 		const candFamilyKey = getAlbumFamilyKey(candidate);
-		const candTrackCount = Number(candidate.totalTracksCount || candidate.tracks?.length || 0);
+		const candPlannedCount = getPlannedTrackCount(candidate);
+		const candTrackCount = candPlayableCount > 0 ? candPlayableCount : candPlannedCount;
 		const candDiscCount = countAlbumDiscs(candidate);
 		const candIsrcs = new Set(
 			(candidate.tracks || [])
@@ -2309,18 +2496,26 @@ export function getOtherAlbumVersions(album, catalog = allAlbums) {
 		let comparisonNote;
 
 		if (relationship === 'edition') {
-			const delta = candTrackCount - sourceTrackCount;
-			if (delta > 0) {
-				comparisonNote = `Includes +${delta} bonus ${delta === 1 ? 'track' : 'tracks'}${candDiscCount > 1 ? ` across ${candDiscCount} discs` : ''}`;
-			} else if (delta < 0) {
-				comparisonNote = `Original ${candTrackCount}-track ${candidate.albumType === 'live' ? 'concert' : 'studio'} sequence`;
+			if (isPartialRelease(candidate)) {
+				comparisonNote = `${candPlayableCount} of ${candPlannedCount} planned songs available to stream now`;
 			} else {
-				comparisonNote = `${candTrackCount}-track alternate edition`;
+				const delta = candTrackCount - sourceTrackCount;
+				if (delta > 0) {
+					comparisonNote = `Includes +${delta} bonus ${delta === 1 ? 'track' : 'tracks'}${candDiscCount > 1 ? ` across ${candDiscCount} discs` : ''}`;
+				} else if (delta < 0) {
+					comparisonNote = `Original ${candTrackCount}-track ${candidate.albumType === 'live' ? 'concert' : 'studio'} sequence`;
+				} else {
+					comparisonNote = `${candTrackCount}-track alternate edition`;
+				}
 			}
 		} else if (relationship === 'box-set') {
-			comparisonNote = `Includes this complete release across ${candDiscCount} discs (${candTrackCount} tracks)`;
+			comparisonNote = isPartialRelease(candidate)
+				? `${candPlayableCount} of ${candPlannedCount} planned songs available now`
+				: `Includes this complete release across ${candDiscCount} discs (${candTrackCount} tracks)`;
 		} else {
-			comparisonNote = `Standalone ${candDiscCount > 1 ? `${candDiscCount}-disc, ` : ''}${candTrackCount}-track release included in this box set`;
+			comparisonNote = isPartialRelease(candidate)
+				? `${getReleaseFormatBadgeLabel(candidate)} • ${candPlayableCount} of ${candPlannedCount} planned songs available now`
+				: `Standalone ${candDiscCount > 1 ? `${candDiscCount}-disc, ` : ''}${candTrackCount}-track release included in this box set`;
 		}
 
 		results.push({

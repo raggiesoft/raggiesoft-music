@@ -39,7 +39,9 @@
 		buildSongFamilyComparisonQueue,
 		formatAlbumQueue,
 		formatReleaseDate,
-		formatStardustMarkdown
+		formatStardustMarkdown,
+		getSongCountSummaryText,
+		isPartialRelease
 	} from '#lib/data/musicData.js';
 	import {
 		buildTrackJsonLdScript,
@@ -122,14 +124,30 @@
 		return albumYr >= 2026 ? String(albumYr) : String(new Date().getFullYear());
 	});
 
-	// Check with `.some()` whether any track on this album sits on Disc 2+, formatting
-	// `positionSummary` accordingly (`"Disc 2, Track 4"` vs. `"Track 4 of 12"`).
-	let isMultiDisc = $derived(album.tracks.some((t) => (t.disc || 1) > 1));
-	let positionSummary = $derived(
-		isMultiDisc
-			? `Disc ${track.disc || 1}, Track ${track.track}`
-			: `Track ${track.track} of ${album.totalTracksCount}`
+	// Check with `.some()` whether any playable track on this album sits on Disc 2+, formatting
+	// `positionSummary` truthfully under Option A so partial releases never confuse listeners
+	// with skipped track numbers when additional songs are still in studio production.
+	let playableAlbumTracks = $derived(
+		(album.tracks || []).filter((t) => Boolean(t && t.isPlayable))
 	);
+	let isMultiDisc = $derived(
+		(playableAlbumTracks.length > 0 ? playableAlbumTracks : album.tracks).some(
+			(t) => (t.disc || 1) > 1
+		)
+	);
+	let positionSummary = $derived.by(() => {
+		if (isPartialRelease(album) && track.isPlayable) {
+			const seqIdx = playableAlbumTracks.findIndex((t) => t.id === track.id);
+			const seqPos = seqIdx >= 0 ? seqIdx + 1 : 1;
+			return `${getSongCountSummaryText(album)} • Song ${seqPos} of ${playableAlbumTracks.length} Available`;
+		}
+		if (!track.isPlayable) {
+			return `Planned Track ${track.track} of ${album.totalTracksCount} (Upcoming Studio Recording)`;
+		}
+		return isMultiDisc
+			? `Disc ${track.disc || 1}, Track ${track.track}`
+			: `Track ${track.track} of ${album.totalTracksCount}`;
+	});
 
 	// Build a URL-encoded deep-link to the official DSP Verification Ledger for this exact track.
 	let dspVerificationHref = $derived(
@@ -1016,7 +1034,7 @@
 				Full Album Tracklist
 			</span>
 			<span class="mt-1 truncate text-sm font-bold text-white">
-				{album.title} ({musicI18n.t(`${album.totalTracksCount} Songs`)})
+				{album.title} ({getSongCountSummaryText(album)})
 			</span>
 		</a>
 

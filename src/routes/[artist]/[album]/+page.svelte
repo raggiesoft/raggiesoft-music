@@ -46,7 +46,12 @@
 		formatReleaseDate,
 		formatStardustMarkdown,
 		getArchivalMilestoneSubtitle,
-		getRelatedSongs
+		getPartialReleaseBannerTitle,
+		getPartialReleaseConsumerNotice,
+		getReleaseFormatBadgeLabel,
+		getRelatedSongs,
+		getSongCountSummaryText,
+		isPartialRelease
 	} from '#lib/data/musicData.js';
 	import { buildAlbumJsonLdScript, buildAlbumSeoMeta } from '#lib/seo.js';
 	import { parseStageDeepLink, shareManager } from '#lib/share.svelte.js';
@@ -145,11 +150,33 @@
 		return `${mins}:${String(secs).padStart(2, '0')}`;
 	}
 
-	// Group tracks by disc number for clean multi-disc presentation with Red Book CD runtimes
+	// Option A Partial-Album State (1:1 Lockstep with Apple Swift & Windows Desktop):
+	// Only finished, playable recordings appear in the interactive album tracklist,
+	// numbered sequentially (`1, 2, 3...`) when `albumIsPartial` is `true` so listeners
+	// never encounter skipped track numbers or dead unplayable rows.
+	let albumIsPartial = $derived(isPartialRelease(album));
+	let partialFormatBadge = $derived(getReleaseFormatBadgeLabel(album));
+	let partialBannerTitle = $derived(getPartialReleaseBannerTitle(album));
+	let partialConsumerNotice = $derived(getPartialReleaseConsumerNotice(album));
+	let playableAlbumTracks = $derived(
+		(album.tracks || []).filter((t) => Boolean(t && t.isPlayable))
+	);
+	let upcomingPlannedTracks = $derived(
+		(album.tracks || []).filter((t) => Boolean(t && !t.isPlayable))
+	);
+	let showPlannedUpcomingTracks = $state(false);
+	$effect(() => {
+		// Collapse the optional planned-setlist peek drawer whenever switching albums
+		if (album?.id) {
+			showPlannedUpcomingTracks = false;
+		}
+	});
+
+	// Group playable tracks by disc number for clean multi-disc presentation with Red Book CD runtimes
 	let discs = $derived.by(() => {
 		/** @type {Record<number, any[]>} */
 		const discMap = {};
-		for (const track of album.tracks) {
+		for (const track of playableAlbumTracks) {
 			const dNum = track.disc || 1;
 			if (!discMap[dNum]) {
 				discMap[dNum] = [];
@@ -617,6 +644,14 @@
 					class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 				/>
 
+				{#if albumIsPartial}
+					<span
+						class="pointer-events-none absolute top-3 left-3 rounded-full border border-sky-400/50 bg-slate-950/85 px-3 py-1 text-[11px] font-extrabold tracking-wide text-sky-200 shadow-lg backdrop-blur-sm"
+					>
+						{partialFormatBadge}
+					</span>
+				{/if}
+
 				{#if album.status !== 'coming-soon'}
 					<button
 						onclick={playAlbum}
@@ -707,19 +742,19 @@
 							<span
 								class="rounded-md border border-amber-600/50 bg-amber-950/80 px-2.5 py-0.5 text-xs font-bold tracking-wider text-amber-300 uppercase shadow-sm"
 							>
-								Coming Soon
+								Upcoming Album Preview
 							</span>
-						{:else if album.status === 'in-progress'}
+						{:else if albumIsPartial}
 							<span
-								class="rounded-md border border-sky-600/50 bg-sky-950/80 px-2.5 py-0.5 text-xs font-bold tracking-wider text-sky-300 uppercase shadow-sm"
+								class="rounded-md border border-sky-500/55 bg-sky-950/85 px-2.5 py-0.5 text-xs font-bold tracking-wider text-sky-200 uppercase shadow-sm"
 							>
-								In Production ({album.playableTrackCount}/{album.totalTracksCount} Ready)
+								{getSongCountSummaryText(album)}
 							</span>
 						{:else}
 							<span
 								class="rounded-md border border-emerald-600/50 bg-emerald-950/80 px-2.5 py-0.5 text-xs font-bold tracking-wider text-emerald-300 uppercase shadow-sm"
 							>
-								Released
+								{getSongCountSummaryText(album)}
 							</span>
 						{/if}
 						<span class="font-mono text-xs font-semibold text-slate-400">
@@ -852,9 +887,9 @@
 										d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
 									/>
 								</svg>
-								In Production / Studio
+								Upcoming Studio Release
 							</span>
-						{:else if album.status === 'in-progress'}
+						{:else if albumIsPartial}
 							<button
 								type="button"
 								data-album-play-all="true"
@@ -864,15 +899,17 @@
 								<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
 									<path d="M8 5v14l11-7z" />
 								</svg>
-								Play ({album.playableTrackCount})
+								Play {partialFormatBadge}
 							</button>
-							<button
-								type="button"
-								onclick={shuffleAlbum}
-								class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-bold text-slate-100 transition hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-							>
-								<span>Shuffle</span>
-							</button>
+							{#if playableAlbumTracks.length > 1}
+								<button
+									type="button"
+									onclick={shuffleAlbum}
+									class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/90 px-4 py-3 text-sm font-bold text-slate-100 transition hover:border-blue-400 hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+								>
+									<span>Shuffle</span>
+								</button>
+							{/if}
 						{:else}
 							<button
 								type="button"
@@ -924,7 +961,15 @@
 						{/if}
 
 						<!-- Save Album Offline, Digital Liner Booklet & Favorite Buttons -->
-						{#if album.status !== 'coming-soon'}
+						{#if albumIsPartial}
+					<span
+						class="pointer-events-none absolute top-3 left-3 rounded-full border border-sky-400/50 bg-slate-950/85 px-3 py-1 text-[11px] font-extrabold tracking-wide text-sky-200 shadow-lg backdrop-blur-sm"
+					>
+						{partialFormatBadge}
+					</span>
+				{/if}
+
+				{#if album.status !== 'coming-soon'}
 							<button
 								type="button"
 								disabled={isSavingAlbumNow}
@@ -1236,20 +1281,86 @@
 
 	<!-- Tracklist & Discography Sequence -->
 	<section class="space-y-6">
+		{#if albumIsPartial && partialConsumerNotice}
+			<!-- Option A Partial-Album Listener Notice (1:1 Lockstep with Swift & Windows) -->
+			<div
+				class="rounded-2xl border border-sky-500/40 bg-sky-950/30 p-4 shadow-lg sm:p-5"
+				role="status"
+			>
+				<div class="flex flex-wrap items-start justify-between gap-4">
+					<div class="flex items-start gap-3.5">
+						<span
+							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-400/35 bg-sky-900/50 text-sky-200"
+							aria-hidden="true"
+						>
+							<i class="ph-duotone ph-cassette-tape text-xl"></i>
+						</span>
+						<div class="space-y-1">
+							<h3 class="text-sm font-extrabold text-white sm:text-base">
+								{partialBannerTitle}
+							</h3>
+							<p class="max-w-3xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+								{partialConsumerNotice}
+							</p>
+						</div>
+					</div>
+
+					{#if upcomingPlannedTracks.length > 0}
+						<button
+							type="button"
+							aria-expanded={showPlannedUpcomingTracks}
+							aria-controls="planned-upcoming-setlist"
+							onclick={() => (showPlannedUpcomingTracks = !showPlannedUpcomingTracks)}
+							class="shrink-0 rounded-xl border border-sky-400/40 bg-slate-900/80 px-3.5 py-2 text-xs font-bold text-sky-200 transition-colors hover:border-sky-300 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+						>
+							{showPlannedUpcomingTracks
+								? 'Hide Planned Full Setlist'
+								: `View Planned Upcoming Songs (${upcomingPlannedTracks.length})`}
+						</button>
+					{/if}
+				</div>
+			</div>
+		{:else if album.status === 'coming-soon'}
+			<div
+				class="rounded-2xl border border-amber-500/40 bg-amber-950/30 p-4 shadow-lg sm:p-5"
+				role="status"
+			>
+				<div class="flex items-start gap-3.5">
+					<span
+						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-900/50 text-amber-200"
+						aria-hidden="true"
+					>
+						<i class="ph-duotone ph-cassette-tape text-xl"></i>
+					</span>
+					<div class="space-y-1">
+						<h3 class="text-sm font-extrabold text-white sm:text-base">
+							Upcoming Album Preview • {album.totalTracksCount} Planned Songs In Studio Production
+						</h3>
+						<p class="max-w-3xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+							Audio masters for {album.title} are currently in studio production. You can explore the planned
+							story lore and upcoming setlist notes below while recordings are completed.
+						</p>
+					</div>
+				</div>
+			</div>
+		{/if}
+
 		<div
 			class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-4"
 		>
 			<div>
 				<h2 class="text-2xl font-bold tracking-tight text-white">
-					Tracklist, Lyrics &amp; Canonical Lore
+					{album.status === 'coming-soon'
+						? 'Planned Album Setlist & Story Notes'
+						: 'Tracklist, Lyrics & Canonical Lore'}
 				</h2>
 				<p class="text-xs text-slate-400 sm:text-sm">
 					{#if discs.length > 1}
 						<strong class="text-cyan-300">{musicI18n.t(`${discs.length}-Disc CD Set 💿`)}</strong> •
 					{/if}
-					<span>{musicI18n.t(`${album.totalTracksCount} Tracks`)}</span>{#if albumTotalSeconds > 0}
+					<span>{getSongCountSummaryText(album)}</span>{#if albumTotalSeconds > 0}
 						<span> ({albumTotalDurationFormatted})</span>{/if}
-					• <span>{musicI18n.t(`${album.playableTrackCount} Songs`)}</span> (CC BY-SA 4.0)
+					• <span>CC BY-SA 4.0</span>
 				</p>
 			</div>
 
@@ -1388,7 +1499,8 @@
 					{/if}
 
 					<div class="divide-y divide-slate-800/60">
-						{#each disc.tracks as track (track.id)}
+						{#each disc.tracks as track, discTrackIdx (track.id)}
+							{@const displayTrackNum = albumIsPartial ? discTrackIdx + 1 : track.track}
 							{@const relatedSongs = getRelatedSongs(track, album)}
 							{@const comparisonData =
 								relatedSongs.length > 0
@@ -1429,7 +1541,7 @@
 												{:else if isCurrentTrack(track)}
 													<span class="translate-x-0.5 text-xs">&#9654;</span>
 												{:else}
-													<span class="group-hover:hidden">{track.track}</span>
+													<span class="group-hover:hidden">{displayTrackNum}</span>
 													<span class="hidden translate-x-0.5 text-xs group-hover:inline"
 														>&#9654;</span
 													>
@@ -1439,7 +1551,7 @@
 											<div
 												class="flex h-9 w-9 shrink-0 items-center justify-center font-mono text-xs text-slate-500"
 											>
-												{track.track}
+												{displayTrackNum}
 											</div>
 										{/if}
 
@@ -1933,6 +2045,61 @@
 				</div>
 			{/each}
 		</div>
+
+		{#if upcomingPlannedTracks.length > 0}
+			<!--
+				SSR-Rendered Planned Upcoming Recordings Panel:
+				Collapsed (`hidden`) by default on partially completed albums so the primary
+				interactive player displays strictly finished, playable songs (`1, 2, 3...`),
+				while keeping all prerendered `/[artist]/[album]/[track]` story/lyric links
+				discoverable in the static link graph (`0` orphan pages in `validate-seo.js`).
+			-->
+			<div
+				id="planned-upcoming-setlist"
+				class="{album.status === 'coming-soon' || showPlannedUpcomingTracks
+					? 'block'
+					: 'hidden'} rounded-2xl border border-slate-800/80 bg-slate-950/65 p-4 sm:p-5"
+			>
+				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+					<div>
+						<h3 class="text-sm font-bold text-slate-200 sm:text-base">
+							Full Album Story &amp; Planned Upcoming Recordings ({upcomingPlannedTracks.length})
+						</h3>
+						<p class="text-xs text-slate-400">
+							These planned chapters are currently finishing studio production and will unlock for
+							streaming automatically as each recording is completed.
+						</p>
+					</div>
+				</div>
+
+				<div class="divide-y divide-slate-800/60">
+					{#each upcomingPlannedTracks as plannedTrack (plannedTrack.id)}
+						<div class="flex items-center justify-between gap-3 py-2 text-xs text-slate-400">
+							<a
+								href={resolve('/[artist]/[album]/[track]', {
+									artist: album.artistSlug,
+									album: album.slug,
+									track: plannedTrack.slug
+								})}
+								class="truncate font-medium text-slate-300 transition-colors hover:text-blue-400 hover:underline"
+							>
+								{#if discs.length > 1 || (plannedTrack.disc || 1) > 1}
+									Disc {plannedTrack.disc || 1}, Track {plannedTrack.track}:
+								{:else}
+									Planned Track {plannedTrack.track}:
+								{/if}
+								{musicI18n.trackTitle(plannedTrack)}
+							</a>
+							<span
+								class="shrink-0 rounded-full border border-slate-700/80 bg-slate-900 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400"
+							>
+								Upcoming Studio Recording
+							</span>
+						</div>
+					{/each}
+				</div>
+			</div>
+		{/if}
 	</section>
 
 	<!-- Apple Music-Style "Other Versions" Shelf (Works for ANY Artist's Deluxe Editions, Variants & Box Sets) -->
@@ -2095,7 +2262,7 @@
 								{adjacentReleases.previous.title}
 							</h3>
 							<p class="truncate text-xs text-slate-400">
-								{musicI18n.t(`${adjacentReleases.previous.totalTracksCount} Tracks`)} &bull;
+								{getSongCountSummaryText(adjacentReleases.previous)} &bull;
 								{musicI18n.albumGenre(adjacentReleases.previous.genre)}
 							</p>
 						</div>
@@ -2122,7 +2289,7 @@
 								{adjacentReleases.next.title}
 							</h3>
 							<p class="truncate text-xs text-slate-400">
-								{musicI18n.t(`${adjacentReleases.next.totalTracksCount} Tracks`)} &bull;
+								{getSongCountSummaryText(adjacentReleases.next)} &bull;
 								{musicI18n.albumGenre(adjacentReleases.next.genre)}
 							</p>
 						</div>

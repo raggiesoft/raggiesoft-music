@@ -596,7 +596,7 @@
 									? 'bg-emerald-600 text-white'
 									: 'border border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800'}"
 							>
-								Released ({catalogStats.playableTracks} Songs)
+								Complete Albums ({catalogStats.playableTracks} Songs)
 							</button>
 							<button
 								type="button"
@@ -606,7 +606,7 @@
 									? 'bg-sky-600 text-white'
 									: 'border border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800'}"
 							>
-								In Production
+								Singles, EPs &amp; Previews
 							</button>
 							<button
 								type="button"
@@ -616,7 +616,7 @@
 									? 'bg-amber-600 text-white'
 									: 'border border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800'}"
 							>
-								Coming Soon
+								Upcoming Lore Previews
 							</button>
 						</div>
 					</div>

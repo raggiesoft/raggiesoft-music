@@ -38,6 +38,9 @@
 		buildMusicVideoQueueItem,
 		formatAlbumQueue,
 		getOtherAlbumVersions,
+		getReleaseFormatBadgeLabel,
+		getSongCountSummaryText,
+		isPartialRelease,
 		isSecondaryAlbumEdition
 	} from '#lib/data/musicData.js';
 	import { getArtistStudioPlaylist, getCuratedPlaylistBySlug } from '#lib/playlists.svelte.js';
@@ -538,7 +541,7 @@
 						</span>
 						<span class="font-mono text-xs font-semibold text-slate-400">
 							{musicI18n.t(
-								`${artist.albumCount} ${artist.albumCount === 1 ? 'Release' : 'Releases'} • ${artist.trackCount} Songs (${artist.playableTrackCount} Streamable)`
+								`${artist.albumCount} ${artist.albumCount === 1 ? 'Release' : 'Releases'} • ${artist.playableTrackCount} ${artist.playableTrackCount === 1 ? 'Song' : 'Songs'} Available`
 							)}
 						</span>
 					</div>
@@ -1554,6 +1557,13 @@
 												class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
 											/>
 										</a>
+										{#if isPartialRelease(album)}
+											<span
+												class="pointer-events-none absolute top-2.5 left-2.5 rounded-full border border-sky-400/50 bg-slate-950/85 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-sky-200 shadow-md"
+											>
+												{getReleaseFormatBadgeLabel(album)}
+											</span>
+										{/if}
 										{#if album.status !== 'coming-soon'}
 											<button
 												type="button"
@@ -1590,19 +1600,19 @@
 													<span
 														class="rounded border border-amber-600/50 bg-amber-950/80 px-2 py-0.5 text-[11px] font-bold tracking-wider text-amber-300 uppercase"
 													>
-														Coming Soon
+														Upcoming Album Preview
 													</span>
-												{:else if album.status === 'in-progress'}
+												{:else if isPartialRelease(album)}
 													<span
-														class="rounded border border-sky-600/50 bg-sky-950/80 px-2 py-0.5 text-[11px] font-bold tracking-wider text-sky-300 uppercase"
+														class="rounded border border-sky-500/55 bg-sky-950/85 px-2 py-0.5 text-[11px] font-bold tracking-wider text-sky-200 uppercase"
 													>
-														In Production ({album.playableTrackCount}/{album.totalTracksCount} Ready)
+														{getSongCountSummaryText(album)} ({album.playableTrackCount} of {album.totalTracksCount} Planned)
 													</span>
 												{:else}
 													<span
 														class="rounded border border-emerald-600/50 bg-emerald-950/80 px-2 py-0.5 text-[11px] font-bold tracking-wider text-emerald-300 uppercase"
 													>
-														Released
+														{getSongCountSummaryText(album)}
 													</span>
 												{/if}
 												<span class="font-mono text-xs font-semibold text-slate-400">
@@ -1676,8 +1686,8 @@
 														<path d="M8 5v14l11-7z" />
 													</svg>
 													<span>
-														{album.status === 'in-progress'
-															? `Play (${album.playableTrackCount})`
+														{isPartialRelease(album)
+															? `Play ${getReleaseFormatBadgeLabel(album)}`
 															: 'Play Album'}
 													</span>
 												</button>
@@ -1691,7 +1701,9 @@
 											>
 												{expandedAlbumId === album.id
 													? 'Hide Tracks'
-													: `Tracks (${album.tracks.length})`}
+													: album.playableTrackCount > 0
+														? `Songs (${album.playableTrackCount})`
+														: `Planned Setlist (${album.tracks.length})`}
 											</button>
 
 											<button
@@ -1755,11 +1767,24 @@
 									</div>
 								</div>
 
-								<!-- Expandable Tracklist Drawer -->
+								<!-- Expandable Tracklist Drawer (Option A: Strictly playable recordings numbered sequentially on partial releases) -->
 								{#if expandedAlbumId === album.id}
+									{@const drawerTracks =
+										album.playableTrackCount > 0
+											? album.tracks.filter((t) => Boolean(t && t.isPlayable))
+											: album.tracks}
+									{@const drawerIsPartial = isPartialRelease(album)}
 									<div class="rounded-b-2xl border-t border-slate-800 bg-slate-950/60 p-4 sm:p-6">
+										{#if drawerIsPartial}
+											<p class="mb-3 rounded-xl border border-sky-500/35 bg-sky-950/30 px-3.5 py-2 text-xs text-sky-200">
+												<strong>{getSongCountSummaryText(album)}:</strong> Showing all {album.playableTrackCount}
+												finished recordings available now ({album.totalTracksCount - album.playableTrackCount}
+												additional planned songs are completing studio production).
+											</p>
+										{/if}
 										<div class="divide-y divide-slate-800/60">
-											{#each album.tracks as track, tIdx (track.id || tIdx)}
+											{#each drawerTracks as track, tIdx (track.id || tIdx)}
+												{@const rowNumber = drawerIsPartial ? tIdx + 1 : track.track}
 												<div
 													class="group flex items-center justify-between rounded-lg px-3 py-2.5 transition-colors {track.isPlayable
 														? 'hover:bg-slate-800/50'
@@ -1786,7 +1811,7 @@
 															<span
 																class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-800 bg-slate-900 font-mono text-xs text-slate-500"
 															>
-																{track.track}
+																{rowNumber}
 															</span>
 														{/if}
 														<a
@@ -1797,7 +1822,7 @@
 															})}
 															class="truncate text-sm font-medium transition-colors hover:text-blue-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
 														>
-															{track.track}. {musicI18n.trackTitle(track)}
+															{rowNumber}. {musicI18n.trackTitle(track)}
 														</a>
 													</div>
 													<div class="ml-4 flex shrink-0 items-center gap-2">
