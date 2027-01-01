@@ -7325,6 +7325,15 @@
             "motion": "pan-right"
           },
           {
+            "start": 107.7,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-44-tidal-lock-velvet-blue-bridge-anchor.jpg?v=e9f62dc1",
+            "alt": "Inside U.S.S. Ad Astra's barrier-free bridge bathed in deep velvet starlight and sapphire Caelum-IV ocean reflection, Cassidy standing beside her 88-key harmonics station holding Ryan's hand in his 4-point deck-tied wheelchair while Holly monitors telemetry and twins Evan and Tyler sit at the forward helm",
+            "kicker": "Suspended in the Velvet and the Blue • Bridge Handclasp",
+            "caption": "\"No matter how I turn, no matter where I fly / You are the only anchor in my sky\" — On the quiet command deck beneath Vespera's sapphire-lit rings, Cassidy holds Ryan's hand from beside her harmonics console.",
+            "motion": "float"
+          },
+          {
             "start": 134.1,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-45-tidal-lock-quiet-radio-orbital-ephemeris.jpg?v=b977b979",
@@ -7359,6 +7368,15 @@
             "kicker": "Only Anchor in My Sky • Synchronous Final Chorus",
             "caption": "\"'Cause I'm in a tidal lock with you! / Suspended in the velvet and the blue\" — Bathed in Vespera's ring-shine pouring down through the ten skylights, all five cousins lock into one effortless zero-gravity chorus.",
             "motion": "climb"
+          },
+          {
+            "start": 292.3,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-49-tidal-lock-outro-starfield-receding.jpg?v=249f330a",
+            "alt": "Serene ultra-wide deep-space closing shot showing tiny silver U.S.S. Ad Astra keeping synchronous station beside half-lit oceanic moon Caelum-IV and immense ringed Vespera against a vast diamond starfield",
+            "kicker": "Half in the Shadow, Half in the Light • Synchronous Starfield",
+            "caption": "\"Half in the shadow. Half in the light. Tidal lock.\" — Upward analog synth sweeps fade peacefully as U.S.S. Ad Astra keeps permanent watch beside Caelum-IV.",
+            "motion": "pull-out"
           }
         ],
         "stageShows": [
@@ -7408,6 +7426,15 @@
                 "motion": "pan-right"
               },
               {
+                "start": 107.7,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-44-tidal-lock-velvet-blue-bridge-anchor.jpg?v=e9f62dc1",
+                "alt": "Inside U.S.S. Ad Astra's barrier-free bridge bathed in deep velvet starlight and sapphire Caelum-IV ocean reflection, Cassidy standing beside her 88-key harmonics station holding Ryan's hand in his 4-point deck-tied wheelchair while Holly monitors telemetry and twins Evan and Tyler sit at the forward helm",
+                "kicker": "Suspended in the Velvet and the Blue • Bridge Handclasp",
+                "caption": "\"No matter how I turn, no matter where I fly / You are the only anchor in my sky\" — On the quiet command deck beneath Vespera's sapphire-lit rings, Cassidy holds Ryan's hand from beside her harmonics console.",
+                "motion": "float"
+              },
+              {
                 "start": 134.1,
                 "kind": "image",
                 "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-45-tidal-lock-quiet-radio-orbital-ephemeris.jpg?v=b977b979",
@@ -7442,6 +7469,15 @@
                 "kicker": "Only Anchor in My Sky • Synchronous Final Chorus",
                 "caption": "\"'Cause I'm in a tidal lock with you! / Suspended in the velvet and the blue\" — Bathed in Vespera's ring-shine pouring down through the ten skylights, all five cousins lock into one effortless zero-gravity chorus.",
                 "motion": "climb"
+              },
+              {
+                "start": 292.3,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-49-tidal-lock-outro-starfield-receding.jpg?v=249f330a",
+                "alt": "Serene ultra-wide deep-space closing shot showing tiny silver U.S.S. Ad Astra keeping synchronous station beside half-lit oceanic moon Caelum-IV and immense ringed Vespera against a vast diamond starfield",
+                "kicker": "Half in the Shadow, Half in the Light • Synchronous Starfield",
+                "caption": "\"Half in the shadow. Half in the light. Tidal lock.\" — Upward analog synth sweeps fade peacefully as U.S.S. Ad Astra keeps permanent watch beside Caelum-IV.",
+                "motion": "pull-out"
               }
             ]
           },
@@ -7554,6 +7590,15 @@
             "motion": "pull-out"
           },
           {
+            "start": 83.9,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-40-roche-limit-redline-gravity-gradient-gauges.jpg?v=750d7830",
+            "alt": "Tense close-medium cockpit shot inside intact Survey Pod 02 showing solo pilot Ryan O'Connell in his bolted right-hand bucket seat and 5-point harness (left co-pilot bucket seat 100% empty, zero wheelchair) gripping the throttle and stick as amber-red CRT tidal-stress waveforms spike into redline",
+            "kicker": "Telemetry Spinning Into the Red • Differential Tidal Gradient",
+            "caption": "\"The telemetry is spinning into the red ... But the magnetic field is pulling me in\" — Inside the shaking solo cockpit, red tidal-gradient meters spike past 2.44 planetary radii as Ryan fights the control yoke.",
+            "motion": "push-in"
+          },
+          {
             "start": 141.9,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-42-roche-limit-guitar-solo-prolate-ellipsoid-rupture.jpg?v=bc4d10b0",
@@ -7561,6 +7606,15 @@
             "kicker": "Blistering Guitar Solo • Gravitational Self-Attraction Overcome",
             "caption": "During the 56-second guitar solo, Vespera's differential pull across Moon 2's near and far hemispheres overcomes self-gravity, stretching the entire satellite into a luminous fracturing chain.",
             "motion": "drift-up-right"
+          },
+          {
+            "start": 172,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-43-roche-limit-guitar-solo-reverse-cockpit-solo-pilot.jpg?v=6e57e561",
+            "alt": "Reverse cockpit angle from behind the two bolted bucket seats inside intact Survey Pod 02 showing the left co-pilot seat empty and solo pilot Ryan O'Connell in the right pilot seat banking hard away from blazing amber Moon 2 fractures filling the octagonal forward glass",
+            "kicker": "Solo at the Helm • Vibration Shaking the Octagonal Frame",
+            "caption": "Seen from aft inside Survey Pod 02, Ryan rides the bucking flight controls completely alone beside the empty co-pilot seat as fracturing boulders streak across every forward pane.",
+            "motion": "pan-right"
           },
           {
             "start": 208.9,
@@ -9310,6 +9364,15 @@
             "motion": "pan-right"
           },
           {
+            "start": 107.7,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-44-tidal-lock-velvet-blue-bridge-anchor.jpg?v=e9f62dc1",
+            "alt": "Inside U.S.S. Ad Astra's barrier-free bridge bathed in deep velvet starlight and sapphire Caelum-IV ocean reflection, Cassidy standing beside her 88-key harmonics station holding Ryan's hand in his 4-point deck-tied wheelchair while Holly monitors telemetry and twins Evan and Tyler sit at the forward helm",
+            "kicker": "Suspended in the Velvet and the Blue • Bridge Handclasp",
+            "caption": "\"No matter how I turn, no matter where I fly / You are the only anchor in my sky\" — On the quiet command deck beneath Vespera's sapphire-lit rings, Cassidy holds Ryan's hand from beside her harmonics console.",
+            "motion": "float"
+          },
+          {
             "start": 134.1,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-45-tidal-lock-quiet-radio-orbital-ephemeris.jpg?v=b977b979",
@@ -9344,6 +9407,15 @@
             "kicker": "Only Anchor in My Sky • Synchronous Final Chorus",
             "caption": "\"'Cause I'm in a tidal lock with you! / Suspended in the velvet and the blue\" — Bathed in Vespera's ring-shine pouring down through the ten skylights, all five cousins lock into one effortless zero-gravity chorus.",
             "motion": "climb"
+          },
+          {
+            "start": 292.3,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-49-tidal-lock-outro-starfield-receding.jpg?v=249f330a",
+            "alt": "Serene ultra-wide deep-space closing shot showing tiny silver U.S.S. Ad Astra keeping synchronous station beside half-lit oceanic moon Caelum-IV and immense ringed Vespera against a vast diamond starfield",
+            "kicker": "Half in the Shadow, Half in the Light • Synchronous Starfield",
+            "caption": "\"Half in the shadow. Half in the light. Tidal lock.\" — Upward analog synth sweeps fade peacefully as U.S.S. Ad Astra keeps permanent watch beside Caelum-IV.",
+            "motion": "pull-out"
           }
         ],
         "stageShows": [
@@ -9393,6 +9465,15 @@
                 "motion": "pan-right"
               },
               {
+                "start": 107.7,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-44-tidal-lock-velvet-blue-bridge-anchor.jpg?v=e9f62dc1",
+                "alt": "Inside U.S.S. Ad Astra's barrier-free bridge bathed in deep velvet starlight and sapphire Caelum-IV ocean reflection, Cassidy standing beside her 88-key harmonics station holding Ryan's hand in his 4-point deck-tied wheelchair while Holly monitors telemetry and twins Evan and Tyler sit at the forward helm",
+                "kicker": "Suspended in the Velvet and the Blue • Bridge Handclasp",
+                "caption": "\"No matter how I turn, no matter where I fly / You are the only anchor in my sky\" — On the quiet command deck beneath Vespera's sapphire-lit rings, Cassidy holds Ryan's hand from beside her harmonics console.",
+                "motion": "float"
+              },
+              {
                 "start": 134.1,
                 "kind": "image",
                 "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-45-tidal-lock-quiet-radio-orbital-ephemeris.jpg?v=b977b979",
@@ -9427,6 +9508,15 @@
                 "kicker": "Only Anchor in My Sky • Synchronous Final Chorus",
                 "caption": "\"'Cause I'm in a tidal lock with you! / Suspended in the velvet and the blue\" — Bathed in Vespera's ring-shine pouring down through the ten skylights, all five cousins lock into one effortless zero-gravity chorus.",
                 "motion": "climb"
+              },
+              {
+                "start": 292.3,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-49-tidal-lock-outro-starfield-receding.jpg?v=249f330a",
+                "alt": "Serene ultra-wide deep-space closing shot showing tiny silver U.S.S. Ad Astra keeping synchronous station beside half-lit oceanic moon Caelum-IV and immense ringed Vespera against a vast diamond starfield",
+                "kicker": "Half in the Shadow, Half in the Light • Synchronous Starfield",
+                "caption": "\"Half in the shadow. Half in the light. Tidal lock.\" — Upward analog synth sweeps fade peacefully as U.S.S. Ad Astra keeps permanent watch beside Caelum-IV.",
+                "motion": "pull-out"
               }
             ]
           },
@@ -13722,6 +13812,15 @@
             "motion": "pull-out"
           },
           {
+            "start": 83.9,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-40-roche-limit-redline-gravity-gradient-gauges.jpg?v=750d7830",
+            "alt": "Tense close-medium cockpit shot inside intact Survey Pod 02 showing solo pilot Ryan O'Connell in his bolted right-hand bucket seat and 5-point harness (left co-pilot bucket seat 100% empty, zero wheelchair) gripping the throttle and stick as amber-red CRT tidal-stress waveforms spike into redline",
+            "kicker": "Telemetry Spinning Into the Red • Differential Tidal Gradient",
+            "caption": "\"The telemetry is spinning into the red ... But the magnetic field is pulling me in\" — Inside the shaking solo cockpit, red tidal-gradient meters spike past 2.44 planetary radii as Ryan fights the control yoke.",
+            "motion": "push-in"
+          },
+          {
             "start": 141.9,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-42-roche-limit-guitar-solo-prolate-ellipsoid-rupture.jpg?v=bc4d10b0",
@@ -13729,6 +13828,15 @@
             "kicker": "Blistering Guitar Solo • Gravitational Self-Attraction Overcome",
             "caption": "During the 56-second guitar solo, Vespera's differential pull across Moon 2's near and far hemispheres overcomes self-gravity, stretching the entire satellite into a luminous fracturing chain.",
             "motion": "drift-up-right"
+          },
+          {
+            "start": 172,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-43-roche-limit-guitar-solo-reverse-cockpit-solo-pilot.jpg?v=6e57e561",
+            "alt": "Reverse cockpit angle from behind the two bolted bucket seats inside intact Survey Pod 02 showing the left co-pilot seat empty and solo pilot Ryan O'Connell in the right pilot seat banking hard away from blazing amber Moon 2 fractures filling the octagonal forward glass",
+            "kicker": "Solo at the Helm • Vibration Shaking the Octagonal Frame",
+            "caption": "Seen from aft inside Survey Pod 02, Ryan rides the bucking flight controls completely alone beside the empty co-pilot seat as fracturing boulders streak across every forward pane.",
+            "motion": "pan-right"
           },
           {
             "start": 208.9,
@@ -13788,6 +13896,15 @@
             "motion": "push-in"
           },
           {
+            "start": 108.5,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-47-fragmentation-sky-falling-solo-cockpit-radar-swarm.jpg?v=11d4e29c",
+            "alt": "Inside intact Survey Pod 02 cockpit with the left co-pilot seat empty and solo pilot Ryan O'Connell leaning forward in his 5-point harness as the central green circular radar scope saturates with hundreds of tracking dots and Moon 2's two split hemispheres burn overhead through the skylight panes",
+            "kicker": "A Million Jagged Pieces • Proximity Radar Saturated",
+            "caption": "\"The sky is falling in a million jagged pieces ... I look up and the moon is ripped in half\" — Inside the solo cockpit, Ryan's emerald proximity radar fills with hundreds of converging collision vectors.",
+            "motion": "push-in"
+          },
+          {
             "start": 141.4,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-48-fragmentation-chorus1-rcs-jinking-boulder-canyon.jpg?v=6b2ceef6",
@@ -13795,6 +13912,15 @@
             "kicker": "Fragmentation! • Hard RCS Roll Between Colliding Boulders",
             "caption": "\"Fragmentation! We're blowing it apart! ... We're living in the middle of a debris field / No blast doors, no shelter, no shield!\" — Two stadium-sized icebergs smash together in silent vacuum spray right behind Survey Pod 02's port thruster.",
             "motion": "pan-left"
+          },
+          {
+            "start": 201.5,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-50-fragmentation-ryan-sweat-throttles-full-burn.jpg?v=ab5f7961",
+            "alt": "Tight dramatic profile close-up inside intact Survey Pod 02 of solo pilot Ryan O'Connell in his 5-point harness pushing the twin metal throttle levers full forward with white-knuckled focus as orange debris shadows whip across his face",
+            "kicker": "The Center Cannot Hold • Pushing Every Thruster to the Stops",
+            "caption": "\"The gravity is dead, the center cannot hold ... It's raining heavy metal from a shattered sky\" — Jaw set behind his glasses, solo pilot Ryan slams both throttles forward to outrun the collapsing inner ring.",
+            "motion": "push-in"
           },
           {
             "start": 247.6,
@@ -13872,6 +13998,15 @@
             "motion": "push-in"
           },
           {
+            "start": 127.6,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-58-impact-chorus2-severed-t10-trunk-conduit-exterior.jpg?v=2678a5b4",
+            "alt": "Technical close-medium exterior detail along Survey Pod 02's scorched aft-port hull seam where the armored main propulsion conduit housing is sheared open and frosting over in vacuum while the forward pressurized cockpit shell remains air-tight under dim red emergency glow",
+            "kicker": "Shattering the Design • Severed Aft T-10 Power Conduit",
+            "caption": "\"Caught inside the debris field, spinning out of control ... We're barely alive, but we survived the night!\" — Outside along the dorsal spine, the main T-10 aft power trunk hangs cleanly sheared while forward life-support stays intact.",
+            "motion": "float"
+          },
+          {
             "start": 164.5,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-12-impact-drifting-cold-pod-t10-circuit.jpg?v=96ea76e9",
@@ -13896,6 +14031,15 @@
             "alt": "Deep-space 65mm aftermath vista with weathered cylindrical grey-steel orbital navigation buoy 98 and its glowing emerald-green dome in sharp left foreground while powerless frost-rimmed Survey Pod 02 drifts smaller into the distance on the right with extinguished thrusters before ringed gas giant Vespera",
             "kicker": "At Mile Marker 98 • Silent Beacon Behind the Drifting Hull",
             "caption": "\"At Mile Marker 98, I lost the throne! / We're barely alive, but we survived the night!\" — Weathered Buoy 98 blinks emerald in the quiet ice field as powerless Survey Pod 02 drifts deeper into the dark.",
+            "motion": "pull-out"
+          },
+          {
+            "start": 265.5,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-61-impact-outro-tiny-ruby-pod-vast-ring-shadow.jpg?v=0af88ef5",
+            "alt": "Stark ultra-wide deep-space closing shot where powerless Survey Pod 02 is reduced to one tiny dim ruby spark adrift inside a vast silent sea of dark black-ice boulders beneath gargantuan ringed Vespera",
+            "kicker": "The T-10 Circuit Is Blown • Alone in Vespera's Ice Ring",
+            "caption": "\"The T-10 circuit is blown. Mile Marker 98.\" — Emergency klaxons fade down to one solitary ruby heartbeat spark floating inside Vespera's immense dark debris belt.",
             "motion": "pull-out"
           }
         ],
@@ -13983,6 +14127,15 @@
             "motion": "pan-left"
           },
           {
+            "start": 212,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-66-mayday-trauma-bay-stabilization-family-voice-patch.jpg?v=fb2ae934",
+            "alt": "Inside the warm cream-white Orbital Medevac Cutter trauma bay (set-ships-05 Panel 04) as flight paramedics secure Ryan flat on the orange-and-white shock-mounted spine-board gurney under a silver-lined thermal blanket with stable green vitals monitors and an overhead emerald comms speaker streaming his family's voices",
+            "kicker": "Heated Trauma Bay • \"You Didn't Leave Me in the Dark\"",
+            "caption": "\"You didn't leave me in the dark. You tracked the signal, you found the spark.\" — Locked safely onto the shock-mounted trauma gurney under warm mylar and wool blankets, Ryan hears Cassidy, Holly, Evan, and Tyler cheering in relief over the cabin speaker.",
+            "motion": "push-in"
+          },
+          {
             "start": 239.2,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-35-mayday-medevac-cutter-departing-to-ward.jpg?v=571ed83f",
@@ -13990,6 +14143,15 @@
             "kicker": "Emergency Burn • Racing Out of the Ring Toward Star City",
             "caption": "\"But the family arrived before the Engine was lost! ... Mayday!\" — Emergency strobes flashing across four full-burn thrusters, the Orbital Medevac Cutter rockets Ryan out of the debris belt toward Star City: Orbital Ward.",
             "motion": "pan-right"
+          },
+          {
+            "start": 279,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-67-mayday-cavalry-is-here-converging-approach-hub.jpg?v=f46d8cd2",
+            "alt": "Triumphant wide orbital approach vista showing the white four-spoke centrifugal Star City: Orbital Ward medical ring gleaming ahead above a blue planet as the white-and-orange Medevac Cutter approaches from lower-left and silver U.S.S. Ad Astra with her cyan bow ring converges in parallel from lower-right",
+            "kicker": "\"The Cavalry Is Here\" • Two Ships Converging on the Medical Ring",
+            "caption": "\"You read the line. You made the time. The cavalry is here.\" — As victorious guitar chords ring out, the Medevac Cutter and U.S.S. Ad Astra close in together on the illuminated four-spoke hospital ring.",
+            "motion": "climb"
           }
         ],
         "isPlayable": true,
@@ -14082,6 +14244,15 @@
             "bookSlug": "stardust-engine"
           },
           {
+            "start": 182,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-71-orbital-ward-freight-dogs-synchronized-twin-lift.jpg?v=2dacdec2",
+            "alt": "Dignified athletic rehab training shot inside Star City: Orbital Ward's curved physical therapy gym where identical twin cousins Evan and Tyler squat with straight backs gripping the fixed steel frame corners of Ryan's manual titanium wheelchair in a synchronized two-man step-clearance drill while Ryan holds wheel locks steady, Cassidy spots in front, and Holly supervises",
+            "kicker": "The Freight Dogs Pull Me Up • Synchronized Twin Chair Lift",
+            "caption": "\"The freight dogs pull me up the maintenance hatch / A synchronized lift, a heavy metal catch\" — Practicing barrier-clearance drills in the rehab gym, identical twins Evan and Tyler execute a textbook two-man frame lift with Cassidy spotting.",
+            "motion": "climb"
+          },
+          {
             "start": 212.8,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-23-orbital-ward-freight-dog-twin-spotter-corridor.jpg?v=025ac0ae",
@@ -14098,6 +14269,15 @@
             "kicker": "Orbital Dawn Guitar Solo • Playing Silently Through Headphones",
             "caption": "Playing silently through studio headphones into a belt-pack amp so he never wakes the ward, Ryan greets orbital sunrise on his cherry-sunburst guitar.",
             "motion": "climb"
+          },
+          {
+            "start": 269.1,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-72-orbital-ward-hands-still-work-fretboard-sunrise.jpg?v=0006a35a",
+            "alt": "Powerful 65mm close-medium shot of Ryan O'Connell in his manual wheelchair (right armrest unbolted) beside the sunlit curved ward glass, bending a high sustained note on his unbranded cherry-sunburst electric guitar with intense determination behind his glasses as Cassidy watches smiling softly from the doorway reflection",
+            "kicker": "The Hands Still Work • \"The Legs Are Silent, But the Engine Still Roars!\"",
+            "caption": "\"The connection is broken. But the hands still work. The legs are silent. But the engine still roars!\" — Golden sunrise catches Ryan's calloused left hand bending a fierce vibrato across the rosewood fretboard.",
+            "motion": "push-in"
           },
           {
             "start": 296.2,
@@ -14157,6 +14337,15 @@
             "motion": "drift-up-right"
           },
           {
+            "start": 70,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-76-anchors-hold-cassidy-waking-planting-boots-stay.jpg?v=db7a6fbf",
+            "alt": "Tender nighttime shot inside the dimmed Star City: Orbital Ward suite as Cassidy sits up on the cream bedside sleeper-sofa folding back Aunt Martha's patchwork quilt and putting on her round wire-frame glasses while looking straight across at Ryan with steady, reassuring devotion",
+            "kicker": "You Didn't Fly Away • Waking Instantly at His Slightest Shift",
+            "caption": "\"You didn't take the transport, you didn't fly away / You planted down your boots and swore that you would stay\" — Hearing Ryan stir, Cassidy slips on her glasses and folds back Aunt Martha's quilt without a second's hesitation.",
+            "motion": "pan-left"
+          },
+          {
             "start": 89.4,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-06-anchors-hold-sleeper-sofa-embrace.jpg?v=e79454b6",
@@ -14204,6 +14393,15 @@
             "kicker": "Safe and Sound • \"I Can't Feel My Legs, But I Can Feel Your Arms\"",
             "caption": "\"I can't feel my legs. I can't feel the ground. But I can feel your arms. And I am safe and sound!\" — Clasping both of Cassidy's hands over his guitar neck, Ryan meets her eyes with steady peace.",
             "motion": "push-in"
+          },
+          {
+            "start": 308.2,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-82-anchors-hold-final-chorus-discharge-boarding-ad-astra.jpg?v=b55dc9ca",
+            "alt": "Triumphant discharge shot along the bright zero-threshold Star City: Orbital Ward visitor docking corridor as Ryan propels his titanium wheelchair across the flush boarding threshold onto U.S.S. Ad Astra with Cassidy holding his rear push-handles, Holly carrying the Protocol T-10 binder, and twins Evan and Tyler carrying guitar cases and Aunt Martha's folded quilt",
+            "kicker": "Surviving the Crash • Rolling Out of the Ward Toward U.S.S. Ad Astra",
+            "caption": "\"I'm surviving the crash because you wouldn't let me go / You are the Anchor's Hold!\" — Discharged together after eleven weeks, Ryan rolls smoothly through the Visitor Airlock aboard U.S.S. Ad Astra with Cassidy on his rear push-handles.",
+            "motion": "climb"
           }
         ],
         "isPlayable": true,
@@ -14263,6 +14461,15 @@
             "motion": "pan-right"
           },
           {
+            "start": 119,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-85-penumbra-transit-chorus1-inner-ring-shadow-cone.jpg?v=6bce7555",
+            "alt": "Scientifically accurate inner-orbit eclipse panorama showing U.S.S. Ad Astra with her cyan Harmonic Bow Deflector slicing cleanly through shadowy frosted ring dust closer to giant Vespera's dark disc, where the golden-copper atmospheric refraction ring spans immense across the frame",
+            "kicker": "Crossing the Line • Inner-Ring Vantage of the Same Eclipse",
+            "caption": "\"Entering the shadow, crossing the line ... But I'm not alone in the middle of the dark!\" — Seen closer to Vespera's dark equator from Moon 2's inner corridor, the golden refraction corona arches vast and unbroken overhead.",
+            "motion": "pan-left"
+          },
+          {
             "start": 169,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-87-penumbra-transit-freight-dogs-and-captain-crew-watch.jpg?v=609d7a06",
@@ -14270,6 +14477,15 @@
             "kicker": "Freight Dogs & Captain • Five-Person Heat & Power Discipline",
             "caption": "\"I look at the crew in the freezing air / The freight dogs and the captain sitting right there ... I've got the family here and the telemetry is fine!\" — Evan, Tyler, and Holly share insulated thermoses of hot chocolate and keep every bus green.",
             "motion": "pan-right"
+          },
+          {
+            "start": 203.2,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-88-penumbra-transit-chorus2-umbral-core-cyan-bow-shield.jpg?v=db1f49ac",
+            "alt": "Dramatic high-contrast deep-space wide shot at the darkest core of Vespera's umbral eclipse where unmarked U.S.S. Ad Astra illuminates a tunnel of sparkling ice crystals ahead with her glowing cyan Harmonic Bow Deflector nose-ring while warm ruby-amber light glows inside her bridge and skylights",
+            "kicker": "Deepest Umbral Core • Cyan Bow Deflector Parting the Frost",
+            "caption": "\"The power is draining, the cabin is dark / But I'm not alone in the middle of the dark!\" — At the pitch-black center of Vespera's shadow cone, U.S.S. Ad Astra's cyan bow ring lights her own path forward.",
+            "motion": "drift-up-right"
           },
           {
             "start": 244.5,
@@ -14347,6 +14563,15 @@
             "motion": "pan-right"
           },
           {
+            "start": 143.7,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-96-artificial-gravity-stalemate-year-rerouting-cables.jpg?v=0d7a7809",
+            "alt": "Hands-on engineering teamwork shot inside U.S.S. Ad Astra's teak corridor/lounge as Ryan leans from his manual wheelchair handing a braided auxiliary power cable and socket wrench to twin cousins Evan and Tyler installing flush zero-threshold floor tracks",
+            "kicker": "Stalemate Year Retrofit • Rerouting Cables to Auxiliary Power",
+            "caption": "\"It's a stalemate year in the center of the void ... Rerouting the cables to the auxiliary power\" — On the lounge floor together, Evan, Tyler, and Ryan retrofit flush zero-lip cable channels and deck L-tracks.",
+            "motion": "pan-left"
+          },
+          {
             "start": 171,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-34-artificial-gravity-lowered-seated-viewport.jpg?v=e830c724",
@@ -14372,6 +14597,15 @@
             "kicker": "A Heavy Rotation So the Pilot Can See • Earth Filling the Bow",
             "caption": "\"If the natural pull is permanently gone / I'll engineer the weight just to carry on!\" — Outside the rotating hull, blue-and-white Earth and her silver Moon now shine unmistakable and close ahead.",
             "motion": "drift-up-right"
+          },
+          {
+            "start": 314.2,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-100-artificial-gravity-reattaching-acoustic-controlled-stop.jpg?v=2735a4f3",
+            "alt": "Calm intimate medium close-up inside U.S.S. Ad Astra's warm teak lounge as Ryan damps the strings of his natural-spruce acoustic guitar with his palm in quiet mastery while Cassidy rests her hand proudly on his wheelchair's rear push-handle",
+            "kicker": "I'll Engineer the Weight • Controlled Acoustic Finish",
+            "caption": "\"I'll engineer the weight. The stalemate year. Artificial Gravity.\" — Dropping back to clean acoustic strings, Ryan damps the final chord cleanly with his palm and exchanges a steady nod with Cassidy.",
+            "motion": "push-in"
           }
         ],
         "isPlayable": true,
@@ -14431,6 +14665,15 @@
             "motion": "push-in",
             "bookUrl": "https://books.raggiesoft.com/stardust-engine/book-3-the-friction-narrative-the-warehouse-tapes-1992-1995/chapter-1-the-beverly-hills-mansion-the-hostage-photo-september-1992/the-beverly-hills-mansion-the-hostage-photo-september-1992",
             "bookSlug": "stardust-engine"
+          },
+          {
+            "start": 145.2,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-105-friction-holly-seizing-call-sheet-exhibit-evidence.jpg?v=f62034c8",
+            "alt": "Sharp dramatic close-medium shot in the cold 1992 concrete warehouse (plain unbranded clothes, zero logos) showing youngest sister Holly in her olive vest and round glasses fixing an icy legal stare on the suited executive's clipboard call sheet while Evan and Tyler step shoulder-to-shoulder behind Ryan's wheelchair and fully clothed Cassidy",
+            "kicker": "Fatal Error on the Call Sheet • 2L Law Clerk Holly Locks the Record",
+            "caption": "\"You cross out the lines, you tell us what to do / But you don't have a clue what the metal's going through!\" — Behind Ryan's protective arm, 23-year-old law clerk Holly clocks the red-crossed call sheet and reaches straight for her legal pad.",
+            "motion": "pan-right"
           },
           {
             "start": 190.4,
@@ -14499,6 +14742,15 @@
             "kicker": "Dropping Down the Landing Gear • Final Approach Over the Blue Ridge",
             "caption": "Thundering arena guitar and analog synthesizer lock in unison as U.S.S. Ad Astra breaks through sunset clouds over the Blue Ridge with green gear lights down and locked.",
             "motion": "descend"
+          },
+          {
+            "start": 39.2,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-mm98/mm98-110-touchdown-three-green-gear-lights-bridge-homecoming.jpg?v=df36fe99",
+            "alt": "Joyful forward bridge POV inside U.S.S. Ad Astra showing three glowing green landing-gear downlock lamps on the console as Ryan, Cassidy, Holly, Evan, and Tyler look down through the sunset-lit octagonal windshield toward Aunt Martha's white clapboard farmhouse and meadow below",
+            "kicker": "Three Green Downlock Lamps • Progress Street Coming Into View",
+            "caption": "\"I'm breaking through the clouds, I'm reading every sign ... I'm dropping down the landing gear!\" — Three emerald gear-down lamps glow on the glareshield as Aunt Martha's white farmhouse meadow opens straight ahead.",
+            "motion": "push-in"
           },
           {
             "start": 78.5,
@@ -14710,6 +14962,15 @@
             "motion": "pan-right"
           },
           {
+            "start": 107.7,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-44-tidal-lock-velvet-blue-bridge-anchor.jpg?v=e9f62dc1",
+            "alt": "Inside U.S.S. Ad Astra's barrier-free bridge bathed in deep velvet starlight and sapphire Caelum-IV ocean reflection, Cassidy standing beside her 88-key harmonics station holding Ryan's hand in his 4-point deck-tied wheelchair while Holly monitors telemetry and twins Evan and Tyler sit at the forward helm",
+            "kicker": "Suspended in the Velvet and the Blue • Bridge Handclasp",
+            "caption": "\"No matter how I turn, no matter where I fly / You are the only anchor in my sky\" — On the quiet command deck beneath Vespera's sapphire-lit rings, Cassidy holds Ryan's hand from beside her harmonics console.",
+            "motion": "float"
+          },
+          {
             "start": 134.1,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-45-tidal-lock-quiet-radio-orbital-ephemeris.jpg?v=b977b979",
@@ -14744,6 +15005,15 @@
             "kicker": "Only Anchor in My Sky • Synchronous Final Chorus",
             "caption": "\"'Cause I'm in a tidal lock with you! / Suspended in the velvet and the blue\" — Bathed in Vespera's ring-shine pouring down through the ten skylights, all five cousins lock into one effortless zero-gravity chorus.",
             "motion": "climb"
+          },
+          {
+            "start": 292.3,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-49-tidal-lock-outro-starfield-receding.jpg?v=249f330a",
+            "alt": "Serene ultra-wide deep-space closing shot showing tiny silver U.S.S. Ad Astra keeping synchronous station beside half-lit oceanic moon Caelum-IV and immense ringed Vespera against a vast diamond starfield",
+            "kicker": "Half in the Shadow, Half in the Light • Synchronous Starfield",
+            "caption": "\"Half in the shadow. Half in the light. Tidal lock.\" — Upward analog synth sweeps fade peacefully as U.S.S. Ad Astra keeps permanent watch beside Caelum-IV.",
+            "motion": "pull-out"
           }
         ],
         "stageShows": [
@@ -14793,6 +15063,15 @@
                 "motion": "pan-right"
               },
               {
+                "start": 107.7,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-44-tidal-lock-velvet-blue-bridge-anchor.jpg?v=e9f62dc1",
+                "alt": "Inside U.S.S. Ad Astra's barrier-free bridge bathed in deep velvet starlight and sapphire Caelum-IV ocean reflection, Cassidy standing beside her 88-key harmonics station holding Ryan's hand in his 4-point deck-tied wheelchair while Holly monitors telemetry and twins Evan and Tyler sit at the forward helm",
+                "kicker": "Suspended in the Velvet and the Blue • Bridge Handclasp",
+                "caption": "\"No matter how I turn, no matter where I fly / You are the only anchor in my sky\" — On the quiet command deck beneath Vespera's sapphire-lit rings, Cassidy holds Ryan's hand from beside her harmonics console.",
+                "motion": "float"
+              },
+              {
                 "start": 134.1,
                 "kind": "image",
                 "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-45-tidal-lock-quiet-radio-orbital-ephemeris.jpg?v=b977b979",
@@ -14827,6 +15106,15 @@
                 "kicker": "Only Anchor in My Sky • Synchronous Final Chorus",
                 "caption": "\"'Cause I'm in a tidal lock with you! / Suspended in the velvet and the blue\" — Bathed in Vespera's ring-shine pouring down through the ten skylights, all five cousins lock into one effortless zero-gravity chorus.",
                 "motion": "climb"
+              },
+              {
+                "start": 292.3,
+                "kind": "image",
+                "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-49-tidal-lock-outro-starfield-receding.jpg?v=249f330a",
+                "alt": "Serene ultra-wide deep-space closing shot showing tiny silver U.S.S. Ad Astra keeping synchronous station beside half-lit oceanic moon Caelum-IV and immense ringed Vespera against a vast diamond starfield",
+                "kicker": "Half in the Shadow, Half in the Light • Synchronous Starfield",
+                "caption": "\"Half in the shadow. Half in the light. Tidal lock.\" — Upward analog synth sweeps fade peacefully as U.S.S. Ad Astra keeps permanent watch beside Caelum-IV.",
+                "motion": "pull-out"
               }
             ]
           },
@@ -14939,6 +15227,15 @@
             "motion": "drift-up-right"
           },
           {
+            "start": 166.8,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-54-periapsis-upper-stratosphere-auroral-oval.jpg?v=f96d9e0a",
+            "alt": "Wide exterior view of U.S.S. Ad Astra skimming Vespera's curved upper stratosphere as towering electric-indigo and cyan magnetospheric auroral curtains ripple across the gas giant's cloud limb beneath its vast golden ring system",
+            "kicker": "Magnetospheric Slingshot • Skimming Vespera's Auroral Crown",
+            "caption": "\"We're taking the momentum and breaking the route / Periapsis! Riding the slingshot out!\" — Grazing the upper stratosphere, Vespera's magnetic field ignites curtains of ultraviolet-blue aurora below the wings.",
+            "motion": "pan-right"
+          },
+          {
             "start": 192.3,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-32-periapsis-slingshot-release-throttle-apex.jpg?v=95c1e9e7",
@@ -14946,6 +15243,15 @@
             "kicker": "Gravity-Well Apex • \"Feel the Apex. Slingshot... Release!\"",
             "caption": "\"Hold your breath at the edge of the wire ... Slingshot... release!\" — With Cassidy's hand over Ryan's on the twin cyan orbital throttles and Holly calling the mark, U.S.S. Ad Astra slingshots free.",
             "motion": "push-in"
+          },
+          {
+            "start": 216,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-55-periapsis-arpeggio-solo-five-crew-rush.jpg?v=20830bdf",
+            "alt": "Energetic 65mm shot inside U.S.S. Ad Astra's 10-skylight music lounge as Cassidy plays rapid two-handed arpeggios on her wood-cheeked analog synthesizer (solid walnut rear shell facing camera) while Evan plays fretless bass, Tyler drives electronic drums, Ryan plays sunburst guitar in his 4-point tied chair, and Vespera recedes rapidly through the skylights",
+            "kicker": "High-Speed Arpeggiated Synth Solo • Breaking Out of the Well",
+            "caption": "Climbing out of periapsis on stolen gravitational momentum, Cassidy's blistering analog arpeggios race twins Evan and Tyler's driving pulse.",
+            "motion": "pan-left"
           },
           {
             "start": 255.9,
@@ -15005,6 +15311,15 @@
             "motion": "push-in"
           },
           {
+            "start": 76.2,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-58-anchors-weight-phantom-gravity-shoulders-brace.jpg?v=6a0feef4",
+            "alt": "Sensitive medium two-shot in 0.00G inside U.S.S. Ad Astra's dimmed teak observation lounge showing Cassidy floating slightly curled with one hand gripping the overhead brass grab rail while Ryan floats calm beside her placing his warm hand gently over hers",
+            "kicker": "Phantom Gravity • Shoulders Remembering the Heavy Hill",
+            "caption": "\"I'm floating in the velvet, I'm drifting in the night / But my hands still brace for the sudden fight\" — Even in effortless microgravity, Cassidy's fingers instinctively grip the brass handrail until Ryan steadies her palm.",
+            "motion": "pan-left"
+          },
+          {
             "start": 98.5,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-06-anchors-weight-zero-g-skylight-piano.jpg?v=2fa9e179",
@@ -15012,6 +15327,15 @@
             "kicker": "The Anchor's Weight • Pale-Blue Spark Across the Void",
             "caption": "\"I still feel the anchor's weight / Even when the chains are gone\" — Millions of miles astern, Earth hangs no bigger than a quiet sapphire mote caught in a band of scattered sunlight.",
             "motion": "pull-out"
+          },
+          {
+            "start": 133.5,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-60-anchors-weight-courtroom-ghost-reflection-glass.jpg?v=64167009",
+            "alt": "Reflective profile close-up of Cassidy O'Connell looking calmly through U.S.S. Ad Astra's thick beveled octagonal viewport into serene deep-space starlight with Holly and Ryan seated peacefully reflected faintly in the warm cabin glass behind her",
+            "kicker": "Like a Movie Projected on the Wall • 1992 Left Far Behind",
+            "caption": "\"The flashes in the courtroom, the yelling in the hall / I watch it like a movie projected on the wall / The fire doesn't burn me\" — Gazing out the thick viewport glass, old memories lose all power to hurt her.",
+            "motion": "pan-right"
           },
           {
             "start": 157.5,
@@ -15089,6 +15413,15 @@
             "motion": "pull-out"
           },
           {
+            "start": 19.7,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-65-silent-ocean-dome-projector-selenography-map.jpg?v=1bc22dba",
+            "alt": "Low-angle view inside the Engine Room Records Planetarium looking past the gleaming central opto-mechanical Star Projector and an awestruck front-row wheelchair patron toward the 60-foot dome projecting a high-detail selenographic view of Mare Tranquillitatis's dark titanium-basalt plain, Lamont wrinkle ridges, and Cauchy rilles",
+            "kicker": "Inside the Story Dome • Eight Hundred Kilometers of Airless Basalt",
+            "caption": "\"Here, there is no atmosphere. There is no weather. There is no wind to disturb the dust. It is a place of absolute, unbroken silence.\" — The Star Projector maps Mare Tranquillitatis's real rilles and wrinkle ridges overhead.",
+            "motion": "climb"
+          },
+          {
             "start": 40.1,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-07-mare-tranquillitatis-silver-dust-hover.jpg?v=136b1a1e",
@@ -15107,6 +15440,15 @@
             "motion": "pan-right"
           },
           {
+            "start": 97.5,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-68-silent-ocean-airless-terminator-sharp-horizon.jpg?v=a374b32e",
+            "alt": "Dramatic orbital view along the lunar terminator of Mare Tranquillitatis where brilliant sunlit silver-gray basalt craters drop across a razor-sharp zero-twilight shadow line into absolute pitch-black lunar night beneath a canopy of unblinking pinpoint stars",
+            "kicker": "Zero Atmospheric Scattering • Where the Sun Hasn't Shone",
+            "caption": "\"I look for a horizon, but the line is completely gone / Just an infinite black where the sun hasn't shone\" — Without air to scatter twilight, blinding silver day drops instantly across a knife-edge into pitch-black lunar night.",
+            "motion": "pan-left"
+          },
+          {
             "start": 113,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-20-silent-ocean-dark-comms-earthrise.jpg?v=3ebd0b4c",
@@ -15123,6 +15465,15 @@
             "kicker": "Welcome to the Silent Ocean • Rima Cauchy & Airless Earthrise",
             "caption": "\"Welcome to the silent ocean / Drifting here without any motion / A million stars, but not a single sound\" — Coasting thrusters-off over the volcanic cleft of Rima Cauchy, blue-and-white Earth hangs silent above the silver plain.",
             "motion": "float"
+          },
+          {
+            "start": 163,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-70-silent-ocean-galaxies-glowing-shells-skylights.jpg?v=1c29720d",
+            "alt": "Inside U.S.S. Ad Astra's completely darkened 10-skylight lounge on the lunar nightside where all interior lights are off and Cassidy, Ryan, Holly, Evan, and Tyler look up in hushed awe through the ten skylights at the Milky Way core and distant spiral galaxies gleaming like luminous shells in hard vacuum",
+            "kicker": "Galaxies Like Tiny Glowing Shells • Dark-Adapted Skylight Vigil",
+            "caption": "\"I can see the galaxies spiraling out of reach / Like tiny glowing shells on an empty beach\" — With every cabin lamp extinguished on the lunar nightside, spiral galaxies blaze unfiltered overhead.",
+            "motion": "climb"
           },
           {
             "start": 178.8,
@@ -15150,6 +15501,15 @@
             "kicker": "Vacuum Synth Solo • Solitary Floodlight Against the Massif",
             "caption": "Tiny beside towering lunar crater cliffs, U.S.S. Ad Astra sweeps a solitary exploration floodlight across billion-year-old basalt as the lonely analog synth solo echoes.",
             "motion": "push-in"
+          },
+          {
+            "start": 256.9,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-74-silent-ocean-permanently-shadowed-cold-trap.jpg?v=7caa3e0b",
+            "alt": "Scientifically accurate lunar cold-trap vista from the permanently shadowed floor of a deep crater where crystalline water-ice hoarfrost glints faintly in cool blue Earthshine beneath a sheer three-thousand-meter black basalt crater mountain whose distant upper rim catches a razor-thin silver line of sunlight",
+            "kicker": "Near Absolute Zero • Permanently Shadowed Crater Cold Trap",
+            "caption": "\"Absolute zero. The freezing of time. A perfect vacuum. A mountain I can't climb.\" — Deep inside a permanently shadowed crater floor untouched by sunlight for eons, ancient water-ice crystals glint faintly in Earthshine.",
+            "motion": "climb"
           },
           {
             "start": 280.5,
@@ -15200,6 +15560,15 @@
             "motion": "pan-left"
           },
           {
+            "start": 65.1,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-77-deep-pressure-gravity-dial-088g-dimmer-controls.jpg?v=6ef9a35f",
+            "alt": "Close-medium technical detail on U.S.S. Ad Astra's warm bulkhead control panel as Holly's hand in her olive vest sleeve slides two smooth brass-and-slate faders downward to dim cabin lighting to warm 2200K amber and lock deck gravity at steady 0.88G",
+            "kicker": "Turn Up the Gravity, Lower the Sound • Acoustic Cabin Seal",
+            "caption": "\"I don't want to see the flashing lights anymore / Turn up the gravity, lower the sound / Keep my boots heavy right here on the ground\" — Holly brings artificial deck gravity to a steady warm hold and dims cabin lighting to amber.",
+            "motion": "push-in"
+          },
+          {
             "start": 98.1,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-08-deep-pressure-stateroom-sensory-sanctuary.jpg?v=d938adda",
@@ -15234,6 +15603,15 @@
             "kicker": "Instrumental Safe Space • Patchwork Quilt & Steaming Hot Chocolate",
             "caption": "Clasped sibling hands rest atop Aunt Martha's quilt beside two steaming mugs of hot chocolate while the enveloping bassline hums through the teak hull.",
             "motion": "float"
+          },
+          {
+            "start": 239.9,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-81-deep-pressure-five-cousins-hot-chocolate-stateroom.jpg?v=484eb387",
+            "alt": "Warm wide ensemble shot inside U.S.S. Ad Astra's teak two-King-bed stateroom with all five cousins gathered peacefully with ceramic mugs of hot chocolate — Cassidy under her weighted blanket and patchwork quilt beside Ryan in his wheelchair and Holly, while Evan and Tyler relax on the opposite bed edge before the glowing nebula viewport",
+            "kicker": "A Sanctuary Built in the Underground • All Five Cousins Together",
+            "caption": "\"Give me that deep pressure, wrapping around ... A protective atmosphere, dense and secure\" — Sharing hot chocolate in the amber-lit stateroom as the nebula drifts silently past the glass, nobody has to mask.",
+            "motion": "pan-left"
           },
           {
             "start": 271.1,
@@ -15284,6 +15662,15 @@
             "motion": "push-in"
           },
           {
+            "start": 36.5,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-84-synchronous-classical-piano-arpeggio-overture.jpg?v=dd6a265e",
+            "alt": "Elegant 65mm medium-wide shot inside U.S.S. Ad Astra's starlit teak 10-skylight lounge showing Cassidy playing intricate two-handed classical arpeggios on her walnut upright piano beneath her wood-cheeked analog synthesizer as golden ring-light pours down from overhead",
+            "kicker": "Overture • Classical Piano & Swelling Analog Brass",
+            "caption": "Beneath Vespera's sweeping ring arc in the observation lounge, Cassidy's two-handed classical arpeggios awaken the analog synthesizer stack.",
+            "motion": "pan-right"
+          },
+          {
             "start": 73.2,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-85-synchronous-align-the-axis-rcs-vernier-trim.jpg?v=4f290126",
@@ -15291,6 +15678,15 @@
             "kicker": "Align the Axis, Match the Spin • Micro-Vernier Trim",
             "caption": "\"Align the axis. Match the spin. Where the old world ends... the new world begins.\" — Twin pilots Evan and Tyler pulse feather-light RCS puffs to match Caelum-IV's angular spin down to the arc-second.",
             "motion": "push-in"
+          },
+          {
+            "start": 100,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-86-synchronous-movement-i-ascent-ring-plane-climb.jpg?v=69c51769",
+            "alt": "Grand high-inclination astrophysics panorama rising above Vespera's vast concentric ice rings showing U.S.S. Ad Astra climbing in the foreground while oceanic Moon 1 and inner rocky Moon 2 trace exact concentric orbital paths around the gas giant",
+            "kicker": "Movement I: The Ascent • Climbing Above the Ring Plane",
+            "caption": "Gated stadium drums enter with deliberate majesty as U.S.S. Ad Astra ascends above Vespera's sunlit ring plane, revealing the full mathematical geometry of the Twin Moons system.",
+            "motion": "climb"
           },
           {
             "start": 152.9,
@@ -15386,6 +15782,15 @@
             "motion": "push-in"
           },
           {
+            "start": 84.9,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-94-penumbra-diamond-ring-refraction-sunset.jpg?v=260b8819",
+            "alt": "Scientifically accurate eclipse spaceflight shot showing Solis-V's last blinding diamond-ring flare slipping behind giant Vespera's curved upper atmospheric haze, refracting a thin copper-reddish corona ring while U.S.S. Ad Astra glides into the cold blue-black penumbral shadow",
+            "kicker": "Cutting the Light • Last Diamond-Ring Ray Across Vespera's Limb",
+            "caption": "\"The edge of the planet is cutting the light / A massive eclipse in the middle of the night\" — Solis-V shrinks to a fiery copper-gold arc refracted through Vespera's upper methane haze.",
+            "motion": "pan-right"
+          },
+          {
             "start": 126.5,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-33-penumbra-reserve-ruby-console-eclipse.jpg?v=2df7ddc9",
@@ -15402,6 +15807,15 @@
             "kicker": "Waiting in the Black • Keeping Protocol T-10 Warm in the Freeze",
             "caption": "\"The power is draining, the cabin is dark ... Hold your breath and wait for the dawn\" — Knowing spinal cord injury impairs cold thermoregulation, Cassidy and Evan tuck an insulated silver-lined wool throw securely over Ryan's lap and legs.",
             "motion": "push-in"
+          },
+          {
+            "start": 228.9,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-98-penumbra-dissonant-synth-solo-ice-skylights.jpg?v=1c589ac5",
+            "alt": "Dramatic low-angle shot inside U.S.S. Ad Astra's darkened 10-skylight music lounge lit only by glacial-cyan and ruby synthesizer LEDs as Cassidy plays a fierce analog lead beneath ten frost-feathered overhead skylights framing eclipsed Vespera",
+            "kicker": "Dissonant Darkwave Synth Solo • Frost Ferns Across Ten Skylights",
+            "caption": "Piercing analog synth leads slice over mechanical drums as crystalline frost ferns creep across all ten skylights beneath the ring-of-fire eclipse.",
+            "motion": "pan-right"
           },
           {
             "start": 258.4,
@@ -15461,6 +15875,15 @@
             "motion": "climb"
           },
           {
+            "start": 37.4,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-102-goldilocks-zone-solar-wings-sublimation-vapor.jpg?v=b2849a6a",
+            "alt": "Exterior close-medium spaceflight shot of unmarked U.S.S. Ad Astra emerging into brilliant golden Solis-V sunlight as delicate frost sublimates in sparkling golden wisps off her silver wings and dorsal panels above blue-green Caelum-IV",
+            "kicker": "Mathematics Held • Eclipse Frost Sublimating Into Golden Mist",
+            "caption": "\"But the orbit kept on turning, the mathematics held / The ice upon the solar panels slowly starts to melt\" — Direct sunlight warms the hull, lifting delicate sunlit ice vapor off the wings.",
+            "motion": "pan-right"
+          },
+          {
             "start": 69.9,
             "kind": "image",
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-41-goldilocks-zone-habitable-gold-ring-orbit.jpg?v=b2f41bbb",
@@ -15475,7 +15898,7 @@
             "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-25-goldilocks-zone-habitable-ramp-walkout.jpg?v=fcff1c2c",
             "alt": "Sunlit golden-hour hexagonal basalt coastal terrace on Caelum-IV beneath ringed Vespera showing U.S.S. Ad Astra with deployed boarding ramp as Holly holds an all-green waveform spectrometer and Ryan rolls forward laughing with Cassidy on his push-handles and Evan and Tyler stepping down behind",
             "kicker": "0.88G Habitable Terrace • Breathing Fresh Air Without Spacesuits",
-            "caption": "\"I'm living in the Goldilocks Zone! ... Breathing in the air, I'm feeling so alive\" — After Holly's atmospheric spectrometer reads all-green, Ryan rolls down the zero-lip ramp onto sunlit Caelum-IV basalt with Cassidy on his push-handles.",
+            "caption": "\"I'm living in the Goldilocks Zone! ... No more freezing in the dark, no more burning in the sun\" — After Holly's atmospheric spectrometer reads all-green, Ryan rolls down the zero-lip ramp onto sunlit Caelum-IV basalt with Cassidy on his push-handles.",
             "motion": "pan-right"
           },
           {
@@ -15495,6 +15918,15 @@
             "kicker": "Open-Air Fretless Bass & Synth Solo • Right Here in the Gold",
             "caption": "Out above the tranquil bay under ringed Vespera, Evan and Cassidy trade sunlit fretless-bass and portable-synth solos alongside Ryan, Tyler, and Holly.",
             "motion": "pan-left"
+          },
+          {
+            "start": 221.8,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-107-goldilocks-zone-temperature-holding-pressure-exact.jpg?v=64130bb6",
+            "alt": "Close-medium golden-hour two-shot on Caelum-IV's coastal terrace showing Cassidy at her portable wood-cheeked keyboard (solid rear shell facing camera) grinning across at Ryan strumming his cherry-sunburst guitar in his manual wheelchair as sunlit ocean spray catches a faint rainbow prism over the bay behind them",
+            "kicker": "Temperature Holding, Pressure Exact • Open-Air Sanctuary",
+            "caption": "\"The temperature is holding. The pressure is exact. The sanctuary is open. And I'm never going back!\" — Warm sea spray catches golden rainbows down below the safe basalt bluff as Ryan and Cassidy lock eyes on the downbeat.",
+            "motion": "push-in"
           },
           {
             "start": 247.5,
@@ -15543,6 +15975,15 @@
             "kicker": "Dual-Orbit Telemetry • Typing Coordinates Across the Divide",
             "caption": "High-pitched analog radar pings lock in at 16th-note precision as Cassidy opens a clean coordinate terminal toward Vespera's inner ring.",
             "motion": "push-in"
+          },
+          {
+            "start": 28.2,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-110-telemetry-clean-ephemeris-numbers-terminal.jpg?v=a1dea6aa",
+            "alt": "Crisp over-the-shoulder close-medium shot of Cassidy typing rapid orbital coordinate vectors onto an angled phosphor-green CRT terminal beside her analog synthesizer while dual concentric orbit arcs — stable outer green Moon 1 and eccentric inner amber Moon 2 — plot cleanly across the screen",
+            "kicker": "The Cleanest Set of Numbers • Ephemeris Packet Framing",
+            "caption": "\"I'm typing out the coordinates on the terminal screen / The cleanest set of numbers that I've ever seen\" — Vectoring orbital state packets (`r, v, t`) onto a high-gain carrier beam.",
+            "motion": "pan-right"
           },
           {
             "start": 71,
@@ -15636,6 +16077,15 @@
             "kicker": "Distorted Distress Call • Signal Crossing From Moon 2",
             "caption": "\"[Radio static crackles] ... But the console is blinking with a sudden glowing light / A heavy transmission cutting through the night\" — Pressing headphones to both ears, Cassidy intercepts Ryan's muffled Mayday from Moon 2.",
             "motion": "push-in"
+          },
+          {
+            "start": 48.5,
+            "kind": "image",
+            "src": "https://assets.raggiesoft.com/raggiesoft-books/images/scenes/ad-astra/slides-planetarium-sanctuary/plan1-118-sanctuary-zero-g-ghost-in-the-machine-dsp-filter.jpg?v=dd59fce9",
+            "alt": "Focused medium two-shot on U.S.S. Ad Astra's bridge as Holly adjusts narrowband analog bandpass filters beside Cassidy at her console, resolving jagged red static spikes on the circular CRT into a recognizable clean gold vocal waveform",
+            "kicker": "Crossing the Great Divide • Filtering Static Into a Familiar Voice",
+            "caption": "\"The signal is crossing the great divide / A ghost in the machine from the other side / Two different orbits, two different speeds / But the mathematics give us everything we need\" — Holly and Cassidy isolate Ryan's voice waveform out of the static.",
+            "motion": "pan-right"
           },
           {
             "start": 74,
