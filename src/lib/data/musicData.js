@@ -2344,7 +2344,13 @@ export function getPartialReleaseConsumerNotice(album) {
 		if (playable === 1) {
 			return `You are listening to an early-release single from a partially completed album. This finished recording is ready to stream today while the remaining ${remaining} ${remaining === 1 ? 'song completes' : 'songs complete'} studio production.`;
 		}
-		return `You are listening to a partially completed album. All ${playable} finished songs listed below are ready to stream today as a ${badge.toLowerCase()} while the remaining ${remaining} ${remaining === 1 ? 'recording completes' : 'recordings complete'} studio production.`;
+		const formatPhrase =
+			badge === 'Concert Highlights'
+				? 'a concert highlights edition'
+				: badge === 'Album Preview'
+					? 'an album preview'
+					: `a ${badge.toLowerCase()}`;
+		return `You are listening to a partially completed album. All ${playable} finished songs listed below are ready to stream today as ${formatPhrase} while the remaining ${remaining} ${remaining === 1 ? 'recording completes' : 'recordings complete'} studio production.`;
 	}
 	return 'You are listening to an early-release preview of a partially completed album. Every song listed below is finished and ready to stream today while remaining tracks complete studio production.';
 }

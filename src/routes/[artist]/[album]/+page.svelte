@@ -1293,7 +1293,22 @@
 							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-400/35 bg-sky-900/50 text-sky-200"
 							aria-hidden="true"
 						>
-							<i class="ph-duotone ph-cassette-tape text-xl"></i>
+							<!-- Crisp Dual-Reel Studio Tape SVG (works instantly both online and 100% offline) -->
+							<svg
+								class="h-5 w-5"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.9"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								<rect x="2.5" y="5.5" width="19" height="13" rx="2.5" />
+								<circle cx="8" cy="11.5" r="2.1" />
+								<circle cx="16" cy="11.5" r="2.1" />
+								<path d="M8 13.6h8" />
+								<path d="M6.5 18.5l1.3-2.5h8.4l1.3 2.5" />
+							</svg>
 						</span>
 						<div class="space-y-1">
 							<h3 class="text-sm font-extrabold text-white sm:text-base">
@@ -1330,7 +1345,21 @@
 						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-900/50 text-amber-200"
 						aria-hidden="true"
 					>
-						<i class="ph-duotone ph-cassette-tape text-xl"></i>
+						<svg
+							class="h-5 w-5"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.9"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<rect x="2.5" y="5.5" width="19" height="13" rx="2.5" />
+							<circle cx="8" cy="11.5" r="2.1" />
+							<circle cx="16" cy="11.5" r="2.1" />
+							<path d="M8 13.6h8" />
+							<path d="M6.5 18.5l1.3-2.5h8.4l1.3 2.5" />
+						</svg>
 					</span>
 					<div class="space-y-1">
 						<h3 class="text-sm font-extrabold text-white sm:text-base">
@@ -1359,7 +1388,7 @@
 						<strong class="text-cyan-300">{musicI18n.t(`${discs.length}-Disc CD Set 💿`)}</strong> •
 					{/if}
 					<span>{getSongCountSummaryText(album)}</span>{#if albumTotalSeconds > 0}
-						<span> ({albumTotalDurationFormatted})</span>{/if}
+						<span>{' '}({albumTotalDurationFormatted})</span>{/if}
 					• <span>CC BY-SA 4.0</span>
 				</p>
 			</div>
