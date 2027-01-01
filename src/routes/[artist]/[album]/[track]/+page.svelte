@@ -17,7 +17,7 @@
 	 *    - Album cover art with a user-initiated Play/Pause preview button, disc &
 	 *      track position badge, runtime, genre, `<h1>` song title, artist & parent
 	 *      album links, Dual Chronology `<dl>` grid (Narrative Era vs. Real-World
-	 *      2026 DSP Release + clickable US ISRC Registry code), `<StoreButton />`
+	 *      real-world DSP release date + clickable US ISRC Registry code), `<StoreButton />`
 	 *      lossless streaming links, free 128 kbps MP3 download, and "+ Add to Playlist".
 	 * 2. Album Sequence Navigation (`<nav>`):
 	 *    - One-click cards for `<- Previous Song`, `Full Album Tracklist`, and `Next Song ->`.
@@ -92,6 +92,35 @@
 			? buildTrackSlideshowJsonLdScript(track, album, pinnedShow)
 			: buildTrackJsonLdScript(track, album)
 	);
+
+	/**
+	 * Resolves this specific sound recording's real-world phonogram (`℗`) year (`>= 2026`):
+	 *   1. Explicit `track.datePublished` year when present (`>= 2026`).
+	 *   2. 12-character ISRC reference year (`CCXXXYYNNNNN` -> `20YY`) when newer than the parent
+	 *      album's initial `datePublished` (so a `QTAHP27...` master added in 2027 to an ongoing
+	 *      2026 album displays `℗ 2027` while 2026 tracks on the same album keep `℗ 2026`).
+	 *   3. Parent album `seo.releaseDate` year (defaulting to current calendar year).
+	 */
+	let trackPhonogramYear = $derived.by(() => {
+		const trackDateMatch = String(track?.datePublished || '').match(/^(\d{4})/);
+		if (trackDateMatch) {
+			const ty = Number.parseInt(trackDateMatch[1], 10);
+			if (ty >= 2026) return String(ty);
+		}
+		const albumDateMatch = String(seo?.releaseDate || album?.datePublished || '').match(/^(\d{4})/);
+		const albumYr = albumDateMatch ? Number.parseInt(albumDateMatch[1], 10) : 2026;
+		const isrcMatch = String(track?.isrc || '')
+			.trim()
+			.toUpperCase()
+			.match(/^[A-Z]{2}[A-Z0-9]{3}(\d{2})\d{5}$/);
+		if (isrcMatch) {
+			const isrcYr = 2000 + Number.parseInt(isrcMatch[1], 10);
+			if (isrcYr >= 2026 && isrcYr <= 2099 && isrcYr > albumYr) {
+				return String(isrcYr);
+			}
+		}
+		return albumYr >= 2026 ? String(albumYr) : String(new Date().getFullYear());
+	});
 
 	// Check with `.some()` whether any track on this album sits on Disc 2+, formatting
 	// `positionSummary` accordingly (`"Disc 2, Track 4"` vs. `"Track 4 of 12"`).
@@ -754,7 +783,7 @@
 									{musicI18n.formatDate(seo.releaseDate)}
 								</dd>
 								<dd class="text-[11px] text-slate-400">
-									Sound recording: &#8471; 2026 Engine Room Records
+									Sound recording: &#8471; {trackPhonogramYear} Engine Room Records
 								</dd>
 							{:else}
 								<dd class="mt-0.5 font-mono text-sm font-semibold text-amber-200">

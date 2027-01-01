@@ -75,6 +75,7 @@ import rawCatalog from './musicCatalog.json';
  * @property {string} [socialPreview]
  * @property {boolean} [hasCustomStageProduction]
  * @property {boolean} [isPlayable]
+ * @property {string} [datePublished]
  * @property {string} [lastmod]
  * @property {Array<{ start: number, end?: number | null, kind: string, src: string, poster?: string, alt: string, kicker: string, caption: string, motion?: string, phaseGroup?: string, aspect?: string, sourceAspect?: string, bookUrl?: string, bookSlug?: string }>} [stageMedia]
  * @property {Array<{ id: string, label: string, shortLabel?: string, description?: string, aspect?: string, sourceAspect?: string, socialPreview?: string, media: Array<{ start: number, end?: number | null, kind: string, src: string, poster?: string, alt: string, kicker: string, caption: string, motion?: string, phaseGroup?: string, aspect?: string, sourceAspect?: string, bookUrl?: string, bookSlug?: string }> }>} [stageShows]

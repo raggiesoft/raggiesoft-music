@@ -1931,7 +1931,9 @@
 					actual institutions is purely coincidental.
 				</p>
 				<p class="text-[11px] text-slate-400">
-					Copyright &copy; 2026 Michael P. Ragsdale. RaggieSoft, RaggieSoft Media, Ocean View
+					Copyright &copy; {new Date().getFullYear() > 2026
+						? `2026–${new Date().getFullYear()}`
+						: '2026'} Michael P. Ragsdale. RaggieSoft, RaggieSoft Media, Ocean View
 					Archives, and Engine Room Records are unincorporated personal brand names of Michael P.
 					Ragsdale. Application source licensed under MIT; music and artwork licensed under CC BY-SA
 					4.0.

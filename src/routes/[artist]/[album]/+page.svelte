@@ -83,6 +83,40 @@
 	let jsonLdScript = $derived(buildAlbumJsonLdScript(album));
 
 	/**
+	 * Computes the real-world phonogram (`℗`) year or year range (`"2026"`, `"2027"`, or `"2026–2027"`)
+	 * dynamically from `seo.releaseDate` plus any individual track `.datePublished` or 12-character ISRC
+	 * reference year (`CCXXXYYNNNNN` -> `20YY`, e.g., `QTAHP2700001` -> `2027`). Existing 2026 releases
+	 * preserve `℗ 2026` forever, brand-new 2027 albums display `℗ 2027`, and multi-year rolling albums
+	 * (such as *Live at the Crucible*) automatically display `℗ 2026–2027` once 2027 tracks arrive.
+	 */
+	let albumPhonogramYears = $derived.by(() => {
+		const years = new Set();
+		const baseMatch = String(seo?.releaseDate || album?.datePublished || '').match(/^(\d{4})/);
+		if (baseMatch) {
+			const by = Number.parseInt(baseMatch[1], 10);
+			if (by >= 2026) years.add(by);
+		}
+		for (const t of album?.tracks || []) {
+			const dpMatch = String(t?.datePublished || '').match(/^(\d{4})/);
+			if (dpMatch) {
+				const ty = Number.parseInt(dpMatch[1], 10);
+				if (ty >= 2026) years.add(ty);
+			}
+			const isrcMatch = String(t?.isrc || '')
+				.trim()
+				.toUpperCase()
+				.match(/^[A-Z]{2}[A-Z0-9]{3}(\d{2})\d{5}$/);
+			if (isrcMatch) {
+				const iy = 2000 + Number.parseInt(isrcMatch[1], 10);
+				if (iy >= 2026 && iy <= 2099) years.add(iy);
+			}
+		}
+		if (years.size === 0) return String(new Date().getFullYear());
+		const sorted = [...years].sort((a, b) => a - b);
+		return sorted.length === 1 ? String(sorted[0]) : `${sorted[0]}–${sorted[sorted.length - 1]}`;
+	});
+
+	/**
 	 * Parses a "MM:SS" or "HH:MM:SS" duration string into total seconds (returns 0 for "In Studio").
 	 * @param {string} durStr
 	 * @returns {number}
@@ -744,7 +778,7 @@
 						<span class="text-slate-600" aria-hidden="true">•</span>
 						<span>
 							<strong class="text-slate-200">{musicI18n.t('Sound recording:')}</strong>
-							℗ 2026
+							℗ {albumPhonogramYears}
 							<a
 								href="https://engineroom.raggiesoft.com"
 								target="_blank"

@@ -167,7 +167,9 @@
 	let activeAlbumSlug = $derived(page.params?.album || activeAlbum?.slug || '');
 	let activeAlbumTitle = $derived(activeAlbum?.title || '');
 	let activeLoreDate = $derived(activeAlbum?.temporalCoverage || activeAlbum?.year || '');
-	let activeRealDate = $derived(activeAlbum?.datePublished || '2026');
+	let activeRealDate = $derived(
+		activeTrack?.datePublished || activeAlbum?.datePublished || String(new Date().getFullYear())
+	);
 	let queryTrackSlug = $state('');
 
 	$effect(() => {
