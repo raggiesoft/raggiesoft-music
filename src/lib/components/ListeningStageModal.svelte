@@ -1537,7 +1537,7 @@
 								? 'bg-rose-600 text-white shadow-sm'
 								: 'text-slate-300 hover:text-white'}"
 						>
-							Story Cinema{player.isCurrentTrackEntitled ? '' : ' • Studio'}
+							Story Cinema
 						</button>
 					{/if}
 

@@ -547,15 +547,18 @@ class ListenerVaultManager {
 	}
 
 	/**
-	 * Story Cinema™ follows the exact same Tier 1 / Album Purchase unlock rule:
-	 * unlocked either with an active Studio Pass or ownership of that specific album.
+	 * Story Cinema™ availability on the Web PWA (`music.raggiesoft.com`) and Windows
+	 * desktop app (`ListeningRoom.exe`):
+	 *   While paid commercial storefronts are not active yet, Story Cinema™ presentations
+	 *   and multi-chapter Feature Shows remain open for all visitors out of the box
+	 *   (whereas `hasHighQualityEntitlement` continues governing 320 kbps / Lossless audio).
 	 *
-	 * @param {string} [artistSlug]
-	 * @param {string} [albumSlug]
+	 * @param {string} [_artistSlug]
+	 * @param {string} [_albumSlug]
 	 * @returns {boolean}
 	 */
-	hasStoryCinemaEntitlement(artistSlug = '', albumSlug = '') {
-		return this.hasHighQualityEntitlement(artistSlug, albumSlug);
+	hasStoryCinemaEntitlement(_artistSlug = '', _albumSlug = '') {
+		return true;
 	}
 
 	/**

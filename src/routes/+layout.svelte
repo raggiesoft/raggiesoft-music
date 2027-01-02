@@ -135,9 +135,37 @@
 		return '';
 	});
 
-	// Computes hierarchical `< Back` destination for mobile drill-down navigation (`Browse -> Artist -> Album -> Song`)
+	// Computes hierarchical `< Back` destination for mobile drill-down navigation
+	// (`Browse -> Artist -> Album -> Song` AND `Story Cinema -> Artist -> Album`)
+	let queryCinemaArtistSlug = $state('');
+	let queryCinemaAlbumSlug = $state('');
+	$effect(() => {
+		if (typeof window === 'undefined' || !page.url) {
+			queryCinemaArtistSlug = '';
+			queryCinemaAlbumSlug = '';
+			return;
+		}
+		queryCinemaArtistSlug = (page.url.searchParams.get('artist') || '').trim();
+		queryCinemaAlbumSlug = (page.url.searchParams.get('album') || '').trim();
+	});
+
 	let mobileBackTarget = $derived.by(() => {
 		if (normalizedPath === '/') return null;
+		if (normalizedPath === '/story-cinema') {
+			if (queryCinemaArtistSlug && queryCinemaAlbumSlug) {
+				const matchedAlb = allAlbums.find(
+					(a) => a.artistSlug === queryCinemaArtistSlug
+				);
+				return {
+					href: `/story-cinema?artist=${encodeURIComponent(queryCinemaArtistSlug)}`,
+					label: matchedAlb?.artist || 'Artist'
+				};
+			}
+			if (queryCinemaArtistSlug) {
+				return { href: '/story-cinema', label: 'Story Cinema' };
+			}
+			return null;
+		}
 		if (normalizedPath.startsWith('/playlists/')) {
 			return { href: '/playlists', label: 'Library' };
 		}
@@ -1672,15 +1700,15 @@
 
 				<div class="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-xs leading-relaxed text-slate-300">
 					<p>
-						<strong class="text-emerald-300">Always Free (128 kbps MP3 — CC BY-SA 4.0):</strong> Every
+						<strong class="text-amber-200">Always Free (128 kbps MP3 &amp; Story Cinema&trade;):</strong> Every
 						finished song streams free in <strong>128 kbps MP3</strong> with synchronized Sing-Along
-						Lyrics and free <strong>128 kbps MP3 (.zip)</strong> Community Edition downloads.
+						Lyrics, <strong>Story Cinema&trade;</strong> presentations, and free
+						<strong>128 kbps MP3 (.zip)</strong> Community Edition downloads.
 					</p>
 					<p>
-						<strong class="text-amber-200">Collector Studio Unlock (Personal-Use Edition):</strong> Own
-						this album to unlock <strong>320 kbps High-Quality MP3</strong>,
-						<strong>Apple Lossless (.m4a)</strong>, and full-screen
-						<strong>Story Cinema&trade;</strong> presentations.
+						<strong class="text-amber-200">Collector Studio Audio Unlock:</strong> Unlock an album
+						with a studio vault archive or paired Engine Room Pass to stream
+						<strong>320 kbps High-Quality MP3</strong> and <strong>Apple Lossless (.m4a)</strong>.
 					</p>
 				</div>
 
