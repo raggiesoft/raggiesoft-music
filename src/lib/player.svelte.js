@@ -67,33 +67,48 @@ const QUEUE_BOOKMARKS_STORAGE_KEY = 'engine_room_queue_bookmarks_v1';
 const LISTENING_HISTORY_STORAGE_KEY = 'engine_room_listening_history_v1';
 
 /**
- * Consumer-friendly 3-mode audio streaming quality choices shared 1:1:1 across
- * the PWA (`music.raggiesoft.com`), macOS (`ListeningRoom`), and Windows (`ListeningRoom.exe`).
+ * Consumer-friendly 4-mode audio streaming quality choices shared in lockstep across
+ * Apple (`Engine Room v0.2`), Web PWA (`music.raggiesoft.com`), and Windows (`ListeningRoom.exe`):
+ *   - Base Free Tier (`saver`): 128 kbps MP3 (`web-mp3/`) — always free to stream & download (.zip) under CC BY-SA 4.0.
+ *   - Unlocked Studio Tiers (`auto`, `high`, `lossless`): 320 kbps MP3 (`hq-mp3/`) and Apple Lossless (`alac-m4a/`),
+ *     unlocked per album (via Album Vault purchase) or catalog-wide (via Studio Pass).
  */
 export const STREAMING_QUALITY_MODES = [
 	{
-		id: 'auto',
-		label: 'Auto (Smart Quality)',
-		shortLabel: 'Auto HQ',
-		badgeLabel: '320 kbps Default',
+		id: 'saver',
+		label: 'Standard Free (128 kbps MP3)',
+		shortLabel: '128k Free',
+		badgeLabel: '128 kbps',
+		requiresUnlock: false,
 		description:
-			'Streams full High Quality (320 kbps) on Wi-Fi and desktop, and automatically switches to Data Saver (128 kbps) on cellular, hotspot, or slow connections.'
+			'Free full-length 128 kbps MP3 streaming (~1 MB per minute) across every finished song under CC BY-SA 4.0.'
+	},
+	{
+		id: 'auto',
+		label: 'Auto Studio (320 kbps Wi-Fi / 128 kbps Cellular)',
+		shortLabel: 'Auto 320k',
+		badgeLabel: 'Auto 320k',
+		requiresUnlock: true,
+		description:
+			'Streams 320 kbps High Quality on Wi-Fi and desktop for unlocked albums, stepping down to 128 kbps on metered cellular links.'
 	},
 	{
 		id: 'high',
-		label: 'Always High Quality (320 kbps)',
+		label: 'High Quality (320 kbps MP3)',
 		shortLabel: '320k HQ',
 		badgeLabel: '320 kbps',
+		requiresUnlock: true,
 		description:
-			'Full studio detail at all times (~2.4 MB per minute), even when listening over mobile cellular networks.'
+			'Full 320 kbps studio MP3 detail (~2.4 MB per minute) on unlocked albums and Studio Pass releases.'
 	},
 	{
-		id: 'saver',
-		label: 'Data Saver (128 kbps)',
-		shortLabel: '128k Saver',
-		badgeLabel: '128 kbps',
+		id: 'lossless',
+		label: 'Apple Lossless (ALAC)',
+		shortLabel: 'Lossless',
+		badgeLabel: 'Lossless',
+		requiresUnlock: true,
 		description:
-			'Uses ~60% less data and storage (~1 MB per minute) for capped mobile data plans, rural connections, and travel.'
+			'Bit-for-bit Apple Lossless (.m4a) studio master audio on unlocked albums and Studio Pass releases (falls back to 320 kbps MP3 if unsupported by browser).'
 	}
 ];
 
@@ -484,15 +499,21 @@ export class AudioPlayer {
 	isVaultModalOpen = $state(false);
 	vaultModalInitialTab = $state(/** @type {'backup' | 'addons' | 'favorites'} */ ('backup'));
 	bookletAlbum = $state(/** @type {any | null} */ (null));
+	upgradePrompt = $state(
+		/** @type {{ reason: 'cinema' | 'audio', title: string, artist: string, artistSlug: string, album: string, albumSlug: string, storeUrl: string } | null} */ (
+			null
+		)
+	);
 
-	// Playback speed (`0.5` to `2.0`), streaming quality tier, sound shaping preset, crossfade, & sleep timer
+	// Playback speed (`0.5` to `2.0`), streaming quality tier (lockstep default `'saver'` = 128 kbps Free), sound shaping preset, crossfade, & sleep timer
 	playbackRate = $state(1);
-	streamingQuality = $state(/** @type {'auto' | 'high' | 'saver'} */ ('auto'));
+	streamingQuality = $state(/** @type {'saver' | 'auto' | 'high' | 'lossless'} */ ('saver'));
 	isNetworkMetered = $state(false);
 	isHostNetworkMetered = $state(false);
 	isBufferStallDowngraded = $state(false);
 	activeStreamUrl = $state('');
 	_hqUnavailableTrackIds = $state(/** @type {string[]} */ ([]));
+	_alacUnavailableTrackIds = $state(/** @type {string[]} */ ([]));
 	_pendingQualitySeekTime = $state(/** @type {number | null} */ (null));
 	_pendingQualityAutoPlay = $state(false);
 	_recentWaitingTimestamps = /** @type {number[]} */ ([]);
@@ -593,6 +614,7 @@ export class AudioPlayer {
 		socialPreview: '',
 		audioUrl: '',
 		hqAudioUrl: '',
+		alacAudioUrl: '',
 		vttUrl: '',
 		loreNote: '',
 		loreNoteHtml: '',
@@ -702,36 +724,60 @@ export class AudioPlayer {
 		this.isNetworkMetered || this.isHostNetworkMetered || this.isBufferStallDowngraded
 	);
 
-	// Target quality tier (`'high'` = 320 kbps `hq-mp3/`, `'saver'` = 128 kbps `web-mp3/`).
-	// Notice `Auto` resolves to `'high'` (320 kbps) unless a metered/stalling signal is active!
-	preferredQualityTier = $derived(
-		this.streamingQuality === 'high'
-			? 'high'
-			: this.streamingQuality === 'saver'
-				? 'saver'
-				: this.effectiveMeteredConnection
-					? 'saver'
-					: 'high'
-	);
-
-	// Reflects whether the currently loaded `<audio src>` is actively streaming the 320 kbps `hq-mp3` tier.
-	isPlayingHighQuality = $derived(
-		Boolean(
-			this.activeStreamUrl &&
-			(this.activeStreamUrl.includes('/hq-mp3/') ||
-				(this.currentTrack.hqAudioUrl && this.activeStreamUrl === this.currentTrack.hqAudioUrl))
+	// True when the active track's album is unlocked for 320 kbps MP3, Apple Lossless, & Story Cinema™.
+	isCurrentTrackEntitled = $derived(
+		listenerVault.hasHighQualityEntitlement(
+			this.currentTrack?.artistSlug,
+			this.currentTrack?.albumSlug
 		)
 	);
 
-	// Concise pill label shown in the persistent bottom player bar and expanded drawer.
+	// Target quality tier (`'lossless'` = ALAC `.m4a`, `'high'` = 320 kbps `hq-mp3/`, `'saver'` = 128 kbps `web-mp3/`).
+	// Base free apps strictly resolve to `'saver'` (128 kbps MP3) unless the release is unlocked!
+	preferredQualityTier = $derived(
+		!this.isCurrentTrackEntitled
+			? 'saver'
+			: this.streamingQuality === 'lossless'
+				? 'lossless'
+				: this.streamingQuality === 'high'
+					? 'high'
+					: this.streamingQuality === 'saver'
+						? 'saver'
+						: this.effectiveMeteredConnection
+							? 'saver'
+							: 'high'
+	);
+
+	// Reflects whether the currently loaded `<audio src>` is actively streaming Apple Lossless (`.m4a`).
+	isPlayingLossless = $derived(
+		Boolean(
+			this.activeStreamUrl &&
+			(this.activeStreamUrl.includes('/alac-m4a/') ||
+				(this.currentTrack.alacAudioUrl &&
+					this.activeStreamUrl === this.currentTrack.alacAudioUrl))
+		)
+	);
+
+	// Reflects whether the currently loaded `<audio src>` is actively streaming 320 kbps `hq-mp3` OR Apple Lossless.
+	isPlayingHighQuality = $derived(
+		this.isPlayingLossless ||
+			Boolean(
+				this.activeStreamUrl &&
+					(this.activeStreamUrl.includes('/hq-mp3/') ||
+						(this.currentTrack.hqAudioUrl &&
+							this.activeStreamUrl === this.currentTrack.hqAudioUrl))
+			)
+	);
+
+	// Concise pill label shown in the persistent bottom player bar, sidebar, and expanded Now Playing sheet.
 	activeStreamQualityBadge = $derived(
-		this.isPlayingHighQuality
-			? this.streamingQuality === 'auto'
-				? 'Auto • 320k HQ'
-				: '320k HQ'
-			: this.streamingQuality === 'auto' && this.effectiveMeteredConnection
-				? 'Auto • 128k Saver'
-				: '128k Saver'
+		this.isPlayingLossless
+			? 'Lossless'
+			: this.isPlayingHighQuality
+				? this.streamingQuality === 'auto'
+					? 'Auto • 320k'
+					: '320k HQ'
+				: '128k MP3'
 	);
 
 	/**
@@ -957,19 +1003,58 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Resolves the best playable `.mp3` stream URL (`320 kbps` `hq-mp3` vs. `128 kbps` `web-mp3`)
-	 * for any track object based on the listener's quality setting and network conditions.
+	 * Opens the friendly Studio Audio & Story Cinema™ unlock sheet for `trackOrAlbum`.
+	 * @param {'cinema' | 'audio'} reason
+	 * @param {any} [trackOrAlbum]
+	 */
+	openUpgradePrompt(reason, trackOrAlbum = null) {
+		const src = trackOrAlbum || this.currentTrack || {};
+		const artistSlug = String(src.artistSlug || this.currentTrack?.artistSlug || '').trim();
+		const albumSlug = String(src.albumSlug || src.slug || this.currentTrack?.albumSlug || '').trim();
+		const albumTitle = String(src.album || src.title || this.currentTrack?.album || 'This Album').trim();
+		const artistName = String(src.artist || this.currentTrack?.artist || 'Engine Room Records').trim();
+		const storeUrl =
+			src.storeAudiophileUrl ||
+			(albumSlug
+				? `https://store.raggiesoft.com/products/${encodeURIComponent(albumSlug)}-lossless-flac-vault`
+				: artistSlug
+					? `https://store.raggiesoft.com/boutique/${encodeURIComponent(artistSlug)}`
+					: 'https://store.raggiesoft.com');
+		this.upgradePrompt = {
+			reason,
+			title: String(src.title || albumTitle),
+			artist: artistName,
+			artistSlug,
+			album: albumTitle,
+			albumSlug,
+			storeUrl
+		};
+	}
+
+	closeUpgradePrompt() {
+		this.upgradePrompt = null;
+	}
+
+	/**
+	 * Resolves the best playable stream URL (`Apple Lossless .m4a` vs. `320 kbps` `hq-mp3` vs.
+	 * free `128 kbps` `web-mp3`) for any track object based on entitlement, quality setting, and network.
+	 * Base free tier strictly serves `128 kbps` MP3 (`web-mp3/`).
 	 *
 	 * @param {any} track
-	 * @param {'high' | 'saver'} [tierOverride]
+	 * @param {'lossless' | 'high' | 'saver'} [tierOverride]
 	 * @returns {string}
 	 */
 	resolveStreamUrlForTrack(track, tierOverride) {
 		if (!track) return '';
 		const stdUrl = String(track.audioUrl || '').trim();
-		let hqUrl = String(track.hqAudioUrl || '').trim();
+		const isEntitled = listenerVault.hasHighQualityEntitlement(track.artistSlug, track.albumSlug);
+		if (!isEntitled) {
+			return stdUrl;
+		}
 
-		// Upgrade older saved-session track objects from `localStorage` that predate `hqAudioUrl`
+		let hqUrl = String(track.hqAudioUrl || '').trim();
+		let alacUrl = String(track.alacAudioUrl || '').trim();
+
 		if (
 			!hqUrl &&
 			stdUrl.includes('/engine-room-records/artists/') &&
@@ -977,34 +1062,81 @@ export class AudioPlayer {
 		) {
 			hqUrl = stdUrl.replace('/web-mp3/', '/hq-mp3/');
 		}
+		if (
+			!alacUrl &&
+			stdUrl.includes('/engine-room-records/artists/') &&
+			stdUrl.includes('/web-mp3/')
+		) {
+			alacUrl = stdUrl.replace('/web-mp3/', '/alac-m4a/').replace(/\.mp3(\?|$)/i, '.m4a$1');
+		}
 
 		const trackId = String(track.id || '');
 		const hqBlocked = Boolean(trackId && this._hqUnavailableTrackIds.includes(trackId));
-		const wantTier = tierOverride || this.preferredQualityTier;
+		const alacBlocked = Boolean(trackId && this._alacUnavailableTrackIds.includes(trackId));
+		const wantTier =
+			tierOverride ||
+			(this.streamingQuality === 'lossless'
+				? 'lossless'
+				: this.streamingQuality === 'high'
+					? 'high'
+					: this.streamingQuality === 'saver'
+						? 'saver'
+						: this.effectiveMeteredConnection
+							? 'saver'
+							: 'high');
 
-		if (wantTier === 'high' && hqUrl && !hqBlocked) {
+		if (wantTier === 'lossless' && alacUrl && !alacBlocked) {
+			return alacUrl;
+		}
+		if ((wantTier === 'lossless' || wantTier === 'high') && hqUrl && !hqBlocked) {
 			return hqUrl;
 		}
 		return stdUrl || hqUrl || '';
 	}
 
 	/**
-	 * Updates the listener's streaming quality preference (`'auto' | 'high' | 'saver'`)
-	 * and hot-swaps the currently loaded track at its exact playback timestamp (`currentTime`)
-	 * so synchronized `.vtt` lyrics and Story Cinema scenes continue seamlessly!
+	 * Updates the listener's streaming quality preference (`'saver' | 'auto' | 'high' | 'lossless'`).
+	 * If the user selects a studio quality tier (`320 kbps` or `Apple Lossless`) without owning
+	 * the active album or any Studio unlock, prompts cleanly to unlock while keeping `128 kbps` playing!
 	 *
-	 * @param {'auto' | 'high' | 'saver'} modeId
+	 * @param {'saver' | 'auto' | 'high' | 'lossless'} modeId
+	 * @param {boolean} [silent=false]
 	 */
-	setStreamingQuality(modeId) {
+	setStreamingQuality(modeId, silent = false) {
 		const valid = STREAMING_QUALITY_MODES.find((m) => m.id === modeId);
 		if (!valid) return;
-		this.streamingQuality = /** @type {'auto' | 'high' | 'saver'} */ (valid.id);
+
+		if (valid.requiresUnlock && !silent) {
+			const hasCurrentUnlock = this.currentTrack?.albumSlug
+				? listenerVault.hasHighQualityEntitlement(
+						this.currentTrack.artistSlug,
+						this.currentTrack.albumSlug
+					)
+				: listenerVault.hasAnyStudioEntitlement();
+			if (!hasCurrentUnlock) {
+				if (!listenerVault.hasAnyStudioEntitlement()) {
+					this.streamingQuality = 'saver';
+					this.persistAudioPrefs();
+				} else {
+					this.streamingQuality = /** @type {any} */ (valid.id);
+					this.persistAudioPrefs();
+				}
+				this.openUpgradePrompt('audio', this.currentTrack);
+				return;
+			}
+		}
+
+		this.streamingQuality = /** @type {'saver' | 'auto' | 'high' | 'lossless'} */ (valid.id);
 		this.isBufferStallDowngraded = false;
 		this._recentWaitingTimestamps = [];
 		this.persistAudioPrefs();
 		this._prebufferedUrl = '';
 
-		if (this.currentTrack?.audioUrl || this.currentTrack?.hqAudioUrl) {
+		if (
+			this.currentTrack?.audioUrl ||
+			this.currentTrack?.hqAudioUrl ||
+			this.currentTrack?.alacAudioUrl
+		) {
 			const nextUrl = this.resolveStreamUrlForTrack(this.currentTrack);
 			if (nextUrl && nextUrl !== this.activeStreamUrl) {
 				const resumeAt = this.currentTime;
@@ -1017,13 +1149,23 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Cycles through `Auto (Smart Quality)` -> `Always High Quality (320 kbps)` -> `Data Saver (128 kbps)`
-	 * from quick-toggle badges in the Player bar, Drawer, Listening Stage, or Desktop Menu Bar.
+	 * Cycles through `128 kbps Free` -> `Auto 320k` -> `320 kbps HQ` -> `Apple Lossless`
+	 * (or opens the Studio Audio unlock sheet when on the base 128 kbps free tier).
 	 */
 	cycleStreamingQuality() {
+		const activeUnlocked = this.currentTrack?.albumSlug
+			? listenerVault.hasHighQualityEntitlement(
+					this.currentTrack.artistSlug,
+					this.currentTrack.albumSlug
+				)
+			: listenerVault.hasAnyStudioEntitlement();
+		if (!activeUnlocked) {
+			this.openUpgradePrompt('audio', this.currentTrack);
+			return;
+		}
 		const idx = STREAMING_QUALITY_MODES.findIndex((m) => m.id === this.streamingQuality);
 		const next = STREAMING_QUALITY_MODES[(idx + 1) % STREAMING_QUALITY_MODES.length];
-		this.setStreamingQuality(/** @type {'auto' | 'high' | 'saver'} */ (next.id));
+		this.setStreamingQuality(/** @type {'saver' | 'auto' | 'high' | 'lossless'} */ (next.id));
 	}
 
 	/**
@@ -1056,22 +1198,37 @@ export class AudioPlayer {
 	}
 
 	/**
-	 * Graceful CDN / Partial-Rollout Fallback:
-	 * If `<audio>` encounters an HTTP 404 or network error while trying to load an `hq-mp3/`
-	 * stream and a standard `web-mp3/` stream exists for the track, automatically fall back to
-	 * `web-mp3/` at the exact timestamp with zero user-facing playback interruption!
+	 * Graceful Codec & CDN Fallback (`alac-m4a/*.m4a` -> `hq-mp3/*.mp3` -> `web-mp3/*.mp3`):
+	 * If a browser lacks a native ALAC decoder (e.g., Linux Firefox) or encounters a network error
+	 * on `alac-m4a/` or `hq-mp3/`, automatically steps down at the exact timestamp!
 	 *
-	 * @returns {boolean} `true` if handled via automatic `web-mp3` fallback.
+	 * @returns {boolean} `true` if handled via automatic lower-tier fallback.
 	 */
 	handleStreamErrorFallback() {
 		const stdUrl = String(this.currentTrack?.audioUrl || '').trim();
+		const hqUrl = String(this.currentTrack?.hqAudioUrl || '').trim();
+		const id = this.currentTrack?.id || '';
+
+		if (this.activeStreamUrl && this.activeStreamUrl.includes('/alac-m4a/')) {
+			if (id && !this._alacUnavailableTrackIds.includes(id)) {
+				this._alacUnavailableTrackIds = [...this._alacUnavailableTrackIds, id];
+			}
+			const fallbackTarget =
+				hqUrl && !this._hqUnavailableTrackIds.includes(id) ? hqUrl : stdUrl;
+			if (fallbackTarget && fallbackTarget !== this.activeStreamUrl) {
+				this._pendingQualitySeekTime = this.currentTime > 0.25 ? this.currentTime : null;
+				this._pendingQualityAutoPlay = this.isPlaying;
+				this.activeStreamUrl = fallbackTarget;
+				return true;
+			}
+		}
+
 		if (
 			this.activeStreamUrl &&
 			stdUrl &&
 			this.activeStreamUrl !== stdUrl &&
 			this.activeStreamUrl.includes('/hq-mp3/')
 		) {
-			const id = this.currentTrack.id;
 			if (id && !this._hqUnavailableTrackIds.includes(id)) {
 				this._hqUnavailableTrackIds = [...this._hqUnavailableTrackIds, id];
 			}
@@ -1439,8 +1596,28 @@ export class AudioPlayer {
 	}
 
 	/**
+	 * Requests switching Now Playing into Story Cinema™ mode, checking album/Studio Pass entitlement first.
+	 */
+	requestStoryCinemaMode() {
+		const hasCinema =
+			(Array.isArray(this.currentTrack?.stageMedia) && this.currentTrack.stageMedia.length > 0) ||
+			Boolean(this.currentTrack?.domeProjectionScene);
+		if (!hasCinema) return;
+		if (
+			!listenerVault.hasStoryCinemaEntitlement(
+				this.currentTrack?.artistSlug,
+				this.currentTrack?.albumSlug
+			)
+		) {
+			this.openUpgradePrompt('cinema', this.currentTrack);
+			return;
+		}
+		this.nowPlayingMode = 'cinema';
+	}
+
+	/**
 	 * Opens the Unified Full-Screen Now Playing sheet (`Cover | Story Cinema | Lyrics | Versions | Queue | Story`).
-	 * Automatically picks `'cinema'` if the track has Story Cinema plates, `'lyrics'` if synced lyrics
+	 * Automatically picks `'cinema'` if the track has Story Cinema plates AND is unlocked, `'lyrics'` if synced lyrics
 	 * are loaded, or `'cover'` when `preferredMode` is omitted.
 	 * @param {'auto' | 'cover' | 'cinema' | 'lyrics' | 'versions' | 'queue' | 'story'} [preferredMode='auto']
 	 */
@@ -1448,8 +1625,20 @@ export class AudioPlayer {
 		const hasCinema =
 			(Array.isArray(this.currentTrack?.stageMedia) && this.currentTrack.stageMedia.length > 0) ||
 			Boolean(this.currentTrack?.domeProjectionScene);
+		const cinemaEntitled = listenerVault.hasStoryCinemaEntitlement(
+			this.currentTrack?.artistSlug,
+			this.currentTrack?.albumSlug
+		);
+		if (preferredMode === 'cinema' && hasCinema && !cinemaEntitled) {
+			this.nowPlayingMode =
+				this.cues.length > 0 || Boolean(this.currentTrack?.vttUrl) ? 'lyrics' : 'cover';
+			this.isExpanded = false;
+			this.toggleStage(true);
+			this.openUpgradePrompt('cinema', this.currentTrack);
+			return;
+		}
 		if (preferredMode === 'auto') {
-			if (hasCinema) {
+			if (hasCinema && cinemaEntitled) {
 				this.nowPlayingMode = 'cinema';
 			} else if (this.cues.length > 0 || Boolean(this.currentTrack?.vttUrl)) {
 				this.nowPlayingMode = 'lyrics';
@@ -1464,7 +1653,12 @@ export class AudioPlayer {
 		}
 		this.isExpanded = false;
 		this.toggleStage(true);
-		if (preferredMode === 'cinema' && hasCinema && this.shouldLaunchStoryCinemaFullscreen()) {
+		if (
+			preferredMode === 'cinema' &&
+			hasCinema &&
+			cinemaEntitled &&
+			this.shouldLaunchStoryCinemaFullscreen()
+		) {
 			this.cinemaFullscreenRequestTick += 1;
 		}
 	}
@@ -1497,10 +1691,14 @@ export class AudioPlayer {
 			const hasCinema =
 				(Array.isArray(this.currentTrack?.stageMedia) && this.currentTrack.stageMedia.length > 0) ||
 				Boolean(this.currentTrack?.domeProjectionScene);
-			if (this.nowPlayingMode === 'cinema' && !hasCinema) {
+			const cinemaEntitled = listenerVault.hasStoryCinemaEntitlement(
+				this.currentTrack?.artistSlug,
+				this.currentTrack?.albumSlug
+			);
+			if (this.nowPlayingMode === 'cinema' && (!hasCinema || !cinemaEntitled)) {
 				this.nowPlayingMode =
 					this.cues.length > 0 || Boolean(this.currentTrack?.vttUrl) ? 'lyrics' : 'cover';
-			} else if (this.nowPlayingMode === 'cover' && hasCinema) {
+			} else if (this.nowPlayingMode === 'cover' && hasCinema && cinemaEntitled) {
 				this.nowPlayingMode = 'cinema';
 			}
 		}
@@ -1926,6 +2124,9 @@ export class AudioPlayer {
 			if (track.hqAudioUrl) {
 				this.currentTrack.hqAudioUrl = track.hqAudioUrl;
 			}
+			if (track.alacAudioUrl) {
+				this.currentTrack.alacAudioUrl = track.alacAudioUrl;
+			}
 			if (!this.activeStreamUrl && nextResolvedUrl) {
 				this.activeStreamUrl = nextResolvedUrl;
 			}
@@ -1970,6 +2171,7 @@ export class AudioPlayer {
 			socialPreview: track.socialPreview || '',
 			audioUrl: track.audioUrl || '',
 			hqAudioUrl: track.hqAudioUrl || '',
+			alacAudioUrl: track.alacAudioUrl || '',
 			vttUrl: track.vttUrl || '',
 			loreNote: track.loreNote || '',
 			loreNoteHtml: track.loreNoteHtml || '',
@@ -2167,10 +2369,21 @@ export class AudioPlayer {
 	launchStoryCinemaQueue(trackList, startIndex = 0, seekSec = null, autoPlay = true) {
 		if (!Array.isArray(trackList) || trackList.length === 0) return;
 		const safeIdx = Math.max(0, Math.min(trackList.length - 1, startIndex));
+		const targetTrack = trackList[safeIdx];
+		const cinemaEntitled = listenerVault.hasStoryCinemaEntitlement(
+			targetTrack?.artistSlug,
+			targetTrack?.albumSlug
+		);
 		this.isShuffle = false;
 		this.loadQueue(trackList, safeIdx, autoPlay);
 		if (typeof seekSec === 'number' && seekSec > 0) {
 			setTimeout(() => this.seek(seekSec), 80);
+		}
+		if (!cinemaEntitled) {
+			this.nowPlayingMode =
+				this.cues.length > 0 || Boolean(targetTrack?.vttUrl) ? 'lyrics' : 'cover';
+			this.openUpgradePrompt('cinema', targetTrack);
+			return;
 		}
 		this.nowPlayingMode = 'cinema';
 		this.toggleStage(true);
@@ -2233,8 +2446,9 @@ export class AudioPlayer {
 		this._prebufferedUrl = '';
 
 		const targetHasCinema =
-			(Array.isArray(targetTrack.stageMedia) && targetTrack.stageMedia.length > 0) ||
-			Boolean(targetTrack.domeProjectionScene);
+			((Array.isArray(targetTrack.stageMedia) && targetTrack.stageMedia.length > 0) ||
+				Boolean(targetTrack.domeProjectionScene)) &&
+			listenerVault.hasStoryCinemaEntitlement(targetTrack.artistSlug, targetTrack.albumSlug);
 		if (this.nowPlayingMode === 'versions') {
 			this.nowPlayingMode = targetHasCinema ? 'cinema' : 'lyrics';
 		} else if (this.nowPlayingMode === 'cinema' && !targetHasCinema) {

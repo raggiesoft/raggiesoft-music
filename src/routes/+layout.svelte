@@ -52,6 +52,7 @@
 	import { shareManager } from '#lib/share.svelte.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
 	import { getGlobalBannerCopy } from '#lib/i18nGlobalBanners.js';
+	import { allAlbums } from '#lib/data/musicData.js';
 
 	// Persistent global audio player, desktop/PWA/Windows menu bar, Unified Now Playing sheet, & utility modals
 	import EngineRoomMenuBar from '#lib/components/EngineRoomMenuBar.svelte';
@@ -71,6 +72,27 @@
 	let showGlobalSearch = $state(false);
 	let mobileMenuOpen = $state(false);
 	let isDesktopHost = $state(false);
+	let vaultUnlockFeedback = $state(/** @type {{ ok: boolean, message: string } | null} */ (null));
+
+	async function handleUpgradeVaultZipChosen(/** @type {Event} */ event) {
+		const input = /** @type {HTMLInputElement} */ (event.currentTarget);
+		const file = input.files?.[0];
+		if (!file) return;
+		const res = await listenerVault.unlockAlbumFromHarperZipFile(file, allAlbums);
+		vaultUnlockFeedback = { ok: res.ok, message: res.message };
+		input.value = '';
+		if (res.ok) {
+			const reason = player.upgradePrompt?.reason || 'audio';
+			player.setStreamingQuality('high', true);
+			setTimeout(() => {
+				vaultUnlockFeedback = null;
+				player.closeUpgradePrompt();
+				if (reason === 'cinema') {
+					player.openNowPlaying('cinema');
+				}
+			}, 1100);
+		}
+	}
 
 	// Reactive current pathname (stripped of trailing slash except root `/`)
 	let currentPath = $derived(page.url?.pathname || '/');
@@ -265,6 +287,10 @@
 		if ((evt.metaKey || evt.ctrlKey) && evt.key.toLowerCase() === 'k') {
 			evt.preventDefault();
 			showGlobalSearch = !showGlobalSearch;
+		} else if (evt.key === 'Escape' && player.upgradePrompt) {
+			evt.preventDefault();
+			vaultUnlockFeedback = null;
+			player.closeUpgradePrompt();
 		} else if (evt.key === 'Escape' && mobileMenuOpen) {
 			mobileMenuOpen = false;
 		}
@@ -709,7 +735,7 @@
 						class="inline-flex min-h-9 items-center rounded-lg border border-slate-700/80 bg-slate-800/80 px-1.5 py-1 font-mono text-[10px] font-bold text-slate-200 transition hover:border-blue-400 hover:text-white"
 						title="Audio streaming quality ({player.activeStreamingQualityMeta.label})"
 					>
-						{player.isPlayingHighQuality ? '320k' : '128k'}
+						{player.isPlayingLossless ? 'Lossless' : player.isPlayingHighQuality ? '320k' : '128k'}
 					</button>
 
 					<a
@@ -1602,6 +1628,123 @@
 			aria-live="polite"
 		>
 			✓ {musicI18n.t(shareManager.toastMessage)}
+		</div>
+	{/if}
+
+	{#if player.upgradePrompt}
+		<div
+			class="fixed inset-0 z-[1220] flex items-center justify-center bg-slate-950/88 p-4 backdrop-blur-md"
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="er-studio-unlock-heading"
+		>
+			<div
+				class="w-full max-w-lg space-y-4 rounded-3xl border border-slate-700/90 bg-slate-900 p-6 text-slate-100 shadow-2xl"
+			>
+				<div class="flex items-start justify-between gap-3">
+					<div>
+						<span
+							class="inline-block rounded-full border border-amber-400/45 bg-amber-950/70 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-amber-200 uppercase"
+						>
+							{player.upgradePrompt.reason === 'cinema'
+								? 'Story Cinema™ & Studio Audio'
+								: '320 kbps & Apple Lossless Studio Audio'}
+						</span>
+						<h2 id="er-studio-unlock-heading" class="mt-2 text-xl font-black text-white">
+							Unlock "{player.upgradePrompt.album}"
+						</h2>
+						<p class="text-xs font-semibold text-slate-400">
+							{player.upgradePrompt.artist}
+						</p>
+					</div>
+					<button
+						type="button"
+						onclick={() => {
+							vaultUnlockFeedback = null;
+							player.closeUpgradePrompt();
+						}}
+						aria-label="Close Studio Unlock dialog"
+						class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-slate-700 hover:text-white"
+					>
+						Close
+					</button>
+				</div>
+
+				<div class="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-xs leading-relaxed text-slate-300">
+					<p>
+						<strong class="text-emerald-300">Always Free (128 kbps MP3 — CC BY-SA 4.0):</strong> Every
+						finished song streams free in <strong>128 kbps MP3</strong> with synchronized Sing-Along
+						Lyrics and free <strong>128 kbps MP3 (.zip)</strong> Community Edition downloads.
+					</p>
+					<p>
+						<strong class="text-amber-200">Collector Studio Unlock (Personal-Use Edition):</strong> Own
+						this album to unlock <strong>320 kbps High-Quality MP3</strong>,
+						<strong>Apple Lossless (.m4a)</strong>, and full-screen
+						<strong>Story Cinema&trade;</strong> presentations.
+					</p>
+				</div>
+
+				{#if vaultUnlockFeedback}
+					<div
+						class="rounded-xl border px-3.5 py-2.5 text-xs font-bold {vaultUnlockFeedback.ok
+							? 'border-emerald-500/50 bg-emerald-950/50 text-emerald-200'
+							: 'border-rose-500/50 bg-rose-950/50 text-rose-200'}"
+						role="status"
+					>
+						{vaultUnlockFeedback.message}
+					</div>
+				{/if}
+
+				<div class="flex flex-col gap-2.5">
+					<!-- eslint-disable svelte/no-navigation-without-resolve -->
+					<a
+						href={player.upgradePrompt.storeUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-center text-xs font-extrabold text-white shadow-lg transition hover:bg-blue-500 sm:text-sm"
+					>
+						<span>Get Album Vault on RaggieSoft Store &nearr;</span>
+					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
+
+					{#if isDesktopHost}
+						<button
+							type="button"
+							onclick={() => {
+								vaultUnlockFeedback = null;
+								player.closeUpgradePrompt();
+								postDesktopHostCommand({ type: 'SHOW_LIBRARY_MANAGER', tab: 'music' });
+							}}
+							class="flex min-h-11 items-center justify-center rounded-xl border border-emerald-500/50 bg-emerald-950/45 px-4 py-2.5 text-xs font-bold text-emerald-200 transition hover:border-emerald-400 hover:bg-emerald-900/55 hover:text-white sm:text-sm"
+						>
+							Import Purchased Vault Archive in Offline Packs…
+						</button>
+					{/if}
+
+					<label
+						class="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-emerald-500/50 bg-emerald-950/40 px-4 py-2.5 text-center text-xs font-bold text-emerald-200 transition hover:border-emerald-400 hover:bg-emerald-900/55 hover:text-white sm:text-sm"
+					>
+						<span>Already Purchased? Select Vault Archive (.zip) to Unlock</span>
+						<input
+							type="file"
+							accept=".zip,application/zip"
+							onchange={handleUpgradeVaultZipChosen}
+							class="sr-only"
+						/>
+					</label>
+
+					<button
+						type="button"
+						onclick={() => {
+							vaultUnlockFeedback = null;
+							player.closeUpgradePrompt();
+						}}
+						class="min-h-10 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
+					>
+						Continue Listening Free in 128 kbps MP3
+					</button>
+				</div>
+			</div>
 		</div>
 	{/if}
 

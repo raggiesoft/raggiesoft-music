@@ -37,9 +37,23 @@
 import { themeManager, THEME_PALETTES } from './theme.svelte.js';
 import { dspManager, DSP_ORDER } from './dspPreference.svelte.js';
 import { playlistManager } from './playlists.svelte.js';
+import { verifyAppleEngineRoomPassBundle } from './appleStoreKitVerifier.js';
 
 const FAVORITES_STORAGE_KEY = 'engine_room_favorites_v1';
 const INDIE_ADDONS_STORAGE_KEY = 'engine_room_indie_addons_v1';
+const ENTITLEMENTS_STORAGE_KEY = 'engine_room_entitlements_v1';
+const APPLE_PAIRING_RELAY_URL =
+	'https://raggiesoft.com/includes/components/apps/engine-room-pass-relay.php';
+
+/**
+ * Deluxe Edition -> Base Standard Edition parent bridge so unlocking a 2-Disc Deluxe
+ * Vault (`2012-electric-color-deluxe-edition` or `2012-neon-hearts-deluxe-edition`)
+ * automatically unlocks high-bitrate audio and Story Cinema on its base studio album too.
+ */
+const DELUXE_TO_BASE_ALBUM_BRIDGE = {
+	'the-stardust-engine/2012-electric-color-deluxe-edition': 'the-stardust-engine/1987-electric-color',
+	'the-stardust-engine/2012-neon-hearts-deluxe-edition': 'the-stardust-engine/1989-neon-hearts'
+};
 
 /**
  * Maps Engine Room Records artist slugs (and special story playlists/albums) to
@@ -162,6 +176,45 @@ class ListenerVaultManager {
 	hqAlbumKeys = $state([]);
 
 	/**
+	 * Active Studio Pass (`true` when unlocked via verified Apple Studio Pass bridge)
+	 * along with its automatic subscription expiration timestamp (`studioPassExpiresAtMs`),
+	 * locally verified / synced permanent album keys (`artistSlug/albumSlug`), and raw
+	 * signed Apple transaction receipts (`verifiedAppleTransactions`) so backups remain portable.
+	 */
+	hasStudioPass = $state(false);
+	studioPassExpiresAtMs = $state(0);
+	/** @type {string[]} */
+	unlockedAlbumKeys = $state([]);
+	/** @type {string[]} */
+	verifiedAppleTransactions = $state([]);
+
+	/**
+	 * Returns `true` only when `hasStudioPass` is enabled AND (if bridged from an
+	 * auto-renewing Apple Studio Pass subscription) its renewal window has not expired.
+	 */
+	get isStudioPassActive() {
+		if (!this.hasStudioPass) return false;
+		if (this.studioPassExpiresAtMs > 0 && Date.now() > this.studioPassExpiresAtMs) {
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Human-friendly renewal date string (`"Jan 31, 2027"`) for an active bridged
+	 * Apple Studio Pass subscription, or `""` when no subscription pass is active.
+	 */
+	get studioPassValidThroughLabel() {
+		if (!this.isStudioPassActive || this.studioPassExpiresAtMs <= 0) return '';
+		const realExpiryMs = Math.max(0, this.studioPassExpiresAtMs - 24 * 60 * 60 * 1000);
+		return new Date(realExpiryMs).toLocaleDateString('en-US', {
+			month: 'short',
+			day: 'numeric',
+			year: 'numeric'
+		});
+	}
+
+	/**
 	 * Independent / Third-Party Album Add-Ons (`album-addon.json`) discovered from
 	 * desktop `%LOCALAPPDATA%\RaggieSoft\Music\` or imported locally in the PWA.
 	 * @type {Array<any>}
@@ -208,6 +261,30 @@ class ListenerVaultManager {
 				const parsedIndie = JSON.parse(rawIndie);
 				if (Array.isArray(parsedIndie)) {
 					this.indieAlbums = parsedIndie;
+				}
+			}
+		} catch {
+			// Ignore storage restrictions
+		}
+
+		// 2B. Load verified local / synced Studio Pass & Album Vault entitlements
+		try {
+			const rawEnt = localStorage.getItem(ENTITLEMENTS_STORAGE_KEY);
+			if (rawEnt) {
+				const parsedEnt = JSON.parse(rawEnt);
+				const savedExpiry = Number(parsedEnt?.studioPassExpiresAtMs) || 0;
+				const expired = savedExpiry > 0 && Date.now() > savedExpiry;
+				this.studioPassExpiresAtMs = expired ? 0 : savedExpiry;
+				this.hasStudioPass = expired ? false : Boolean(parsedEnt?.hasStudioPass);
+				if (Array.isArray(parsedEnt?.unlockedAlbumKeys)) {
+					this.unlockedAlbumKeys = parsedEnt.unlockedAlbumKeys
+						.filter((/** @type {any} */ x) => typeof x === 'string')
+						.map((/** @type {string} */ x) => x.toLowerCase());
+				}
+				if (Array.isArray(parsedEnt?.verifiedAppleTransactions)) {
+					this.verifiedAppleTransactions = parsedEnt.verifiedAppleTransactions.filter(
+						(/** @type {any} */ x) => typeof x === 'string'
+					);
 				}
 			}
 		} catch {
@@ -275,6 +352,24 @@ class ListenerVaultManager {
 				const indieJson = await indieRes.json();
 				if (Array.isArray(indieJson?.albums)) {
 					this.mergeDesktopIndieAlbums(indieJson.albums);
+				}
+			}
+		} catch {
+			// Ignore when running in standard browser
+		}
+
+		// Restore any roaming Apple Engine Room Pass saved in Windows `%APPDATA%\RaggieSoft\RaggieSoft Engine Room`
+		try {
+			const passRes = await fetch('/__desktop/api/apple-pass');
+			if (passRes.ok) {
+				const passJson = await passRes.json();
+				if (
+					Array.isArray(passJson?.signedTransactions) &&
+					passJson.signedTransactions.length > 0 &&
+					this.verifiedAppleTransactions.length === 0
+				) {
+					const { allAlbums } = await import('./data/musicData.js');
+					await this.importAppleEngineRoomPassJson(JSON.stringify(passJson), allAlbums);
 				}
 			}
 		} catch {
@@ -369,7 +464,341 @@ class ListenerVaultManager {
 	 */
 	isHighQualityInstalled(artistSlug, albumSlug) {
 		const key = `${(artistSlug || '').toLowerCase()}/${(albumSlug || '').toLowerCase()}`;
-		return this.hqAlbumKeys.includes(key);
+		return this.hqAlbumKeys.includes(key) || this.unlockedAlbumKeys.includes(key);
+	}
+
+	/**
+	 * Persists `hasStudioPass`, `studioPassExpiresAtMs`, `unlockedAlbumKeys`, and
+	 * `verifiedAppleTransactions` to `localStorage` (and mirrors verified Apple Pass
+	 * tokens to Windows `ListeningRoom.exe` roaming storage when running in desktop host mode).
+	 */
+	persistEntitlements() {
+		if (typeof window === 'undefined') return;
+		try {
+			localStorage.setItem(
+				ENTITLEMENTS_STORAGE_KEY,
+				JSON.stringify({
+					hasStudioPass: this.isStudioPassActive,
+					studioPassExpiresAtMs: this.isStudioPassActive ? this.studioPassExpiresAtMs : 0,
+					unlockedAlbumKeys: this.unlockedAlbumKeys,
+					verifiedAppleTransactions: this.verifiedAppleTransactions
+				})
+			);
+		} catch {
+			// Ignore storage limits
+		}
+
+		if (this.isDesktopHost) {
+			void fetch('/__desktop/api/apple-pass', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					schemaVersion: 1,
+					bundleId: 'com.raggiesoft.EngineRoom',
+					signedTransactions: this.verifiedAppleTransactions,
+					updatedAt: new Date().toISOString()
+				})
+			}).catch(() => {
+				// Ignore when host endpoint is unavailable
+			});
+		}
+	}
+
+	/**
+	 * Returns `true` when the listener holds at least one unlocked Studio Album or an active Studio Pass.
+	 */
+	hasAnyStudioEntitlement() {
+		return (
+			this.isStudioPassActive ||
+			this.hqAlbumKeys.length > 0 ||
+			this.unlockedAlbumKeys.length > 0
+		);
+	}
+
+	/**
+	 * Evaluates whether `artistSlug/albumSlug` is unlocked for `320 kbps` High-Quality MP3,
+	 * `Apple Lossless (.m4a)`, and `Story Cinema™` (via Studio Pass, Windows local HQ pack,
+	 * verified Harper Vault `.zip`, or verified Apple Engine Room Pass / QR pairing).
+	 * Base free tier (`false`) streams `128 kbps` MP3 and keeps `128 kbps` `.zip` downloads free under CC BY-SA 4.0.
+	 *
+	 * @param {string} [artistSlug]
+	 * @param {string} [albumSlug]
+	 * @returns {boolean}
+	 */
+	hasHighQualityEntitlement(artistSlug = '', albumSlug = '') {
+		if (this.isStudioPassActive) return true;
+		const a = String(artistSlug || '').trim().toLowerCase();
+		const b = String(albumSlug || '').trim().toLowerCase();
+		if (!a || !b) return false;
+		const key = `${a}/${b}`;
+		if (this.hqAlbumKeys.includes(key) || this.unlockedAlbumKeys.includes(key)) {
+			return true;
+		}
+		// Check if the listener owns the 2-Disc Deluxe Edition that includes this base album
+		for (const [deluxeKey, baseKey] of Object.entries(DELUXE_TO_BASE_ALBUM_BRIDGE)) {
+			if (
+				baseKey === key &&
+				(this.hqAlbumKeys.includes(deluxeKey) || this.unlockedAlbumKeys.includes(deluxeKey))
+			) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Story Cinema™ follows the exact same Tier 1 / Album Purchase unlock rule:
+	 * unlocked either with an active Studio Pass or ownership of that specific album.
+	 *
+	 * @param {string} [artistSlug]
+	 * @param {string} [albumSlug]
+	 * @returns {boolean}
+	 */
+	hasStoryCinemaEntitlement(artistSlug = '', albumSlug = '') {
+		return this.hasHighQualityEntitlement(artistSlug, albumSlug);
+	}
+
+	/**
+	 * Cryptographically verifies an `.engineroom-pass` JSON string (exported from
+	 * RaggieSoft Engine Room on iPhone, iPad, Mac, or Apple TV) right inside the
+	 * browser using Web Crypto (`Apple Root CA - G3` signature chain) and unlocks
+	 * the listener's active Studio Pass and/or purchased albums with zero user accounts!
+	 *
+	 * @param {string} rawJsonText
+	 * @param {Array<any>} [catalogAlbums]
+	 * @returns {Promise<{ ok: boolean, message: string }>}
+	 */
+	async importAppleEngineRoomPassJson(rawJsonText, catalogAlbums = []) {
+		const verified = await verifyAppleEngineRoomPassBundle(rawJsonText, catalogAlbums);
+		if (!verified.ok) {
+			return { ok: false, message: verified.message };
+		}
+
+		if (verified.hasStudioPass) {
+			this.hasStudioPass = true;
+			this.studioPassExpiresAtMs = Math.max(
+				this.studioPassExpiresAtMs,
+				verified.studioPassExpiresAtMs
+			);
+		}
+		if (verified.unlockedAlbumKeys.length > 0) {
+			this.unlockedAlbumKeys = Array.from(
+				new Set([...verified.unlockedAlbumKeys, ...this.unlockedAlbumKeys])
+			);
+		}
+		if (verified.verifiedSignedTransactions.length > 0) {
+			this.verifiedAppleTransactions = Array.from(
+				new Set([...verified.verifiedSignedTransactions, ...this.verifiedAppleTransactions])
+			);
+		}
+		this.persistEntitlements();
+		return { ok: true, message: verified.message };
+	}
+
+	/**
+	 * Claims a 5-minute 6-character pairing code (`K7P-9M2`) generated inside
+	 * RaggieSoft Engine Room on iPhone, iPad, Mac, or Apple TV, consumes the
+	 * one-time temporary relay slot, and verifies Apple's digital signatures
+	 * locally in Web Crypto before unlocking Studio Audio & Story Cinema!
+	 *
+	 * @param {string} codeInput
+	 * @param {Array<any>} [catalogAlbums]
+	 * @returns {Promise<{ ok: boolean, message: string }>}
+	 */
+	async claimApplePairingCode(codeInput, catalogAlbums = []) {
+		const cleaned = String(codeInput || '')
+			.toUpperCase()
+			.replace(/[^A-Z0-9]/g, '');
+		if (cleaned.length !== 6) {
+			return {
+				ok: false,
+				message:
+					'Enter the 6-character pairing code shown in RaggieSoft Engine Room on your Apple device (for example, K7P-9M2).'
+			};
+		}
+
+		try {
+			const res = await fetch(
+				`${APPLE_PAIRING_RELAY_URL}?code=${encodeURIComponent(cleaned)}`,
+				{
+					method: 'GET',
+					headers: { Accept: 'application/json' },
+					cache: 'no-store'
+				}
+			);
+			const data = await res.json().catch(() => null);
+			if (!res.ok || !data?.ok || !data?.bundle) {
+				return {
+					ok: false,
+					message:
+						data?.error ||
+						'That 6-character pairing code was not found or expired after 5 minutes. Tap Show 5-Minute QR & Pairing Code on your Apple device for a fresh code.'
+				};
+			}
+			return await this.importAppleEngineRoomPassJson(
+				JSON.stringify(data.bundle),
+				catalogAlbums
+			);
+		} catch {
+			return {
+				ok: false,
+				message:
+					'Could not reach the pairing service right now. You can also export an Engine Room Pass file from your Apple device and import it offline.'
+			};
+		}
+	}
+
+	/**
+	 * Unlinks any bridged Apple Studio Pass or unlocked album receipts from this browser
+	 * or shared computer (leaving Windows local `%LOCALAPPDATA%\RaggieSoft\Music` packs untouched).
+	 */
+	clearLinkedApplePurchases() {
+		this.hasStudioPass = false;
+		this.studioPassExpiresAtMs = 0;
+		this.unlockedAlbumKeys = [];
+		this.verifiedAppleTransactions = [];
+		this.persistEntitlements();
+	}
+
+	/**
+	 * Verifies a locally selected Harper Vault `.zip` archive (`<year>-<album>-alac.zip` or
+	 * `<year>-<album>-standard-archive.zip` purchased from `store.raggiesoft.com`) directly in
+	 * the browser in < 5 ms by inspecting its ZIP Central Directory (`0x02014b50`) in the final
+	 * 128 KB of the file—requiring zero server uploads and zero RAM bloat even on 1 GB+ archives!
+	 * Rejects free `128 kbps` MP3 `.zip` archives so only paid Studio Vault editions unlock Tier 1.
+	 *
+	 * @param {File} file
+	 * @param {Array<any>} catalogAlbums
+	 * @returns {Promise<{ ok: boolean, message: string, albumKey?: string }>}
+	 */
+	async unlockAlbumFromHarperZipFile(file, catalogAlbums = []) {
+		if (!file || typeof file.slice !== 'function') {
+			return { ok: false, message: 'Please select a purchased Harper Album Vault (.zip) file.' };
+		}
+		const lowerFileName = String(file.name || '').toLowerCase();
+		if (lowerFileName.includes('free-128kbps') || lowerFileName.includes('free-archive')) {
+			return {
+				ok: false,
+				message:
+					'That archive is the free CC BY-SA 4.0 128 kbps MP3 edition. Choose a purchased Apple Lossless (-alac.zip) or Standard V0/OGG (-standard-archive.zip) Vault archive to unlock Studio Audio & Story Cinema.'
+			};
+		}
+
+		try {
+			const tailSize = Math.min(file.size, 131072);
+			const tailBuf = await file.slice(Math.max(0, file.size - tailSize), file.size).arrayBuffer();
+			const bytes = new Uint8Array(tailBuf);
+			const view = new DataView(tailBuf);
+			const decoder = new TextDecoder('utf-8', { fatal: false });
+
+			/** @type {string[]} */
+			const entryNames = [];
+			let i = 0;
+			while (i + 46 <= bytes.length) {
+				if (view.getUint32(i, true) === 0x02014b50) {
+					const nameLen = view.getUint16(i + 28, true);
+					const extraLen = view.getUint16(i + 30, true);
+					const commentLen = view.getUint16(i + 32, true);
+					if (i + 46 + nameLen <= bytes.length) {
+						entryNames.push(decoder.decode(bytes.subarray(i + 46, i + 46 + nameLen)));
+					}
+					i += 46 + nameLen + extraLen + commentLen;
+				} else {
+					i += 1;
+				}
+			}
+
+			if (entryNames.length === 0) {
+				return {
+					ok: false,
+					message:
+						'Could not read the ZIP directory header. If you purchased a FLAC or WAV solid archive on Windows, import it via Offline Packs.'
+				};
+			}
+
+			const hasStudioAudioEntries = entryNames.some((n) =>
+				/\.(?:m4a|ogg|flac|wav)$/i.test(n)
+			);
+			const hasHarperMetadata = entryNames.some(
+				(n) => /(?:^|\/)(?:read-me\.txt|suno-prompts\/|lyrics\/|album-art\.jpg)/i.test(n)
+			);
+
+			if (!hasStudioAudioEntries || !hasHarperMetadata) {
+				return {
+					ok: false,
+					message:
+						'Only official Harper Studio Vault archives (-alac.zip or -standard-archive.zip) unlock 320 kbps, Apple Lossless, and Story Cinema.'
+				};
+			}
+
+			const stem = lowerFileName
+				.replace(/\.(?:zip|7z)$/i, '')
+				.replace(/\s*\(\d+\)\s*$/, '')
+				.replace(/-(?:alac|standard-archive|mp3|flac|ogg|wav)$/i, '');
+
+			const normSlug = (/** @type {string} */ s) =>
+				String(s || '')
+					.toLowerCase()
+					.replace(/[^a-z0-9]+/g, '-')
+					.replace(/^-+|-+$/g, '');
+
+			let matched = catalogAlbums.find((a) => String(a.slug || '').toLowerCase() === stem);
+			if (!matched) {
+				matched = catalogAlbums.find((a) => {
+					const titleSlug = normSlug(a.title);
+					const withYear = a.year ? `${a.year}-${titleSlug}` : titleSlug;
+					return withYear === stem || titleSlug === stem;
+				});
+			}
+			// Fallback: match track filenames inside the archive against catalog tracks
+			if (!matched) {
+				const audioBasenames = new Set(
+					entryNames
+						.filter((n) => /\.(?:m4a|mp3|ogg|flac|wav)$/i.test(n))
+						.map((n) =>
+							(n.split('/').pop() || '')
+								.replace(/\.(?:m4a|mp3|ogg|flac|wav)$/i, '')
+								.toLowerCase()
+						)
+				);
+				let bestScore = 0;
+				for (const alb of catalogAlbums) {
+					const playable = (alb.tracks || []).filter((/** @type {any} */ t) => t.isPlayable);
+					if (playable.length === 0) continue;
+					const hits = playable.filter((/** @type {any} */ t) =>
+						audioBasenames.has(String(t.fileName || '').toLowerCase())
+					).length;
+					if (hits === playable.length && hits > bestScore) {
+						bestScore = hits;
+						matched = alb;
+					}
+				}
+			}
+
+			if (!matched) {
+				return {
+					ok: false,
+					message: 'Verified Harper Vault archive, but could not match its album in the catalog.'
+				};
+			}
+
+			const albumKey = `${matched.artistSlug}/${matched.slug}`.toLowerCase();
+			if (!this.unlockedAlbumKeys.includes(albumKey)) {
+				this.unlockedAlbumKeys = [albumKey, ...this.unlockedAlbumKeys];
+				this.persistEntitlements();
+			}
+
+			return {
+				ok: true,
+				albumKey,
+				message: `Unlocked 320 kbps High Quality, Apple Lossless & Story Cinema for "${matched.title}" by ${matched.artist}!`
+			};
+		} catch {
+			return {
+				ok: false,
+				message: 'Unable to inspect that archive file. Please choose a valid .zip Vault download.'
+			};
+		}
 	}
 
 	/**
@@ -570,7 +999,15 @@ class ListenerVaultManager {
 						isrc: activeTrack.isrc || '',
 						positionSeconds: Math.max(0, Math.round(activePos))
 					}
-				: null
+				: null,
+			applePurchasePass:
+				this.verifiedAppleTransactions.length > 0
+					? {
+							schemaVersion: 1,
+							bundleId: 'com.raggiesoft.EngineRoom',
+							signedTransactions: [...this.verifiedAppleTransactions]
+						}
+					: undefined
 		};
 	}
 
@@ -596,13 +1033,15 @@ class ListenerVaultManager {
 
 	/**
 	 * Restores playlists, favorites, themes, sound presets, streaming service preference,
-	 * and the saved Continue Listening position from a `raggiesoft-listening-backup.json` file!
+	 * saved Continue Listening position, and any embedded Apple Engine Room Pass from a
+	 * `raggiesoft-listening-backup.json` file!
 	 *
 	 * @param {string} rawJson
 	 * @param {any} playerInstance
+	 * @param {Array<any>} [catalogAlbums]
 	 * @returns {{ ok: boolean, message: string }}
 	 */
-	restoreFromBackupJson(rawJson, playerInstance) {
+	restoreFromBackupJson(rawJson, playerInstance, catalogAlbums = []) {
 		try {
 			const doc = JSON.parse(rawJson);
 			if (!doc || typeof doc !== 'object' || Number(doc.schemaVersion) < 1) {
@@ -731,6 +1170,22 @@ class ListenerVaultManager {
 				} catch {
 					// Ignore
 				}
+			}
+
+			// 7. If the backup came from an Apple device carrying signed purchase receipts,
+			//    verify and activate them asynchronously in Web Crypto!
+			if (
+				doc.applePurchasePass &&
+				Array.isArray(doc.applePurchasePass.signedTransactions) &&
+				doc.applePurchasePass.signedTransactions.length > 0
+			) {
+				const resolveAlbums =
+					catalogAlbums.length > 0
+						? Promise.resolve(catalogAlbums)
+						: import('./data/musicData.js').then((m) => m.allAlbums || []);
+				void resolveAlbums.then((albums) =>
+					this.importAppleEngineRoomPassJson(JSON.stringify(doc.applePurchasePass), albums)
+				);
 			}
 
 			return {

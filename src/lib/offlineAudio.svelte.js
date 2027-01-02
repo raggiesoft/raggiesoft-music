@@ -23,6 +23,7 @@
  */
 
 import { allAlbums, formatAlbumQueue } from '#lib/data/musicData.js';
+import { listenerVault } from '#lib/listenerVault.svelte.js';
 
 // Must match `OFFLINE_AUDIO_CACHE` inside `static/sw.js`!
 export const OFFLINE_AUDIO_CACHE_NAME = 'err-offline-audio-v1';
@@ -73,7 +74,7 @@ export function formatBytesFriendly(bytes) {
  * @property {string} artwork - Cover artwork URL.
  * @property {number} trackCount - Number of playable tracks saved.
  * @property {number} totalBytes - Approximate bytes stored in Cache Storage.
- * @property {'high' | 'saver'} [qualityTier] - Audio tier saved (`'high'` = 320 kbps, `'saver'` = 128 kbps).
+ * @property {'lossless' | 'high' | 'saver'} [qualityTier] - Audio tier saved (`'lossless'` = ALAC .m4a, `'high'` = 320 kbps, `'saver'` = 128 kbps).
  * @property {string} savedAt - ISO 8601 timestamp when saved.
  * @property {string[]} cachedUrls - Normalized URLs stored for this collection.
  */
@@ -249,7 +250,7 @@ class OfflineAudioManager {
 	 * @param {string} opts.routePath
 	 * @param {string} opts.artwork
 	 * @param {Array<any>} opts.tracks - Formatted player queue tracks (`audioUrl`, `hqAudioUrl`, `vttUrl`, `artwork`, `title`).
-	 * @param {'high' | 'saver'} [opts.qualityTier] - Requested offline audio tier (defaults to listener's active quality preference).
+	 * @param {'lossless' | 'high' | 'saver'} [opts.qualityTier] - Requested offline audio tier (defaults to listener's active quality preference).
 	 * @returns {Promise<boolean>}
 	 */
 	async saveCollectionOffline(opts) {
@@ -261,31 +262,34 @@ class OfflineAudioManager {
 			return false;
 		}
 
-		// Determine preferred quality tier (`'high'` 320 kbps vs `'saver'` 128 kbps) from saved audio prefs
-		let targetTier = opts.qualityTier || 'high';
+		/** @type {'lossless' | 'high' | 'saver'} */
+		let targetTier = opts.qualityTier || 'saver';
 		if (!opts.qualityTier) {
 			try {
 				const rawPrefs = localStorage.getItem('engine_room_audio_prefs_v1');
 				if (rawPrefs) {
 					const parsed = JSON.parse(rawPrefs);
-					if (parsed?.streamingQuality === 'saver') {
-						targetTier = 'saver';
+					if (parsed?.streamingQuality === 'lossless') {
+						targetTier = 'lossless';
 					} else if (parsed?.streamingQuality === 'high') {
 						targetTier = 'high';
-					} else {
+					} else if (parsed?.streamingQuality === 'auto') {
 						const navAny = /** @type {any} */ (navigator);
 						const conn = navAny?.connection || navAny?.mozConnection || navAny?.webkitConnection;
-						if (conn?.saveData || String(conn?.type || '').toLowerCase() === 'cellular') {
-							targetTier = 'saver';
-						}
+						targetTier =
+							conn?.saveData || String(conn?.type || '').toLowerCase() === 'cellular'
+								? 'saver'
+								: 'high';
 					}
 				}
 			} catch {
-				// Default to High Quality (320 kbps)
+				targetTier = 'saver';
 			}
 		}
 
-		const playableTracks = (opts.tracks || []).filter((t) => Boolean(t?.audioUrl || t?.hqAudioUrl));
+		const playableTracks = (opts.tracks || []).filter((t) =>
+			Boolean(t?.audioUrl || t?.hqAudioUrl || t?.alacAudioUrl)
+		);
 		if (playableTracks.length === 0) {
 			this.lastError = 'No playable songs were found to save offline.';
 			return false;
@@ -347,11 +351,13 @@ class OfflineAudioManager {
 					accumulatedBytes += buffer.byteLength;
 					const contentType =
 						response.headers.get('Content-Type') ||
-						(cleanUrl.endsWith('.mp3')
-							? 'audio/mpeg'
-							: cleanUrl.endsWith('.jpg') || cleanUrl.endsWith('.jpeg')
-								? 'image/jpeg'
-								: 'text/plain; charset=utf-8');
+						(cleanUrl.endsWith('.m4a')
+							? 'audio/mp4'
+							: cleanUrl.endsWith('.mp3')
+								? 'audio/mpeg'
+								: cleanUrl.endsWith('.jpg') || cleanUrl.endsWith('.jpeg')
+									? 'image/jpeg'
+									: 'text/plain; charset=utf-8');
 
 					const storableResponse = new Response(buffer, {
 						status: 200,
@@ -374,13 +380,20 @@ class OfflineAudioManager {
 				await cacheSingleUrl(opts.artwork, false);
 			}
 
-			// 2. Save each song's audio stream (320 kbps High Quality or 128 kbps Data Saver,
-			//    falling back automatically if only web-mp3 is on CDN) + synchronized lyric cues
+			// 2. Save each song's audio stream (128 kbps Free Default, or 320 kbps / Apple Lossless + Story Cinema
+			//    scene plates when the track's album is unlocked!) + synchronized lyric cues & cover art
 			let anyHighSaved = false;
+			let anyLosslessSaved = false;
 			for (let i = 0; i < playableTracks.length; i++) {
 				const track = playableTracks[i];
 				this.progressLabel = `Saving song ${i + 1} of ${playableTracks.length}: ${track.title || 'Song'}…`;
 				this.progressPercent = Math.round(((i + 0.25) / playableTracks.length) * 100);
+
+				const trackEntitled = listenerVault.hasHighQualityEntitlement(
+					track.artistSlug,
+					track.albumSlug
+				);
+				const effectiveTrackTier = trackEntitled ? targetTier : 'saver';
 
 				const hqCandidate =
 					track.hqAudioUrl ||
@@ -388,13 +401,29 @@ class OfflineAudioManager {
 					track.audioUrl?.includes('/web-mp3/')
 						? track.audioUrl.replace('/web-mp3/', '/hq-mp3/')
 						: '');
+				const alacCandidate =
+					track.alacAudioUrl ||
+					(track.audioUrl?.includes('/engine-room-records/artists/') &&
+					track.audioUrl?.includes('/web-mp3/')
+						? track.audioUrl.replace('/web-mp3/', '/alac-m4a/').replace(/\.mp3(\?|$)/i, '.m4a$1')
+						: '');
 
-				if (targetTier === 'high' && hqCandidate) {
+				if (effectiveTrackTier === 'lossless' && alacCandidate) {
+					try {
+						await cacheSingleUrl(alacCandidate, true);
+						anyLosslessSaved = true;
+					} catch {
+						await cacheSingleUrl(hqCandidate || track.audioUrl, true);
+						anyHighSaved = Boolean(hqCandidate);
+					}
+				} else if (
+					(effectiveTrackTier === 'high' || effectiveTrackTier === 'lossless') &&
+					hqCandidate
+				) {
 					try {
 						await cacheSingleUrl(hqCandidate, true);
 						anyHighSaved = true;
 					} catch {
-						// Graceful fallback to 128 kbps `web-mp3` if `hq-mp3` is not yet on CDN
 						await cacheSingleUrl(track.audioUrl, true);
 					}
 				} else {
@@ -405,6 +434,24 @@ class OfflineAudioManager {
 				}
 				if (track.artwork && track.artwork !== opts.artwork) {
 					await cacheSingleUrl(track.artwork, false);
+				}
+
+				// When the album is unlocked for Tier 1 / Story Cinema™, cache all Story Cinema scene plates offline too!
+				if (trackEntitled) {
+					const sceneSources = new Set();
+					for (const cue of track.stageMedia || []) {
+						if (cue?.kind !== 'video' && cue?.src) sceneSources.add(cue.src);
+						if (cue?.poster) sceneSources.add(cue.poster);
+					}
+					for (const show of track.stageShows || []) {
+						for (const cue of show?.media || []) {
+							if (cue?.kind !== 'video' && cue?.src) sceneSources.add(cue.src);
+							if (cue?.poster) sceneSources.add(cue.poster);
+						}
+					}
+					for (const sceneUrl of sceneSources) {
+						await cacheSingleUrl(sceneUrl, false);
+					}
 				}
 
 				this.progressPercent = Math.round(((i + 1) / playableTracks.length) * 100);
@@ -420,7 +467,7 @@ class OfflineAudioManager {
 				artwork: opts.artwork || playableTracks[0]?.artwork || '',
 				trackCount: playableTracks.length,
 				totalBytes: accumulatedBytes,
-				qualityTier: anyHighSaved ? 'high' : 'saver',
+				qualityTier: anyLosslessSaved ? 'lossless' : anyHighSaved ? 'high' : 'saver',
 				savedAt: new Date().toISOString(),
 				cachedUrls: Array.from(storedUrlSet)
 			};
@@ -530,8 +577,8 @@ class OfflineAudioManager {
 		if (!item || !Array.isArray(item.cachedUrls) || typeof window === 'undefined' || !('caches' in window)) {
 			return [];
 		}
-		const mp3Urls = item.cachedUrls.filter((u) => /\.mp3$/i.test(u));
-		if (mp3Urls.length === 0) return [];
+		const audioUrls = item.cachedUrls.filter((u) => /\.(?:mp3|m4a)$/i.test(u));
+		if (audioUrls.length === 0) return [];
 
 		let cache = null;
 		try {
@@ -543,7 +590,7 @@ class OfflineAudioManager {
 		/** @type {Array<{ url: string, vttUrl: string, title: string, artist: string, album: string, trackNumber: number, duration: string, qualityBadge: string, bytes: number, playerTrack: any }>} */
 		const resolved = [];
 
-		for (const mp3Url of mp3Urls) {
+		for (const mp3Url of audioUrls) {
 			let bytes = 0;
 			if (cache) {
 				try {
@@ -562,12 +609,21 @@ class OfflineAudioManager {
 				}
 			}
 
-			// Match `/engine-room-records/artists/<artistSlug>/<albumSlug>/(hq-mp3|web-mp3)/<fileName>.mp3`
-			const m = mp3Url.match(/\/artists\/([^/]+)\/([^/]+)\/(hq-mp3|web-mp3)\/([^/?#]+)\.mp3$/i);
+			// Match `/engine-room-records/artists/<artistSlug>/<albumSlug>/(alac-m4a|hq-mp3|web-mp3)/<fileName>.(mp3|m4a)`
+			const m = mp3Url.match(
+				/\/artists\/([^/]+)\/([^/]+)\/(alac-m4a|hq-mp3|web-mp3)\/([^/?#]+)\.(?:mp3|m4a)$/i
+			);
 			const artistSlug = m ? m[1] : '';
 			const albumSlug = m ? m[2] : '';
-			const isHq = m ? m[3].toLowerCase() === 'hq-mp3' : mp3Url.includes('/hq-mp3/');
-			const fileName = m ? m[4] : mp3Url.split('/').pop()?.replace(/\.mp3$/i, '') || 'song';
+			const folderKind = m ? m[3].toLowerCase() : '';
+			const isLossless = folderKind === 'alac-m4a' || mp3Url.includes('/alac-m4a/');
+			const isHq = folderKind === 'hq-mp3' || mp3Url.includes('/hq-mp3/');
+			const fileName = m
+				? m[4]
+				: mp3Url
+						.split('/')
+						.pop()
+						?.replace(/\.(?:mp3|m4a)$/i, '') || 'song';
 
 			const matchedAlbum = allAlbums.find(
 				(a) => a.artistSlug === artistSlug && a.slug === albumSlug
@@ -575,8 +631,8 @@ class OfflineAudioManager {
 			const queuePool = matchedAlbum ? formatAlbumQueue(matchedAlbum) : [];
 			const matchedTrack = queuePool.find((t) => t.fileName === fileName) || null;
 			const vttGuess = mp3Url
-				.replace(/\/(hq-mp3|web-mp3)\//i, '/lyrics/')
-				.replace(/\.mp3$/i, '.vtt');
+				.replace(/\/(alac-m4a|hq-mp3|web-mp3)\//i, '/lyrics/')
+				.replace(/\.(?:mp3|m4a)$/i, '.vtt');
 
 			resolved.push({
 				url: mp3Url,
@@ -586,7 +642,7 @@ class OfflineAudioManager {
 				album: matchedAlbum?.title || item.title,
 				trackNumber: Number(matchedTrack?.track || 0),
 				duration: matchedTrack?.duration || '',
-				qualityBadge: isHq ? '320 kbps' : '128 kbps',
+				qualityBadge: isLossless ? 'Apple Lossless' : isHq ? '320 kbps' : '128 kbps',
 				bytes,
 				playerTrack: matchedTrack
 			});
@@ -609,13 +665,13 @@ class OfflineAudioManager {
 
 		const cleanSongUrl = normalizeCacheUrl(songUrl);
 		const companionVtt = cleanSongUrl
-			.replace(/\/(hq-mp3|web-mp3)\//i, '/lyrics/')
-			.replace(/\.mp3$/i, '.vtt');
+			.replace(/\/(alac-m4a|hq-mp3|web-mp3)\//i, '/lyrics/')
+			.replace(/\.(?:mp3|m4a)$/i, '.vtt');
 
 		const remainingUrls = (target.cachedUrls || []).filter(
 			(u) => u !== cleanSongUrl && u !== companionVtt
 		);
-		const remainingMp3Count = remainingUrls.filter((u) => /\.mp3$/i.test(u)).length;
+		const remainingMp3Count = remainingUrls.filter((u) => /\.(?:mp3|m4a)$/i.test(u)).length;
 
 		if (remainingMp3Count === 0) {
 			await this.removeSavedCollection(collectionKey);

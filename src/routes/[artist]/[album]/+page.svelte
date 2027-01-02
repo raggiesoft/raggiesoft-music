@@ -1389,7 +1389,7 @@
 					{/if}
 					<span>{getSongCountSummaryText(album)}</span>{#if albumTotalSeconds > 0}
 						<span>{' '}({albumTotalDurationFormatted})</span>{/if}
-					• <span>CC BY-SA 4.0</span>
+					• <span>128 kbps MP3 &amp; Lyrics: CC BY-SA 4.0</span>
 				</p>
 			</div>
 

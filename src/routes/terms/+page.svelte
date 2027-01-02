@@ -26,7 +26,7 @@
 	<title>Terms &amp; Licensing | RaggieSoft Engine Room</title>
 	<meta
 		name="description"
-		content="Terms of Service and Licensing for RaggieSoft Engine Room (music.raggiesoft.com), operated by Michael P. Ragsdale. Code: MIT; Music & Lore: CC BY-SA 4.0."
+		content="Terms and Two-Tier Licensing for RaggieSoft Engine Room: MIT code; 128 kbps MP3 &amp; lyrics under CC BY-SA 4.0; Studio Masters &amp; Story Cinema reserved."
 	/>
 	<link rel="canonical" href="https://music.raggiesoft.com/terms" />
 
@@ -36,7 +36,7 @@
 	<meta property="og:title" content="Terms & Licensing | RaggieSoft Engine Room" />
 	<meta
 		property="og:description"
-		content="Terms of Service and Licensing for RaggieSoft Engine Room (music.raggiesoft.com), operated by Michael P. Ragsdale. Code: MIT; Music & Lore: CC BY-SA 4.0."
+		content="Terms and Two-Tier Licensing for RaggieSoft Engine Room: MIT code; 128 kbps MP3 &amp; lyrics under CC BY-SA 4.0; Studio Masters &amp; Story Cinema reserved."
 	/>
 	<meta property="og:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta property="og:image:secure_url" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
@@ -48,7 +48,7 @@
 	<meta name="twitter:title" content="Terms & Licensing | RaggieSoft Engine Room" />
 	<meta
 		name="twitter:description"
-		content="Terms of Service and Licensing for RaggieSoft Engine Room (music.raggiesoft.com), operated by Michael P. Ragsdale. Code: MIT; Music & Lore: CC BY-SA 4.0."
+		content="Terms and Two-Tier Licensing for RaggieSoft Engine Room: MIT code; 128 kbps MP3 &amp; lyrics under CC BY-SA 4.0; Studio Masters &amp; Story Cinema reserved."
 	/>
 	<meta name="twitter:image" content="https://music.raggiesoft.com/og-image.jpg?v=20261231b" />
 	<meta name="twitter:image:alt" content="Terms &amp; Licensing — RaggieSoft Engine Room" />

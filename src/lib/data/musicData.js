@@ -70,6 +70,7 @@ import rawCatalog from './musicCatalog.json';
  * @property {string} [lyricsHtml]
  * @property {string} audioUrl
  * @property {string} [hqAudioUrl]
+ * @property {string} [alacAudioUrl]
  * @property {string} [vttUrl]
  * @property {boolean} [vttVerified]
  * @property {string} [socialPreview]
@@ -120,6 +121,8 @@ import rawCatalog from './musicCatalog.json';
  * @property {number} playableTrackCount
  * @property {number} [hqTrackCount]
  * @property {boolean} [hasHqAudio]
+ * @property {number} [alacTrackCount]
+ * @property {boolean} [hasAlacAudio]
  * @property {number} totalTracksCount
  * @property {string} artwork
  * @property {string} socialPreview
@@ -662,6 +665,7 @@ export function formatAlbumQueue(album) {
 				distinctAlbumVersion: verCtx.albumVersionById[key] || '',
 				archivalSubtitle: getArchivalMilestoneSubtitle(t.legacyTier),
 				hqAudioUrl: t.hqAudioUrl || '',
+				alacAudioUrl: t.alacAudioUrl || '',
 				album: album.title,
 				albumSlug: album.slug,
 				artist: album.artist,
@@ -2219,6 +2223,23 @@ export function getPlayableTrackCount(album) {
 }
 
 /**
+ * Defensive fallback guards for albums currently in studio production whose unwritten
+ * future tracks are not yet listed in `tracks.json`, ensuring 100% consistency even
+ * if an older cached `catalog.json` payload is still in browser storage.
+ * @type {Record<string, { minCompleteTracks: number, plannedTracks?: number }>}
+ */
+const KNOWN_IN_PRODUCTION_ALBUM_GUARDS = {
+	'fractured-prisms/1984-1883': { minCompleteTracks: 8 },
+	'fractured-prisms/1985-live-at-independence-stadium': { minCompleteTracks: 8 },
+	'mana-canvas/1993-runebreaker-live': { minCompleteTracks: 8 },
+	'the-arctic-symphony-project/1996-a-symphony-of-snow': { minCompleteTracks: 8 },
+	'the-hoshizora-ensemble/1978-voyages-on-the-seto-inland-sea': {
+		minCompleteTracks: 8,
+		plannedTracks: 8
+	}
+};
+
+/**
  * Resolves the total planned track count on `album` (playable + upcoming studio tracks).
  *
  * @param {Partial<Album> | null | undefined} album
@@ -2227,24 +2248,28 @@ export function getPlayableTrackCount(album) {
 export function getPlannedTrackCount(album) {
 	if (!album) return 0;
 	const playable = getPlayableTrackCount(album);
+	const key = `${String(album.artistSlug || '').toLowerCase()}/${String(album.slug || '').toLowerCase()}`;
+	const guardPlanned = KNOWN_IN_PRODUCTION_ALBUM_GUARDS[key]?.plannedTracks || 0;
 	if (typeof album.totalTracksCount === 'number' && album.totalTracksCount > 0) {
-		return Math.max(album.totalTracksCount, playable);
+		return Math.max(album.totalTracksCount, playable, guardPlanned);
 	}
 	if (Array.isArray(album.tracks) && album.tracks.length > 0) {
-		return Math.max(album.tracks.length, playable);
+		return Math.max(album.tracks.length, playable, guardPlanned);
 	}
-	return playable;
+	return Math.max(playable, guardPlanned);
 }
 
 /**
  * Returns `true` strictly when 100% of planned tracks on `album` are recorded and playable
- * (`playableTrackCount >= totalTracksCount`) and `status` is neither `'in-progress'` nor `'coming-soon'`.
+ * (`playableTrackCount >= totalTracksCount`), `isComplete` is not `false`, and `status` is
+ * neither `'in-progress'` nor `'coming-soon'`.
  *
  * @param {Partial<Album> | null | undefined} album
  * @returns {boolean}
  */
 export function isCompleteRelease(album) {
 	if (!album) return false;
+	if (/** @type {any} */ (album).isComplete === false) return false;
 	const lowerStatus = String(album.status || '')
 		.trim()
 		.toLowerCase();
@@ -2253,6 +2278,11 @@ export function isCompleteRelease(album) {
 	}
 	const playable = getPlayableTrackCount(album);
 	if (playable <= 0) return false;
+	const key = `${String(album.artistSlug || '').toLowerCase()}/${String(album.slug || '').toLowerCase()}`;
+	const guard = KNOWN_IN_PRODUCTION_ALBUM_GUARDS[key];
+	if (guard && /** @type {any} */ (album).isComplete !== true && playable < guard.minCompleteTracks) {
+		return false;
+	}
 	const planned = getPlannedTrackCount(album);
 	return planned > 0 ? playable >= planned : true;
 }

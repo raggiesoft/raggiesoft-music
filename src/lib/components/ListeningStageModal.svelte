@@ -333,6 +333,15 @@
 		}
 
 		if (hasWidescreenStageVisual) {
+			if (
+				!listenerVault.hasStoryCinemaEntitlement(
+					player.currentTrack?.artistSlug,
+					player.currentTrack?.albumSlug
+				)
+			) {
+				player.openUpgradePrompt('cinema', player.currentTrack);
+				return;
+			}
 			player.nowPlayingMode = 'cinema';
 		}
 
@@ -600,6 +609,15 @@
 		};
 		const handleMenuToggleFullscreen = () => {
 			if (!player.currentTrack?.audioUrl) return;
+			if (
+				!listenerVault.hasStoryCinemaEntitlement(
+					player.currentTrack?.artistSlug,
+					player.currentTrack?.albumSlug
+				)
+			) {
+				player.openUpgradePrompt('cinema', player.currentTrack);
+				return;
+			}
 			if (!player.isStageOpen) {
 				player.openNowPlaying('cinema');
 			} else {
@@ -1513,13 +1531,13 @@
 							type="button"
 							role="tab"
 							aria-selected={player.nowPlayingMode === 'cinema'}
-							onclick={() => (player.nowPlayingMode = 'cinema')}
+							onclick={() => player.requestStoryCinemaMode()}
 							class="min-h-8 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:px-3.5 {player.nowPlayingMode ===
 							'cinema'
 								? 'bg-rose-600 text-white shadow-sm'
 								: 'text-slate-300 hover:text-white'}"
 						>
-							Story Cinema
+							Story Cinema{player.isCurrentTrackEntitled ? '' : ' • Studio'}
 						</button>
 					{/if}
 

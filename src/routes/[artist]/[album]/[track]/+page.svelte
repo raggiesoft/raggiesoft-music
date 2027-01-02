@@ -891,9 +891,9 @@
 								target="_blank"
 								rel="noopener noreferrer"
 								class="flex items-center gap-2 rounded-xl border border-emerald-500/50 bg-emerald-950/50 px-4 py-3 text-sm font-semibold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-900/60 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-								title="Download free MP3 of {seo.displayTitle} under CC BY-SA 4.0"
+								title="Download free 128 kbps MP3 of {seo.displayTitle} under CC BY-SA 4.0"
 							>
-								<span>⬇ Free MP3 Download</span>
+								<span>⬇ Free 128kbps MP3</span>
 							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 

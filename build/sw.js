@@ -34,8 +34,8 @@
 // Versioned app-shell & static bundle caches (rotated automatically on app updates
 // so installed Safari Web Apps and PWAs immediately flush stale HTML/bundle caches
 // while preserving `OFFLINE_AUDIO_CACHE` untouched!).
-const CACHE_NAME = 'err-pwa-v29';
-const STATIC_CACHE = 'err-static-v29';
+const CACHE_NAME = 'err-pwa-v30';
+const STATIC_CACHE = 'err-static-v30';
 
 // Persistent user-saved offline music, cover artwork, and synchronized lyric cache.
 // CRITICAL: Kept in `PROTECTED_CACHES` so app updates never delete saved albums!
@@ -250,25 +250,31 @@ self.addEventListener('fetch', (event) => {
 
 	const isAudioOrRangeRequest =
 		url.pathname.endsWith('.mp3') ||
+		url.pathname.endsWith('.m4a') ||
 		url.pathname.endsWith('.wav') ||
 		url.pathname.endsWith('.ogg') ||
 		url.pathname.endsWith('.flac') ||
 		request.headers.has('range');
 
-	// 0A. Saved Offline Audio Responder (with Cross-Tier `hq-mp3` <-> `web-mp3` Offline Fallback!):
-	//     1. If the exact requested tier (`/hq-mp3/` 320k or `/web-mp3/` 128k) was saved into
-	//        `OFFLINE_AUDIO_CACHE`, serve it immediately from local device storage (synthesizing
-	//        `206 Partial Content` whenever `Range` is requested!).
-	//     2. If the exact tier isn't cached, try live CDN streaming first; if the device is
-	//        offline (airplane mode / subway) and the *other* quality tier WAS saved offline,
-	//        transparently serve that saved sibling MP3 so offline albums always play!
+	// 0A. Saved Offline Audio Responder (with Cross-Tier `alac-m4a` <-> `hq-mp3` <-> `web-mp3` Offline Fallback!):
 	if (isAudioOrRangeRequest) {
 		const cleanLookupUrl = `${url.origin}${url.pathname}`;
-		const siblingLookupUrl = cleanLookupUrl.includes('/hq-mp3/')
-			? cleanLookupUrl.replace('/hq-mp3/', '/web-mp3/')
-			: cleanLookupUrl.includes('/web-mp3/')
-				? cleanLookupUrl.replace('/web-mp3/', '/hq-mp3/')
-				: '';
+		const siblingLookupUrls = cleanLookupUrl.includes('/alac-m4a/')
+			? [
+					cleanLookupUrl.replace('/alac-m4a/', '/hq-mp3/').replace(/\.m4a$/i, '.mp3'),
+					cleanLookupUrl.replace('/alac-m4a/', '/web-mp3/').replace(/\.m4a$/i, '.mp3')
+				]
+			: cleanLookupUrl.includes('/hq-mp3/')
+				? [
+						cleanLookupUrl.replace('/hq-mp3/', '/alac-m4a/').replace(/\.mp3$/i, '.m4a'),
+						cleanLookupUrl.replace('/hq-mp3/', '/web-mp3/')
+					]
+				: cleanLookupUrl.includes('/web-mp3/')
+					? [
+							cleanLookupUrl.replace('/web-mp3/', '/alac-m4a/').replace(/\.mp3$/i, '.m4a'),
+							cleanLookupUrl.replace('/web-mp3/', '/hq-mp3/')
+						]
+					: [];
 
 		// CRITICAL iOS LOCKED-SCREEN STREAMING BYPASS:
 		// When the device is online and this song is NOT saved in `OFFLINE_AUDIO_CACHE`,
@@ -279,7 +285,7 @@ self.addEventListener('fetch', (event) => {
 			isOnline &&
 			offlineIndexHydrated &&
 			!offlineAudioUrls.has(cleanLookupUrl) &&
-			(!siblingLookupUrl || !offlineAudioUrls.has(siblingLookupUrl))
+			!siblingLookupUrls.some((u) => offlineAudioUrls.has(u))
 		) {
 			return;
 		}
@@ -295,10 +301,12 @@ self.addEventListener('fetch', (event) => {
 					if (cachedAudio) {
 						return await buildRangeResponse(request, cachedAudio);
 					}
-					if (!self.navigator.onLine && siblingLookupUrl) {
-						const siblingAudio = await offlineCache.match(siblingLookupUrl);
-						if (siblingAudio) {
-							return await buildRangeResponse(request, siblingAudio);
+					if (!self.navigator.onLine) {
+						for (const sib of siblingLookupUrls) {
+							const siblingAudio = await offlineCache.match(sib);
+							if (siblingAudio) {
+								return await buildRangeResponse(request, siblingAudio);
+							}
 						}
 					}
 				} catch {
@@ -308,14 +316,16 @@ self.addEventListener('fetch', (event) => {
 				try {
 					return await fetch(request);
 				} catch (netErr) {
-					if (offlineCache && siblingLookupUrl) {
-						try {
-							const siblingAudio = await offlineCache.match(siblingLookupUrl);
-							if (siblingAudio) {
-								return await buildRangeResponse(request, siblingAudio);
+					if (offlineCache) {
+						for (const sib of siblingLookupUrls) {
+							try {
+								const siblingAudio = await offlineCache.match(sib);
+								if (siblingAudio) {
+									return await buildRangeResponse(request, siblingAudio);
+								}
+							} catch {
+								// Ignore fallback cache error
 							}
-						} catch {
-							// Ignore fallback cache error
 						}
 					}
 					throw netErr;

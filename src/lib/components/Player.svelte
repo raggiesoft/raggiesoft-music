@@ -903,7 +903,7 @@
 						: 'border-slate-700 bg-slate-800/85 text-slate-300 hover:border-blue-400 hover:text-white'}"
 					title="Audio Streaming Quality: {player.activeStreamingQualityMeta.label}"
 				>
-					{player.isPlayingHighQuality ? '320k' : '128k'}
+					{player.isPlayingLossless ? 'Lossless' : player.isPlayingHighQuality ? '320k' : '128k'}
 				</button>
 			{/if}
 

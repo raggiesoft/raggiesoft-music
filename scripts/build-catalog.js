@@ -1573,24 +1573,42 @@ function buildCatalog() {
 
 			totalTracks += formattedTracks.length;
 
-			// Automated Album Status Determination based on physical MP3 availability
+			// Automated + Explicit Album Completeness Determination:
+			//   - `album.json` may declare `"isComplete": false`, `"status": "in-progress" | "coming-soon"`,
+			//     `"creativeWorkStatus": "In Production"`, or `"plannedTrackCount": <N>` for partially built
+			//     albums whose unwritten future tracks are not yet listed in `tracks.json` (such as *1883*,
+			//     *Live at Independence Stadium*, *Runebreaker Live*, *A Symphony of Snow*, and *Voyages on
+			//     the Seto Inland Sea*).
+			//   - Incomplete albums stream their finished songs free at 128 kbps with a truthful partial-release
+			//     banner, and are strictly excluded from standalone album sales on StoreKit 2 & Fourthwall.
 			const playableTracks = formattedTracks.filter((t) => t.isPlayable);
 			const playableTrackCount = playableTracks.length;
 			const hqTrackCount = formattedTracks.filter((t) => Boolean(t.hqAudioUrl)).length;
 			const hasHqAudio = hqTrackCount > 0;
 			const alacTrackCount = formattedTracks.filter((t) => Boolean(t.alacAudioUrl)).length;
 			const hasAlacAudio = alacTrackCount > 0;
-			const totalTracksCount = formattedTracks.length;
+			const explicitPlannedCount = Number(albumData.plannedTrackCount) || 0;
+			const totalTracksCount = Math.max(formattedTracks.length, explicitPlannedCount);
+
+			const explicitStatusLower = String(albumData.status || '').trim().toLowerCase();
+			const creativeStatusLower = String(albumData.creativeWorkStatus || '').trim().toLowerCase();
+			const explicitlyIncomplete =
+				albumData.isComplete === false ||
+				explicitStatusLower === 'in-progress' ||
+				explicitStatusLower === 'coming-soon' ||
+				creativeStatusLower === 'in production' ||
+				(creativeStatusLower === 'upcoming release' && albumData.isComplete !== true);
 
 			let status = 'released';
 			let statusLabel = 'Released';
-			if (playableTrackCount === 0) {
+			if (playableTrackCount === 0 || explicitStatusLower === 'coming-soon') {
 				status = 'coming-soon';
 				statusLabel = 'Coming Soon';
-			} else if (playableTrackCount < totalTracksCount) {
+			} else if (playableTrackCount < totalTracksCount || explicitlyIncomplete) {
 				status = 'in-progress';
 				statusLabel = 'In Production';
 			}
+			const isComplete = status === 'released';
 
 			const spotifyId = String(matchedManifestAlbum.spotifyId || albumData.spotifyId || '').trim();
 			const appleId = String(matchedManifestAlbum.appleId || albumData.appleId || '').trim();
@@ -1600,12 +1618,15 @@ function buildCatalog() {
 				.trim()
 				.replace(/&+$/, '');
 
-			const storeStandardUrl = String(
-				matchedManifestAlbum.storeStandardUrl || albumData.storeStandardUrl || ''
-			).trim();
-			const storeAudiophileUrl = String(
-				matchedManifestAlbum.storeAudiophileUrl || albumData.storeAudiophileUrl || ''
-			).trim();
+			// Never expose external purchase URLs on partially completed or upcoming albums
+			const storeStandardUrl = isComplete
+				? String(matchedManifestAlbum.storeStandardUrl || albumData.storeStandardUrl || '').trim()
+				: '';
+			const storeAudiophileUrl = isComplete
+				? String(
+						matchedManifestAlbum.storeAudiophileUrl || albumData.storeAudiophileUrl || ''
+					).trim()
+				: '';
 
 			const dspExempt = Boolean(matchedManifestAlbum.dspExempt || albumData.dspExempt || false);
 			const dspNotice = String(matchedManifestAlbum.dspNotice || albumData.dspNotice || '').trim();
@@ -1681,6 +1702,7 @@ function buildCatalog() {
 				...(editionLabel ? { editionLabel } : {}),
 				status,
 				statusLabel,
+				isComplete,
 				playableTrackCount,
 				hqTrackCount,
 				hasHqAudio,

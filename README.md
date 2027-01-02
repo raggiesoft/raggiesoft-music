@@ -34,5 +34,5 @@ npm run build
 ## Licensing & Fictitious Entities Disclaimer
 
 - **Source Code:** Licensed under the **MIT License**.
-- **Creative Audio & Lyric Catalogs:** Licensed under **CC BY-SA 4.0** (with commercial sync licensing documented at `https://corporate.raggiesoft.com`).
+- **Two-Tier Music & `Story Cinema™` Licensing:** **`128 kbps` MP3** Community Edition streams/archives (`web-mp3/`), human-authored lyrics, and `/suno-prompts/` sheets are licensed under **`CC BY-SA 4.0`** ("Share Freely"). **`320 kbps` MP3**, **`Apple Lossless (ALAC)`**, **`FLAC`**, **`WAV`** Studio Masters, and **`Story Cinema™`** presentations are **Copyright (c) 2026-2027 Michael P. Ragsdale (Engine Room Records) — All Rights Reserved** (Personal-Use Collector License; commercial sync licensing at `https://raggiesoft.com/raggiesoft-media/licensing/commercial`).
 - **Fictitious Persons & Entities Disclaimer:** All narrative bands, artists, biographies, record labels (Engine Room Records, LLC, Apex Records), universities, and story events presented on `music.raggiesoft.com` are works of fiction created by Michael P. Ragsdale.

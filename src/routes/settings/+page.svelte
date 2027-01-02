@@ -27,9 +27,12 @@
 	import { generateQrCodeSvgData } from '#lib/qrSvg.js';
 	import { dspManager } from '#lib/dspPreference.svelte.js';
 	import { musicI18n } from '#lib/i18n.svelte.js';
+	import { allAlbums } from '#lib/data/musicData.js';
 
 	let statusMessage = $state(/** @type {string | null} */ (null));
 	let syncPasteInput = $state('');
+	let applePairingCodeInput = $state('');
+	let isVerifyingApplePass = $state(false);
 	let fullscreenSubtitlesOn = $state(true);
 
 	function handleToggleFullscreenSubtitles() {
@@ -77,6 +80,37 @@
 		}
 	}
 
+	/**
+	 * Claims a 6-character pairing code (`K7P-9M2`) generated in RaggieSoft Engine Room
+	 * on iPhone, iPad, Mac, or Apple TV to unlock Studio Audio & Story Cinema here.
+	 */
+	async function handleClaimApplePairingCode() {
+		if (!applePairingCodeInput.trim() || isVerifyingApplePass) return;
+		isVerifyingApplePass = true;
+		const res = await listenerVault.claimApplePairingCode(applePairingCodeInput, allAlbums);
+		isVerifyingApplePass = false;
+		notifyChange(res.message);
+		if (res.ok) {
+			applePairingCodeInput = '';
+		}
+	}
+
+	/**
+	 * Verifies an offline `.engineroom-pass` / `.json` pass file exported from an Apple device.
+	 * @param {Event} event
+	 */
+	async function handleApplePassFileSelected(event) {
+		const input = /** @type {HTMLInputElement} */ (event.currentTarget);
+		const file = input.files?.[0];
+		if (!file) return;
+		isVerifyingApplePass = true;
+		const rawText = await file.text();
+		const res = await listenerVault.importAppleEngineRoomPassJson(rawText, allAlbums);
+		isVerifyingApplePass = false;
+		notifyChange(res.message);
+		input.value = '';
+	}
+
 	onMount(() => {
 		if (typeof window === 'undefined') return;
 		try {
@@ -86,9 +120,24 @@
 		}
 		const params = new URLSearchParams(window.location.search);
 		const incomingSync = params.get('sync');
+		const incomingApplePassCode = params.get('pass');
 		if (incomingSync) {
 			const res = listenerVault.importPortableSyncLinkOrCode(window.location.href, player);
 			notifyChange(res.message);
+		}
+		if (incomingApplePassCode) {
+			applePairingCodeInput = incomingApplePassCode;
+			void (async () => {
+				isVerifyingApplePass = true;
+				const res = await listenerVault.claimApplePairingCode(incomingApplePassCode, allAlbums);
+				isVerifyingApplePass = false;
+				notifyChange(res.message);
+				if (res.ok) {
+					applePairingCodeInput = '';
+				}
+			})();
+		}
+		if (incomingSync || incomingApplePassCode) {
 			try {
 				const cleanUrl = `${window.location.pathname}${window.location.hash || ''}`;
 				window.history.replaceState(window.history.state, '', cleanUrl);
@@ -293,7 +342,90 @@
 		</div>
 	</section>
 
-	<!-- 1B. Zero-Account Cross-Device Sync (`Apple <-> Windows <-> Web`) -->
+	<!-- 1B. Use Apple App Purchases on Windows & Web (`Apple -> Windows / Web`, Zero Accounts) -->
+	<section class="rounded-3xl border border-amber-500/35 bg-slate-900/70 p-6 shadow-xl sm:p-8">
+		<div class="space-y-4">
+			<div class="flex flex-wrap items-start justify-between gap-3">
+				<div class="max-w-3xl space-y-1.5">
+					<span class="text-xs font-extrabold tracking-wider text-amber-400 uppercase">
+						Apple App Purchases &amp; Studio Pass Bridge
+					</span>
+					<h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+						Use Your Apple App Purchases on This Device
+					</h2>
+					<p class="text-xs leading-relaxed text-slate-300 sm:text-sm">
+						Bought an album or subscribed to the Studio Pass in <strong>RaggieSoft Engine Room</strong>
+						on iPhone, iPad, Mac, or Apple TV? Scan the 5-minute QR code, enter the 6-character
+						pairing code shown in the Apple app, or import your Engine Room Pass file to unlock
+						320 kbps High Quality, Apple Lossless, and Story Cinema here with zero user accounts.
+					</p>
+				</div>
+
+				{#if listenerVault.isStudioPassActive || listenerVault.unlockedAlbumKeys.length > 0}
+					<div class="flex flex-wrap items-center gap-2">
+						<span
+							class="rounded-full border border-emerald-400/45 bg-emerald-950/55 px-3.5 py-1.5 text-xs font-extrabold text-emerald-200"
+						>
+							{#if listenerVault.isStudioPassActive}
+								Studio Pass Active{listenerVault.studioPassValidThroughLabel
+									? ` • Through ${listenerVault.studioPassValidThroughLabel}`
+									: ''}
+							{:else}
+								{listenerVault.unlockedAlbumKeys.length}
+								{listenerVault.unlockedAlbumKeys.length === 1 ? 'Album' : 'Albums'} Unlocked
+							{/if}
+						</span>
+						<button
+							type="button"
+							onclick={() => {
+								listenerVault.clearLinkedApplePurchases();
+								notifyChange('Unlinked Apple pass receipts from this device.');
+							}}
+							class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-300 hover:border-rose-400/60 hover:text-rose-200"
+						>
+							Unlink This Device
+						</button>
+					</div>
+				{/if}
+			</div>
+
+			<div class="flex flex-wrap items-center gap-2.5 pt-1">
+				<label for="settings-apple-pairing-code" class="sr-only">
+					Enter 6-Character Pairing Code from Apple Device
+				</label>
+				<input
+					id="settings-apple-pairing-code"
+					type="text"
+					maxlength="9"
+					bind:value={applePairingCodeInput}
+					placeholder="6-character pairing code (e.g. K7P-9M2)…"
+					class="w-64 rounded-xl border border-slate-700 bg-slate-950/85 px-3.5 py-2.5 font-mono text-xs tracking-wider text-white uppercase placeholder-slate-400 focus:border-amber-400 focus:outline-none sm:text-sm"
+				/>
+				<button
+					type="button"
+					disabled={!applePairingCodeInput.trim() || isVerifyingApplePass}
+					onclick={() => void handleClaimApplePairingCode()}
+					class="rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-md hover:bg-amber-400 disabled:opacity-45 sm:text-sm"
+				>
+					{isVerifyingApplePass ? 'Verifying…' : 'Link 6-Character Code'}
+				</button>
+
+				<label
+					class="cursor-pointer rounded-xl border border-amber-400/45 bg-amber-950/30 px-4 py-2.5 text-xs font-bold text-amber-100 transition hover:bg-amber-900/40 hover:text-white sm:text-sm"
+				>
+					<span>Import Engine Room Pass File…</span>
+					<input
+						type="file"
+						accept=".engineroom-pass,.json,application/json"
+						onchange={handleApplePassFileSelected}
+						class="sr-only"
+					/>
+				</label>
+			</div>
+		</div>
+	</section>
+
+	<!-- 1C. Zero-Account Cross-Device Sync (`Apple <-> Windows <-> Web`) -->
 	<section class="rounded-3xl border border-blue-500/35 bg-slate-900/70 p-6 shadow-xl sm:p-8">
 		<div class="flex flex-col gap-6 sm:flex-row sm:items-center">
 			{#if settingsSyncQr}

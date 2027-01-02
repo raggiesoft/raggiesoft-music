@@ -27,11 +27,12 @@ SOFTWARE.
 
 ---
 
-## Creative Content / Assets License
-All creative content, including text, narratives, lore, characters, graphics, audio, and multimedia assets provided in this repository are licensed under the Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+## Creative Content & Two-Tier Audio License (Nine Inch Nails *Ghosts* Model)
+1. **Open Community Edition (`CC BY-SA 4.0`):** Written narratives, lore, human-authored song lyrics, `/suno-prompts/` recreation sheets, and **`128 kbps` MP3 audio streams and `*-free-archive.zip` downloads (`web-mp3/`)** are licensed under the Creative Commons Attribution-ShareAlike 4.0 International (`CC BY-SA 4.0`) License.
+2. **Collector Studio Masters & `Story Cinema™` (`All Rights Reserved`):** All higher-bitrate and lossless audio encodings (`320 kbps` MP3, `LAME V0` MP3, `Vorbis Q9` OGG, `Apple Lossless ALAC .m4a`, `Lossless FLAC`, and `BWF Studio Master WAV`), paid Collector Vault archives, and all **`Story Cinema™`** presentations and visual scene plates are Copyright (c) 2026-2027 Michael P. Ragsdale (Engine Room Records) — All Rights Reserved (Personal-Use Collector License; commercial sync licensing at `https://raggiesoft.com/raggiesoft-media/licensing/commercial`).
 
-To view a copy of this license, visit:
-http://creativecommons.org/licenses/by-sa/4.0/
+To view a copy of the CC BY-SA 4.0 license governing the 128 kbps MP3 Community Edition and written lyrics/lore, visit:
+https://creativecommons.org/licenses/by-sa/4.0/
 
 Under this license, you are free to:
 - Share: Copy and redistribute the material in any medium or format.

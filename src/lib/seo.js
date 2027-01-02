@@ -1126,7 +1126,7 @@ export function buildTrackJsonLdScript(track, album) {
 		creator: { '@id': PERSON_ID },
 		copyrightHolder: { '@id': PERSON_ID },
 		copyrightYear: realYear,
-		license: 'https://creativecommons.org/licenses/by-sa/4.0/',
+		license: 'https://raggiesoft.com/raggiesoft-media/licensing',
 		disambiguatingDescription: `Original ${realYear} sound recording produced and owned by Michael P. Ragsdale under Engine Room Records; the ${album.year} release date, ${album.artist} band lore, and any in-universe label references (such as Apex Records or OmniCorp) belong to the fictional RaggieSoft story universe.`,
 		description: fullDescription,
 		byArtist: {
@@ -1141,14 +1141,15 @@ export function buildTrackJsonLdScript(track, album) {
 			? {
 					audio: {
 						'@type': 'AudioObject',
-						name: `${displayTitle} (Free 128 kbps Discovery Sample)`,
+						name: `${displayTitle} (Free 128 kbps CC BY-SA 4.0 Community Edition)`,
 						contentUrl: track.audioUrl,
 						encodingFormat: 'audio/mpeg',
 						bitrate: '128kbps',
 						...(isoDuration ? { duration: isoDuration } : {}),
 						uploadDate: realReleaseDate,
 						isAccessibleForFree: true,
-						description: `Free 128 kbps reference preview sample of ${displayTitle} by ${album.artist} on RaggieSoft Engine Room`
+						license: 'https://creativecommons.org/licenses/by-sa/4.0/',
+						description: `Free 128 kbps MP3 Community Edition of ${displayTitle} by ${album.artist} (licensed under CC BY-SA 4.0) on RaggieSoft Engine Room`
 					}
 				}
 			: {}),

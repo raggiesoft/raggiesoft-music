@@ -1935,8 +1935,9 @@
 						? `2026–${new Date().getFullYear()}`
 						: '2026'} Michael P. Ragsdale. RaggieSoft, RaggieSoft Media, Ocean View
 					Archives, and Engine Room Records are unincorporated personal brand names of Michael P.
-					Ragsdale. Application source licensed under MIT; music and artwork licensed under CC BY-SA
-					4.0.
+					Ragsdale. Application source licensed under MIT; 128 kbps MP3 Community Editions and lyrics
+					licensed under CC BY-SA 4.0; 320 kbps, Apple Lossless, and Story Cinema&trade; Collector
+					Editions &copy; Michael P. Ragsdale (All Rights Reserved).
 				</p>
 			</div>
 

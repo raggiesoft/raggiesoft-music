@@ -31,6 +31,8 @@
 	let statusNotice = $state(/** @type {string | null} */ (null));
 	let statusIsError = $state(false);
 	let syncLinkInput = $state('');
+	let applePassCodeModalInput = $state('');
+	let isLinkingApplePassModal = $state(false);
 	let expandedOfflineTracksByKey = $state(/** @type {Record<string, Array<any> | null>} */ ({}));
 	let loadingOfflineKey = $state(/** @type {string | null} */ (null));
 
@@ -185,7 +187,39 @@
 		const file = input.files?.[0];
 		if (!file) return;
 		const text = await file.text();
-		const res = listenerVault.restoreFromBackupJson(text, player);
+		const res = listenerVault.restoreFromBackupJson(text, player, allAlbums);
+		statusIsError = !res.ok;
+		statusNotice = res.message;
+		input.value = '';
+	}
+
+	/**
+	 * Claims a 5-minute 6-character pairing code from an Apple device inside the modal.
+	 */
+	async function handleModalClaimAppleCode() {
+		if (!applePassCodeModalInput.trim() || isLinkingApplePassModal) return;
+		isLinkingApplePassModal = true;
+		const res = await listenerVault.claimApplePairingCode(applePassCodeModalInput, allAlbums);
+		isLinkingApplePassModal = false;
+		statusIsError = !res.ok;
+		statusNotice = res.message;
+		if (res.ok) {
+			applePassCodeModalInput = '';
+		}
+	}
+
+	/**
+	 * Verifies an imported `.engineroom-pass` / `.json` Apple pass file inside the modal.
+	 * @param {Event} event
+	 */
+	async function handleModalApplePassFileChosen(event) {
+		const input = /** @type {HTMLInputElement} */ (event.currentTarget);
+		const file = input.files?.[0];
+		if (!file) return;
+		isLinkingApplePassModal = true;
+		const text = await file.text();
+		const res = await listenerVault.importAppleEngineRoomPassJson(text, allAlbums);
+		isLinkingApplePassModal = false;
 		statusIsError = !res.ok;
 		statusNotice = res.message;
 		input.value = '';
@@ -201,6 +235,21 @@
 		if (!file) return;
 		const text = await file.text();
 		const res = listenerVault.importIndieAlbumManifest(text);
+		statusIsError = !res.ok;
+		statusNotice = res.message;
+		input.value = '';
+	}
+
+	/**
+	 * Verifies a purchased Harper Album Vault `.zip` (`-alac.zip` or `-standard-archive.zip`)
+	 * locally in the browser to unlock 320 kbps MP3, Apple Lossless, and Story Cinema™!
+	 * @param {Event} event
+	 */
+	async function handleHarperVaultZipChosen(event) {
+		const input = /** @type {HTMLInputElement} */ (event.currentTarget);
+		const file = input.files?.[0];
+		if (!file) return;
+		const res = await listenerVault.unlockAlbumFromHarperZipFile(file, allAlbums);
 		statusIsError = !res.ok;
 		statusNotice = res.message;
 		input.value = '';
@@ -302,7 +351,8 @@
 						? 'bg-blue-600 text-white'
 						: 'bg-slate-800 text-slate-300 hover:text-white'}"
 				>
-					Album Add-Ons ({listenerVault.indieAlbums.length + listenerVault.hqAlbumKeys.length})
+					Album Add-Ons ({listenerVault.indieAlbums.length +
+						new Set([...listenerVault.hqAlbumKeys, ...listenerVault.unlockedAlbumKeys]).size})
 				</button>
 			</div>
 
@@ -417,7 +467,11 @@
 																{musicI18n.t(`${item.trackCount} songs`)} &bull;
 																{formatBytesFriendly(item.totalBytes)} &bull;
 																{musicI18n.t(
-																	item.qualityTier === 'high' ? '320 kbps' : '128 kbps'
+																	item.qualityTier === 'lossless'
+																		? 'Apple Lossless'
+																		: item.qualityTier === 'high'
+																			? '320 kbps'
+																			: '128 kbps'
 																)}
 															</p>
 														</div>
@@ -686,6 +740,64 @@
 					</div>
 				{:else if activeTab === 'addons'}
 					<div class="space-y-4">
+						<!-- Zero-Account Apple App Purchase & Studio Pass Bridge -->
+						<div class="space-y-3 rounded-xl border border-amber-500/35 bg-slate-950/70 p-4">
+							<div class="flex flex-wrap items-start justify-between gap-2">
+								<div class="max-w-lg space-y-1">
+									<h3 class="text-sm font-bold text-white">
+										Use Apple App Purchases on This Device
+									</h3>
+									<p class="text-xs leading-relaxed text-slate-300">
+										Enter the 5-minute 6-character pairing code from <strong>RaggieSoft Engine Room</strong>
+										on iPhone, iPad, Mac, or Apple TV—or import your Engine Room Pass file—to unlock
+										320 kbps High Quality, Apple Lossless, and Story Cinema with zero accounts.
+									</p>
+								</div>
+								{#if listenerVault.isStudioPassActive}
+									<span
+										class="rounded-full border border-emerald-400/45 bg-emerald-950/50 px-3 py-1 text-[11px] font-extrabold text-emerald-200"
+									>
+										Studio Pass Active{listenerVault.studioPassValidThroughLabel
+											? ` (${listenerVault.studioPassValidThroughLabel})`
+											: ''}
+									</span>
+								{/if}
+							</div>
+
+							<div class="flex flex-wrap items-center gap-2">
+								<label for="modal-apple-pairing-code" class="sr-only">
+									6-Character Pairing Code
+								</label>
+								<input
+									id="modal-apple-pairing-code"
+									type="text"
+									maxlength="9"
+									bind:value={applePassCodeModalInput}
+									placeholder="Code (e.g. K7P-9M2)…"
+									class="w-44 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs tracking-wider text-white uppercase placeholder-slate-400 focus:border-amber-400 focus:outline-none"
+								/>
+								<button
+									type="button"
+									disabled={!applePassCodeModalInput.trim() || isLinkingApplePassModal}
+									onclick={() => void handleModalClaimAppleCode()}
+									class="rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 disabled:opacity-45"
+								>
+									{isLinkingApplePassModal ? 'Verifying…' : 'Link Code'}
+								</button>
+								<label
+									class="cursor-pointer rounded-xl border border-amber-400/45 bg-amber-950/30 px-3.5 py-2 text-xs font-bold text-amber-100 hover:bg-amber-900/40"
+								>
+									<span>Import Engine Room Pass…</span>
+									<input
+										type="file"
+										accept=".engineroom-pass,.json,application/json"
+										onchange={handleModalApplePassFileChosen}
+										class="sr-only"
+									/>
+								</label>
+							</div>
+						</div>
+
 						<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
 							<div class="flex flex-wrap items-center justify-between gap-3">
 								<div class="max-w-lg">
@@ -698,27 +810,43 @@
 										)}
 									</p>
 								</div>
-								<label
-									class="cursor-pointer rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500"
-								>
-									<span>Import Album Add-On…</span>
-									<input
-										type="file"
-										accept=".json,application/json"
-										onchange={handleAddOnFileChosen}
-										class="sr-only"
-									/>
-								</label>
+								<div class="flex flex-wrap items-center gap-2">
+									<label
+										class="cursor-pointer rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+									>
+										<span>Unlock Purchased Vault (.zip)…</span>
+										<input
+											type="file"
+											accept=".zip,application/zip"
+											onchange={handleHarperVaultZipChosen}
+											class="sr-only"
+										/>
+									</label>
+									<label
+										class="cursor-pointer rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500"
+									>
+										<span>Import Album Add-On…</span>
+										<input
+											type="file"
+											accept=".json,application/json"
+											onchange={handleAddOnFileChosen}
+											class="sr-only"
+										/>
+									</label>
+								</div>
 							</div>
 						</div>
 
-						{#if listenerVault.hqAlbumKeys.length > 0}
+						{#if listenerVault.hqAlbumKeys.length > 0 || listenerVault.unlockedAlbumKeys.length > 0}
+							{@const allUnlockedKeys = Array.from(
+								new Set([...listenerVault.hqAlbumKeys, ...listenerVault.unlockedAlbumKeys])
+							)}
 							<div class="space-y-2">
 								<h4 class="text-xs font-bold tracking-wider text-amber-300 uppercase">
-									Installed High-Quality Studio Albums ({listenerVault.hqAlbumKeys.length})
+									Unlocked Studio Audio &amp; Story Cinema Albums ({allUnlockedKeys.length})
 								</h4>
 								<div class="flex flex-wrap gap-2">
-									{#each listenerVault.hqAlbumKeys as hqKey (hqKey)}
+									{#each allUnlockedKeys as hqKey (hqKey)}
 										<a
 											href={resolve(/** @type {any} */ (`/${hqKey}`))}
 											onclick={closeModal}
